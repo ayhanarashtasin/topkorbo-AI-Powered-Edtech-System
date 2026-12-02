@@ -9,7 +9,7 @@
  */
 import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { HiBookmark, HiPlus, HiSearch, HiUserCircle } from 'react-icons/hi';
+import { HiOutlineBookmark, HiOutlinePlus, HiOutlineSearch, HiOutlineUserCircle } from 'react-icons/hi';
 import Sidebar from '../layout/Sidebar';
 import NotificationBell from './NotificationBell';
 import { useForum } from '../../context/ForumContext';
@@ -43,47 +43,39 @@ export default function ForumLayout() {
     return 'forum';
   })();
 
-  /** Build a localized search placeholder, stripping any trailing punctuation. */
-  const localizedPlaceholder = t('forum.search_placeholder')
-    || 'Search discussions, people, or topics';
-  const searchPlaceholder = `${localizedPlaceholder.replace(/[.\u2026]+$/, '')}\u2026`;
-
   return (
     <div className="forum-shell">
-      <a className="forum-skip-link" href="#forum-main-content">Skip to Community</a>
+      <a className="forum-skip-link" href="#forum-main-content">{t('forum.home.skip')}</a>
       <Sidebar activeTab={activeTab} user={user} />
 
       <div className="forum-main">
         {/* Top bar: brand identity, global search, and quick-action buttons. */}
         <header className="forum-header">
-          <Link className="forum-header__identity" to="/forum" aria-label="TopKorbo Community home">
-            <span className="forum-header__mark" aria-hidden="true">TK</span>
-            <span>
-              <strong>Community</strong>
-              <small>Learn together</small>
-            </span>
+          <Link className="forum-header__identity" to="/forum" aria-label={t('forum.home.identity')}>
+            {t('db.menu.forum')}
           </Link>
 
           {/* Global search: submits on Enter, navigates to /forum/search with the query. */}
           <form className="forum-search" onSubmit={onSearch} role="search">
             <label className="forum-visually-hidden" htmlFor="forum-global-search">
-              Search the community
+              {t('forum.search_placeholder')}
             </label>
-            <HiSearch className="forum-search__icon" size={18} aria-hidden="true" />
+            <HiOutlineSearch className="forum-search__icon" size={18} aria-hidden="true" />
             <input
               id="forum-global-search"
               name="forum-search"
               type="search"
+              enterKeyHint="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={searchPlaceholder}
+              placeholder={t('forum.search_placeholder') || 'Search the community'}
               autoComplete="off"
             />
-            <kbd aria-hidden="true">Enter</kbd>
+            <kbd aria-hidden="true" lang="en">Enter</kbd>
           </form>
 
           {/* Quick-action links: notifications, bookmarks, profile, and new post. */}
-          <nav className="forum-header__actions" aria-label="Community shortcuts">
+          <nav className="forum-header__actions" aria-label={t('forum.home.shortcuts')}>
             <NotificationBell />
             <Link
               className="forum-icon-btn"
@@ -91,7 +83,7 @@ export default function ForumLayout() {
               aria-label={t('forum.bookmarks') || 'Saved discussions'}
               title={t('forum.bookmarks') || 'Saved discussions'}
             >
-              <HiBookmark size={19} aria-hidden="true" />
+              <HiOutlineBookmark size={18} aria-hidden="true" />
             </Link>
             {user ? (
               <Link
@@ -100,12 +92,12 @@ export default function ForumLayout() {
                 aria-label={t('forum.profile') || 'Your community profile'}
                 title={t('forum.profile') || 'Your community profile'}
               >
-                <HiUserCircle size={21} aria-hidden="true" />
+                <HiOutlineUserCircle size={18} aria-hidden="true" />
               </Link>
             ) : null}
             <Link className="forum-compose-btn" to="/forum/compose">
-              <HiPlus size={18} aria-hidden="true" />
-              <span>{t('forum.compose') || 'New Post'}</span>
+              <HiOutlinePlus size={18} aria-hidden="true" />
+              <span>{t('forum.compose') || 'New post'}</span>
             </Link>
           </nav>
         </header>

@@ -50,8 +50,8 @@
 }
 
 .ticket-card {
-  background: #ffffff;
-  border: 1px solid rgba(75, 46, 43, 0.12);
+  background: var(--ns-card, #ffffff);
+  border: 1px solid var(--ns-line, rgba(75, 46, 43, 0.12));
   border-radius: 12px;
   padding: 20px;
   display: flex;
@@ -63,8 +63,8 @@
 }
 
 .ticket-card:hover {
-  background: #faf4ee;
-  border-color: rgba(75, 46, 43, 0.2);
+  background: var(--ns-card-2, #faf4ee);
+  border-color: var(--ns-line-2, rgba(75, 46, 43, 0.2));
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0,0,0,0.04);
 }
@@ -98,15 +98,15 @@
   text-transform: uppercase;
 }
 
-.status-open { background: rgba(59, 130, 246, 0.1); color: #2563eb; }
-.status-in_progress { background: rgba(245, 158, 11, 0.1); color: #d97706; }
-.status-resolved { background: rgba(16, 185, 129, 0.1); color: #059669; }
-.status-closed { background: rgba(107, 114, 128, 0.1); color: #4b5563; }
+.status-open { background: rgba(59, 130, 246, 0.12); color: color-mix(in oklab, #3b82f6 55%, var(--ns-ink, #1e3a8a)); }
+.status-in_progress { background: var(--ns-warn-soft, rgba(245, 158, 11, 0.12)); color: var(--ns-warn, #d97706); }
+.status-resolved { background: var(--ns-good-soft, rgba(16, 185, 129, 0.12)); color: var(--ns-good, #059669); }
+.status-closed { background: var(--ns-card-3, rgba(107, 114, 128, 0.1)); color: var(--ns-muted, #4b5563); }
 
-.priority-low { border: 1px solid rgba(16, 185, 129, 0.3); color: #059669; }
-.priority-normal { border: 1px solid rgba(59, 130, 246, 0.3); color: #2563eb; }
-.priority-high { border: 1px solid rgba(245, 158, 11, 0.3); color: #d97706; }
-.priority-urgent { border: 1px solid rgba(239, 68, 68, 0.3); color: #dc2626; }
+.priority-low { border: 1px solid color-mix(in oklab, var(--ns-good, #10b981) 35%, transparent); color: var(--ns-good, #059669); }
+.priority-normal { border: 1px solid rgba(59, 130, 246, 0.35); color: color-mix(in oklab, #3b82f6 55%, var(--ns-ink, #1e3a8a)); }
+.priority-high { border: 1px solid color-mix(in oklab, var(--ns-warn, #f59e0b) 35%, transparent); color: var(--ns-warn, #d97706); }
+.priority-urgent { border: 1px solid color-mix(in oklab, var(--ns-bad, #ef4444) 35%, transparent); color: var(--ns-bad, #dc2626); }
 
 .ticket-actions {
   display: flex;
@@ -144,8 +144,8 @@
 }
 
 .support-modal {
-  background: #ffffff;
-  border: 1px solid rgba(75, 46, 43, 0.12);
+  background: var(--ns-card, #ffffff);
+  border: 1px solid var(--ns-line, rgba(75, 46, 43, 0.12));
   border-radius: 16px;
   width: 100%;
   max-width: 500px;
@@ -198,8 +198,8 @@
 .support-form-group textarea {
   width: 100%;
   padding: 10px 12px;
-  background: #faf4ee;
-  border: 1px solid rgba(75, 46, 43, 0.15);
+  background: var(--ns-card-2, #faf4ee);
+  border: 1px solid var(--ns-study-control-line, rgba(75, 46, 43, 0.15));
   border-radius: 8px;
   color: var(--text-primary);
   font-family: inherit;
@@ -270,8 +270,8 @@
 }
 
 .ticket-chat-container {
-  background: #ffffff;
-  border: 1px solid rgba(75, 46, 43, 0.12);
+  background: var(--ns-card, #ffffff);
+  border: 1px solid var(--ns-line, rgba(75, 46, 43, 0.12));
   border-radius: 16px;
   display: flex;
   flex-direction: column;
@@ -282,8 +282,8 @@
 
 .ticket-info-panel {
   padding: 20px;
-  border-bottom: 1px solid rgba(75, 46, 43, 0.12);
-  background: #faf4ee;
+  border-bottom: 1px solid var(--ns-line, rgba(75, 46, 43, 0.12));
+  background: var(--ns-card-2, #faf4ee);
 }
 
 .ticket-info-title {
@@ -297,8 +297,8 @@
   font-size: 0.95rem;
   color: var(--text-secondary);
   line-height: 1.5;
-  background: #ffffff;
-  border: 1px solid rgba(75, 46, 43, 0.1);
+  background: var(--ns-card, #ffffff);
+  border: 1px solid var(--ns-line, rgba(75, 46, 43, 0.1));
   padding: 16px;
   border-radius: 8px;
   margin: 0 0 16px 0;
@@ -339,8 +339,8 @@
 }
 
 .admin-reply .chat-bubble {
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  background: var(--ns-card-2, #f1f5f9);
+  border: 1px solid var(--ns-line, #e2e8f0);
   color: var(--text-primary);
   border-bottom-left-radius: 4px;
 }
@@ -363,16 +363,16 @@
 
 .chat-input-area {
   padding: 20px;
-  border-top: 1px solid rgba(75, 46, 43, 0.12);
-  background: #faf4ee;
+  border-top: 1px solid var(--ns-line, rgba(75, 46, 43, 0.12));
+  background: var(--ns-card-2, #faf4ee);
   display: flex;
   gap: 12px;
 }
 
 .chat-input-area textarea {
   flex: 1;
-  background: #ffffff;
-  border: 1px solid rgba(75, 46, 43, 0.15);
+  background: var(--ns-card, #ffffff);
+  border: 1px solid var(--ns-study-control-line, rgba(75, 46, 43, 0.15));
   border-radius: 8px;
   padding: 12px;
   color: var(--text-primary);

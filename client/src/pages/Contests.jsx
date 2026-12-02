@@ -282,7 +282,7 @@ export default function Contests() {
     if (rank === 1) {
       return (
         <span className="contest-rank-medal gold" title="1st Place">
-          <HiTrophy size={13} style={{ color: '#B45309' }} />
+          <HiTrophy size={13} style={{ color: '#D97706' }} />
           <span>1st</span>
         </span>
       );
@@ -290,7 +290,7 @@ export default function Contests() {
     if (rank === 2) {
       return (
         <span className="contest-rank-medal silver" title="2nd Place">
-          <HiTrophy size={13} style={{ color: '#4B5563' }} />
+          <HiTrophy size={13} style={{ color: '#94A3B8' }} />
           <span>2nd</span>
         </span>
       );
@@ -298,7 +298,7 @@ export default function Contests() {
     if (rank === 3) {
       return (
         <span className="contest-rank-medal bronze" title="3rd Place">
-          <HiTrophy size={13} style={{ color: '#9A3412' }} />
+          <HiTrophy size={13} style={{ color: '#EA580C' }} />
           <span>3rd</span>
         </span>
       );
@@ -978,7 +978,7 @@ export default function Contests() {
                     {lbRows.map((row) => {
                       const isMe = lbMe && row._id && String(row._id) === String(lbMe._id);
                       return (
-                        <tr key={row._id || row.rank} style={{ background: isMe ? 'rgba(140, 90, 60, 0.08)' : 'transparent' }}>
+                        <tr key={row._id || row.rank} style={{ background: isMe ? 'var(--ns-accent-soft, rgba(140, 90, 60, 0.08))' : 'transparent' }}>
                           <td style={{ padding: '10px 14px', fontWeight: 700 }}>{renderRankBadge(row.rank)}</td>
                           <td style={{ padding: '10px 14px' }}>
                             {row.name || row.username || (language === 'en' ? 'Student' : 'শিক্ষার্থী')}
@@ -1054,13 +1054,13 @@ export default function Contests() {
             {selectedResult.userResult?.isDisqualified ? (
               <div 
                 style={{
-                  background: 'linear-gradient(135deg, #fef2f2, #fee2e2)',
-                  border: '1.5px solid #ef4444',
+                  background: 'var(--ns-bad-soft, linear-gradient(135deg, #fef2f2, #fee2e2))',
+                  border: '1.5px solid var(--ns-bad, #ef4444)',
                   borderRadius: '16px',
                   padding: '24px 20px',
                   textAlign: 'center',
                   marginBottom: '24px',
-                  color: '#991b1b',
+                  color: 'var(--ns-study-danger, #991b1b)',
                   boxShadow: '0 4px 12px rgba(239, 68, 68, 0.08)'
                 }}
               >
@@ -1068,8 +1068,8 @@ export default function Contests() {
                   width: '48px',
                   height: '48px',
                   borderRadius: '50%',
-                  background: '#fee2e2',
-                  color: '#dc2626',
+                  background: 'var(--ns-study-danger-surface, #fee2e2)',
+                  color: 'var(--ns-study-danger, #dc2626)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1077,10 +1077,10 @@ export default function Contests() {
                 }}>
                   <HiExclamationCircle size={28} />
                 </div>
-                <h3 style={{ margin: '0 0 8px 0', fontWeight: '800', fontSize: '1.2rem', color: '#991b1b' }}>
+                <h3 style={{ margin: '0 0 8px 0', fontWeight: '800', fontSize: '1.2rem', color: 'var(--ns-study-danger, #991b1b)' }}>
                   {language === 'en' ? 'Disqualified' : 'অযোগ্য ঘোষিত'}
                 </h3>
-                <p style={{ margin: 0, fontSize: '0.92rem', color: '#b91c1c', fontWeight: '600', lineHeight: '1.5' }}>
+                <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--ns-study-danger, #b91c1c)', fontWeight: '600', lineHeight: '1.5' }}>
                   {language === 'en' 
                     ? `You were disqualified from this contest: ${selectedResult.userResult.disqualificationReason}`
                     : `কনটেস্ট থেকে আপনাকে অযোগ্য ঘোষণা করা হয়েছে: ${selectedResult.userResult.disqualificationReason}`
@@ -1122,7 +1122,7 @@ export default function Contests() {
                 {selectedResult.userResult && selectedResult.userResult.ratingDelta !== null && selectedResult.userResult.ratingDelta !== undefined && (
                   <div className="contest-metric-item rank">
                     <span className="metric-label">{language === 'en' ? 'Rating Change' : 'রেটিং পরিবর্তন'}</span>
-                    <strong className="metric-val" style={{ color: selectedResult.userResult.ratingDelta >= 0 ? '#16a34a' : '#dc2626' }}>
+                    <strong className="metric-val" style={{ color: selectedResult.userResult.ratingDelta >= 0 ? 'var(--ns-good, #16a34a)' : 'var(--ns-bad, #dc2626)' }}>
                       {selectedResult.userResult.ratingDelta >= 0 ? '+' : ''}{selectedResult.userResult.ratingDelta}
                       {selectedResult.userResult.newRating !== null && selectedResult.userResult.newRating !== undefined
                         ? ` (${selectedResult.userResult.newRating})`

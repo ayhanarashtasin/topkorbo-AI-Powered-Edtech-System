@@ -3,9 +3,16 @@ import { Link, useLocation } from 'react-router-dom';
 import Sidebar from '../layout/Sidebar';
 import httpClient from '../../services/httpClient';
 import { getAuthToken, SESSION_EXPIRED_EVENT, signInUrl } from '../../utils/authStorage';
+import { useLanguage } from '../../hooks/useLanguage';
 import './PageSession.css';
 
-export default function PageSession({ title, activeTab, children }) {
+export default function PageSession({
+  title,
+  titleLang = 'en',
+  activeTab,
+  children
+}) {
+  const { t } = useLanguage();
   const location = useLocation();
   const token = getAuthToken();
   const [expiredToken, setExpiredToken] = useState(null);
@@ -27,11 +34,11 @@ export default function PageSession({ title, activeTab, children }) {
   return (
     <div className="dashboard-container">
       <Sidebar activeTab={activeTab} />
-      <main className="dashboard-main page-session">
+      <main className={`dashboard-main page-session${activeTab === 'forum' ? ' page-session--forum' : ''}`}>
         <section className="page-session__card" aria-labelledby="page-session-title">
-          <h1 id="page-session-title">{title}</h1>
-          <p role="status">{token ? 'Your session expired. Sign in again to continue.' : 'Sign in to continue where you left off.'}</p>
-          <Link className="page-session__action" to={signInUrl(location.pathname + location.search + location.hash)}>Sign in</Link>
+          <h1 id="page-session-title" lang={titleLang}>{title}</h1>
+          <p role="status">{t(token ? 'session.expired' : activeTab === 'forum' ? 'session.forum' : 'session.continue')}</p>
+          <Link className="page-session__action" to={signInUrl(location.pathname + location.search + location.hash)}>{t('session.sign_in')}</Link>
         </section>
       </main>
     </div>

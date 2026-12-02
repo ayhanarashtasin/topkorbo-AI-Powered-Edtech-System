@@ -100,8 +100,8 @@
   padding: 9px 12px;
   border: 1px solid rgba(140, 90, 60, 0.18);
   border-radius: 12px;
-  color: #604238;
-  background: rgba(255, 255, 255, 0.74);
+  color: var(--ns-ink-2, #604238);
+  background: var(--ns-card-2, rgba(255, 255, 255, 0.74));
   font-size: 0.73rem;
   font-weight: 750;
   line-height: 1;
@@ -116,9 +116,9 @@
 
 .rb-reader-header__nav-button:hover,
 .rb-reader-header__back-link:hover {
-  border-color: rgba(140, 90, 60, 0.38);
-  color: #4b2e2b;
-  background: #ffffff;
+  border-color: var(--ns-line-2, rgba(140, 90, 60, 0.38));
+  color: var(--ns-ink, #4b2e2b);
+  background: var(--ns-card, #ffffff);
   box-shadow: 0 6px 16px rgba(75, 46, 43, 0.08);
   transform: translateY(-1px);
 }
@@ -186,10 +186,10 @@
   align-items: end;
   gap: 14px;
   padding: 10px 12px;
-  border: 1px solid rgba(140, 90, 60, 0.17);
+  border: 1px solid var(--ns-line, rgba(140, 90, 60, 0.17));
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  background: var(--ns-card-2, rgba(255, 255, 255, 0.72));
+  box-shadow: var(--ns-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.85));
   font-variant-numeric: tabular-nums;
 }
 
@@ -222,11 +222,11 @@
   flex-direction: row;
   gap: 6px;
   padding-left: 12px;
-  border-left: 1px solid rgba(140, 90, 60, 0.14);
+  border-left: 1px solid var(--ns-line, rgba(140, 90, 60, 0.14));
 }
 
 .rb-reader-header__page-count svg {
-  color: #8c5a3c;
+  color: var(--ns-study-accent, #8c5a3c);
   flex-shrink: 0;
 }
 
@@ -238,7 +238,7 @@
 }
 
 .rb-reader-header__page-count strong {
-  color: #4f3630;
+  color: var(--ns-ink-2, #4f3630);
   font-size: 0.72rem;
   font-weight: 800;
   line-height: 1.25;
@@ -253,7 +253,7 @@
   left: 0;
   height: 4px;
   overflow: visible;
-  background: #eadbcf;
+  background: var(--ns-line, #eadbcf);
 }
 
 .rb-reader-header__progress-track > span {
@@ -272,9 +272,9 @@
   right: -6px;
   width: 12px;
   height: 12px;
-  background: #8c5a3c;
+  background: var(--ns-accent, #8c5a3c);
   border-radius: 50%;
-  border: 2px solid #faf6f1;
+  border: 2px solid var(--ns-card, #faf6f1);
   content: '';
   transform: translateY(-50%);
   filter: drop-shadow(0 1px 3px rgba(75, 46, 43, 0.25));
@@ -287,10 +287,10 @@
   gap: 10px;
   margin: 10px 14px 0;
   padding: 8px 11px;
-  border: 1px solid rgba(192, 133, 82, 0.2);
+  border: 1px solid var(--ns-line, rgba(192, 133, 82, 0.2));
   border-radius: 12px;
-  color: #6d5044;
-  background: rgba(255, 250, 243, 0.82);
+  color: var(--ns-ink-2, #6d5044);
+  background: var(--ns-card-3, rgba(255, 250, 243, 0.82));
 }
 
 .rb-reader__knowledge-icon {
@@ -301,8 +301,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  color: #8c5a3c;
-  background: #f0dfcf;
+  color: var(--ns-study-accent, #8c5a3c);
+  background: var(--ns-card-2, #f0dfcf);
 }
 
 .rb-reader__knowledge-banner > div {
@@ -313,7 +313,7 @@
 }
 
 .rb-reader__knowledge-banner strong {
-  color: #7a4b35;
+  color: var(--ns-study-accent, #7a4b35);
   font-size: 0.68rem;
   white-space: nowrap;
 }
@@ -386,9 +386,9 @@
   justify-content: center;
   gap: 3px;
   padding: 12px 9px 8px;
-  border: 1px solid rgba(140, 90, 60, 0.17);
+  border: 1px solid var(--ns-line, rgba(140, 90, 60, 0.17));
   border-radius: 18px;
-  background: #fffaf4;
+  background: var(--ns-card, #fffaf4);
   box-shadow: 0 12px 28px rgba(75, 46, 43, 0.1);
   transform: rotate(-2deg);
 }
@@ -399,8 +399,8 @@
   bottom: 10px;
   width: 24px;
   height: 30px;
-  border: 2px solid #8c5a3c;
-  background: #f7ebe1;
+  border: 2px solid var(--ns-study-accent, #8c5a3c);
+  background: var(--ns-card-2, #f7ebe1);
   content: '';
 }
 
@@ -439,10 +439,10 @@
   height: 56px;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(140, 90, 60, 0.16);
+  border: 1px solid var(--ns-line, rgba(140, 90, 60, 0.16));
   border-radius: 18px;
-  color: #8c5a3c;
-  background: #f5e9de;
+  color: var(--ns-study-accent, #8c5a3c);
+  background: var(--ns-card-2, #f5e9de);
   transform: rotate(-3deg);
 }
 
@@ -454,10 +454,10 @@
   gap: 7px;
   margin-top: 18px;
   padding: 10px 15px;
-  border: 1px solid #8c5a3c;
+  border: 1px solid var(--ns-study-action, #8c5a3c);
   border-radius: 11px;
-  color: #ffffff;
-  background: #8c5a3c;
+  color: #fffdf9;
+  background: var(--ns-study-action, #8c5a3c);
   font-size: 0.78rem;
   font-weight: 750;
   transition:
@@ -620,10 +620,10 @@
 .rb-reader-tools > summary {
   min-height: 44px;
   padding: 12px;
-  border: 1px solid #d8c6bb;
+  border: 1px solid var(--ns-line-2, #d8c6bb);
   border-radius: 12px;
-  background: #fffdf9;
-  color: #604238;
+  background: var(--ns-card, #fffdf9);
+  color: var(--ns-ink-2, #604238);
   font-size: .82rem;
   font-weight: 700;
   cursor: pointer;
@@ -638,9 +638,9 @@
   display: grid;
   min-width: 130px;
   padding: 4px;
-  border: 1px solid #d8c6bb;
+  border: 1px solid var(--ns-line-2, #d8c6bb);
   border-radius: 12px;
-  background: #fffdf9;
+  background: var(--ns-card, #fffdf9);
   box-shadow: 0 6px 20px #35232126;
 }
 
@@ -649,7 +649,7 @@
   min-height: 44px;
   align-items: center;
   padding-inline: 10px;
-  color: #604238;
+  color: var(--ns-ink-2, #604238);
   background: transparent;
   font: inherit;
   text-align: left;

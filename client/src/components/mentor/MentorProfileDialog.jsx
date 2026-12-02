@@ -109,6 +109,7 @@ export default function MentorProfileDialog({
         ref={panelRef}
         className="find-mentor-modal__panel"
         role="dialog"
+        lang="en"
         aria-modal="true"
         aria-labelledby={mentor || error ? titleId : undefined}
         aria-label={!mentor && !error ? 'Mentor profile' : undefined}

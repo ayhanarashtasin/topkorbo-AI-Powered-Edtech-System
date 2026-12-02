@@ -1,114 +1,113 @@
-import React, { startTransition, useCallback } from 'react'; // eslint-disable-line no-unused-vars -- Vitest uses the classic JSX runtime.
-import { Link, useSearchParams } from 'react-router-dom';
-import {
-  HiArrowRight,
-  HiLightningBolt,
-  HiOutlineChatAlt2,
-  HiPlus
-} from 'react-icons/hi';
+import React, { startTransition, useCallback, useLayoutEffect, useRef } from 'react'; // eslint-disable-line no-unused-vars -- Vitest uses the classic JSX runtime.
+import { useSearchParams } from 'react-router-dom';
+import { HiOutlineArrowDown } from 'react-icons/hi';
 import InfiniteFeed from '../components/forum/InfiniteFeed';
 import CategoryPicker from '../components/forum/CategoryPicker';
 import TrendingTicker from '../components/forum/TrendingTicker';
 import forumApi from '../services/forumApi';
+import { useLanguage } from '../hooks/useLanguage';
 
-const FEEDS = [
-  { id: 'latest', label: 'Latest', description: 'Fresh questions & ideas' },
-  { id: 'trending', label: 'Trending', description: 'What students are reading' },
-  { id: 'following', label: 'Following', description: 'People you learn with' },
-  { id: 'discussed', label: 'Most Discussed', description: 'Active conversations' }
-];
+const FEED_IDS = ['latest', 'trending', 'following', 'discussed'];
+const COMPACT_TOPICS = '(max-width: 768px)';
 
-const FEED_IDS = new Set(FEEDS.map((feed) => feed.id));
-
-function CommunityIntro() {
+function CommunityIntro({ t }) {
   return (
     <section className="forum-community-intro" aria-labelledby="forum-page-title">
-      <div className="forum-community-intro__icon" aria-hidden="true">
-        <HiOutlineChatAlt2 />
-      </div>
-
       <div className="forum-community-intro__copy">
-        <p className="forum-section-heading__eyebrow">TopKorbo Community</p>
-        <h1 id="forum-page-title">Learn Better, Together</h1>
-        <p>
-          Ask questions, compare solutions, and share the study advice that
-          helped you move forward.
-        </p>
+        <h1 id="forum-page-title">{t('forum.home.title')}</h1>
+        <p>{t('forum.home.description')}</p>
       </div>
 
-      <div className="forum-community-intro__actions">
-        <Link className="forum-community-intro__primary" to="/forum/compose">
-          <HiPlus aria-hidden="true" />
-          Start a Discussion
-        </Link>
-        <a className="forum-community-intro__secondary" href="#forum-topic-title">
-          Browse Topics
-          <HiArrowRight aria-hidden="true" />
-        </a>
-      </div>
+      <a className="forum-community-intro__browse" href="#forum-topic-title">
+        {t('forum.home.browse_topics')}
+        <HiOutlineArrowDown size={18} aria-hidden="true" />
+      </a>
     </section>
   );
 }
 
-function FeedNavigation({ activeFeed, onChange }) {
+function FeedNavigation({ activeFeed, onChange, t }) {
   return (
-    <div className="forum-feed-tabs" role="group" aria-label="Discussion feed">
-      {FEEDS.map((feed) => (
+    <div className="forum-feed-tabs" role="group" aria-label={t('forum.home.feed')}>
+      {FEED_IDS.map((id) => (
         <button
-          key={feed.id}
+          key={id}
           type="button"
-          aria-pressed={activeFeed === feed.id}
+          aria-pressed={activeFeed === id}
           aria-controls="forum-feed-results"
-          className={`forum-feed-tab ${activeFeed === feed.id ? 'forum-feed-tab--active' : ''}`}
-          onClick={() => onChange(feed.id)}
+          className={`forum-feed-tab ${activeFeed === id ? 'forum-feed-tab--active' : ''}`}
+          onClick={() => onChange(id)}
         >
-          <span>{feed.label}</span>
-          <small>{feed.description}</small>
+          <span>{t(`forum.feed.${id}`)}</span>
+          <small className="forum-feed-tab__description">{t(`forum.feed.${id}_description`)}</small>
         </button>
       ))}
     </div>
   );
 }
 
-function ForumRailCard({ eyebrow, title, children }) {
-  return (
-    <section className="forum-rail-card">
-      <p className="forum-rail-card__eyebrow">{eyebrow}</p>
-      <h2>{title}</h2>
-      {children}
-    </section>
-  );
-}
-
 function ForumRail() {
   return (
-    <aside className="forum-home__rail" aria-label="Community highlights">
-      <ForumRailCard eyebrow="Trending Now" title="Top Conversations">
+    <aside className="forum-home__rail" lang="en" aria-label="Community highlights">
+      <section className="forum-rail-card">
+        <h2>Trending discussions</h2>
         <TrendingTicker />
-      </ForumRailCard>
+      </section>
 
-      <ForumRailCard eyebrow="Before You Post" title="Make Answers Easier">
+      <section className="forum-rail-card">
+        <h2>How to ask a study question</h2>
         <ol className="forum-answer-guide">
-          <li><span>01</span><div><strong>Name the exact step</strong><p>Show where your reasoning starts to break.</p></div></li>
-          <li><span>02</span><div><strong>Add what you tried</strong><p>A little context leads to a much better answer.</p></div></li>
-          <li><span>03</span><div><strong>Close the loop</strong><p>Mark the explanation that helped you move forward.</p></div></li>
+          <li><strong>Name the step</strong><p>Show exactly where you got stuck</p></li>
+          <li><strong>Show your work</strong><p>Include the approach you already tried</p></li>
+          <li><strong>Follow up</strong><p>Tell readers which explanation helped</p></li>
         </ol>
-      </ForumRailCard>
-
-      <div className="forum-kindness-note">
-        <HiOutlineChatAlt2 aria-hidden="true" />
-        <p><strong>Help others learn.</strong> Share the missing step, not just the final answer.</p>
-      </div>
+        <p className="forum-kindness-note">When you reply, show the steps you used to reach the answer</p>
+      </section>
     </aside>
   );
 }
 
+function TopicPicker({ category, onChange, t }) {
+  const detailsRef = useRef(null);
+  const summaryRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const compact = window.matchMedia(COMPACT_TOPICS);
+    const details = detailsRef.current;
+    const sync = () => { details.open = !compact.matches; };
+    sync();
+    compact.addEventListener('change', sync);
+    return () => compact.removeEventListener('change', sync);
+  }, []);
+
+  return (
+    <section className="forum-topic-desk" aria-labelledby="forum-topic-title">
+      <h2 id="forum-topic-title" tabIndex={-1}>{t('forum.home.topics')}</h2>
+      <details ref={detailsRef} className="forum-topic-disclosure">
+        <summary ref={summaryRef}>
+          {t('forum.home.topics')} <span>· {category === 'All' ? t('forum.home.all_topics') : category}</span>
+        </summary>
+        <CategoryPicker
+          active={category}
+          onChange={(nextCategory) => {
+            onChange(nextCategory);
+            if (window.matchMedia(COMPACT_TOPICS).matches) {
+              summaryRef.current.focus({ preventScroll: true });
+              detailsRef.current.open = false;
+            }
+          }}
+        />
+      </details>
+    </section>
+  );
+}
+
 export default function Forum() {
+  const { t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const feedParam = searchParams.get('feed');
-  const feed = FEED_IDS.has(feedParam) ? feedParam : 'latest';
+  const feed = FEED_IDS.includes(feedParam) ? feedParam : 'latest';
   const category = searchParams.get('category') || 'All';
-  const activeFeed = FEEDS.find((item) => item.id === feed) || FEEDS[0];
 
   const updateFilter = useCallback((key, value, defaultValue) => {
     const nextParams = new URLSearchParams(searchParams);
@@ -127,35 +126,21 @@ export default function Forum() {
 
   return (
     <div className="forum-home">
-      <CommunityIntro />
+      <CommunityIntro t={t} />
       <div className="forum-home__grid">
         <div className="forum-home__feed">
-          <section className="forum-topic-desk" aria-labelledby="forum-topic-title">
-            <div className="forum-section-heading">
-              <div>
-                <p className="forum-section-heading__eyebrow">Explore Community</p>
-                <h2 id="forum-topic-title">Browse by Topic</h2>
-              </div>
-              <HiLightningBolt aria-hidden="true" />
-            </div>
-            <CategoryPicker
-              active={category}
-              onChange={(nextCategory) => updateFilter('category', nextCategory, 'All')}
-            />
-          </section>
+          <TopicPicker category={category} onChange={(value) => updateFilter('category', value, 'All')} t={t} />
 
           <section id="community-board" className="forum-feed-board" aria-labelledby="community-board-title">
             <header className="forum-feed-board__header">
-              <div>
-                <p className="forum-section-heading__eyebrow">Community Board</p>
-                <h2 id="community-board-title">{activeFeed.label} Discussions</h2>
-              </div>
-              <span className="forum-feed-board__category">{category === 'All' ? 'All topics' : category}</span>
+              <h2 id="community-board-title">{t('forum.home.discussions')}</h2>
+              <span className="forum-feed-board__category">{category === 'All' ? t('forum.home.all_topics') : category}</span>
             </header>
 
             <FeedNavigation
               activeFeed={feed}
               onChange={(nextFeed) => updateFilter('feed', nextFeed, 'latest')}
+              t={t}
             />
 
             <div id="forum-feed-results" aria-live="polite">
@@ -163,13 +148,13 @@ export default function Forum() {
                 feedKey={`${feed}|${category}`}
                 fetchPage={fetchPage}
                 acceptNewPost={acceptNewPost}
-                emptyTitle="No discussions here yet"
+                emptyTitle={t('forum.home.empty')}
                 emptyMessage={
                   feed === 'following'
-                    ? 'Follow students and tutors whose explanations help you learn.'
+                    ? t('forum.home.empty_following')
                     : category !== 'All'
-                      ? `No one has started a ${category} discussion yet.`
-                      : 'Start the first useful conversation for the community.'
+                      ? t('forum.home.empty_topic', { topic: category })
+                      : t('forum.home.empty_all')
                 }
               />
             </div>

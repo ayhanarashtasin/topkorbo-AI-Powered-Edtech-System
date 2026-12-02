@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  HiBell,
+  HiOutlineBell,
   HiHeart,
   HiChatAlt2,
   HiUserAdd,
@@ -22,7 +22,7 @@ const ICONS = {
   mention: HiAtSymbol,
   follow: HiUserAdd,
   warning: HiExclamationCircle,
-  admin_update: HiBell,
+  admin_update: HiOutlineBell,
   live_class: HiVideoCamera,
   mentor_announcement: HiSpeakerphone,
   mentor_task: HiClipboardList,
@@ -100,7 +100,7 @@ export default function NotificationBell() {
   }
 
   return (
-    <div className="forum-bell" ref={ref}>
+    <div className="forum-bell" ref={ref} lang="en">
       <button
         type="button"
         ref={trigger}
@@ -111,7 +111,7 @@ export default function NotificationBell() {
         aria-controls="forum-notifications-panel"
         title="Notifications"
       >
-        <HiBell size={20} aria-hidden="true" />
+        <HiOutlineBell size={18} aria-hidden="true" />
         {unreadCount > 0 && <span className="forum-bell__badge">{unreadCount > 99 ? '99+' : unreadCount}</span>}
       </button>
 
@@ -121,16 +121,16 @@ export default function NotificationBell() {
             <h4>Notifications</h4>
             {unreadCount > 0 && (
               <button type="button" className="forum-bell__markall" onClick={markAllNotificationsRead}>
-                Mark All Read
+                Mark all as read
               </button>
             )}
           </div>
           <div className="forum-bell__list">
             {notifications.length === 0 && (
-              <div className="forum-bell__empty">No notifications yet. Start by joining a discussion!</div>
+              <div className="forum-bell__empty">No notifications yet</div>
             )}
             {notifications.map((n) => {
-              const Icon = ICONS[n.type] || HiBell;
+              const Icon = ICONS[n.type] || HiOutlineBell;
               return (
                 <button
                   type="button"

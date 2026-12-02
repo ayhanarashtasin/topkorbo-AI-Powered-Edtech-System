@@ -1675,12 +1675,12 @@ export default function MockTestExam() {
     });
 
     processed = processed
-      .replace(/^### (.+)$/gm, '<div style="font-size:15px;font-weight:700;color:#4F46E5;margin:16px 0 6px;border-bottom:1px solid #E2E8F0;padding-bottom:4px;">$1</div>')
-      .replace(/^## (.+)$/gm, '<div style="font-size:17px;font-weight:700;color:#1E293B;margin:20px 0 8px;border-bottom:2px solid #6366F1;padding-bottom:6px;">$1</div>')
-      .replace(/^# (.+)$/gm, '<div style="font-size:19px;font-weight:800;color:#1E293B;margin:20px 0 10px;border-bottom:2px solid #6366F1;padding-bottom:6px;">$1</div>')
-      .replace(/\*\*(.+?)\*\*/g, '<strong style="color:#1E293B;">$1</strong>')
-      .replace(/^(\d+)\.\s/gm, '<span style="display:inline-block;background:#6366F1;color:#FFF;font-weight:700;font-size:13px;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;margin-right:8px;">$1</span>')
-      .replace(/^[-•]\s(.+)$/gm, '<div style="display:flex;align-items:flex-start;gap:8px;margin:4px 0;"><span style="color:#6366F1;font-weight:bold;margin-top:2px;">•</span><span>$1</span></div>')
+      .replace(/^### (.+)$/gm, '<div style="font-size:15px;font-weight:700;color:var(--ns-info, #4F46E5);margin:16px 0 6px;border-bottom:1px solid var(--ns-line, #E2E8F0);padding-bottom:4px;">$1</div>')
+      .replace(/^## (.+)$/gm, '<div style="font-size:17px;font-weight:700;color:var(--ns-ink, #1E293B);margin:20px 0 8px;border-bottom:2px solid var(--ns-accent, #6366F1);padding-bottom:6px;">$1</div>')
+      .replace(/^# (.+)$/gm, '<div style="font-size:19px;font-weight:800;color:var(--ns-ink, #1E293B);margin:20px 0 10px;border-bottom:2px solid var(--ns-accent, #6366F1);padding-bottom:6px;">$1</div>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--ns-ink, #1E293B);">$1</strong>')
+      .replace(/^(\d+)\.\s/gm, '<span style="display:inline-block;background:var(--ns-study-action, #6366F1);color:#FFF;font-weight:700;font-size:13px;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;margin-right:8px;">$1</span>')
+      .replace(/^[-•]\s(.+)$/gm, '<div style="display:flex;align-items:flex-start;gap:8px;margin:4px 0;"><span style="color:var(--ns-accent, #6366F1);font-weight:bold;margin-top:2px;">•</span><span>$1</span></div>')
       .replace(/\n\n/g, '<div style="margin:12px 0;"></div>')
       .replace(/\n/g, '<br/>');
 
@@ -2329,16 +2329,16 @@ export default function MockTestExam() {
                         )}
 
                         {isReviewMode && aiEvaluations[questionKey] && (
-                          <div className="exam-ai-eval-box" style={{ marginTop: '16px', padding: '12px', backgroundColor: '#F0FDF4', borderLeft: '4px solid #22C55E', borderRadius: '4px' }}>
-                            <h4 style={{ margin: '0 0 8px 0', color: '#166534', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <div className="exam-ai-eval-box" style={{ marginTop: '16px', padding: '12px', backgroundColor: 'var(--ns-good-soft, #F0FDF4)', borderLeft: '4px solid var(--ns-good, #22C55E)', borderRadius: '4px' }}>
+                            <h4 style={{ margin: '0 0 8px 0', color: 'var(--ns-good, #166534)', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                               {language === "en" ? "AI Evaluation" : "এআই মূল্যায়ন"}
                             </h4>
-                            <div style={{ marginBottom: '4px', fontWeight: 'bold', color: '#15803D' }}>
+                            <div style={{ marginBottom: '4px', fontWeight: 'bold', color: 'var(--ns-good, #15803D)' }}>
                               {language === "en" ? "Marks: " : "প্রাপ্ত নম্বর: "}
                               {aiEvaluations[questionKey].marks ?? aiEvaluations[questionKey].score}
                               {aiEvaluations[questionKey].totalMarks ? ` / ${aiEvaluations[questionKey].totalMarks}` : ''}
                             </div>
-                            <div style={{ color: '#166534', fontSize: '14px' }}>
+                            <div style={{ color: 'var(--ns-ink-2, #166534)', fontSize: '14px' }}>
                               <strong>{language === "en" ? "Feedback: " : "মতামত: "}</strong>
                               <div
                                 style={{ display: 'inline', marginLeft: '4px', lineHeight: '1.6' }}
@@ -2720,7 +2720,7 @@ export default function MockTestExam() {
                               gap: "8px",
                               borderBottom:
                                 idx < parsedSolutions.length - 1
-                                  ? "1px solid #E2E8F0"
+                                  ? "1px solid var(--ns-line, #E2E8F0)"
                                   : "none",
                               paddingBottom:
                                 idx < parsedSolutions.length - 1 ? "12px" : "0",
@@ -2736,7 +2736,7 @@ export default function MockTestExam() {
                               <span
                                 style={{
                                   fontWeight: "700",
-                                  color: "#4F46E5",
+                                  color: "var(--ns-info, #4F46E5)",
                                   minWidth: "24px",
                                 }}
                               >
@@ -2817,7 +2817,7 @@ export default function MockTestExam() {
                   {/* Action buttons */}
                   {!aiExplanations[explanationModalQuestion?._id] && !aiExplainLoading && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', alignItems: 'center', padding: '32px 16px' }}>
-                      <p style={{ margin: '0 0 8px', color: '#64748B', fontSize: '15px', textAlign: 'center', lineHeight: '1.6' }}>
+                      <p style={{ margin: '0 0 8px', color: 'var(--ns-muted, #64748B)', fontSize: '15px', textAlign: 'center', lineHeight: '1.6' }}>
                         {language === "en"
                           ? "Get a detailed step-by-step solution from the AI Tutor. You can ask follow-up questions and upload images in the chat."
                           : "এআই টিউটরের কাছ থেকে এই প্রশ্নটির একটি বিস্তারিত সমাধান তৈরি করো। তুমি চ্যাটের মাধ্যমে পরবর্তী প্রশ্ন জিজ্ঞাসা করতে এবং ছবি আপলোড করতে পারবে।"}
@@ -2897,12 +2897,12 @@ export default function MockTestExam() {
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '32px 16px' }}>
                       <div style={{
                         width: '40px', height: '40px',
-                        border: '3px solid #E2E8F0',
-                        borderTopColor: '#6366F1',
+                        border: '3px solid var(--ns-line, #E2E8F0)',
+                        borderTopColor: 'var(--ns-accent, #6366F1)',
                         borderRadius: '50%',
                         animation: 'spin 0.8s linear infinite'
                       }} />
-                      <p style={{ color: '#6366F1', fontWeight: '500', fontSize: '15px', margin: 0 }}>
+                      <p style={{ color: 'var(--ns-info, #6366F1)', fontWeight: '500', fontSize: '15px', margin: 0 }}>
                         {language === "en" ? "AI is thinking..." : "AI চিন্তা করছে..."}
                       </p>
                       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
@@ -2919,9 +2919,9 @@ export default function MockTestExam() {
                           maxHeight: '400px',
                           overflowY: 'auto',
                           padding: '12px',
-                          border: '1px solid #F1F5F9',
+                          border: '1px solid var(--ns-line, #F1F5F9)',
                           borderRadius: '12px',
-                          backgroundColor: '#FAF9F6',
+                          backgroundColor: 'var(--ns-card-2, #FAF9F6)',
                           display: 'flex',
                           flexDirection: 'column',
                           gap: '16px'
@@ -2944,7 +2944,7 @@ export default function MockTestExam() {
                               }}
                             >
                               {/* Avatar / Name label */}
-                              <span style={{ fontSize: '11px', color: '#64748B', fontWeight: '600', margin: isUser ? '0 8px 0 0' : '0 0 0 8px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                              <span style={{ fontSize: '11px', color: 'var(--ns-muted, #64748B)', fontWeight: '600', margin: isUser ? '0 8px 0 0' : '0 0 0 8px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                 {isUser
                                   ? (language === "en" ? "You" : "তুমি")
                                   : (language === "en" ? "AI Tutor" : "এআই টিউটর")}
@@ -2955,9 +2955,9 @@ export default function MockTestExam() {
                                 style={{
                                   background: isUser
                                     ? 'linear-gradient(135deg, #6366F1, #4F46E5)'
-                                    : '#FFFFFF',
-                                  color: isUser ? '#FFFFFF' : '#1E293B',
-                                  border: isUser ? 'none' : '1px solid #E2E8F0',
+                                    : 'var(--ns-card, #FFFFFF)',
+                                  color: isUser ? '#FFFFFF' : 'var(--ns-ink, #1E293B)',
+                                  border: isUser ? 'none' : '1px solid var(--ns-line, #E2E8F0)',
                                   borderRadius: isUser ? '16px 16px 2px 16px' : '16px 16px 16px 2px',
                                   padding: '12px 16px',
                                   boxShadow: isUser ? '0 3px 10px rgba(99, 102, 241, 0.15)' : '0 2px 6px rgba(0, 0, 0, 0.03)',
@@ -3002,10 +3002,10 @@ export default function MockTestExam() {
                               alignItems: 'center',
                               gap: '6px',
                               alignSelf: 'flex-start',
-                              background: '#F1F5F9',
+                              background: 'var(--ns-card, #F1F5F9)',
                               borderRadius: '12px 12px 12px 2px',
                               padding: '10px 14px',
-                              color: '#64748B',
+                              color: 'var(--ns-muted, #64748B)',
                               fontSize: '13px'
                             }}
                           >
@@ -3098,10 +3098,10 @@ export default function MockTestExam() {
                             display: 'flex',
                             alignItems: 'center',
                             gap: '8px',
-                            border: '1.5px solid #CBD5E1',
+                            border: '1.5px solid var(--ns-line-2, #CBD5E1)',
                             borderRadius: '10px',
                             padding: '4px 8px',
-                            backgroundColor: '#FFF'
+                            backgroundColor: 'var(--ns-card, #FFF)'
                           }}
                         >
                           {/* Image Attach Button */}
@@ -3111,7 +3111,7 @@ export default function MockTestExam() {
                             style={{
                               background: 'none',
                               border: 'none',
-                              color: '#64748B',
+                              color: 'var(--ns-muted, #64748B)',
                               cursor: 'pointer',
                               padding: '6px',
                               display: 'flex',
@@ -3120,7 +3120,7 @@ export default function MockTestExam() {
                               borderRadius: '6px',
                               transition: 'background-color 0.2s'
                             }}
-                            onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#F1F5F9'}
+                            onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--ns-card-3, #F1F5F9)'}
                             onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                             title={language === "en" ? "Attach image" : "ছবি যুক্ত করুন"}
                           >
@@ -3147,7 +3147,7 @@ export default function MockTestExam() {
                               maxHeight: '100px',
                               fontFamily: 'inherit',
                               fontSize: '14px',
-                              color: '#1E293B',
+                              color: 'var(--ns-ink, #1E293B)',
                               padding: '8px 4px',
                             }}
                           />
@@ -3158,8 +3158,8 @@ export default function MockTestExam() {
                             onClick={handleSendFollowUp}
                             disabled={isSendingFollowUp || (!followUpText.trim() && !followUpImage)}
                             style={{
-                              backgroundColor: (followUpText.trim() || followUpImage) && !isSendingFollowUp ? '#6366F1' : '#E2E8F0',
-                              color: (followUpText.trim() || followUpImage) && !isSendingFollowUp ? '#FFF' : '#94A3B8',
+                              backgroundColor: (followUpText.trim() || followUpImage) && !isSendingFollowUp ? '#6366F1' : 'var(--ns-card-3, #E2E8F0)',
+                              color: (followUpText.trim() || followUpImage) && !isSendingFollowUp ? '#FFF' : 'var(--ns-muted, #94A3B8)',
                               border: 'none',
                               borderRadius: '8px',
                               padding: '8px',
@@ -3194,9 +3194,9 @@ export default function MockTestExam() {
                           alignSelf: 'flex-start',
                           padding: '6px 12px',
                           borderRadius: '6px',
-                          border: '1px solid #CBD5E1',
-                          backgroundColor: '#FFF',
-                          color: '#64748B',
+                          border: '1px solid var(--ns-line-2, #CBD5E1)',
+                          backgroundColor: 'var(--ns-card, #FFF)',
+                          color: 'var(--ns-muted, #64748B)',
                           cursor: 'pointer',
                           fontSize: '12px',
                           fontWeight: '500',

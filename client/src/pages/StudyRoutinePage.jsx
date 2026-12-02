@@ -203,10 +203,10 @@ function getSubjectColor(subjectName = '') {
   }
   const hue = Math.abs(hash % 360);
   return {
-    bg: `hsl(${hue}, 85%, 96%)`,
-    border: `hsl(${hue}, 65%, 80%)`,
-    text: `hsl(${hue}, 80%, 25%)`,
-    accent: `hsl(${hue}, 70%, 45%)`
+    bg: `color-mix(in oklab, hsl(${hue}, 78%, 54%) 14%, var(--ns-card, #ffffff))`,
+    border: `color-mix(in oklab, hsl(${hue}, 72%, 52%) 34%, transparent)`,
+    text: `color-mix(in oklab, hsl(${hue}, 78%, 54%) 45%, var(--ns-ink, #251817))`,
+    accent: `hsl(${hue}, 72%, 52%)`
   };
 }
 
@@ -1199,7 +1199,7 @@ export default function StudyRoutinePage() {
                               </div>
                             )}
                             {formErrors.examDate && (
-                              <span id="sr-exam-error" style={{ color: '#CF1322', fontSize: '0.8rem' }}>{formErrors.examDate}</span>
+                              <span id="sr-exam-error" style={{ color: 'var(--sr-danger, #CF1322)', fontSize: '0.8rem' }}>{formErrors.examDate}</span>
                             )}
                           </div>
 
@@ -1321,7 +1321,7 @@ export default function StudyRoutinePage() {
                           <div key={sub} className="sr-subject-config-box">
                             <div className="sr-subject-config-header">
                               <span>{sub}</span>
-                              <span style={{ fontSize: '0.85rem', color: '#8c7b79' }}>
+                              <span style={{ fontSize: '0.85rem', color: 'var(--text-muted, #8c7b79)' }}>
                                 Confidence: {formData.subjectConfidence[sub] || 3}/5
                               </span>
                             </div>
@@ -1391,7 +1391,7 @@ export default function StudyRoutinePage() {
                             {/* Confidence slider */}
                             <div className="sr-form-group" style={{ marginBottom: 0 }}>
                               <div className="sr-slider-row">
-                                <span style={{ fontSize: '0.8rem', color: '#8c7b79' }}>Weak (1)</span>
+                                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted, #8c7b79)' }}>Weak (1)</span>
                                 <input
                                   type="range"
                                   min="1"
@@ -1408,22 +1408,22 @@ export default function StudyRoutinePage() {
                                     })
                                   }
                                 />
-                                <span style={{ fontSize: '0.8rem', color: '#8c7b79' }}>Strong (5)</span>
+                                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted, #8c7b79)' }}>Strong (5)</span>
                                 <span
                                   className="sr-slider-value-badge"
                                   style={{
                                     background:
                                       (formData.subjectConfidence[sub] || 3) <= 2
-                                        ? '#FFF1F0'
+                                        ? 'var(--sr-danger-bg, #FFF1F0)'
                                         : (formData.subjectConfidence[sub] || 3) === 3
-                                        ? '#FFFBE6'
-                                        : '#F6FFED',
+                                        ? 'var(--sr-warning-bg, #FFFBE6)'
+                                        : 'var(--sr-success-bg, #F6FFED)',
                                     color:
                                       (formData.subjectConfidence[sub] || 3) <= 2
-                                        ? '#CF1322'
+                                        ? 'var(--sr-danger, #CF1322)'
                                         : (formData.subjectConfidence[sub] || 3) === 3
-                                        ? '#D48806'
-                                        : '#389E0D'
+                                        ? 'var(--sr-warning, #D48806)'
+                                        : 'var(--sr-success-dark, #389E0D)'
                                   }}
                                 >
                                   {(formData.subjectConfidence[sub] || 3) <= 2
@@ -1789,7 +1789,7 @@ export default function StudyRoutinePage() {
                     <span>Previous Step</span>
                   </button>
 
-                  <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#5c4d4c' }}>
+                  <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary, #5c4d4c)' }}>
                     Step {currentStep} of 6
                   </span>
 
@@ -2080,7 +2080,7 @@ export default function StudyRoutinePage() {
                 <div className="sr-timeline">
                   {(!selectedDay?.segments || selectedDay.segments.length === 0) && (
                     <div className="sr-section-card" style={{ textAlign: 'center', padding: '40px' }}>
-                      <p style={{ color: '#8c7b79' }}>No segments scheduled for this day.</p>
+                      <p style={{ color: 'var(--text-muted, #8c7b79)' }}>No segments scheduled for this day.</p>
                     </div>
                   )}
 
@@ -2250,7 +2250,7 @@ export default function StudyRoutinePage() {
                   </span>
 
                   {day.isRest ? (
-                    <span style={{ textAlign: 'center', padding: '24px 0', color: '#8c7b79', fontSize: '0.85rem' }}>
+                    <span style={{ textAlign: 'center', padding: '24px 0', color: 'var(--text-muted, #8c7b79)', fontSize: '0.85rem' }}>
                       Rest Day
                     </span>
                   ) : (
@@ -2291,7 +2291,7 @@ export default function StudyRoutinePage() {
                         className="sr-subject-bar-fill"
                         style={{
                           width: `${pct}%`,
-                          background: pct === 100 ? '#52c41a' : '#C08552'
+                          background: pct === 100 ? 'var(--sr-success, #52c41a)' : 'var(--sr-terracotta, #C08552)'
                         }}
                       />
                     </span>
@@ -2312,7 +2312,7 @@ export default function StudyRoutinePage() {
               <h3 style={{ margin: 0, fontFamily: 'Outfit, sans-serif', fontWeight: 800 }}>
                 Routine Calendar Overview
               </h3>
-              <span style={{ fontSize: '0.9rem', color: '#5c4d4c' }}>
+              <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary, #5c4d4c)' }}>
                 Heatmap indicates task completion percentage
               </span>
             </div>
@@ -2330,17 +2330,13 @@ export default function StudyRoutinePage() {
                 const completed = (day.segments || []).filter((s) => s.completed).length;
                 const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
 
-                let cellBg = '#FFFDFB';
-                let cellBorder = 'rgba(140, 90, 60, 0.15)';
-                if (day.isRest) {
-                  cellBg = '#F7EBE1';
-                } else if (pct === 100) {
-                  cellBg = '#F6FFED';
-                  cellBorder = '#B7EB8F';
-                } else if (pct >= 50) {
-                  cellBg = '#FEFFE6';
-                  cellBorder = '#FFF566';
-                }
+                const cellStateClass = day.isRest
+                  ? 'sr-month-cell--rest'
+                  : pct === 100
+                  ? 'sr-month-cell--done'
+                  : pct >= 50
+                  ? 'sr-month-cell--partial'
+                  : '';
 
                 return (
                   <button
@@ -2348,8 +2344,7 @@ export default function StudyRoutinePage() {
                     aria-current={isSameDay(dayDate, new Date()) ? 'date' : undefined}
                     aria-label={`Open ${format(dayDate, 'EEEE, MMMM d')}${day.isRest ? ', rest day' : `, ${completed} of ${total} tasks done`}`}
                     key={idx}
-                    className="sr-month-cell"
-                    style={{ background: cellBg, borderColor: cellBorder }}
+                    className={`sr-month-cell ${cellStateClass}`}
                     onClick={() => openCalendarDay(idx)}
                   >
                     <span className="sr-month-cell-header">
@@ -2357,8 +2352,12 @@ export default function StudyRoutinePage() {
                       <span
                         className="sr-month-cell-badge"
                         style={{
-                          background: day.isRest ? '#E6CCB2' : pct === 100 ? '#52c41a' : '#C08552',
-                          color: '#FFFFFF'
+                          background: day.isRest
+                            ? 'var(--ns-solid-2, #E6CCB2)'
+                            : pct === 100
+                            ? 'var(--sr-success, #52c41a)'
+                            : 'var(--ns-study-action, #C08552)',
+                          color: day.isRest ? 'var(--sr-navy, #251817)' : 'var(--ns-accent-ink, #FFFFFF)'
                         }}
                       >
                         {day.isRest ? 'Rest' : `${pct}%`}
@@ -2366,7 +2365,7 @@ export default function StudyRoutinePage() {
                     </span>
 
                     {!day.isRest && (
-                      <span style={{ fontSize: '0.75rem', color: '#5c4d4c', marginTop: '6px' }}>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary, #5c4d4c)', marginTop: '6px' }}>
                         {completed}/{total} tasks done
                       </span>
                     )}
@@ -2537,7 +2536,7 @@ export default function StudyRoutinePage() {
 
                   {/* Suggestion Chips */}
                   <div className="sr-chip-suggestions">
-                    <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#8c7b79' }}>
+                    <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted, #8c7b79)' }}>
                       Suggested Modifications:
                     </span>
                     <button

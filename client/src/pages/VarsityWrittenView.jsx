@@ -671,8 +671,8 @@ const VarsityWrittenView = () => {
                 </section>
               )}
 
-              <section className="varsity-written-practice" style={{ marginTop: '20px', padding: '16px', backgroundColor: '#F8FAFC', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
-                <h4 style={{ margin: '0 0 12px 0', fontSize: '16px', color: '#334155' }}>
+              <section className="varsity-written-practice" style={{ marginTop: '20px', padding: '16px', backgroundColor: 'var(--ns-card-2, #F8FAFC)', borderRadius: '8px', border: '1px solid var(--ns-line, #E2E8F0)' }}>
+                <h4 style={{ margin: '0 0 12px 0', fontSize: '16px', color: 'var(--ns-ink, #334155)' }}>
                   {language === "en" ? "Practice with AI" : "এআই দিয়ে প্র্যাকটিস করুন"}
                 </h4>
                 {!studentImage ? (
@@ -702,16 +702,16 @@ const VarsityWrittenView = () => {
                   </div>
                 )}
                 {aiEvaluation && (
-                  <div className="exam-ai-eval-box" style={{ marginTop: '16px', padding: '12px', backgroundColor: '#F0FDF4', borderLeft: '4px solid #22C55E', borderRadius: '4px' }}>
-                    <h4 style={{ margin: '0 0 8px 0', color: '#166534', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <div className="exam-ai-eval-box" style={{ marginTop: '16px', padding: '12px', backgroundColor: 'var(--ns-good-soft, #F0FDF4)', borderLeft: '4px solid var(--ns-good, #22C55E)', borderRadius: '4px' }}>
+                    <h4 style={{ margin: '0 0 8px 0', color: 'var(--ns-good, #166534)', fontSize: '15px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                       {language === "en" ? "AI Evaluation" : "এআই মূল্যায়ন"}
                     </h4>
-                    <div style={{ marginBottom: '4px', fontWeight: 'bold', color: '#15803D' }}>
+                    <div style={{ marginBottom: '4px', fontWeight: 'bold', color: 'var(--ns-good, #15803D)' }}>
                       {language === "en" ? "Marks: " : "প্রাপ্ত নম্বর: "}
                       {aiEvaluation.marks ?? aiEvaluation.score}
                       {aiEvaluation.totalMarks ? ` / ${aiEvaluation.totalMarks}` : ''}
                     </div>
-                    <div style={{ color: '#166534', fontSize: '14px' }}>
+                    <div style={{ color: 'var(--ns-ink, #166534)', fontSize: '14px' }}>
                       <strong>{language === "en" ? "Feedback: " : "মতামত: "}</strong>
                       <div
                         style={{ display: 'inline', marginLeft: '4px', lineHeight: '1.6' }}

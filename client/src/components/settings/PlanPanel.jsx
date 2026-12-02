@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { usePlan, PLAN_META } from '../../hooks/usePlan';
@@ -14,14 +14,15 @@ const USAGE_ROWS = [
 export default function PlanPanel() {
   const { plan, usage, planExpiresAt, planIsTrial, loading, isFree, limitOf, refresh } = usePlan();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [openedAt] = useState(() => Date.now());
 
   const trialDaysLeft = planExpiresAt
-    ? Math.max(0, Math.ceil((new Date(planExpiresAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000)))
+    ? Math.max(0, Math.ceil((new Date(planExpiresAt).getTime() - openedAt) / (24 * 60 * 60 * 1000)))
     : 0;
 
   useEffect(() => {
     if (searchParams.get('upgraded') === '1') {
-      toast.success('Your plan is now active. Enjoy! 🎉');
+      toast.success('Your plan is active');
       refresh();
       const next = new URLSearchParams(searchParams);
       next.delete('upgraded');
@@ -35,23 +36,22 @@ export default function PlanPanel() {
     <div className="plan-panel">
       <div className="plan-panel__head">
         <div>
-          <span className="plan-panel__eyebrow">Subscription</span>
           <h3 className="plan-panel__title">
             {meta.label} plan
             {!isFree && planIsTrial && (
               <span className="plan-panel__expiry">
-                {' '}· free trial · {trialDaysLeft} day{trialDaysLeft === 1 ? '' : 's'} left
+                Free trial · {trialDaysLeft} day{trialDaysLeft === 1 ? '' : 's'} left
               </span>
             )}
             {!isFree && !planIsTrial && planExpiresAt && (
               <span className="plan-panel__expiry">
-                {' '}· renews {new Date(planExpiresAt).toLocaleDateString()}
+                Renews {new Date(planExpiresAt).toLocaleDateString()}
               </span>
             )}
           </h3>
         </div>
-        <a href="/pricing" className="plan-panel__cta">
-          {isFree ? 'Upgrade' : planIsTrial ? 'Upgrade' : 'Manage plan'}
+        <a href="/pricing" className="setting-primary">
+          {isFree || planIsTrial ? 'Upgrade plan' : 'Manage plan'}
         </a>
       </div>
 
@@ -69,7 +69,7 @@ export default function PlanPanel() {
                     {used} / {cap === Infinity ? '∞' : cap}
                   </span>
                 </div>
-                <div className="plan-panel__bar">
+                <div className="plan-panel__bar" aria-hidden="true">
                   <div
                     className={`plan-panel__bar-fill ${pct >= 100 ? 'is-full' : ''}`}
                     style={{ width: `${pct}%` }}

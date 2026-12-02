@@ -30,6 +30,15 @@
 }
 
 .live-room {
+  --live-copper: var(--ns-live-copper, #c08552);
+  --live-copper-dark: var(--ns-live-copper-dark, #8c5a3c);
+  --live-espresso: var(--ns-live-espresso, #251817);
+  --live-espresso-soft: var(--ns-live-espresso-soft, #352321);
+  --live-cream: var(--ns-live-cream, #fff8f0);
+  --live-peach: var(--ns-live-peach, #f7ebe1);
+  --live-sand: var(--ns-live-sand, #e6ccb2);
+  --live-glass-light: var(--ns-live-glass-light, rgba(255, 255, 255, 0.78));
+  --live-glass-border: var(--ns-live-glass-border, rgba(192, 133, 82, 0.22));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -152,9 +161,9 @@
   gap: 6px;
   padding: 8px 14px;
   border-radius: 12px;
-  border: 1px solid var(--live-glass-border);
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--live-espresso);
+  border: 1px solid var(--ns-line, var(--live-glass-border));
+  background: var(--ns-live-header-btn, var(--ns-card, rgba(255, 255, 255, 0.9)));
+  color: var(--ns-ink, var(--live-espresso));
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -162,7 +171,7 @@
 }
 
 .live-room__header-btn:hover {
-  background: #fff;
+  background: var(--ns-card-2, #fff);
   border-color: var(--live-copper);
   transform: translateY(-1px);
 }
@@ -243,8 +252,8 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(192, 133, 82, 0.2);
-  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--ns-line, rgba(192, 133, 82, 0.2));
+  background: var(--ns-card-2, rgba(255, 255, 255, 0.8));
   color: var(--live-espresso);
   font-size: 0.8rem;
   font-weight: 600;
@@ -253,7 +262,7 @@
 }
 
 .live-room__stage-action-btn:hover {
-  background: #fff;
+  background: var(--ns-card, #fff);
   border-color: var(--live-copper);
 }
 
@@ -548,7 +557,7 @@
 }
 
 .live-room__tab--active {
-  background: #fff;
+  background: var(--ns-card, #fff);
   color: var(--live-espresso);
   box-shadow: 0 2px 8px rgba(37, 24, 23, 0.06);
 }
@@ -620,8 +629,8 @@
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(192, 133, 82, 0.12);
+  background: var(--ns-card-2, rgba(255, 255, 255, 0.85));
+  border: 1px solid var(--ns-line, rgba(192, 133, 82, 0.12));
   border-radius: 14px;
   transition: background 0.2s ease;
 }
@@ -733,8 +742,8 @@
 
 .live-room__chat-bubble--other {
   align-self: flex-start;
-  background: #fff;
-  border: 1px solid rgba(192, 133, 82, 0.15);
+  background: var(--ns-card-2, #fff);
+  border: 1px solid var(--ns-line, rgba(192, 133, 82, 0.15));
   color: var(--live-espresso);
 }
 
@@ -772,13 +781,15 @@
   display: flex;
   gap: 6px;
   padding: 10px;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--ns-card-2, rgba(255, 255, 255, 0.95));
   border-top: 1px solid var(--live-glass-border);
 }
 
 .live-room__chat-input {
   flex: 1;
-  border: 1px solid rgba(192, 133, 82, 0.2);
+  border: 1px solid var(--ns-study-control-line, rgba(192, 133, 82, 0.2));
+  background: var(--ns-card, #ffffff);
+  color: var(--text-primary);
   border-radius: 12px;
   padding: 8px 12px;
   font-size: 0.85rem;
@@ -926,5 +937,6 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
+
 .live-room__inline-error { color: #a42327; margin: 8px 12px; }
 .live-room .live-room__dock-btn { min-height: 44px; min-width: 44px; }

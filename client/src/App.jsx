@@ -9,9 +9,10 @@
  * sidebar navigation and context for the community feature.
  */
 
-import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
+import { useLanguage } from './hooks/useLanguage';
 import { Toaster } from 'react-hot-toast';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
@@ -27,10 +28,12 @@ import lazyWithRetry from './utils/lazyWithRetry';
 import {
   animateStageEnter,
   animateStageExit,
+  COLOR_SCHEME_STORAGE_KEY,
+  applyColorScheme,
   getActiveTabFromPath,
+  getStoredColorScheme,
   getTransitionDirection,
   isPersistentShellRoute,
-  isReducedMotion,
   isStudentPanelRoute,
   isStudentRole,
   mountStudentSwitchers,
@@ -55,6 +58,14 @@ const loadIeltsPrep = () => import('./pages/IeltsPrep');
 const loadSupport = () => import('./pages/Support');
 const loadForumShell = () => import('./components/forum/ForumShell');
 const loadForum = () => import('./pages/Forum');
+
+const STUDENT_PAGE_TITLES = {
+  '/dashboard': 'db.menu.dashboard',
+  '/forum': 'db.menu.forum',
+  '/reading-books': 'db.menu.reading_books',
+  '/practice-history': 'db.menu.practice_history',
+  '/student/find-mentor': 'mentor.directory.title'
+};
 
 registerRoutePrefetchers({
   '/dashboard': loadDashboard,
@@ -168,23 +179,14 @@ function readStoredStudentUser() {
 
 function AppContent() {
   const location = useLocation();
+  const { language, t, loading: languageLoading } = useLanguage();
+  const titleKey = STUDENT_PAGE_TITLES[location.pathname.replace(/\/$/, '').toLowerCase()];
+  const pageTitle = titleKey && !languageLoading ? t(titleKey) : '';
   const stageRef = useRef(null);
   const [shellUser, setShellUser] = useState(readStoredStudentUser);
   const [displayLocation, setDisplayLocation] = useState(location);
   const transitionDirRef = useRef(1);
-  const pendingLocationRef = useRef(location);
-  const exitingRef = useRef(false);
-  const mountedRef = useRef(true);
   const isFirstRenderRef = useRef(true);
-
-  pendingLocationRef.current = location;
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
 
   const isStudentAccount = useMemo(() => {
     const role = (shellUser?.role || '').toLowerCase();
@@ -213,6 +215,13 @@ function AppContent() {
 
   const sidebarCtxValue = useMemo(() => ({ syncUser }), [syncUser]);
 
+  useEffect(() => {
+    if (!pageTitle) return undefined;
+    const previousTitle = document.title;
+    document.title = `${pageTitle} | TopKorbo`;
+    return () => { document.title = previousTitle; };
+  }, [pageTitle]);
+
   // Scope the Nousa student theme strictly to student routes
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -221,6 +230,14 @@ function AppContent() {
     } else {
       delete root.dataset.studentPanel;
     }
+    applyColorScheme(getStoredColorScheme());
+    const handleStorage = (event) => {
+      if (event.key === null || event.key === COLOR_SCHEME_STORAGE_KEY) {
+        applyColorScheme(getStoredColorScheme());
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
   }, [useStudentTheme]);
 
   useEffect(() => {
@@ -235,38 +252,31 @@ function AppContent() {
     return mountStudentSwitchers(stageRef.current);
   }, [usePersistentShell]);
 
-  // Exact Nousa `xl()` two-phase directional transition:
-  // 1) Sidebar pill glides immediately at t=0ms via live `location`
-  // 2) Outgoing student view fades/slides out over 180ms power2.in
-  // 3) Route swaps to incoming location and enters over 700ms expo.out
+  // Keep rendering the outgoing student route until its exit finishes.
+  // Clear the exit effects on commit or interruption: nested routes can
+  // keep the same DOM, including the animated layout and header.
   useLayoutEffect(() => {
-    if (displayLocation.key === location.key && displayLocation.pathname === location.pathname && displayLocation.search === location.search) {
-      return;
-    }
+    if (displayLocation === location) return;
 
-    const fromShell = isPersistentShellRoute(displayLocation.pathname);
-    const toShell = isPersistentShellRoute(location.pathname);
-    const samePathname = displayLocation.pathname === location.pathname;
-
-    // Run two-phase directional swap on any student pathname change (both cross-feature and sub-routes);
-    // query-only updates (?feed=..., ?category=...) swap instantly so in-page liquid tab pills handle them smoothly
-    if (!usePersistentShell || !fromShell || !toShell || samePathname || isReducedMotion() || !stageRef.current) {
-      exitingRef.current = false;
+    const shouldAnimate = usePersistentShell
+      && isPersistentShellRoute(displayLocation.pathname)
+      && displayLocation.pathname !== location.pathname;
+    const direction = getTransitionDirection(displayLocation.pathname, location.pathname);
+    const exit = shouldAnimate ? animateStageExit(stageRef.current, direction) : null;
+    if (!exit) {
       setDisplayLocation(location);
       return;
     }
 
-    transitionDirRef.current = getTransitionDirection(displayLocation.pathname, location.pathname);
-
-    // If an exit is already in flight (rapid multi-click), let it finish and swap straight to newest pendingLocationRef
-    if (exitingRef.current) return;
-    exitingRef.current = true;
-
-    animateStageExit(stageRef.current, transitionDirRef.current).then(() => {
-      exitingRef.current = false;
-      if (!mountedRef.current) return;
-      setDisplayLocation(pendingLocationRef.current);
+    transitionDirRef.current = direction;
+    let active = true;
+    exit.finished.then(() => {
+      if (active) setDisplayLocation(location);
     });
+    return () => {
+      active = false;
+      exit.cancel();
+    };
   }, [location, displayLocation, usePersistentShell]);
 
   // Phase 2: Enter incoming student view smoothly (700ms expo.out) once swapped
@@ -288,7 +298,8 @@ function AppContent() {
 
   const routeTree = (
     <Suspense fallback={<RouteFallback />}>
-      <Routes location={usePersistentShell ? displayLocation : location}>
+      {titleKey && languageLoading ? <RouteFallback /> : (
+        <Routes location={usePersistentShell ? displayLocation : location}>
           <Route
             path="/"
             element={<LandingShell />}
@@ -308,7 +319,7 @@ function AppContent() {
           <Route path="/mock-test" element={<MockTest />} />
           <Route path="/mock-test/exam" element={<MockTestExam />} />
           <Route path="/study-routine" element={<PageSession title="Study Routine" activeTab="study-routine"><StudyRoutinePage /></PageSession>} />
-          <Route path="/practice-history" element={<PageSession title="Practice History" activeTab="practice-history"><PracticeHistory /></PageSession>} />
+          <Route path="/practice-history" element={<PageSession title={t('db.menu.practice_history')} titleLang={language} activeTab="practice-history"><PracticeHistory /></PageSession>} />
           <Route path="/student/find-mentor" element={<FindMentor />} />
           <Route path="/my-class" element={<PageSession title="My Class" activeTab="my-class"><MyClass /></PageSession>} />
           <Route path="/battle" element={<Battle />} />
@@ -321,7 +332,7 @@ function AppContent() {
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/mentor-pricing" element={<MentorPricing />} />
           <Route path="/payment-status" element={<PaymentStatus />} />
-          <Route path="/reading-books" element={<PageSession title="Reading Books" activeTab="reading-books"><ReadingBooks /></PageSession>} />
+          <Route path="/reading-books" element={<PageSession title={t('db.menu.reading_books')} titleLang={language} activeTab="reading-books"><ReadingBooks /></PageSession>} />
           <Route path="/reading-books/upload" element={<PageSession title="Upload a Book" activeTab="reading-books"><UploadBook /></PageSession>} />
           <Route path="/reading-books/:bookId/:chapterId" element={<PageSession title="Reading Books" activeTab="reading-books"><ReadingBookView /></PageSession>} />
           <Route path="/mentor/live-class" element={<MentorLiveClass />} />
@@ -350,7 +361,15 @@ function AppContent() {
           {/* Forum routes are nested under ForumShell, which provides the
               shared sidebar layout, forum context, and real-time socket
               connection for all community pages. */}
-          <Route element={<PageSession title="Community Forum" activeTab="forum"><ForumShell /></PageSession>}>
+          <Route element={
+            <PageSession
+              title={t('features.forum.title')}
+              titleLang={language}
+              activeTab="forum"
+            >
+              <ForumShell />
+            </PageSession>
+          }>
             <Route path="/forum" element={<Forum />} />
             <Route path="/forum/compose" element={<ForumCompose />} />
             <Route path="/forum/post/:id" element={<ForumPostDetail />} />
@@ -358,7 +377,8 @@ function AppContent() {
             <Route path="/forum/bookmarks" element={<ForumBookmarks />} />
             <Route path="/forum/u/:id" element={<ForumUserProfile />} />
           </Route>
-      </Routes>
+        </Routes>
+      )}
     </Suspense>
   );
 

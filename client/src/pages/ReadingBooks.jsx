@@ -7,12 +7,12 @@ import {
   useRef,
   useState
 } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   HiArrowRight,
   HiBookOpen,
+  HiChevronDown,
   HiDocumentText,
-  HiLibrary,
   HiPencilAlt,
   HiPlus,
   HiRefresh,
@@ -23,6 +23,7 @@ import {
 import toast from 'react-hot-toast';
 import { useLanguage } from '../hooks/useLanguage';
 import Sidebar from '../components/layout/Sidebar';
+import ModalDialog from '../components/common/ModalDialog';
 import './ReadingBooks.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -122,13 +123,13 @@ function LibraryHero({ language, role, onUpload }) {
   return (
     <header className="rb-hero">
       <div className="rb-hero__copy">
-        <h1>{localize(language, 'Reading Books', 'পড়ার বই')}</h1>
-        <p>{localize(language, 'Find a book and open the chapter you want to study.', 'বই খুঁজে আপনার পছন্দের অধ্যায় খুলুন।')}</p>
+        <h1>{localize(language, 'Reading books', 'পড়ার বই')}</h1>
+        <p>{localize(language, 'Browse HSC and admission books by subject and paper', 'বিষয় ও পত্র অনুযায়ী এইচএসসি ও ভর্তি পরীক্ষার বই খুঁজুন')}</p>
       </div>
       {role === 'teacher' ? (
         <button className="rb-hero__upload" type="button" onClick={onUpload}>
           <HiPlus aria-hidden="true" size={18} />
-          {localize(language, 'Upload a Book', 'বই আপলোড করুন')}
+          {localize(language, 'Upload a book', 'বই আপলোড করুন')}
         </button>
       ) : null}
     </header>
@@ -182,7 +183,7 @@ function LibraryFilters({
           name="book-search"
           type="search"
           autoComplete="off"
-          placeholder={localize(language, 'Search title, subject, or topic…', 'নাম, বিষয় বা টপিক খুঁজুন…')}
+          placeholder={localize(language, 'Search title, subject, or description…', 'নাম, বিষয় বা বিবরণ দিয়ে খুঁজুন…')}
           value={searchQuery}
           onChange={(event) => onSearchChange(event.target.value)}
         />
@@ -190,10 +191,10 @@ function LibraryFilters({
           <button
             className="rb-search__clear"
             type="button"
-            aria-label={localize(language, 'Clear Search', 'সার্চ মুছুন')}
+            aria-label={localize(language, 'Clear search', 'সার্চ মুছুন')}
             onClick={() => onSearchChange('')}
           >
-            <HiX aria-hidden="true" size={18} />
+            <HiX aria-hidden="true" size={16} />
           </button>
         ) : null}
       </div>
@@ -284,7 +285,7 @@ function LibraryError({ language, onRetry }) {
       <div className="rb-state__icon">
         <HiRefresh aria-hidden="true" size={28} />
       </div>
-      <h3>{localize(language, 'The Library Did Not Load', 'লাইব্রেরি লোড হয়নি')}</h3>
+      <h3>{localize(language, 'Couldn’t load books', 'লাইব্রেরি লোড হয়নি')}</h3>
       <p>
         {localize(
           language,
@@ -294,7 +295,7 @@ function LibraryError({ language, onRetry }) {
       </p>
       <button className="rb-state__action" type="button" onClick={onRetry}>
         <HiRefresh aria-hidden="true" size={17} />
-        <span>{localize(language, 'Try Again', 'আবার চেষ্টা করুন')}</span>
+        <span>{localize(language, 'Try again', 'আবার চেষ্টা করুন')}</span>
       </button>
     </div>
   );
@@ -308,8 +309,8 @@ function LibraryEmpty({ language, hasFilters, isTeacher, onClear, onUpload }) {
       </div>
       <h3>
         {hasFilters
-          ? localize(language, 'No Books Match Yet', 'এই খোঁজে কোনো বই মেলেনি')
-          : localize(language, 'The Shelf Is Ready', 'বইয়ের তাক প্রস্তুত')}
+          ? localize(language, 'No matching books', 'এই খোঁজে কোনো বই মেলেনি')
+          : localize(language, 'No books yet', 'এখনও কোনো বই নেই')}
       </h3>
       <p>
         {hasFilters
@@ -328,7 +329,7 @@ function LibraryEmpty({ language, hasFilters, isTeacher, onClear, onUpload }) {
         {hasFilters ? (
           <button className="rb-state__action" type="button" onClick={onClear}>
             <HiX aria-hidden="true" size={17} />
-            <span>{localize(language, 'Clear Filters', 'ফিল্টার মুছুন')}</span>
+            <span>{localize(language, 'Clear filters', 'ফিল্টার মুছুন')}</span>
           </button>
         ) : null}
         {!hasFilters && isTeacher ? (
@@ -359,7 +360,7 @@ function OwnerActions({ book, language, onEdit, onDelete }) {
         type="button"
         aria-label={localize(language, `Delete ${book.title}`, `${book.title} মুছে ফেলুন`)}
         title={localize(language, 'Delete Book', 'বই মুছে ফেলুন')}
-        onClick={() => onDelete(book)}
+        onClick={(event) => onDelete(book, event.currentTarget)}
       >
         <HiTrash aria-hidden="true" size={17} />
       </button>
@@ -367,13 +368,13 @@ function OwnerActions({ book, language, onEdit, onDelete }) {
   );
 }
 
-function ChapterList({ chapters, loading, language, t, onOpenChapter }) {
+function ChapterList({ bookId, result, onRetry, language, t }) {
   const numberFormatter = useMemo(
     () => new Intl.NumberFormat(language === 'en' ? 'en-US' : 'bn-BD'),
     [language]
   );
 
-  if (loading) {
+  if (!result || result.status === 'loading') {
     return (
       <p className="rb-chapters-message" role="status" aria-live="polite">
         {localize(language, 'Loading chapters…', 'অধ্যায় লোড হচ্ছে…')}
@@ -381,7 +382,17 @@ function ChapterList({ chapters, loading, language, t, onOpenChapter }) {
     );
   }
 
-  if (!chapters || chapters.length === 0) {
+  if (result.status === 'error') {
+    return (
+      <div className="rb-chapters-message rb-chapters-error">
+        <p role="alert">{t('rb.chapters_error')}</p>
+        <button type="button" onClick={onRetry}>{t('common.retry')}</button>
+      </div>
+    );
+  }
+
+  const { chapters } = result;
+  if (chapters.length === 0) {
     return (
       <p className="rb-chapters-message">
         {localize(language, 'No chapters are available yet.', 'এখনও কোনো অধ্যায় নেই।')}
@@ -390,7 +401,7 @@ function ChapterList({ chapters, loading, language, t, onOpenChapter }) {
   }
 
   return (
-    <ol className="rb-chapter-list">
+    <ol className="rb-chapter-list" role="list">
       {chapters.map((chapter, index) => {
         const chapterTitle = chapter.title || localize(language, 'Untitled Chapter', 'শিরোনামহীন অধ্যায়');
         const chapterNumber = Number.isFinite(chapter.order) ? chapter.order + 1 : index + 1;
@@ -399,15 +410,14 @@ function ChapterList({ chapters, loading, language, t, onOpenChapter }) {
           <li className="rb-chapter-item" key={chapter._id}>
             <span className="rb-chapter-num">{numberFormatter.format(chapterNumber)}</span>
             <span className="rb-chapter-title">{chapterTitle}</span>
-            <button
+            <Link
               className="rb-chapter-open-btn"
-              type="button"
-              aria-label={localize(language, `Open ${chapterTitle}`, `${chapterTitle} খুলুন`)}
-              onClick={() => onOpenChapter(chapter._id)}
+              to={`/reading-books/${bookId}/${chapter._id}?page=1`}
+              aria-label={`${t('rb.open_reader')}: ${chapterTitle}`}
             >
               <span>{t('rb.open_reader')}</span>
               <HiArrowRight aria-hidden="true" size={14} />
-            </button>
+            </Link>
           </li>
         );
       })}
@@ -420,21 +430,20 @@ function BookCard({
   language,
   owner,
   expanded,
-  chapters,
-  loadingChapters,
+  chapterResult,
   t,
   onExpand,
-  onOpenChapter,
+  onRetryChapters,
   onEdit,
   onDelete
 }) {
+  const chapterToggleRef = useRef(null);
   const numberFormatter = useMemo(
     () => new Intl.NumberFormat(language === 'en' ? 'en-US' : 'bn-BD'),
     [language]
   );
   const safeTitle = book.title || localize(language, 'Untitled Book', 'শিরোনামহীন বই');
   const chapterCount = book.chapterCount || book.chapters?.length || 0;
-  const categoryTone = book.category === 'Admission' ? 'admission' : 'academic';
   const categoryLabel = getOptionLabel(CATEGORY_OPTIONS, book.category, language);
   const groupLabel = getOptionLabel(GROUP_OPTIONS, book.group, language);
   const paperLabel = getOptionLabel(PAPER_OPTIONS, book.paper, language);
@@ -444,42 +453,27 @@ function BookCard({
   const titleId = `rb-book-${book._id}-title`;
 
   return (
-    <article className={`rb-book-card rb-book-card--${categoryTone} ${expanded ? 'rb-book-card--expanded' : ''}`}>
-      <div className="rb-book-card__cover">
-        <span className="rb-book-card__category">{categoryLabel}</span>
+    <article className="rb-book-card" aria-labelledby={titleId}>
+      <div className="rb-book-card__index">
+        <span><HiBookOpen size={16} aria-hidden="true" />{categoryLabel}</span>
         {owner ? (
           <span className="rb-book-card__owner-badge">
-            {localize(language, 'Your Upload', 'আপনার আপলোড')}
+            {localize(language, 'Your upload', 'আপনার আপলোড')}
           </span>
         ) : null}
-        <div className="rb-book-card__book" aria-hidden="true">
-          <span className="rb-book-card__book-mark" />
-          <HiLibrary size={30} />
-          <span>{book.subject || categoryLabel}</span>
-        </div>
-        <div className="rb-book-card__page-lines" aria-hidden="true" />
       </div>
 
       <div className="rb-book-card__body">
-        <div className="rb-book-card__taxonomy">
-          {book.subject ? <span>{book.subject}</span> : null}
-          {book.paper && book.paper !== 'N/A' ? <span>{paperLabel}</span> : null}
-          {book.group ? <span>{groupLabel}</span> : null}
-        </div>
+        <p className="rb-book-card__taxonomy">
+          {[book.subject, book.paper !== 'N/A' && paperLabel, groupLabel].filter(Boolean).join(' · ')}
+        </p>
 
         <h3 className="rb-book-card__title" id={titleId}>{safeTitle}</h3>
-        {book.description ? (
-          <p className="rb-book-card__description">{book.description}</p>
-        ) : (
-          <p className="rb-book-card__description rb-book-card__description--muted">
-            {localize(language, 'Open the chapter list to start reading.', 'পড়া শুরু করতে অধ্যায়ের তালিকা খুলুন।')}
-          </p>
-        )}
+        {book.description && <p className="rb-book-card__description">{book.description}</p>}
 
         <div className="rb-book-card__details">
           <div className="rb-book-card__stats">
-            <HiDocumentText aria-hidden="true" size={15} />
-            <span>{numberFormatter.format(chapterCount)} {t('rb.chapters')}</span>
+            <span>{numberFormatter.format(chapterCount)} {localize(language, chapterCount === 1 ? 'chapter' : 'chapters', 'অধ্যায়')}</span>
           </div>
           {book.knowledgeStatus && book.knowledgeStatus !== 'completed' ? (
             <span className={`rb-book-card__status rb-book-card__status--${book.knowledgeStatus}`}>
@@ -510,6 +504,7 @@ function BookCard({
 
         <div className="rb-book-card__actions">
           <button
+            ref={chapterToggleRef}
             className="rb-book-card__primary-action"
             type="button"
             aria-expanded={expanded}
@@ -518,11 +513,11 @@ function BookCard({
           >
             <span>
               {expanded
-                ? localize(language, 'Hide Chapters', 'অধ্যায় লুকান')
-                : localize(language, 'View Chapters', 'অধ্যায় দেখুন')}
+                ? localize(language, 'Hide chapters', 'অধ্যায় লুকান')
+                : localize(language, 'View chapters', 'অধ্যায় দেখুন')}
             </span>
             <span className={`rb-book-card__action-icon ${expanded ? 'rb-book-card__action-icon--expanded' : ''}`}>
-              <HiArrowRight aria-hidden="true" size={16} />
+              <HiChevronDown aria-hidden="true" size={16} />
             </span>
           </button>
           {owner ? (
@@ -535,26 +530,20 @@ function BookCard({
           ) : null}
         </div>
 
-        {expanded ? (
-          <div
-            className="rb-book-card__chapters"
-            id={chaptersId}
-            role="region"
-            aria-labelledby={titleId}
-          >
-            <div className="rb-book-card__chapters-heading">
-              <span>{localize(language, 'Chapter List', 'অধ্যায়ের তালিকা')}</span>
-              <HiBookOpen aria-hidden="true" size={17} />
-            </div>
+        <div className="rb-book-card__chapters" id={chaptersId} hidden={!expanded}>
+          {expanded && (
             <ChapterList
-              chapters={chapters}
-              loading={loadingChapters}
+              bookId={book._id}
+              result={chapterResult}
+              onRetry={() => {
+                chapterToggleRef.current?.focus({ preventScroll: true });
+                onRetryChapters();
+              }}
               language={language}
               t={t}
-              onOpenChapter={onOpenChapter}
             />
-          </div>
-        ) : null}
+          )}
+        </div>
       </div>
     </article>
   );
@@ -569,15 +558,14 @@ function BookCatalog({
   hasFilters,
   isTeacher,
   expandedBookId,
-  chaptersByBook,
-  loadingChapters,
+  chapterResults,
   t,
   isOwner,
   onRetry,
   onClear,
   onUpload,
   onExpand,
-  onOpenChapter,
+  onRetryChapters,
   onEdit,
   onDelete
 }) {
@@ -588,20 +576,16 @@ function BookCatalog({
 
   return (
     <section
-      className={`rb-catalog ${isSearchStale ? 'rb-catalog--updating' : ''}`}
+      className="rb-catalog"
       id="library-catalog"
       aria-labelledby="rb-catalog-title"
       aria-busy={loading || isSearchStale}
     >
       <div className="rb-catalog__heading">
-        <div>
-          <span className="rb-section-kicker">{localize(language, 'Collection', 'সংগ্রহ')}</span>
-          <h2 id="rb-catalog-title">{localize(language, 'Browse the Shelf', 'বইয়ের তাক')}</h2>
-        </div>
+        <h2 id="rb-catalog-title">{localize(language, 'Library catalogue', 'বইয়ের তালিকা')}</h2>
         {!loading && !loadError ? (
           <p className="rb-catalog__count" aria-live="polite">
-            <strong>{numberFormatter.format(books.length)}</strong>
-            <span>{localize(language, books.length === 1 ? 'book found' : 'books found', 'টি বই পাওয়া গেছে')}</span>
+            {numberFormatter.format(books.length)} {localize(language, books.length === 1 ? 'book' : 'books', 'টি বই')}
           </p>
         ) : null}
       </div>
@@ -627,11 +611,10 @@ function BookCatalog({
               language={language}
               owner={isOwner(book)}
               expanded={expandedBookId === book._id}
-              chapters={chaptersByBook[book._id]}
-              loadingChapters={Boolean(loadingChapters[book._id])}
+              chapterResult={chapterResults[book._id]}
               t={t}
               onExpand={() => onExpand(book._id)}
-              onOpenChapter={(chapterId) => onOpenChapter(book._id, chapterId)}
+              onRetryChapters={() => onRetryChapters(book._id)}
               onEdit={onEdit}
               onDelete={onDelete}
             />
@@ -642,47 +625,18 @@ function BookCatalog({
   );
 }
 
-function ConfirmDeleteDialog({ book, language, deleting, onClose, onConfirm }) {
-  const dialogRef = useRef(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return undefined;
-
-    if (typeof dialog.showModal === 'function') {
-      dialog.showModal();
-    } else {
-      dialog.setAttribute('open', '');
-    }
-
-    return () => {
-      if (dialog.open && typeof dialog.close === 'function') dialog.close();
-    };
-  }, []);
-
-  const handleBackdropClick = (event) => {
-    if (event.target === event.currentTarget && !deleting) onClose();
-  };
-
+function ConfirmDeleteDialog({ book, language, deleting, onClose, onConfirm, returnFocusRef }) {
   return (
-    <dialog
+    <ModalDialog
       className="rb-delete-dialog"
-      ref={dialogRef}
       aria-labelledby="rb-delete-dialog-title"
       aria-describedby="rb-delete-dialog-description"
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!deleting) onClose();
-      }}
-      onClick={handleBackdropClick}
+      onClose={onClose}
+      returnFocusRef={returnFocusRef}
     >
       <div className="rb-delete-dialog__card">
-        <div className="rb-delete-dialog__icon">
-          <HiTrash aria-hidden="true" size={26} />
-        </div>
-        <span className="rb-section-kicker">{localize(language, 'Permanent Action', 'স্থায়ী পদক্ষেপ')}</span>
         <h2 id="rb-delete-dialog-title">
-          {localize(language, 'Delete This Book?', 'এই বইটি মুছে ফেলবেন?')}
+          {localize(language, 'Delete this book?', 'এই বইটি মুছে ফেলবেন?')}
         </h2>
         <p id="rb-delete-dialog-description">
           {localize(
@@ -692,16 +646,16 @@ function ConfirmDeleteDialog({ book, language, deleting, onClose, onConfirm }) {
           )}
         </p>
         <div className="rb-delete-dialog__actions">
-          <button className="rb-delete-dialog__cancel" type="button" onClick={onClose} disabled={deleting}>
-            {localize(language, 'Keep Book', 'বইটি রাখুন')}
+          <button data-initial-focus className="rb-delete-dialog__cancel" type="button" onClick={onClose} disabled={deleting}>
+            {localize(language, 'Keep book', 'বইটি রাখুন')}
           </button>
           <button className="rb-delete-dialog__confirm" type="button" onClick={onConfirm} disabled={deleting}>
             <HiTrash aria-hidden="true" size={17} />
-            <span>{deleting ? localize(language, 'Deleting…', 'মুছে ফেলা হচ্ছে…') : localize(language, 'Delete Book', 'বই মুছুন')}</span>
+            <span>{deleting ? localize(language, 'Deleting…', 'মুছে ফেলা হচ্ছে…') : localize(language, 'Delete book', 'বই মুছুন')}</span>
           </button>
         </div>
       </div>
-    </dialog>
+    </ModalDialog>
   );
 }
 
@@ -717,10 +671,10 @@ export default function ReadingBooks() {
   const [loadError, setLoadError] = useState(false);
   const [retryVersion, setRetryVersion] = useState(0);
   const [expandedBookId, setExpandedBookId] = useState(null);
-  const [chaptersByBook, setChaptersByBook] = useState({});
-  const [loadingChapters, setLoadingChapters] = useState({});
+  const [chapterResults, setChapterResults] = useState({});
   const [bookToDelete, setBookToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const deleteTriggerRef = useRef(null);
 
   const category = searchParams.get('category') || '';
   const group = searchParams.get('group') || '';
@@ -927,15 +881,8 @@ export default function ReadingBooks() {
     setExpandedBookId(null);
   }, [setSearchParams]);
 
-  const handleExpandBook = useCallback(async (bookId) => {
-    if (expandedBookId === bookId) {
-      setExpandedBookId(null);
-      return;
-    }
-
-    setExpandedBookId(bookId);
-    if (chaptersByBook[bookId]) return;
-    setLoadingChapters((current) => ({ ...current, [bookId]: true }));
+  const loadChapters = useCallback(async (bookId) => {
+    setChapterResults((current) => ({ ...current, [bookId]: { status: 'loading' } }));
     try {
       const token = localStorage.getItem('topkorbo_token');
       const response = await fetch(`${API_BASE}/books/${bookId}/chapters`, {
@@ -943,19 +890,22 @@ export default function ReadingBooks() {
       });
       if (!response.ok) throw new Error(`Chapters request failed with ${response.status}`);
       const data = await response.json();
-      if (data.success && data.data) {
-        setChaptersByBook((current) => ({
-          ...current,
-          [bookId]: data.data.chapters || []
-        }));
-      }
+      if (!data.success || !Array.isArray(data.data?.chapters)) throw new Error('Invalid chapters response');
+      setChapterResults((current) => ({
+        ...current,
+        [bookId]: { status: 'ready', chapters: data.data.chapters }
+      }));
     } catch (error) {
       console.error('Error fetching chapters:', error);
-      toast.error(localize(language, 'Could not load the chapters. Try again.', 'অধ্যায় লোড হয়নি। আবার চেষ্টা করুন।'));
-    } finally {
-      setLoadingChapters((current) => ({ ...current, [bookId]: false }));
+      setChapterResults((current) => ({ ...current, [bookId]: { status: 'error' } }));
     }
-  }, [chaptersByBook, expandedBookId, language]);
+  }, []);
+
+  const handleExpandBook = useCallback((bookId) => {
+    const opening = expandedBookId !== bookId;
+    setExpandedBookId(opening ? bookId : null);
+    if (opening && !chapterResults[bookId]) void loadChapters(bookId);
+  }, [chapterResults, expandedBookId, loadChapters]);
 
   const handleUploadClick = useCallback(() => {
     if (user.role !== 'teacher') {
@@ -1008,7 +958,7 @@ export default function ReadingBooks() {
   }, [bookToDelete, deleting, language]);
 
   return (
-    <div className="dashboard-container">
+    <div className="dashboard-container reading-library-page">
       <a className="rb-skip-link" href="#library-main-content">
         {localize(language, 'Skip to Library Content', 'লাইব্রেরির মূল অংশে যান')}
       </a>
@@ -1043,17 +993,19 @@ export default function ReadingBooks() {
               hasFilters={hasFilters}
               isTeacher={user.role === 'teacher'}
               expandedBookId={expandedBookId}
-              chaptersByBook={chaptersByBook}
-              loadingChapters={loadingChapters}
+              chapterResults={chapterResults}
               t={t}
               isOwner={isOwner}
               onRetry={() => setRetryVersion((version) => version + 1)}
               onClear={handleClearFilters}
               onUpload={handleUploadClick}
               onExpand={handleExpandBook}
-              onOpenChapter={(bookId, chapterId) => navigate(`/reading-books/${bookId}/${chapterId}?page=1`)}
+              onRetryChapters={loadChapters}
               onEdit={(bookId) => navigate(`/reading-books/upload?bookId=${bookId}`)}
-              onDelete={setBookToDelete}
+              onDelete={(book, trigger) => {
+                deleteTriggerRef.current = trigger;
+                setBookToDelete(book);
+              }}
             />
           </div>
         </div>
@@ -1066,6 +1018,7 @@ export default function ReadingBooks() {
           deleting={deleting}
           onClose={closeDeleteDialog}
           onConfirm={confirmDeleteBook}
+          returnFocusRef={deleteTriggerRef}
         />
       ) : null}
     </div>

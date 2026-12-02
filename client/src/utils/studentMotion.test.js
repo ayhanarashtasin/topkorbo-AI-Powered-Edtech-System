@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
+  animateStageExit,
   consumeRouteDirection,
   getActiveTabFromPath,
   getRouteOrder,
@@ -106,6 +107,28 @@ describe('studentMotion utilities', () => {
     expect(getTransitionDirection('/ielts-prep/reading', '/ielts-prep')).toBe(-1);
     expect(getTransitionDirection('/forum', '/forum/post/123')).toBe(1);
     expect(getTransitionDirection('/forum/post/123', '/forum')).toBe(-1);
+  });
+
+  it('clears the exit animation from a reused route layout, header, and cards', async () => {
+    const stage = document.createElement('div');
+    stage.innerHTML = '<div class="forum-shell"><header class="forum-header"></header><article class="forum-post"></article></div>';
+    stage.animate = vi.fn();
+    stage.querySelector('article').getBoundingClientRect = () => ({ top: 120, bottom: 280 });
+
+    const targets = stage.querySelectorAll('.forum-shell, .forum-header, .forum-post');
+    const animations = Array.from(targets, (target) => {
+      const animation = { finished: Promise.resolve(), cancel: vi.fn() };
+      target.animate = vi.fn().mockReturnValue(animation);
+      return animation;
+    });
+
+    const exit = animateStageExit(stage);
+    await exit.finished;
+    exit.cancel();
+
+    for (const animation of animations) {
+      expect(animation.cancel).toHaveBeenCalledTimes(1);
+    }
   });
 
   it('auto-mounts liquid switcher pills on student tab bars and animates when active button switches', async () => {

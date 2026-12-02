@@ -5,9 +5,10 @@
 .page-session__card {
   width: min(100%, 560px);
   padding: clamp(18px, 4vw, 32px);
-  border: 1px solid var(--border-color, #dfd4c8);
+  border: 1px solid var(--ns-line, #dfd4c8);
   border-radius: 18px;
   background: var(--ns-card, #fffaf5);
+  color: var(--ns-ink, #1b1a17);
 }
 
 .page-session__card h1 { margin-top: 0; }
@@ -19,9 +20,45 @@
   padding-inline: 20px;
   border-radius: 10px;
   color: #fff;
-  background: #7b472f;
+  background: var(--ns-study-action, #7b472f);
   font-weight: 700;
   text-decoration: none;
 }
 
-.page-session__action:hover { background: #643725; }
+.page-session__action:hover { background: var(--ns-study-action-hover, #643725); }
+
+.page-session--forum {
+  --ns-focus-ring: var(--ns-study-accent, #7b472f);
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  padding-block-start: clamp(48px, 10svh, 96px);
+}
+
+.page-session--forum .page-session__card {
+  width: min(100%, 32rem);
+  padding: clamp(24px, 5vw, 40px);
+  border-color: var(--ns-line, #28221816);
+  border-radius: 12px;
+}
+
+.page-session--forum h1 {
+  margin: 0;
+  font-size: clamp(2rem, 1.6rem + 1.5vw, 2.75rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: pretty;
+}
+
+.page-session--forum p {
+  max-inline-size: 36ch;
+  margin: 12px 0 20px;
+  color: var(--ns-ink-2, #3a3833);
+  line-height: 1.5;
+}
+
+.page-session--forum .page-session__action {
+  border-radius: 8px;
+  font-weight: 600;
+}

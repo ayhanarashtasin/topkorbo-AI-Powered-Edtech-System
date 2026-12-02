@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -27,18 +27,8 @@ import CohortInsightsRadar from '../components/mentor/dashboard/CohortInsightsRa
 import StudentDossierDrawer from '../components/mentor/dashboard/StudentDossierDrawer';
 import MentorDashboardSkeleton from '../components/mentor/dashboard/MentorDashboardSkeleton';
 import { buildStudentAnalytics } from '../utils/dashboardAnalytics';
-import { bindHoverLift } from '../utils/studentMotion';
 import './Dashboard.css';
 import '../components/mentor/dashboard/MentorDashboard.css';
-
-const EMPTY_RATING_DATA = {
-  current: 0,
-  max: 0,
-  contestPoints: 0,
-  contestsPlayed: 0,
-  unrated: false,
-  history: []
-};
 
 const EMPTY_MENTOR_DASHBOARD = {
   capacity: 30,
@@ -74,6 +64,28 @@ function seedPendingSubmissions(students = []) {
 }
 
 let dashboardUserRequest = null;
+
+function useProgressResource(enabled, load) {
+  const [resource, setResource] = useState({ status: 'loading', data: null });
+  const [request, setRequest] = useState(0);
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let active = true;
+    load().then(
+      (data) => { if (active) setResource({ status: 'ready', data }); },
+      () => { if (active) setResource({ status: 'error', data: null }); }
+    );
+    return () => { active = false; };
+  }, [enabled, load, request]);
+
+  const retry = useCallback(() => {
+    setResource({ status: 'loading', data: null });
+    setRequest((current) => current + 1);
+  }, []);
+
+  return { ...resource, retry };
+}
 
 function requestDashboardUser() {
   if (dashboardUserRequest) return dashboardUserRequest;
@@ -150,7 +162,7 @@ async function requestDashboardContests(authToken, role) {
 }
 
 export default function Dashboard() {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [user, setUser] = useState(() => ({
     name: localStorage.getItem('topkorbo_name') || 'Student',
     avatar: localStorage.getItem('topkorbo_avatar') || '',
@@ -162,9 +174,6 @@ export default function Dashboard() {
   }));
   const [upcomingContests, setUpcomingContests] = useState([]);
   const [mentorDashboard, setMentorDashboard] = useState(EMPTY_MENTOR_DASHBOARD);
-  const [practiceStats, setPracticeStats] = useState(null);
-  const [studentActivityDays, setStudentActivityDays] = useState([]);
-  const [ratingData, setRatingData] = useState(EMPTY_RATING_DATA);
   const [dashboardLoading, setDashboardLoading] = useState(true);
   const [dashboardError, setDashboardError] = useState('');
   const [respondingRequestId, setRespondingRequestId] = useState('');
@@ -177,6 +186,11 @@ export default function Dashboard() {
   const activeTab = 'dashboard';
   const isMentor = user.role === 'tutor' || user.role === 'teacher';
   const isTeacher = user.role === 'teacher';
+  const canLoadProgress = !dashboardLoading && !dashboardError && user.role === 'student';
+  const loadActivity = useCallback(() => getDashboardActivity(getBrowserTimeZone()), []);
+  const practiceStats = useProgressResource(canLoadProgress, getStats);
+  const activity = useProgressResource(canLoadProgress, loadActivity);
+  const rating = useProgressResource(canLoadProgress, getMyRating);
 
   useEffect(() => {
     if (isMentor) {
@@ -259,30 +273,7 @@ export default function Dashboard() {
         setUser(nextUser);
         persistDashboardUser(nextUser);
 
-        if (nextUser.role === 'student') {
-          const [statsResult, activityResult, ratingResult] = await Promise.allSettled([
-            getStats(),
-            getDashboardActivity(getBrowserTimeZone()),
-            getMyRating()
-          ]);
-          if (cancelled) return;
-
-          if (statsResult.status === 'fulfilled') {
-            setPracticeStats(statsResult.value);
-          } else {
-            console.warn('Practice stats unavailable:', statsResult.reason);
-          }
-          if (activityResult.status === 'fulfilled') {
-            setStudentActivityDays(activityResult.value?.days || []);
-          } else {
-            console.warn('Dashboard activity unavailable:', activityResult.reason);
-          }
-          if (ratingResult.status === 'fulfilled' && ratingResult.value) {
-            setRatingData(ratingResult.value);
-          } else if (ratingResult.status === 'rejected') {
-            console.warn('Contest rating unavailable:', ratingResult.reason);
-          }
-        } else {
+        if (nextUser.role !== 'student') {
           const [mentorResult, contestsResult] = await Promise.allSettled([
             fetchMentorDashboard(),
             nextUser.role === 'teacher'
@@ -320,8 +311,8 @@ export default function Dashboard() {
   }, []);
 
   const studentAnalytics = useMemo(
-    () => buildStudentAnalytics(studentActivityDays),
-    [studentActivityDays]
+    () => activity.status === 'ready' ? buildStudentAnalytics(activity.data?.days || []) : null,
+    [activity.data, activity.status]
   );
 
   const getRemainingTime = (contest) => {
@@ -423,23 +414,16 @@ export default function Dashboard() {
     }
   };
 
-  const studentWorkspaceRef = useRef(null);
-
-  useEffect(() => {
-    if (dashboardLoading || dashboardError || isMentor) return undefined;
-    return bindHoverLift(studentWorkspaceRef.current, -3);
-  }, [dashboardLoading, dashboardError, isMentor]);
-
   const renderStudentWorkspace = () => (
-    <div className="student-dashboard-grid" ref={studentWorkspaceRef}>
+    <div className="study-record">
       <StudentProfileSection
         user={user}
         practiceStats={practiceStats}
-        ratingData={ratingData}
-        progressStats={studentAnalytics.stats}
+        rating={rating}
+        progressStats={studentAnalytics?.stats}
       />
-      <ContestRatingSection ratingData={ratingData} />
-      <DailyProgressSection analytics={studentAnalytics} />
+      <ContestRatingSection rating={rating} />
+      <DailyProgressSection analytics={studentAnalytics} activity={activity} />
     </div>
   );
   const { on } = useSocket();
@@ -535,8 +519,8 @@ export default function Dashboard() {
 
       <main className={`dashboard-main${isMentor ? ' dashboard-main--mentor' : ''}`}>
         <div className={`dashboard-workspace ${isTeacher ? 'dashboard-workspace--teacher' : ''}`}>
-          <div className="dashboard-workspace__body">
-            {dashboardError ? <div className="dashboard-empty dashboard-empty--error">{dashboardError}</div> : null}
+          <div className="dashboard-workspace__body" lang={isMentor ? 'en' : undefined}>
+            {dashboardError ? <div lang="en" role="alert" className="dashboard-empty dashboard-empty--error">{dashboardError}</div> : null}
             {dashboardLoading
               ? (isMentor ? <MentorDashboardSkeleton /> : (
                 <div className="ns-dash-skeleton" role="status" aria-live="polite">
@@ -554,7 +538,7 @@ export default function Dashboard() {
                     </div>
                   </div>
                   <div className="ns-dash-skeleton__card ns-dash-skeleton__chart" />
-                  <div className="dashboard-empty ns-dash-skeleton__label">Loading dashboard...</div>
+                  <div className="dashboard-empty ns-dash-skeleton__label">{t('dashboard.loading')}</div>
                 </div>
               ))
               : null}

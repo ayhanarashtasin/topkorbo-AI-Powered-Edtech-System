@@ -127,7 +127,7 @@ export default function IeltsListening() {
                     gap: '8px',
                     padding: '10px 22px',
                     background: 'var(--sky-blue, #C08552)',
-                    color: '#ffffff',
+                    color: 'var(--ns-accent-ink, #ffffff)',
                     border: 'none',
                     borderRadius: '50px',
                     fontWeight: 700,

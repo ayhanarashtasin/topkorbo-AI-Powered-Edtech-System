@@ -153,7 +153,7 @@ const SupportTicketDetails = () => {
             </form>
           )}
           {ticket.status === 'closed' && (
-            <div style={{ padding: '20px', textAlign: 'center', background: 'rgba(0,0,0,0.2)', color: 'rgba(255,255,255,0.6)' }}>
+            <div style={{ padding: '20px', textAlign: 'center', background: 'var(--ns-card-2, #f5f3ee)', color: 'var(--ns-muted, #66635b)', borderTop: '1px solid var(--ns-line, rgba(75, 46, 43, 0.12))' }}>
               This ticket has been closed. You cannot reply to a closed ticket.
             </div>
           )}

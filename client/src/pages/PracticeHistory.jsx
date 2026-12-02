@@ -13,19 +13,13 @@ import React, {
 } from "react";
 import {
   HiOutlineAcademicCap,
-  HiOutlineBookOpen,
-  HiOutlineCalendar,
-  HiOutlineChartBar,
   HiOutlineCheckCircle,
   HiOutlineChevronRight,
   HiOutlineClock,
-  HiOutlineDocumentText,
   HiOutlineFilter,
-  HiOutlineFolder,
   HiOutlineMinusCircle,
   HiOutlineSearch,
   HiOutlineTrash,
-  HiOutlineTrendingUp,
   HiOutlineX,
   HiOutlineXCircle
 } from "react-icons/hi";
@@ -33,6 +27,7 @@ import toast from "react-hot-toast";
 import katex from "katex";
 import Sidebar from "../components/layout/Sidebar";
 import ModalDialog from "../components/common/ModalDialog";
+import { useLanguage } from "../hooks/useLanguage";
 import {
   deleteAttempt,
   getAttempt,
@@ -44,26 +39,11 @@ import "./PracticeHistory.css";
 import "katex/dist/katex.min.css";
 
 const MODE_LABELS = {
-  mock_test: "Mock Test",
-  qbank_practice: "QBank Practice",
-  inline_qbank: "QBank Inline",
-  free_practice: "Free Practice"
+  mock_test: "Mock test",
+  qbank_practice: "QBank practice",
+  inline_qbank: "QBank inline",
+  free_practice: "Free practice"
 };
-
-const MODE_CLASS_NAMES = {
-  mock_test: "ph-mode--mock",
-  qbank_practice: "ph-mode--qbank",
-  inline_qbank: "ph-mode--inline",
-  free_practice: "ph-mode--free"
-};
-
-const MODE_OPTIONS = [
-  { value: "", label: "All modes" },
-  { value: "mock_test", label: "Mock Test" },
-  { value: "qbank_practice", label: "QBank Practice" },
-  { value: "inline_qbank", label: "QBank Inline" },
-  { value: "free_practice", label: "Free Practice" }
-];
 
 const EMPTY_FILTERS = Object.freeze({
   mode: "",
@@ -99,8 +79,17 @@ const TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
   minute: "2-digit"
 });
 
+const TREND_DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC"
+});
+
 const SHORT_DAY_FORMATTER = new Intl.DateTimeFormat(undefined, {
-  weekday: "short"
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC"
 });
 
 const NUMBER_FORMATTER = new Intl.NumberFormat();
@@ -115,6 +104,7 @@ const PERCENT_FORMATTERS = {
   })
 };
 const FILTER_KEYS = Object.keys(EMPTY_FILTERS);
+const ATTEMPTS_PAGE_SIZE = 100;
 
 function getInitialFilters() {
   if (typeof window === "undefined") return { ...EMPTY_FILTERS };
@@ -176,28 +166,15 @@ function percentageFromRatio(value) {
   return Math.max(0, Math.min(100, (Number(value) || 0) * 100));
 }
 
-function scoreBand(percentage) {
-  if (percentage >= 80) return "strong";
-  if (percentage >= 50) return "steady";
-  return "rebuild";
-}
-
-function localDateKey(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 function buildMomentumDays(rawDays = [], today = new Date()) {
   const byDate = new Map(rawDays.map((day) => [day._id, day]));
   const days = [];
 
   for (let offset = 13; offset >= 0; offset -= 1) {
     const date = new Date(today);
-    date.setHours(12, 0, 0, 0);
-    date.setDate(today.getDate() - offset);
-    const key = localDateKey(date);
+    // The summary API groups attempts by UTC calendar day.
+    date.setUTCDate(today.getUTCDate() - offset);
+    const key = date.toISOString().slice(0, 10);
     const source = byDate.get(key);
     const average = Math.max(0, Math.min(100, Number(source?.avgPct) || 0));
 
@@ -206,7 +183,7 @@ function buildMomentumDays(rawDays = [], today = new Date()) {
       average,
       count: Number(source?.count) || 0,
       label: SHORT_DAY_FORMATTER.format(date),
-      dateLabel: DATE_FORMATTER.format(date)
+      dateLabel: TREND_DATE_FORMATTER.format(date)
     });
   }
 
@@ -283,6 +260,7 @@ function renderMarkdownWithMath(text) {
 }
 
 export default function PracticeHistory() {
+  const { t } = useLanguage();
   const [user] = useState(() => ({
     name: localStorage.getItem("topkorbo_name") || "Student",
     role: localStorage.getItem("topkorbo_role") || "student"
@@ -293,6 +271,8 @@ export default function PracticeHistory() {
   const [listError, setListError] = useState("");
   const [statsError, setStatsError] = useState("");
   const [listRevision, setListRevision] = useState(0);
+  const [offset, setOffset] = useState(0);
+  const [nextOffset, setNextOffset] = useState(0);
   const [statsRevision, setStatsRevision] = useState(0);
   const [stats, setStats] = useState(null);
   const [filters, setFilters] = useState(getInitialFilters);
@@ -304,6 +284,16 @@ export default function PracticeHistory() {
     setListError("");
     setLoading(true);
     setListRevision((revision) => revision + 1);
+  };
+
+  const loadOlderAttempts = () => {
+    if (loading || filterError || nextOffset === 0 || nextOffset >= total) return;
+    if (listError) {
+      refreshAttempts();
+      return;
+    }
+    setLoading(true);
+    setOffset(nextOffset);
   };
 
   const refreshStats = () => {
@@ -324,10 +314,26 @@ export default function PracticeHistory() {
       });
 
       try {
-        const response = await listMyAttempts({ ...params, limit: 100 });
+        const response = await listMyAttempts({
+          ...params,
+          limit: ATTEMPTS_PAGE_SIZE,
+          skip: offset,
+          sort: "-createdAt -_id"
+        });
         if (!active) return;
-        setAttempts(response.items || []);
-        setTotal(response.total || 0);
+        const items = response.items || [];
+        const totalRecords = response.total || 0;
+        if (items.length === 0 && offset < totalRecords) {
+          setListError("Practice attempts could not be refreshed.");
+          return;
+        }
+        setAttempts((previous) => {
+          if (offset === 0) return items;
+          const existing = new Set(previous.map((attempt) => attempt._id));
+          return [...previous, ...items.filter((attempt) => !existing.has(attempt._id))];
+        });
+        setTotal(totalRecords);
+        setNextOffset(items.length ? offset + items.length : 0);
       } catch {
         if (active) setListError("Practice attempts could not be refreshed.");
       } finally {
@@ -339,7 +345,7 @@ export default function PracticeHistory() {
     return () => {
       active = false;
     };
-  }, [filters, filterError, listRevision]);
+  }, [filters, filterError, listRevision, offset]);
 
   useEffect(() => {
     let active = true;
@@ -380,14 +386,19 @@ export default function PracticeHistory() {
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
   const handleFilterChange = (name, value) => {
+    if (filters[name] === value) return;
     setListError("");
     setLoading(true);
+    setOffset(0);
+    setNextOffset(0);
     setFilters((current) => ({ ...current, [name]: value }));
   };
 
   const clearFilters = () => {
     setListError("");
     setLoading(true);
+    setOffset(0);
+    setNextOffset(0);
     setFilters({ ...EMPTY_FILTERS });
   };
 
@@ -428,6 +439,8 @@ export default function PracticeHistory() {
     toast.success("Attempt deleted");
     setAttempts((records) => records.filter((attempt) => attempt._id !== id));
     setTotal((count) => Math.max(0, count - 1));
+    setOffset(0);
+    setNextOffset(0);
     refreshAttempts();
     refreshStats();
   };
@@ -436,17 +449,18 @@ export default function PracticeHistory() {
     <React.Fragment>
       <div className="dashboard-container practice-history-page">
         <a className="ph-skip-link" href="#practice-history-content">
-          Skip to Practice History
+          {t('practice.skip')}
         </a>
         <Sidebar user={user} activeTab="practice-history" />
 
-        <main id="practice-history-content" className="practice-history-main">
-          <header className="ph-hero ph-page-heading">
-            <h1>Practice History</h1>
+         <main id="practice-history-content" className="practice-history-main" tabIndex={-1}>
+           <header className="ph-page-heading">
+             <h1>{t('practice.title')}</h1>
+             <p>{t('practice.description')}</p>
           </header>
 
           <div className="ph-workspace">
-            <aside className="ph-control-rail" aria-label="History controls">
+             <aside className="ph-control-rail" aria-label={t('practice.controls')}>
               <FilterPanel
                 filters={filters}
                 options={filterOptions}
@@ -466,12 +480,15 @@ export default function PracticeHistory() {
               onRetry={!filterError && listError ? refreshAttempts : undefined}
               activeFilterCount={activeFilterCount}
               onOpen={openDetail}
+              isOlderPage={offset > 0}
+              hasMore={nextOffset > 0 && nextOffset < total}
+              onLoadOlder={loadOlderAttempts}
             />
           </div>
           <section className="ph-statistics" aria-labelledby="ph-statistics-title">
-            <h2 id="ph-statistics-title">Practice statistics</h2>
+             <h2 id="ph-statistics-title" tabIndex={-1}>{t('practice.statistics')}</h2>
             {statsError && (
-              <div className="ph-inline-error">
+               <div className="ph-inline-error" lang="en">
                 <p role="alert">{statsError}</p>
                 <button type="button" className="ph-reset-button" onClick={refreshStats}>Try again</button>
               </div>
@@ -481,7 +498,7 @@ export default function PracticeHistory() {
                 <LearningLedgerHero stats={stats} />
                 <SubjectSignals subjects={stats.bySubject || []} />
               </>
-            ) : !statsError && <p role="status">Loading practice statistics…</p>}
+             ) : !statsError && <p role="status" lang="en">Loading practice statistics…</p>}
           </section>
         </main>
 
@@ -518,9 +535,9 @@ function LearningLedgerHero({ stats }) {
   );
 
   return (
-    <div className="ph-statistics__metrics">
-      <div className="ph-hero__analysis">
-        <div className={`ph-accuracy ph-score--${scoreBand(accuracy)}`}>
+    <div className="ph-statistics__metrics" lang="en">
+      <div className="ph-accuracy-analysis">
+        <div className="ph-accuracy">
           <span className="ph-accuracy__label">Overall accuracy</span>
           <strong>{formatPercentage(accuracy, 1)}</strong>
           <span>
@@ -531,90 +548,64 @@ function LearningLedgerHero({ stats }) {
         <MomentumRail days={momentumDays} />
       </div>
 
-      <div className="ph-metric-strip" aria-label="Practice totals">
-        <HeroMetric
-          icon={<HiOutlineDocumentText aria-hidden="true" />}
-          label="Attempts logged"
-          value={formatNumber(overall.totalAttempts)}
-        />
-        <HeroMetric
-          icon={<HiOutlineAcademicCap aria-hidden="true" />}
-          label="Marks earned"
-          value={`${formatNumber(overall.totalObtained)}/${formatNumber(overall.totalPossible)}`}
-        />
-        <HeroMetric
-          icon={<HiOutlineClock aria-hidden="true" />}
-          label="Study time"
-          value={formatDuration(overall.totalTimeSeconds)}
-        />
-        <HeroMetric
-          icon={<HiOutlineChartBar aria-hidden="true" />}
-          label="Questions seen"
-          value={formatNumber(overall.totalQuestions)}
-        />
-      </div>
-    </div>
-  );
-}
-
-function HeroMetric({ icon, label, value }) {
-  return (
-    <div className="ph-hero-metric">
-      <span className="ph-hero-metric__icon">{icon}</span>
-      <span className="ph-hero-metric__copy">
-        <strong>{value}</strong>
-        <span>{label}</span>
-      </span>
+      <dl className="ph-metric-strip">
+        <div><dt>Attempts logged</dt><dd>{formatNumber(overall.totalAttempts)}</dd></div>
+        <div><dt>Marks earned</dt><dd>{formatNumber(overall.totalObtained)}/{formatNumber(overall.totalPossible)}</dd></div>
+        <div><dt>Study time</dt><dd>{formatDuration(overall.totalTimeSeconds)}</dd></div>
+        <div><dt>Questions seen</dt><dd>{formatNumber(overall.totalQuestions)}</dd></div>
+      </dl>
     </div>
   );
 }
 
 function MomentumRail({ days }) {
-  const peak = Math.max(1, ...days.map((day) => day.average));
+  const [selectedDate, setSelectedDate] = useState("");
+  const selectedDay = days.find((day) => day.key === selectedDate)
+    || days.findLast((day) => day.count > 0)
+    || days.at(-1);
 
   return (
     <section className="ph-momentum" aria-labelledby="ph-momentum-title">
-      <div className="ph-momentum__heading">
-        <div>
-          <span className="ph-momentum__eyebrow">14-day pulse</span>
-          <h2 id="ph-momentum-title">Momentum</h2>
-        </div>
-        <HiOutlineTrendingUp aria-hidden="true" />
-      </div>
-      <div
-        className="ph-momentum__chart"
-        role="list"
-        aria-label="Average daily scores"
-      >
-        {days.map((day, index) => {
-          const height = day.count > 0 ? Math.max(12, (day.average / peak) * 100) : 4;
-          const showLabel = index === 0 || index === 6 || index === days.length - 1;
-          return (
+      <h3 id="ph-momentum-title">Average score over 14 days</h3>
+      <div className="ph-momentum__plot" aria-hidden="true">
+        <div className="ph-momentum__scale"><span>100%</span><span>50%</span><span>0%</span></div>
+        <div className="ph-momentum__chart">
+          {days.map((day) => (
             <div
-              className={`ph-momentum__day ${day.count === 0 ? "is-empty" : ""}`}
+              className="ph-momentum__day"
               key={day.key}
-              role="listitem"
-              aria-label={`${day.dateLabel}: ${formatNumber(day.count)} attempt${day.count === 1 ? "" : "s"}, ${formatPercentage(day.average)} average`}
-              title={`${day.dateLabel}: ${day.count} attempt${day.count === 1 ? "" : "s"}, ${formatPercentage(day.average)} average`}
+              data-selected={day === selectedDay}
+              data-empty={!day.count}
+              title={`${day.dateLabel}: ${day.count ? formatPercentage(day.average) : "No attempts"}`}
             >
-              <span
-                className="ph-momentum__bar"
-                style={{ "--ph-bar-height": `${height}%` }}
-                aria-hidden="true"
-              />
-              <span className="ph-momentum__day-label">
-                {showLabel ? day.label : ""}
-              </span>
+              <span className="ph-momentum__bar" style={{ "--ph-bar-height": `${day.average}%` }} />
             </div>
-          );
-        })}
+          ))}
+        </div>
+        <div className="ph-momentum__dates"><span>{days[0].label}</span><span>{days.at(-1).label}</span></div>
+      </div>
+      <div className="ph-momentum__inspector">
+        <label htmlFor="ph-trend-day">Inspect a day (UTC)</label>
+        <select id="ph-trend-day" value={selectedDay.key} onChange={(event) => setSelectedDate(event.target.value)}>
+          {days.map((day) => <option key={day.key} value={day.key}>{day.dateLabel}</option>)}
+        </select>
+        <output htmlFor="ph-trend-day">
+          {selectedDay.count
+            ? `${formatPercentage(selectedDay.average)} average · ${formatNumber(selectedDay.count)} ${selectedDay.count === 1 ? "attempt" : "attempts"}`
+            : "No attempts"}
+        </output>
       </div>
     </section>
   );
 }
 
 function FilterPanel({ filters, options, activeCount, error, onChange, onClear }) {
+  const { t } = useLanguage();
   const disclosure = useRef(null);
+  const modeOptions = [
+    { value: "", label: t('practice.filter.all_modes') },
+    ...Object.keys(MODE_LABELS).map((value) => ({ value, label: t(`practice.mode.${value}`) }))
+  ];
   useEffect(() => {
     if (error) disclosure.current.open = true;
   }, [error]);
@@ -622,54 +613,54 @@ function FilterPanel({ filters, options, activeCount, error, onChange, onClear }
   return (
     <details ref={disclosure} className="ph-index-card">
       <summary className="ph-index-card__header">
-        <strong>Filters</strong>
-        {activeCount > 0 && <span className="ph-filter-count">{activeCount} active</span>}
+        <strong>{t('common.filters')}</strong>
+        {activeCount > 0 && <span className="ph-filter-count">{t('practice.filters_active', { count: activeCount })}</span>}
       </summary>
 
       <div className="ph-filter-group">
-        <span className="ph-filter-group__label">Source</span>
+        <span className="ph-filter-group__label">{t('practice.filter.source')}</span>
         <FilterSelect
-          label="Practice mode"
+          label={t('practice.filter.mode')}
           name="mode"
           value={filters.mode}
           onChange={onChange}
-          options={MODE_OPTIONS}
+          options={modeOptions}
         />
         <FilterSelect
-          label="Subject"
+          label={t('rb.filter.subject')}
           name="subject"
           value={filters.subject}
           onChange={onChange}
-          options={withAllOption("All subjects", options.subjects)}
+          options={withAllOption(t('practice.filter.all_subjects'), options.subjects)}
         />
         <FilterSelect
-          label="Paper"
+          label={t('rb.filter.paper')}
           name="paper"
           value={filters.paper}
           onChange={onChange}
-          options={withAllOption("All papers", options.papers)}
+          options={withAllOption(t('practice.filter.all_papers'), options.papers)}
         />
         <FilterSelect
-          label="Chapter"
+          label={t('practice.filter.chapter')}
           name="chapter"
           value={filters.chapter}
           onChange={onChange}
-          options={withAllOption("All chapters", options.chapters)}
+          options={withAllOption(t('practice.filter.all_chapters'), options.chapters)}
         />
         <FilterSelect
-          label="Topic"
+          label={t('practice.filter.topic')}
           name="topic"
           value={filters.topic}
           onChange={onChange}
-          options={withAllOption("All topics", options.topics)}
+          options={withAllOption(t('forum.home.all_topics'), options.topics)}
         />
       </div>
 
       <div className="ph-filter-group">
-        <span className="ph-filter-group__label">Score range</span>
-        <div className="ph-filter-split" role="group" aria-label="Score range" aria-describedby={error?.range === "score" ? "ph-filter-error" : undefined}>
+        <span className="ph-filter-group__label">{t('practice.filter.score')}</span>
+        <div className="ph-filter-split" role="group" aria-label={t('practice.filter.score')} aria-describedby={error?.range === "score" ? "ph-filter-error" : undefined}>
           <FilterInput
-            label="Minimum"
+            label={t('practice.filter.minimum')}
             name="minPercentage"
             type="number"
             value={filters.minPercentage}
@@ -677,7 +668,7 @@ function FilterPanel({ filters, options, activeCount, error, onChange, onClear }
             suffix="%"
           />
           <FilterInput
-            label="Maximum"
+            label={t('practice.filter.maximum')}
             name="maxPercentage"
             type="number"
             value={filters.maxPercentage}
@@ -685,28 +676,28 @@ function FilterPanel({ filters, options, activeCount, error, onChange, onClear }
             suffix="%"
           />
         </div>
-        {error?.range === "score" && <p id="ph-filter-error" className="ph-inline-error" role="alert">{error.message}</p>}
+        {error?.range === "score" && <p id="ph-filter-error" className="ph-inline-error" lang="en" role="alert">{error.message}</p>}
       </div>
 
       <div className="ph-filter-group">
-        <span className="ph-filter-group__label">Date range</span>
-        <div className="ph-filter-split" role="group" aria-label="Date range" aria-describedby={error?.range === "date" ? "ph-filter-error" : undefined}>
+        <span className="ph-filter-group__label">{t('practice.filter.date')}</span>
+        <div className="ph-filter-split" role="group" aria-label={t('practice.filter.date')} aria-describedby={error?.range === "date" ? "ph-filter-error" : undefined}>
           <FilterInput
-            label="From"
+            label={t('practice.filter.from')}
             name="from"
             type="date"
             value={filters.from}
             onChange={onChange}
           />
           <FilterInput
-            label="To"
+            label={t('practice.filter.to')}
             name="to"
             type="date"
             value={filters.to}
             onChange={onChange}
           />
         </div>
-        {error?.range === "date" && <p id="ph-filter-error" className="ph-inline-error" role="alert">{error.message}</p>}
+        {error?.range === "date" && <p id="ph-filter-error" className="ph-inline-error" lang="en" role="alert">{error.message}</p>}
       </div>
 
       <div className="ph-index-card__footer">
@@ -717,7 +708,7 @@ function FilterPanel({ filters, options, activeCount, error, onChange, onClear }
           disabled={activeCount === 0}
         >
           <HiOutlineFilter aria-hidden="true" />
-          Reset Filters
+          {t('common.reset_filters')}
         </button>
       </div>
     </details>
@@ -785,13 +776,9 @@ function SubjectSignals({ subjects }) {
     .slice(0, 4);
 
   return (
-    <section className="ph-signal-card" aria-labelledby="ph-signal-title">
+    <section className="ph-signal-card" lang="en" aria-labelledby="ph-signal-title">
       <div className="ph-signal-card__heading">
-        <span className="ph-index-card__number">02</span>
-        <div>
-          <span className="ph-section-kicker">Revision signal</span>
-          <h2 id="ph-signal-title">Focus Next</h2>
-        </div>
+        <h3 id="ph-signal-title">Subjects to revise</h3>
       </div>
 
       {focusSubjects.length > 0 ? (
@@ -803,9 +790,6 @@ function SubjectSignals({ subjects }) {
                 <div className="ph-signal__copy">
                   <span>{subject._id || "Uncategorised"}</span>
                   <strong>{formatPercentage(accuracy)}</strong>
-                </div>
-                <div className="ph-signal__track" aria-hidden="true">
-                  <span style={{ "--ph-signal-width": `${accuracy}%` }} />
                 </div>
                 <span className="ph-signal__attempts">
                   {formatNumber(subject.attempts)} attempt{subject.attempts === 1 ? "" : "s"}
@@ -823,20 +807,38 @@ function SubjectSignals({ subjects }) {
   );
 }
 
-function AttemptFeed({ attempts, total, loading, error, invalidFilters, onRetry, activeFilterCount, onOpen }) {
+function AttemptFeed({
+  attempts, total, loading, error, invalidFilters, onRetry, activeFilterCount, onOpen,
+  isOlderPage, hasMore, onLoadOlder
+}) {
+  const { t } = useLanguage();
+  const listRef = useRef(null);
+  const loadMoreRef = useRef(null);
+  const previousCount = useRef(0);
+
+  useEffect(() => {
+    if (isOlderPage && attempts.length > previousCount.current && document.activeElement === loadMoreRef.current) {
+      listRef.current?.children[previousCount.current]?.querySelector('button')?.focus();
+    }
+    previousCount.current = attempts.length;
+  }, [attempts.length, isOlderPage]);
+
   return (
     <section className="ph-ledger" aria-labelledby="ph-ledger-title">
       <div className="ph-ledger__header">
-        <h2 id="ph-ledger-title">Attempts</h2>
-        <div className="ph-ledger__count" aria-live="polite">
-          {loading ? "Checking records…" : error || invalidFilters
-            ? (attempts.length ? "Showing last loaded attempts" : "")
-            : `${formatNumber(attempts.length)} of ${formatNumber(total)} records`}
+        <h2 id="ph-ledger-title">{t('practice.attempts')}</h2>
+        <div className="ph-ledger__tools">
+          <span className="ph-ledger__count" role="status">
+            {loading ? t(isOlderPage ? 'practice.loading_older' : 'practice.loading') : (error && !isOlderPage) || invalidFilters
+              ? (attempts.length ? t('practice.last_loaded') : '')
+              : t('practice.count', { count: formatNumber(attempts.length), total: formatNumber(total) })}
+          </span>
+          <a href="#ph-statistics-title">{t('practice.statistics')}</a>
         </div>
       </div>
 
-      {error && (
-        <div className="ph-inline-error">
+      {error && !isOlderPage && (
+        <div className="ph-inline-error" lang="en">
           <p role="alert">{error}</p>
           {onRetry && <button type="button" className="ph-reset-button" onClick={onRetry}>Try again</button>}
         </div>
@@ -846,15 +848,28 @@ function AttemptFeed({ attempts, total, loading, error, invalidFilters, onRetry,
       ) : attempts.length === 0 ? (
         !error && !invalidFilters && <AttemptFeedEmpty hasFilters={activeFilterCount > 0} />
       ) : (
-        <div className="ph-attempt-list">
-          {attempts.map((attempt, index) => (
+        <div className="ph-attempt-list" ref={listRef}>
+          {attempts.map((attempt) => (
             <AttemptCard
               key={attempt._id}
               attempt={attempt}
-              index={index + 1}
               onOpen={onOpen}
             />
           ))}
+        </div>
+      )}
+      {!invalidFilters && (hasMore || isOlderPage) && (
+        <div className="ph-ledger__paging">
+          {error && isOlderPage && <p className="ph-inline-error" role="alert">{t('practice.older_error')}</p>}
+          <button
+            ref={loadMoreRef}
+            className="ph-reset-button"
+            type="button"
+            aria-disabled={loading || !hasMore}
+            onClick={onLoadOlder}
+          >
+            {t(hasMore ? (error ? 'common.retry' : 'practice.load_older') : 'practice.all_loaded')}
+          </button>
         </div>
       )}
     </section>
@@ -863,7 +878,7 @@ function AttemptFeed({ attempts, total, loading, error, invalidFilters, onRetry,
 
 function AttemptFeedLoading() {
   return (
-    <div className="ph-loading-list" role="status">
+    <div className="ph-loading-list" lang="en" role="status">
       <span className="sr-only">Loading practice records</span>
       {[0, 1, 2].map((item) => (
         <div className="ph-loading-row" key={item} aria-hidden="true">
@@ -878,12 +893,11 @@ function AttemptFeedLoading() {
 
 function AttemptFeedEmpty({ hasFilters }) {
   return (
-    <div className="ph-empty-state">
+    <div className="ph-empty-state" lang="en">
       <span className="ph-empty-state__icon">
         <HiOutlineSearch aria-hidden="true" />
       </span>
-      <span className="ph-section-kicker">No matching entry</span>
-      <h3>{hasFilters ? "Try a wider filter" : "Your ledger starts here"}</h3>
+      <h3>{hasFilters ? "No matching attempts" : "No practice attempts yet"}</h3>
       <p>
         {hasFilters
           ? "No practice records match this combination. Reset a filter and check again."
@@ -893,52 +907,32 @@ function AttemptFeedEmpty({ hasFilters }) {
   );
 }
 
-function AttemptCard({ attempt, index, onOpen }) {
+function AttemptCard({ attempt, onOpen }) {
   const percentage = Number(attempt.marks?.percentage) || 0;
-  const band = scoreBand(percentage);
-  const modeClass = MODE_CLASS_NAMES[attempt.mode] || "ph-mode--default";
   const created = formatDate(attempt.createdAt);
   const title = attempt.title || "Untitled attempt";
   const questionCount =
     attempt.config?.questionCount || attempt.questions?.length || 0;
+  const taxonomy = [attempt.subjects, attempt.papers, attempt.chapters]
+    .filter((items) => items?.length)
+    .map((items) => items.join(", "))
+    .join(" · ");
 
   return (
-    <article className={`ph-attempt ph-score--${band}`}>
+    <article className="ph-attempt" lang="en">
       <button
         type="button"
         className="ph-attempt__button"
         onClick={() => onOpen(attempt._id)}
         aria-label={`Review ${title}, score ${formatPercentage(percentage, 1)}`}
+        aria-describedby={`ph-attempt-${attempt._id}-date`}
       >
-        <span className="ph-attempt__sequence" aria-hidden="true">
-          {String(index).padStart(2, "0")}
-        </span>
-
         <span className="ph-attempt__main">
-          <span className={`ph-mode-label ${modeClass}`}>
+          <span className="ph-mode-label">
             {MODE_LABELS[attempt.mode] || attempt.mode || "Practice"}
           </span>
           <strong className="ph-attempt__title">{title}</strong>
-          <span className="ph-attempt__taxonomy">
-            {attempt.subjects?.length > 0 ? (
-              <span>
-                <HiOutlineBookOpen aria-hidden="true" />
-                {attempt.subjects.join(", ")}
-              </span>
-            ) : null}
-            {attempt.papers?.length > 0 ? (
-              <span>
-                <HiOutlineDocumentText aria-hidden="true" />
-                {attempt.papers.join(", ")}
-              </span>
-            ) : null}
-            {attempt.chapters?.length > 0 ? (
-              <span>
-                <HiOutlineFolder aria-hidden="true" />
-                {attempt.chapters.join(", ")}
-              </span>
-            ) : null}
-          </span>
+          {taxonomy && <span className="ph-attempt__taxonomy">{taxonomy}</span>}
           <span className="ph-attempt__facts">
             <span>
               <HiOutlineClock aria-hidden="true" />
@@ -946,13 +940,12 @@ function AttemptCard({ attempt, index, onOpen }) {
             </span>
             <span>
               <HiOutlineAcademicCap aria-hidden="true" />
-              {questionCount} question{questionCount === 1 ? "" : "s"}
+              {formatNumber(questionCount)} question{questionCount === 1 ? "" : "s"}
             </span>
           </span>
         </span>
 
-        <span className="ph-attempt__date">
-          <HiOutlineCalendar aria-hidden="true" />
+        <span className="ph-attempt__date" id={`ph-attempt-${attempt._id}-date`}>
           <span>{created.date}</span>
           <small>{created.time}</small>
         </span>
@@ -975,7 +968,7 @@ function AttemptCard({ attempt, index, onOpen }) {
 
 function DrawerShell({ title, onClose, children }) {
   return (
-    <ModalDialog className="ph-drawer" onClose={onClose} aria-labelledby="ph-drawer-title">
+    <ModalDialog className="ph-drawer" lang="en" onClose={onClose} aria-labelledby="ph-drawer-title">
         <div className="ph-drawer__header">
           <div>
             <span className="ph-section-kicker">Attempt review</span>
@@ -1076,7 +1069,7 @@ function AttemptDetail({ attempt, onDelete }) {
           onClick={() => onDelete(attempt._id)}
         >
           <HiOutlineTrash aria-hidden="true" />
-          Delete Record
+          Delete record
         </button>
       </footer>
     </>

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
+import { createContext, useContext, useState, useEffect, useId, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   LuLayoutDashboard,
@@ -52,59 +52,6 @@ import './Sidebar.css';
  */
 export const PersistentSidebarContext = createContext(null);
 
-function TopKorboEmblem({ className }) {
-  return (
-    <svg
-      viewBox="0 0 100 100"
-      fill="none"
-      className={className}
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <path
-        d="M 28,45 C 28,45 28,58 50,68 C 72,58 72,45 72,45"
-        stroke="currentColor"
-        strokeWidth="5.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="currentColor"
-        fillOpacity="0.12"
-      />
-      <path
-        d="M 50,15 L 90,36 L 50,57 L 10,36 Z"
-        stroke="currentColor"
-        strokeWidth="5.2"
-        strokeLinejoin="round"
-        fill="currentColor"
-        fillOpacity="0.18"
-      />
-      <path
-        d="M 37,25 H 63 M 50,25 V 45"
-        stroke="currentColor"
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 44,28 V 44 M 44,36 L 55,28 M 44,36 L 55,44"
-        stroke="currentColor"
-        strokeWidth="4.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 50,36 C 40,30 20,25 18,32 L 18,50"
-        stroke="currentColor"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <circle cx="18" cy="52" r="3.6" fill="currentColor" />
-      <path d="M 14.5,55 H 21.5 L 23.5,76 H 12.5 Z" fill="currentColor" />
-    </svg>
-  );
-}
-
 export default function Sidebar({ activeTab, user, isPersistentHost = false }) {
   const shellCtx = useContext(PersistentSidebarContext);
   const delegatedToHost = Boolean(shellCtx && !isPersistentHost);
@@ -129,6 +76,9 @@ function SidebarView({ activeTab, user }) {
   const { isMentorPro, plan: currentPlan, planExpiresAt, planIsTrial } = usePlan();
 
   const asideRef = useRef(null);
+  const menuButtonRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const sidebarId = useId();
   const navRef = useRef(null);
   const pillRef = useRef(null);
   const flipAnchorsRef = useRef(null);
@@ -192,6 +142,19 @@ function SidebarView({ activeTab, user }) {
 
   // Mobile menu open state
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const SidebarContainer = isMobile ? 'dialog' : 'aside';
+
+  const closeMobileMenu = useCallback(() => {
+    if (asideRef.current?.open) asideRef.current.close();
+  }, []);
+
+  function openMobileMenu() {
+    if (!asideRef.current || asideRef.current.open) return;
+    menuButtonRef.current?.focus({ preventScroll: true });
+    asideRef.current.showModal();
+    setIsMobileMenuOpen(true);
+    closeButtonRef.current?.focus({ preventScroll: true });
+  }
 
   // Floating fixed tooltip for collapsed rail mode (never clipped by scroll or footer)
   const [railTip, setRailTip] = useState(null);
@@ -212,34 +175,15 @@ function SidebarView({ activeTab, user }) {
   useEffect(() => {
     const handleResize = () => {
       const mobile = window.innerWidth <= 768;
-      setIsMobile(mobile);
       if (!mobile) {
+        closeMobileMenu();
         setIsMobileMenuOpen(false);
       }
+      setIsMobile(mobile);
     };
     window.addEventListener('resize', handleResize, { passive: true });
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  // Lock body scroll and handle Escape key when mobile menu is open
-  useEffect(() => {
-    if (isMobileMenuOpen) {
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-
-      const handleKeyDown = (e) => {
-        if (e.key === 'Escape') {
-          setIsMobileMenuOpen(false);
-        }
-      };
-      window.addEventListener('keydown', handleKeyDown);
-
-      return () => {
-        document.body.style.overflow = prevOverflow;
-        window.removeEventListener('keydown', handleKeyDown);
-      };
-    }
-  }, [isMobileMenuOpen]);
+  }, [closeMobileMenu]);
 
   // Unread class badge
   const [hasUnreadClass, setHasUnreadClass] = useState(() => {
@@ -266,8 +210,8 @@ function SidebarView({ activeTab, user }) {
   }, []);
 
   useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [activeTab]);
+    closeMobileMenu();
+  }, [activeTab, closeMobileMenu]);
 
   const toggleSidebar = useCallback((event) => {
     if (event?.currentTarget) {
@@ -599,26 +543,28 @@ function SidebarView({ activeTab, user }) {
   // Preserve sidebar nav scroll offset across mounts
   useLayoutEffect(() => {
     const navEl = navRef.current;
-    if (!navEl) return;
+    if (!navEl || (isMobile && !isMobileMenuOpen)) return;
     const saved = getSidebarScroll();
     if (saved > 0) {
       navEl.scrollTop = saved;
     }
-  }, []);
+  }, [isMobile, isMobileMenuOpen]);
 
   useEffect(() => {
     const navEl = navRef.current;
     if (!navEl) return undefined;
-    const onScroll = () => saveSidebarScroll(navEl.scrollTop);
+    const onScroll = () => {
+      if (!isMobile || asideRef.current?.open) saveSidebarScroll(navEl.scrollTop);
+    };
     navEl.addEventListener('scroll', onScroll, { passive: true });
     return () => navEl.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [isMobile]);
 
   // Synchronize liquid clip-path elastic pill + vertical rail active bar (Nousa `So` + `.snav__mark`)
   const syncLiquidPill = useCallback((animate = true) => {
     const navEl = navRef.current;
     const pillEl = pillRef.current;
-    if (!navEl || !pillEl) return;
+    if (!navEl || !pillEl || (isMobile && !isMobileMenuOpen)) return;
 
     const activeBtn = navEl.querySelector('.dashboard-sidebar__menu-btn--active');
     if (!activeBtn) {
@@ -651,7 +597,7 @@ function SidebarView({ activeTab, user }) {
         moveRailMark(markEl, null, false);
       }
     });
-  }, [activeTab, isCollapsedMode]);
+  }, [activeTab, isCollapsedMode, isMobile, isMobileMenuOpen]);
 
   // Always keep latest syncLiquidPill in a ref so observers attach ONCE and never re-trigger on every click
   const syncLiquidPillRef = useRef(syncLiquidPill);
@@ -690,7 +636,7 @@ function SidebarView({ activeTab, user }) {
       navEl.removeEventListener('transitionend', onTransitionEnd);
       if (observer) observer.disconnect();
     };
-  }, []);
+  }, [isMobile]);
 
   // Toggle individual section accordion with non-blocking instant state update
   const handleSectionToggle = useCallback((sectionKey) => {
@@ -710,6 +656,7 @@ function SidebarView({ activeTab, user }) {
       item.id !== 'dashboard' && item.id !== 'pricing' && item.id !== 'support';
 
     if (isLockedForTutor) {
+      closeMobileMenu();
       navigate('/pricing');
       return;
     }
@@ -723,9 +670,9 @@ function SidebarView({ activeTab, user }) {
       window.dispatchEvent(new Event('reset-qbank'));
     }
 
+    closeMobileMenu();
     navigate(item.path);
-    setIsMobileMenuOpen(false);
-  }, [isMentor, isMentorPro, navigate]);
+  }, [closeMobileMenu, isMentor, isMentorPro, navigate]);
 
   // ── Render single menu navigation item ──
   const renderMenuItem = (item, isInsideTree = true) => {
@@ -746,8 +693,8 @@ function SidebarView({ activeTab, user }) {
               onPointerEnter={() => prefetchStudentRoute(item.path)}
               onFocus={() => prefetchStudentRoute(item.path)}
               onClick={() => {
+                closeMobileMenu();
                 navigate(item.path);
-                setIsMobileMenuOpen(false);
               }}
               className={`dashboard-sidebar__menu-btn ${
                 isParentActive ? 'dashboard-sidebar__menu-btn--active' : ''
@@ -772,6 +719,8 @@ function SidebarView({ activeTab, user }) {
                 setIsIeltsSubOpen(prev => !prev);
               }}
               aria-label={isSubExpanded ? (language === 'en' ? 'Collapse IELTS' : 'আইইএলটিএস বন্ধ করুন') : (language === 'en' ? 'Expand IELTS' : 'আইইএলটিএস খুলুন')}
+              aria-expanded={isSubExpanded}
+              aria-controls={`${sidebarId}-${item.id}`}
               className={`dashboard-sidebar__sub-toggle ${isAnyChildActive ? 'is-active' : ''}`}
             >
               <LuChevronDown
@@ -781,7 +730,7 @@ function SidebarView({ activeTab, user }) {
             </button>
           </div>
 
-          <div className={`dashboard-sidebar__section-body ${isSubExpanded ? 'dashboard-sidebar__section-body--expanded' : ''}`}>
+          <div id={`${sidebarId}-${item.id}`} inert={!isSubExpanded} className={`dashboard-sidebar__section-body ${isSubExpanded ? 'dashboard-sidebar__section-body--expanded' : ''}`}>
             <div className="dashboard-sidebar__section-inner">
               <ul className="dashboard-sidebar__menu dashboard-sidebar__menu--sub-tree">
                 {item.children.map(child => {
@@ -890,9 +839,7 @@ function SidebarView({ activeTab, user }) {
       <header className="dashboard-mobile-topbar">
         <div className="dashboard-sidebar__logo-container">
           <a href="/" className="dashboard-sidebar__logo" title="TopKorbo Home">
-            <span className="dashboard-sidebar__logo-mark dashboard-sidebar__logo-mark--sm">
-              <TopKorboEmblem className="dashboard-sidebar__logo-svg" />
-            </span>
+            <span className="dashboard-sidebar__logo-mark dashboard-sidebar__logo-mark--sm" aria-hidden="true">🎓</span>
             <div className="dashboard-sidebar__logo-brand">
               <span className="dashboard-sidebar__logo-text">TopKorbo</span>
               <span className="dashboard-sidebar__logo-badge">EDTECH</span>
@@ -901,39 +848,39 @@ function SidebarView({ activeTab, user }) {
         </div>
 
         <button
+          ref={menuButtonRef}
           className="dashboard-mobile-menu-btn"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label={isMobileMenuOpen ? 'Close navigation' : 'Open navigation'}
+          onClick={openMobileMenu}
+          aria-label={language === 'en' ? 'Open navigation' : 'নেভিগেশন খুলুন'}
+          aria-expanded={isMobileMenuOpen}
+          aria-controls={sidebarId}
           type="button"
         >
-          {isMobileMenuOpen ? <LuX size={20} /> : <LuMenu size={20} />}
+          <LuMenu size={20} aria-hidden="true" />
         </button>
       </header>
 
-      {/* Mobile Backdrop Overlay */}
-      {isMobileMenuOpen && (
-        <div
-          className="dashboard-mobile-overlay"
-          onClick={() => setIsMobileMenuOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Main Sidebar Aside */}
-      <aside
+      <SidebarContainer
+        id={sidebarId}
         ref={asideRef}
         data-panel={isStudent ? 'student' : (isMentor ? 'mentor' : 'teacher')}
-        className={`dashboard-sidebar ${
-          isCollapsedMode ? 'dashboard-sidebar--collapsed' : ''
-        } ${isMobileMenuOpen ? 'dashboard-sidebar--mobile-open' : ''}`}
-        aria-label="Main Navigation"
+        className={`dashboard-sidebar ${isCollapsedMode ? 'dashboard-sidebar--collapsed' : ''}`}
+        aria-label={language === 'en' ? 'Main navigation' : 'প্রধান নেভিগেশন'}
+        onClose={isMobile ? (event) => {
+          if (!event.currentTarget.open) setIsMobileMenuOpen(false);
+        } : undefined}
+        onClick={isMobile ? (event) => {
+          if (event.target !== event.currentTarget) return;
+          const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+          if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) {
+            closeMobileMenu();
+          }
+        } : undefined}
       >
         {/* Mobile-Only Drawer Header with Brand Logo & Close (X) Button */}
         <div className="dashboard-sidebar__mobile-header">
-          <a href="/" className="dashboard-sidebar__logo" title="TopKorbo Home" onClick={() => setIsMobileMenuOpen(false)}>
-            <span className="dashboard-sidebar__logo-mark dashboard-sidebar__logo-mark--sm">
-              <TopKorboEmblem className="dashboard-sidebar__logo-svg" />
-            </span>
+          <a href="/" className="dashboard-sidebar__logo" title="TopKorbo Home" onClick={closeMobileMenu}>
+            <span className="dashboard-sidebar__logo-mark dashboard-sidebar__logo-mark--sm" aria-hidden="true">🎓</span>
             <div className="dashboard-sidebar__logo-brand">
               <span className="dashboard-sidebar__logo-text">TopKorbo</span>
               <span className="dashboard-sidebar__logo-badge">EDTECH</span>
@@ -941,21 +888,20 @@ function SidebarView({ activeTab, user }) {
           </a>
 
           <button
+            ref={closeButtonRef}
             type="button"
             className="dashboard-sidebar__close-btn"
-            onClick={() => setIsMobileMenuOpen(false)}
+            onClick={closeMobileMenu}
             aria-label={language === 'en' ? 'Close sidebar menu' : 'সাইডবার মেনু বন্ধ করুন'}
           >
-            <LuX size={18} />
+            <LuX size={18} aria-hidden="true" />
           </button>
         </div>
 
         {/* Desktop Brand Header */}
         <div className="dashboard-sidebar__logo-container desktop-only-logo">
-          <a href="/" className="dashboard-sidebar__logo" title="TopKorbo Home">
-            <span className="dashboard-sidebar__logo-mark" data-flip-key="brand-mark">
-              <TopKorboEmblem className="dashboard-sidebar__logo-svg" />
-            </span>
+          <a href="/" className="dashboard-sidebar__logo" title="TopKorbo Home" aria-label="TopKorbo Home">
+            <span className="dashboard-sidebar__logo-mark" data-flip-key="brand-mark" aria-hidden="true">🎓</span>
             <div className="dashboard-sidebar__logo-brand">
               <span className="dashboard-sidebar__logo-text">TopKorbo</span>
               <span className="dashboard-sidebar__logo-badge">EDTECH</span>
@@ -1024,7 +970,7 @@ function SidebarView({ activeTab, user }) {
                       hasActiveChild ? 'dashboard-sidebar__section-header--active' : ''
                     }`}
                     aria-expanded={isExpanded}
-                    aria-controls={`sidebar-section-${section.key}`}
+                    aria-controls={`${sidebarId}-${section.key}`}
                   >
                     <div className="dashboard-sidebar__section-header-left">
                       <span className="dashboard-sidebar__section-title">
@@ -1047,7 +993,8 @@ function SidebarView({ activeTab, user }) {
 
                   {/* Accordion Content with Hardware-Accelerated CSS Grid Transition */}
                   <div
-                    id={`sidebar-section-${section.key}`}
+                    id={`${sidebarId}-${section.key}`}
+                    inert={!isExpanded}
                     className={`dashboard-sidebar__section-body ${
                       isExpanded ? 'dashboard-sidebar__section-body--expanded' : ''
                     }`}
@@ -1079,13 +1026,17 @@ function SidebarView({ activeTab, user }) {
               if (isCollapsedMode) showRailTip(e.currentTarget, safeUser.name, safeUser.role || 'Student');
             }}
             onBlur={hideRailTip}
-            onClick={() => navigate('/setting')}
+             onClick={() => {
+               closeMobileMenu();
+               navigate('/setting');
+             }}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                navigate('/setting');
+                 e.preventDefault();
+                 closeMobileMenu();
+                 navigate('/setting');
               }
             }}
             title={language === 'en' ? 'User Settings' : 'ব্যবহারকারী সেটিংস'}
@@ -1117,7 +1068,9 @@ function SidebarView({ activeTab, user }) {
                   </span>
                 ) : (
                   <span className="dashboard-sidebar__user-role-label">
-                    {safeUser.role ? (safeUser.role.charAt(0).toUpperCase() + safeUser.role.slice(1)) : 'Student'}
+                    {isStudent && language === 'bn'
+                      ? 'শিক্ষার্থী'
+                      : safeUser.role ? (safeUser.role.charAt(0).toUpperCase() + safeUser.role.slice(1)) : 'Student'}
                   </span>
                 )}
               </div>
@@ -1133,7 +1086,7 @@ function SidebarView({ activeTab, user }) {
             </div>
           </div>
         </div>
-      </aside>
+      </SidebarContainer>
 
       {/* Fixed Nousa rail hover tooltip — never clipped by scroll container */}
       {isCollapsedMode && railTip && (

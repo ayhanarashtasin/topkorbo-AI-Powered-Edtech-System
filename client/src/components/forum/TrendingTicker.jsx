@@ -24,7 +24,7 @@ export default function TrendingTicker() {
   }
 
   if (!posts.length) {
-    return <p className="forum-trending__status">No trending discussions yet. Check back soon.</p>;
+    return <p className="forum-trending__status">No trending discussions yet</p>;
   }
 
   return (
@@ -37,7 +37,7 @@ export default function TrendingTicker() {
           <li key={post._id} className="forum-trending__item">
             <Link to={`/forum/post/${post._id}`}>
               <span className="forum-trending__rank" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
+                 {numberFormatter.format(index + 1)}
               </span>
               <span className="forum-trending__content">
                 <strong className="forum-trending__title">{title}</strong>

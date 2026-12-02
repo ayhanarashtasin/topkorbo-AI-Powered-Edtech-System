@@ -134,7 +134,7 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
   return (
     <article className="forum-post">
       {/* Author info: avatar, name, role badge, reputation, and timestamp. */}
-      <div className="forum-post__header">
+      <div className="forum-post__header" lang="en">
         <UserAvatarLink user={post.author} />
         <div className="forum-post__author-block">
           <span className="forum-post__author-name">
@@ -175,7 +175,7 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
       />
 
       {!detail && !post.title ? (
-        <Link className="forum-post__open-link" to={`/forum/post/${post._id}`}>
+        <Link className="forum-post__open-link" lang="en" to={`/forum/post/${post._id}`}>
           Open Discussion
         </Link>
       ) : null}
@@ -206,7 +206,7 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
       )}
 
       {/* Action bar: like, love, comments, bookmark, and overflow menu. */}
-      <div className="forum-post__actions">
+      <div className="forum-post__actions" lang="en">
         <button
           type="button"
           className={`forum-action-btn ${myReaction === 'like' ? 'forum-action-btn--active' : ''}`}

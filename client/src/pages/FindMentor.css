@@ -51,7 +51,7 @@
   z-index: calc(var(--z-modal) + 1);
   padding: 10px 14px;
   border-radius: 10px;
-  background: var(--mentor-espresso, #352321);
+  background: var(--ns-study-action, var(--mentor-espresso, #352321));
   color: #fff;
   font-weight: 700;
   transform: translateY(-160%);
@@ -180,14 +180,14 @@
   padding-inline: 10px;
   border: 1px solid var(--mentor-line);
   border-radius: 12px;
-  background: #fffdfb;
+  background: var(--ns-card, #fffdfb);
   color: var(--mentor-copper-dark);
   transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
 
 .find-mentor-field__control:focus-within {
   border-color: var(--mentor-copper-dark);
-  background: rgba(255, 253, 251, 0.85);
+  background: var(--ns-card, rgba(255, 253, 251, 0.85));
   outline: 2px solid var(--mentor-copper-dark);
   outline-offset: 2px;
 }
@@ -232,44 +232,18 @@
 }
 
 .find-mentor-card {
-  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 19px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  border-radius: 22px;
-  background: rgba(255, 253, 251, 0.62);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 4px 20px rgba(140, 90, 60, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  background-image:
-    linear-gradient(rgba(192, 133, 82, 0.04) 1px, transparent 1px);
-  background-size: 100% 28px;
-  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  padding: 16px;
+  border: 1px solid var(--mentor-line);
+  border-radius: 16px;
+  background: var(--mentor-cream);
 }
 
-.find-mentor-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, var(--mentor-copper), #dcb28e 70%, transparent);
-  opacity: 0.72;
-}
-
-.find-mentor-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(192, 133, 82, 0.32);
-  box-shadow: 0 10px 30px rgba(140, 90, 60, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  background: rgba(255, 253, 251, 0.78);
-}
-
-.find-mentor-card__topline,
+.find-mentor-card__comparison,
 .find-mentor-card__rating-summary,
 .find-mentor-status,
-.find-mentor-card__academic,
 .find-mentor-card__actions,
 .find-mentor-button,
 .mentor-rating-display {
@@ -277,11 +251,11 @@
   align-items: center;
 }
 
-.find-mentor-card__topline {
+.find-mentor-card__comparison {
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 17px;
+  gap: 6px 10px;
+  margin-block-start: 14px;
 }
 
 .find-mentor-status {
@@ -343,7 +317,7 @@
 
 .find-mentor-card__identity {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-columns: 48px minmax(0, 1fr);
   align-items: center;
   gap: 13px;
   width: 100%;
@@ -371,9 +345,9 @@
 }
 
 .find-mentor-avatar--card {
-  width: 64px;
-  height: 64px;
-  border-radius: 18px 18px 18px 5px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
 }
 
 .find-mentor-avatar--profile {
@@ -405,51 +379,10 @@
 }
 
 .find-mentor-card__identity-copy > span {
-  display: -webkit-box;
-  margin-top: 5px;
-  overflow: hidden;
+  margin-block-start: 3px;
   color: var(--text-secondary);
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   line-height: 1.35;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.find-mentor-card__academic {
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 17px;
-  padding: 10px 11px;
-  border-radius: 11px;
-  background: rgba(230, 204, 178, 0.25);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: var(--mentor-copper-dark);
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-
-.find-mentor-card__academic small {
-  margin-left: auto;
-  color: var(--text-secondary);
-  font-size: 0.66rem;
-  font-weight: 600;
-}
-
-.find-mentor-card__achievement {
-  display: -webkit-box;
-  margin: 10px 0 0;
-  overflow: hidden;
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-
-.find-mentor-card__academic span {
-  min-width: 0;
   overflow-wrap: anywhere;
 }
 
@@ -457,15 +390,11 @@
   margin-top: 14px;
 }
 
-.find-mentor-card__section-label,
-.find-mentor-card__review > span {
-  display: block;
-  margin-bottom: 8px;
+.find-mentor-card__section-label {
+  margin: 0 0 5px;
   color: var(--text-muted);
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 .find-mentor-tags {
@@ -478,64 +407,22 @@
   display: inline-flex;
   max-width: 100%;
   padding: 6px 9px;
-  overflow: hidden;
   border: 1px solid rgba(63, 120, 152, 0.2);
   border-radius: 999px;
   background: rgba(63, 120, 152, 0.12);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   color: #316c8d;
   font-size: 0.77rem;
   font-weight: 750;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.find-mentor-card__review {
-  margin: 15px 0 0;
-  padding: 12px 13px;
-  border-left: 2px solid rgba(169, 105, 63, 0.42);
-  border-radius: 0 11px 11px 0;
-  background: rgba(255, 248, 240, 0.55);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.find-mentor-card__review > span {
-  margin-bottom: 4px;
-}
-
-.find-mentor-card__review p {
-  display: -webkit-box;
-  margin: 0;
-  overflow: hidden;
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-  font-style: italic;
-  line-height: 1.48;
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.find-mentor-card__review--empty {
-  padding: 0;
-  border: 0;
-  background: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-.find-mentor-card__review--empty p {
-  font-style: normal;
 }
 
 .find-mentor-card__actions {
-  display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 17px;
+  margin-block-start: auto;
+  padding-block-start: 12px;
+}
+
+.find-mentor-card__actions > button {
+  width: 100%;
 }
 
 .find-mentor-button {
@@ -554,8 +441,8 @@
 }
 
 .find-mentor-button--primary {
-  border-color: var(--mentor-copper-dark);
-  background: var(--mentor-copper-dark);
+  border-color: var(--ns-study-action, var(--mentor-copper-dark));
+  background: var(--ns-study-action, var(--mentor-copper-dark));
   color: #fff;
   text-decoration: none;
   box-shadow: 0 8px 18px rgba(123, 71, 47, 0.16);
@@ -563,7 +450,7 @@
 
 .find-mentor-button--primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: #643725;
+  background: var(--ns-study-action-hover, #643725);
   box-shadow: 0 11px 24px rgba(123, 71, 47, 0.22);
 }
 
@@ -1217,10 +1104,6 @@
 }
 
 @media (max-width: 540px) {
-  .find-mentor-card__actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .find-mentor-alert {
     align-items: flex-start;
     flex-direction: column;
@@ -1230,6 +1113,100 @@
     align-items: stretch;
     flex-direction: column;
   }
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-student-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) :is(.find-mentor-page, .find-mentor-modal__panel) {
+    --mentor-copper-dark: var(--ns-study-accent);
+    --mentor-espresso: var(--ns-ink);
+    --mentor-focus: var(--ns-accent-soft);
+  }
+
+  html[data-student-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) :is(.find-mentor-modal__panel, .find-mentor-empty) {
+    background: var(--ns-card);
+    border-color: var(--ns-line);
+  }
+
+  html[data-student-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) :is(
+    .find-mentor-field__control, .find-mentor-button--secondary, .find-mentor-modal__close,
+    .find-mentor-profile-detail, .find-mentor-profile-reviews, .find-mentor-review-form textarea
+  ) {
+    background: var(--ns-card-2);
+    border-color: var(--ns-study-control-line);
+  }
+
+  html[data-student-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) :is(
+    .find-mentor-field__control:focus-within, .find-mentor-button--secondary:hover:not(:disabled),
+    .find-mentor-modal__close:hover, .find-mentor-review-form textarea:focus
+  ) {
+    background: var(--ns-solid-2);
+  }
+
+  html[data-student-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) :is(.find-mentor-alert:not(.find-mentor-alert--signin), .find-mentor-inline-alert) {
+    background: var(--ns-study-danger-surface);
+    color: var(--ns-study-danger);
+  }
+
+  html[data-student-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) .find-mentor-alert--signin { background: var(--ns-card-2); }
+  html[data-student-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) .find-mentor-alert p { color: var(--ns-ink-2); }
+  html[data-student-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) .find-mentor-avatar {
+    background: var(--ns-solid-2);
+    color: var(--ns-ink);
+  }
+  html[data-student-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) .find-mentor-status--available { color: var(--ns-good); }
+  html[data-student-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) .find-mentor-status--pending { color: var(--ns-warn); }
+  html[data-student-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) :is(.find-mentor-status--connected, .find-mentor-tags > span) { color: var(--ns-info); }
+  html[data-student-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) .find-mentor-profile-reviews__heading > strong { color: var(--ns-muted); }
+  html[data-student-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) .find-mentor-skeleton {
+    background: linear-gradient(90deg, var(--ns-card-2) 25%, var(--ns-solid-2) 50%, var(--ns-card-2) 75%);
+    background-size: 200% 100%;
+  }
+}
+
+html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) :is(.find-mentor-page, .find-mentor-modal__panel) {
+  --mentor-copper-dark: var(--ns-study-accent);
+  --mentor-espresso: var(--ns-ink);
+  --mentor-focus: var(--ns-accent-soft);
+}
+
+html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) :is(.find-mentor-modal__panel, .find-mentor-empty) {
+  background: var(--ns-card);
+  border-color: var(--ns-line);
+}
+
+html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) :is(
+  .find-mentor-field__control, .find-mentor-button--secondary, .find-mentor-modal__close,
+  .find-mentor-profile-detail, .find-mentor-profile-reviews, .find-mentor-review-form textarea
+) {
+  background: var(--ns-card-2);
+  border-color: var(--ns-study-control-line);
+}
+
+html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) :is(
+  .find-mentor-field__control:focus-within, .find-mentor-button--secondary:hover:not(:disabled),
+  .find-mentor-modal__close:hover, .find-mentor-review-form textarea:focus
+) {
+  background: var(--ns-solid-2);
+}
+
+html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) :is(.find-mentor-alert:not(.find-mentor-alert--signin), .find-mentor-inline-alert) {
+  background: var(--ns-study-danger-surface);
+  color: var(--ns-study-danger);
+}
+
+html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) .find-mentor-alert--signin { background: var(--ns-card-2); }
+html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) .find-mentor-alert p { color: var(--ns-ink-2); }
+html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) .find-mentor-avatar {
+  background: var(--ns-solid-2);
+  color: var(--ns-ink);
+}
+html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) .find-mentor-status--available { color: var(--ns-good); }
+html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) .find-mentor-status--pending { color: var(--ns-warn); }
+html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) :is(.find-mentor-status--connected, .find-mentor-tags > span) { color: var(--ns-info); }
+html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) .find-mentor-profile-reviews__heading > strong { color: var(--ns-muted); }
+html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) .find-mentor-skeleton {
+  background: linear-gradient(90deg, var(--ns-card-2) 25%, var(--ns-solid-2) 50%, var(--ns-card-2) 75%);
+  background-size: 200% 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {

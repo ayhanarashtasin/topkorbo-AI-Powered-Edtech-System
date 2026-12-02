@@ -1,7 +1,8 @@
-import { HiAcademicCap, HiCheckCircle, HiClock, HiUserAdd } from 'react-icons/hi';
+import { HiCheckCircle, HiClock } from 'react-icons/hi';
 import MentorAvatar from './MentorAvatar';
 import { RatingDisplay } from './RatingStars';
 import { formatRating, formatReviewCount, getConnectionDetails } from './mentorPresentation';
+import { useLanguage } from '../../hooks/useLanguage';
 
 const MAX_VISIBLE_GUIDANCE_AREAS = 3;
 
@@ -11,84 +12,54 @@ function StatusIcon({ tone }) {
   return <span className="find-mentor-status__dot" aria-hidden="true" />;
 }
 
-export default function MentorCard({ mentor, isRequesting, onOpen, onRequest }) {
+export default function MentorCard({ mentor, onOpen }) {
+  const { t } = useLanguage();
   const connection = getConnectionDetails(mentor.connectionStatus);
-  const guidanceAreas = mentor.interestedToGuide?.length ? mentor.interestedToGuide : ['General guidance'];
+  const guidanceAreas = mentor.interestedToGuide?.length ? mentor.interestedToGuide : [t('mentor.directory.general_guidance')];
   const visibleGuidanceAreas = guidanceAreas.slice(0, MAX_VISIBLE_GUIDANCE_AREAS);
   const hiddenGuidanceAreaCount = guidanceAreas.length - visibleGuidanceAreas.length;
-  const mentorName = mentor.name || 'Mentor';
+  const mentorName = mentor.name || t('mentor.directory.mentor');
   const mentorTitleId = `mentor-${mentor._id}-title`;
-  const recentReview = mentor.recentReviews?.find((review) => review.comment?.trim());
 
   return (
     <article className="find-mentor-card" aria-labelledby={mentorTitleId}>
-      <div className="find-mentor-card__topline">
-        <span className={`find-mentor-status find-mentor-status--${connection.tone}`}>
-          <StatusIcon tone={connection.tone} />
-          {connection.statusLabel}
-        </span>
-        <span className="find-mentor-card__rating-summary">
-          <RatingDisplay value={mentor.averageRating} />
-          <strong>{mentor.averageRating ? formatRating(mentor.averageRating) : 'New'}</strong>
-          <span>({formatReviewCount(mentor.reviewCount)})</span>
-        </span>
-      </div>
-
       <div className="find-mentor-card__identity">
         <MentorAvatar mentor={mentor} />
-        <span className="find-mentor-card__identity-copy">
+        <div className="find-mentor-card__identity-copy">
           <h3 id={mentorTitleId}>{mentorName}</h3>
-          <span>{mentor.universityName || 'University details not added'}</span>
-        </span>
+          <span>{mentor.universityName || t('mentor.directory.no_university')}</span>
+          {mentor.department ? <span>{mentor.department}</span> : null}
+        </div>
       </div>
 
       <div className="find-mentor-card__guidance">
-        <span className="find-mentor-card__section-label">Can guide you in</span>
-        <div className="find-mentor-tags" aria-label="Guidance areas">
+        <p className="find-mentor-card__section-label">{t('mentor.directory.guidance')}</p>
+        <div className="find-mentor-tags">
           {visibleGuidanceAreas.map((item) => <span key={item}>{item}</span>)}
           {hiddenGuidanceAreaCount > 0 ? <span>+{hiddenGuidanceAreaCount}</span> : null}
         </div>
       </div>
 
-      <div className="find-mentor-card__academic">
-        <HiAcademicCap size={18} aria-hidden="true" />
-        <span>{mentor.department || mentor.currentYearSemester || 'Academic mentor'}</span>
-        {mentor.department && mentor.currentYearSemester ? <small>{mentor.currentYearSemester}</small> : null}
+      <div className="find-mentor-card__comparison">
+        <span className="find-mentor-card__rating-summary" lang="en">
+          <RatingDisplay value={mentor.averageRating} />
+          <strong>{mentor.averageRating ? formatRating(mentor.averageRating) : 'New'}</strong>
+          <span>({formatReviewCount(mentor.reviewCount)})</span>
+        </span>
+        <span className={`find-mentor-status find-mentor-status--${connection.tone}`} lang="en">
+          <StatusIcon tone={connection.tone} />
+          {connection.statusLabel}
+        </span>
       </div>
-
-      {mentor.admissionAchievement ? (
-        <p className="find-mentor-card__achievement">{mentor.admissionAchievement}</p>
-      ) : null}
-
-      {recentReview ? (
-        <blockquote className="find-mentor-card__review">
-          <span>Student perspective</span>
-          <p>“{recentReview.comment}”</p>
-        </blockquote>
-      ) : (
-        <div className="find-mentor-card__review find-mentor-card__review--empty">
-          <p>No written reviews yet.</p>
-        </div>
-      )}
 
       <div className="find-mentor-card__actions">
         <button
           type="button"
           className="find-mentor-button find-mentor-button--secondary"
           onClick={() => onOpen(mentor._id, mentor)}
-          aria-label={`View profile for ${mentorName}`}
+          aria-label={t('mentor.directory.profile_for', { name: mentorName })}
         >
-          View profile
-        </button>
-        <button
-          type="button"
-          className="find-mentor-button find-mentor-button--primary"
-          disabled={!connection.canRequest || isRequesting}
-          aria-busy={isRequesting}
-          onClick={() => onRequest(mentor._id)}
-        >
-          <HiUserAdd size={17} aria-hidden="true" />
-          {isRequesting ? 'Sending…' : connection.actionLabel}
+          {t('mentor.directory.view_profile')}
         </button>
       </div>
     </article>

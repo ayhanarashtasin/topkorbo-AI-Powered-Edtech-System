@@ -3,7 +3,7 @@
   height: 100dvh;
   width: 100%;
   overflow: hidden;
-  background-color: #FFF8F0;
+  background-color: var(--ns-bg, #FFF8F0);
   color: var(--text-primary);
   font-family: var(--font-body);
 }
@@ -18,8 +18,8 @@
   box-sizing: border-box;
   background:
     /* Horizontal ruled lines */
-    linear-gradient(rgba(192, 133, 82, 0.12) 1px, transparent 1px),
-    #FAF4EE;
+    linear-gradient(var(--ns-grid-line, rgba(192, 133, 82, 0.12)) 1px, transparent 1px),
+    var(--ns-bg, #FAF4EE);
   background-size: 100% 32px, 100% 100%;
 }
 
@@ -74,10 +74,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  background-color: var(--white);
+  background-color: var(--ns-card, var(--white));
   padding: 16px 24px;
   border-radius: var(--radius-lg);
-  border: 1.5px solid rgba(75, 46, 43, 0.08);
+  border: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.08));
   box-shadow: 0 4px 20px rgba(140, 90, 60, 0.02);
   margin-bottom: 32px;
   flex-wrap: wrap;
@@ -102,8 +102,8 @@
   width: 100%;
   padding: 12px 16px 12px 48px;
   border-radius: var(--radius-md);
-  border: 1.5px solid rgba(75, 46, 43, 0.12);
-  background-color: #FFFBF7;
+  border: 1.5px solid var(--ns-line-2, rgba(75, 46, 43, 0.12));
+  background-color: var(--ns-card-2, #FFFBF7);
   font-size: 0.95rem;
   color: var(--text-primary);
   font-family: var(--font-body);
@@ -115,7 +115,7 @@
   outline: none;
   border-color: var(--sky-blue);
   box-shadow: 0 0 0 3px rgba(192, 133, 82, 0.1);
-  background-color: var(--white);
+  background-color: var(--ns-card, var(--white));
 }
 
 .contests-filters {
@@ -141,8 +141,8 @@
 .contests-select {
   padding: 11px 16px 11px 36px;
   border-radius: var(--radius-md);
-  border: 1.5px solid rgba(75, 46, 43, 0.12);
-  background-color: #FFFBF7;
+  border: 1.5px solid var(--ns-line-2, rgba(75, 46, 43, 0.12));
+  background-color: var(--ns-card-2, #FFFBF7);
   color: var(--text-primary);
   font-size: 0.9rem;
   font-weight: 600;
@@ -156,7 +156,7 @@
 .contests-select:focus,
 .contests-select:hover {
   border-color: var(--sky-blue);
-  background-color: var(--white);
+  background-color: var(--ns-card, var(--white));
 }
 
 /* Table Styles */
@@ -166,8 +166,8 @@
 
 .contests-table-container {
   width: 100%;
-  background-color: var(--white);
-  border: 1.5px solid rgba(75, 46, 43, 0.08);
+  background-color: var(--ns-card, var(--white));
+  border: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.08));
   border-radius: var(--radius-lg);
   overflow-x: auto;
   box-shadow: 0 4px 20px rgba(140, 90, 60, 0.02);
@@ -181,16 +181,16 @@
 }
 
 .contests-table th {
-  background-color: #FFFBF7;
+  background-color: var(--ns-card-2, #FFFBF7);
   padding: 12px 14px;
   font-family: var(--font-heading);
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #8C5A3C;
-  border-bottom: 1.5px solid rgba(75, 46, 43, 0.08);
-  border-right: 1px solid rgba(75, 46, 43, 0.08);
+  color: var(--ns-study-accent, #8C5A3C);
+  border-bottom: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.08));
+  border-right: 1px solid var(--ns-line, rgba(75, 46, 43, 0.08));
 }
 
 .contests-table th:last-child {
@@ -199,11 +199,11 @@
 
 .contests-table td {
   padding: 10px 14px;
-  border-bottom: 1px solid rgba(75, 46, 43, 0.06);
+  border-bottom: 1px solid var(--ns-line, rgba(75, 46, 43, 0.06));
   font-size: 0.8rem;
   color: var(--text-secondary);
   vertical-align: middle;
-  border-right: 1px solid rgba(75, 46, 43, 0.06);
+  border-right: 1px solid var(--ns-line, rgba(75, 46, 43, 0.06));
 }
 
 .contests-table td:last-child {
@@ -215,7 +215,7 @@
 }
 
 .contest-row:hover {
-  background-color: #FFFBF7;
+  background-color: var(--ns-card-2, #FFFBF7);
 }
 
 /* Row Specific Backgrounds */
@@ -303,18 +303,18 @@
 }
 
 .status-badge-inline--running {
-  background-color: rgba(16, 185, 129, 0.1);
-  color: #059669;
+  background-color: var(--ns-good-soft, rgba(16, 185, 129, 0.1));
+  color: var(--ns-good, #059669);
 }
 
 .status-badge-inline--upcoming {
-  background-color: rgba(245, 158, 11, 0.1);
-  color: #D97706;
+  background-color: var(--ns-warn-soft, rgba(245, 158, 11, 0.1));
+  color: var(--ns-warn, #D97706);
 }
 
 .status-badge-inline--ended {
-  background-color: rgba(156, 163, 175, 0.1);
-  color: #4B5563;
+  background-color: var(--ns-card-3, rgba(156, 163, 175, 0.1));
+  color: var(--ns-muted, #4B5563);
 }
 
 /* Level & Format Cell */
@@ -447,7 +447,7 @@
 
 .contest-table-cta--active {
   background-color: var(--sky-blue);
-  color: var(--white);
+  color: var(--ns-accent-ink, var(--white));
   border-color: var(--sky-blue);
   box-shadow: 0 4px 10px rgba(192, 133, 82, 0.12);
 }
@@ -473,9 +473,9 @@
 .contests-empty-state {
   text-align: center;
   padding: 80px 24px;
-  background-color: var(--white);
+  background-color: var(--ns-card, var(--white));
   border-radius: var(--radius-lg);
-  border: 1.5px dashed rgba(75, 46, 43, 0.12);
+  border: 1.5px dashed var(--ns-line, rgba(75, 46, 43, 0.12));
   max-width: 480px;
   margin: 40px auto;
 }
@@ -547,8 +547,8 @@
 
 /* ── Contests Card Wrapper ── */
 .contests-card {
-  background-color: var(--white);
-  border: 1.5px solid rgba(75, 46, 43, 0.08);
+  background-color: var(--ns-card, var(--white));
+  border: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.08));
   border-radius: var(--radius-lg);
   box-shadow: 0 4px 20px rgba(140, 90, 60, 0.02);
   margin-bottom: 32px;
@@ -559,7 +559,7 @@
   border: none;
   box-shadow: none;
   margin-bottom: 0;
-  border-bottom: 1.5px solid rgba(75, 46, 43, 0.08);
+  border-bottom: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.08));
   border-radius: 0;
   padding: 16px 24px;
 }
@@ -740,9 +740,9 @@
 
 /* Modal Card */
 .contest-modal-card {
-  background-color: var(--white);
+  background-color: var(--ns-card, var(--white));
   border-radius: var(--radius-lg);
-  border: 1.5px solid rgba(75, 46, 43, 0.08);
+  border: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.08));
   box-shadow: 0 10px 30px rgba(75, 46, 43, 0.15);
   width: 90%;
   max-width: 500px;
@@ -797,8 +797,8 @@
 }
 
 .contest-metric-item {
-  background-color: #FFFBF7;
-  border: 1px solid rgba(192, 133, 82, 0.12);
+  background-color: var(--ns-card-2, #FFFBF7);
+  border: 1px solid var(--ns-line, rgba(192, 133, 82, 0.12));
   border-radius: var(--radius-md);
   padding: 16px;
   display: flex;
@@ -820,7 +820,7 @@
 }
 
 .contest-metric-item.time {
-  border-left: 4px solid #8C5A3C;
+  border-left: 4px solid var(--ns-accent, #8C5A3C);
 }
 
 .metric-label {
@@ -866,8 +866,8 @@
   gap: 12px;
   padding: 10px 16px;
   border-radius: var(--radius-sm);
-  background-color: #FFFBF7;
-  border: 1px solid rgba(75, 46, 43, 0.04);
+  background-color: var(--ns-card-2, #FFFBF7);
+  border: 1px solid var(--ns-line, rgba(75, 46, 43, 0.04));
 }
 
 .leaderboard-rank-row.gold {
@@ -997,8 +997,8 @@
 .form-input {
   padding: 10px 14px;
   border-radius: var(--radius-sm);
-  border: 1.2px solid rgba(192, 133, 82, 0.2);
-  background-color: var(--white);
+  border: 1.2px solid var(--ns-study-control-line, rgba(192, 133, 82, 0.2));
+  background-color: var(--ns-card-2, var(--white));
   color: var(--text-primary);
   font-family: inherit;
   font-size: 0.9rem;
@@ -1014,10 +1014,10 @@
 }
 
 .form-input:disabled {
-  background-color: rgba(75, 46, 43, 0.03);
+  background-color: var(--ns-card-3, rgba(75, 46, 43, 0.03));
   color: var(--text-muted);
   cursor: not-allowed;
-  border-color: rgba(75, 46, 43, 0.08);
+  border-color: var(--ns-line, rgba(75, 46, 43, 0.08));
 }
 
 .form-actions {
@@ -1047,7 +1047,7 @@
   border-radius: var(--radius-sm);
   border: none;
   background-color: var(--sky-blue);
-  color: var(--white);
+  color: var(--ns-accent-ink, var(--white));
   font-weight: 750;
   cursor: pointer;
   transition: opacity 0.2s;
@@ -1089,8 +1089,8 @@
     display: block;
     margin: 14px;
     padding: 4px 6px;
-    background: var(--white);
-    border: 1.5px solid rgba(75, 46, 43, 0.1);
+    background: var(--ns-card, var(--white));
+    border: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.1));
     border-radius: var(--radius-md);
     box-shadow: 0 2px 10px rgba(140, 90, 60, 0.04);
   }
@@ -1102,7 +1102,7 @@
     gap: 16px;
     padding: 11px 12px;
     border-right: none;
-    border-bottom: 1px solid rgba(75, 46, 43, 0.06);
+    border-bottom: 1px solid var(--ns-line, rgba(75, 46, 43, 0.06));
     text-align: right;
   }
 
@@ -1119,7 +1119,7 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #8C5A3C;
+    color: var(--ns-study-accent, #8C5A3C);
     text-align: left;
     white-space: nowrap;
     padding-top: 2px;

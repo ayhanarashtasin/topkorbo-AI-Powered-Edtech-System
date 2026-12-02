@@ -18,8 +18,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #FFF0E5;
-  border: 1.5px solid rgba(192, 133, 82, 0.25);
+  background: var(--ns-card-2, #FFF0E5);
+  border: 1.5px solid var(--ns-line-2, rgba(192, 133, 82, 0.25));
   border-radius: var(--radius-full);
   padding: 6px 16px;
   box-shadow: 0 4px 12px rgba(192, 133, 82, 0.08);
@@ -136,8 +136,8 @@
   font-family: var(--font-heading);
   font-size: 0.82rem;
   font-weight: 800;
-  background: var(--white);
-  border: 2px solid rgba(75, 46, 43, 0.12);
+  background: var(--ns-card, var(--white));
+  border: 2px solid var(--ns-line-2, rgba(75, 46, 43, 0.12));
   color: var(--text-muted);
   cursor: pointer;
   transition: all 0.3s ease;
@@ -146,15 +146,15 @@
 }
 
 .mock-stepper__dot--done {
-  background: #F7EBE1;
-  border-color: #C08552;
-  color: #C08552;
+  background: var(--ns-card-2, #F7EBE1);
+  border-color: var(--ns-accent, #C08552);
+  color: var(--ns-study-accent, #C08552);
 }
 
 .mock-stepper__dot--current {
   background: linear-gradient(135deg, #C08552, #8C5A3C);
   border-color: transparent;
-  color: var(--white);
+  color: #fffdf9;
   box-shadow: 0 0 0 4px rgba(192, 133, 82, 0.15), var(--shadow-md);
 }
 
@@ -173,14 +173,14 @@
 }
 
 .mock-stepper__label--active {
-  color: #8C5A3C;
+  color: var(--ns-study-accent, #8C5A3C);
   font-weight: 800;
 }
 
 .mock-stepper__line {
   width: 2px;
   height: 32px;
-  background: rgba(75, 46, 43, 0.1);
+  background: var(--ns-line, rgba(75, 46, 43, 0.1));
   transition: background 0.3s ease;
   flex-shrink: 0;
   margin: 4px 0;
@@ -195,7 +195,7 @@
   flex: 1;
   min-width: 0;
   padding: 12px 0 40px 28px;
-  border-left: 1px solid rgba(75, 46, 43, 0.08);
+  border-left: 1px solid var(--ns-line, rgba(75, 46, 43, 0.08));
 }
 
 /* ---- Back to Modes Link ---- */
@@ -205,7 +205,7 @@
   gap: 6px;
   background: none;
   border: none;
-  color: #8C5A3C;
+  color: var(--ns-study-accent, #8C5A3C);
   font-size: 0.88rem;
   font-weight: 600;
   font-family: inherit;
@@ -251,8 +251,8 @@
 }
 
 .mock-subject-card {
-  background: var(--white);
-  border: 2px solid rgba(75, 46, 43, 0.06);
+  background: var(--ns-card, var(--white));
+  border: 2px solid var(--ns-line, rgba(75, 46, 43, 0.06));
   border-radius: 16px;
   padding: 18px 20px;
   cursor: pointer;
@@ -344,7 +344,7 @@
 
 .mock-subject-card--selected {
   border-color: #06B6D4 !important;
-  background: var(--white) !important;
+  background: var(--ns-card, var(--white)) !important;
   box-shadow: 0 0 0 1px #06B6D4, 0 4px 16px rgba(6, 182, 212, 0.12) !important;
 }
 
@@ -372,7 +372,7 @@
   gap: 12px;
   margin-top: 28px;
   padding: 20px 0 24px;
-  border-top: 1.5px dashed rgba(75, 46, 43, 0.08);
+  border-top: 1.5px dashed var(--ns-line, rgba(75, 46, 43, 0.08));
 }
 
 .mock-select-all-btn {
@@ -384,8 +384,8 @@
   font-size: 0.9rem;
   font-weight: 700;
   border-radius: var(--radius-md);
-  background: var(--white);
-  border: 1.5px solid rgba(75, 46, 43, 0.12);
+  background: var(--ns-card, var(--white));
+  border: 1.5px solid var(--ns-line-2, rgba(75, 46, 43, 0.12));
   color: var(--text-primary);
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -406,7 +406,7 @@
   font-weight: 800;
   border-radius: var(--radius-md);
   background: linear-gradient(135deg, #C08552, #8C5A3C);
-  color: var(--white);
+  color: #fffdf9;
   border: none;
   box-shadow: 0 4px 16px rgba(140, 90, 60, 0.2);
   transition: all var(--transition-fast);
@@ -419,7 +419,7 @@
 }
 
 .mock-next-btn:disabled {
-  background: rgba(75, 46, 43, 0.08) !important;
+  background: var(--ns-card-3, rgba(75, 46, 43, 0.08)) !important;
   color: var(--text-muted) !important;
   border-color: transparent !important;
   box-shadow: none !important;
@@ -436,8 +436,8 @@
 }
 
 .mock-config-card {
-  background: var(--white);
-  border: 1.5px solid rgba(75, 46, 43, 0.08);
+  background: var(--ns-card, var(--white));
+  border: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.08));
   border-radius: var(--radius-lg);
   padding: 24px 28px;
   box-shadow: var(--shadow-sm);
@@ -498,8 +498,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #FFFBF7;
-  border: 1.5px solid rgba(75, 46, 43, 0.06);
+  background: var(--ns-card-2, #FFFBF7);
+  border: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.06));
   border-radius: 12px;
   padding: 12px 18px;
   cursor: pointer;
@@ -517,7 +517,7 @@
 .mock-paper-header-check {
   width: 22px;
   height: 22px;
-  border: 2px solid rgba(75, 46, 43, 0.2);
+  border: 2px solid var(--ns-line-2, rgba(75, 46, 43, 0.2));
   border-radius: 6px;
   display: flex;
   align-items: center;
@@ -525,7 +525,7 @@
   flex-shrink: 0;
   transition: all var(--transition-fast);
   color: var(--hover-color);
-  background: var(--white);
+  background: var(--ns-card, var(--white));
 }
 
 .mock-paper-column-header--checked .mock-paper-header-check {
@@ -567,8 +567,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--white);
-  border: 1.5px solid rgba(75, 46, 43, 0.06);
+  background: var(--ns-card, var(--white));
+  border: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.06));
   border-radius: 10px;
   padding: 12px 18px;
   cursor: pointer;
@@ -579,13 +579,13 @@
 }
 
 .mock-chapter-pill-item:hover {
-  background: rgba(75, 46, 43, 0.01);
-  border-color: rgba(192, 133, 82, 0.12);
+  background: var(--ns-card-3, rgba(75, 46, 43, 0.01));
+  border-color: rgba(192, 133, 82, 0.2);
   transform: translateX(1px);
 }
 
 .mock-chapter-pill-item--selected {
-  background: #FFFBF7 !important;
+  background: var(--ns-card-2, #FFFBF7) !important;
   border-color: var(--hover-color) !important;
   box-shadow: 0 2px 8px rgba(192, 133, 82, 0.04);
 }
@@ -593,7 +593,7 @@
 .mock-chapter-pill-check {
   width: 20px;
   height: 20px;
-  border: 2px solid rgba(75, 46, 43, 0.15);
+  border: 2px solid var(--ns-line-2, rgba(75, 46, 43, 0.15));
   border-radius: 6px;
   display: flex;
   align-items: center;
@@ -601,7 +601,7 @@
   flex-shrink: 0;
   transition: all var(--transition-fast);
   color: var(--hover-color);
-  background: var(--white);
+  background: var(--ns-card, var(--white));
 }
 
 .mock-chapter-pill-item--selected .mock-chapter-pill-check {
@@ -686,8 +686,8 @@
   gap: 4px;
   padding: 4px 10px;
   border-radius: 6px;
-  border: 1.5px solid rgba(75, 46, 43, 0.08);
-  background: var(--white);
+  border: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.08));
+  background: var(--ns-card, var(--white));
   cursor: pointer;
   font-size: 0.74rem;
   font-weight: 650;
@@ -713,7 +713,7 @@
 .mock-topic-tag-checkbox {
   width: 12px;
   height: 12px;
-  border: 1.5px solid rgba(75, 46, 43, 0.2);
+  border: 1.5px solid var(--ns-line-2, rgba(75, 46, 43, 0.2));
   border-radius: 3px;
   flex-shrink: 0;
 }
@@ -737,7 +737,7 @@
   font-family: var(--font-body);
   font-size: 0.85rem;
   font-weight: 600;
-  color: #C08552;
+  color: var(--ns-study-accent, #C08552);
   background: none;
   border: none;
   cursor: pointer;
@@ -749,7 +749,7 @@
 
 .mock-back-btn:hover {
   background: rgba(192, 133, 82, 0.08);
-  color: #8C5A3C;
+  color: var(--ns-study-accent, #8C5A3C);
   transform: translateX(-2px);
 }
 
@@ -779,8 +779,8 @@
   justify-content: space-between;
   padding: 12px 16px;
   border-radius: var(--radius-md);
-  border: 1.5px solid rgba(75, 46, 43, 0.08);
-  background: var(--white);
+  border: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.08));
+  background: var(--ns-card, var(--white));
   cursor: pointer;
   font-size: 0.84rem;
   font-weight: 700;
@@ -797,8 +797,8 @@
 .mock-topics-tree {
   padding: 14px;
   border-radius: var(--radius-md);
-  background: var(--white);
-  border: 1.5px solid rgba(75, 46, 43, 0.08);
+  background: var(--ns-card, var(--white));
+  border: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.08));
   margin-top: 8px;
   animation: slideDown 0.25s ease-out;
 }
@@ -892,8 +892,8 @@
   gap: 10px;
   padding: 14px;
   border-radius: var(--radius-md);
-  border: 1.5px solid rgba(75, 46, 43, 0.08);
-  background: var(--white);
+  border: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.08));
+  background: var(--ns-card, var(--white));
   cursor: pointer;
   transition: all 0.3s ease;
   text-align: left;
@@ -964,8 +964,8 @@
 .mock-sub-selection-container {
   padding: 14px;
   border-radius: var(--radius-md);
-  background: #FFFBF7;
-  border: 1px solid rgba(75, 46, 43, 0.06);
+  background: var(--ns-card-2, #FFFBF7);
+  border: 1px solid var(--ns-line, rgba(75, 46, 43, 0.06));
   margin-top: 12px;
   animation: slideDown 0.25s ease-out;
 }
@@ -988,8 +988,8 @@
   align-items: center;
   padding: 6px 14px;
   border-radius: var(--radius-full);
-  border: 1.5px solid rgba(75, 46, 43, 0.1);
-  background: var(--white);
+  border: 1.5px solid var(--ns-line-2, rgba(75, 46, 43, 0.1));
+  background: var(--ns-card, var(--white));
   color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 700;
@@ -1031,8 +1031,8 @@
   gap: 6px;
   padding: 8px 18px;
   border-radius: var(--radius-full);
-  border: 1.5px solid rgba(75, 46, 43, 0.1);
-  background: var(--white);
+  border: 1.5px solid var(--ns-line-2, rgba(75, 46, 43, 0.1));
+  background: var(--ns-card, var(--white));
   color: var(--text-secondary);
   font-size: 0.82rem;
   font-weight: 700;
@@ -1050,7 +1050,7 @@
 .mock-type-pill--selected {
   background: var(--sky-blue);
   border-color: var(--sky-blue);
-  color: var(--white);
+  color: var(--ns-accent-ink, var(--white));
   box-shadow: 0 4px 12px rgba(192, 133, 82, 0.25);
 }
 
@@ -1069,9 +1069,9 @@
   min-width: 54px;
   height: 34px;
   padding: 0 16px;
-  border: 1.5px solid rgba(75, 46, 43, 0.1);
+  border: 1.5px solid var(--ns-line-2, rgba(75, 46, 43, 0.1));
   border-radius: var(--radius-sm);
-  background: var(--white);
+  background: var(--ns-card, var(--white));
   color: var(--text-secondary);
   font-family: var(--font-heading);
   font-size: 0.82rem;
@@ -1091,7 +1091,7 @@
 .mock-preset-chip--selected {
   background: var(--sky-blue);
   border-color: var(--sky-blue);
-  color: var(--white);
+  color: var(--ns-accent-ink, var(--white));
   box-shadow: 0 4px 12px rgba(192, 133, 82, 0.25);
 }
 
@@ -1104,9 +1104,9 @@
   width: 90px;
   height: 34px;
   padding: 0 12px;
-  border: 1.5px solid rgba(75, 46, 43, 0.1);
+  border: 1.5px solid var(--ns-line-2, rgba(75, 46, 43, 0.1));
   border-radius: var(--radius-sm);
-  background: var(--white);
+  background: var(--ns-card, var(--white));
   color: var(--text-primary);
   font-family: var(--font-heading);
   font-size: 0.82rem;
@@ -1148,8 +1148,8 @@
   height: 26px;
   flex: 0 0 auto;
   border-radius: var(--radius-full);
-  background: rgba(75, 46, 43, 0.16);
-  border: 1px solid rgba(75, 46, 43, 0.08);
+  background: var(--ns-line-2, rgba(75, 46, 43, 0.16));
+  border: 1px solid var(--ns-line, rgba(75, 46, 43, 0.08));
   padding: 0;
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -1168,7 +1168,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--white);
+  background: #fffdf9;
   box-shadow: 0 2px 6px rgba(37, 24, 23, 0.18);
   transition: transform var(--transition-fast);
 }
@@ -1182,8 +1182,8 @@
   margin-top: 24px;
   padding: 20px;
   border-radius: var(--radius-lg);
-  background: var(--white);
-  border: 1.5px solid rgba(75, 46, 43, 0.08);
+  background: var(--ns-card, var(--white));
+  border: 1.5px solid var(--ns-line, rgba(75, 46, 43, 0.08));
   box-shadow: var(--shadow-sm);
 }
 
@@ -1295,7 +1295,8 @@
   width: min(440px, 90vw);
   padding: 28px;
   border-radius: var(--radius-lg);
-  background: var(--white);
+  background: var(--ns-card, var(--white));
+  border: 1px solid var(--ns-line, transparent);
   box-shadow: var(--shadow-lg);
   animation: mockScaleUp 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -1315,7 +1316,7 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-sm);
-  background: #FFFBF7;
+  background: var(--ns-card-2, #FFFBF7);
   color: var(--text-secondary);
   border: none;
   cursor: pointer;
@@ -1323,7 +1324,7 @@
 }
 
 .mock-error-close-btn:hover {
-  background: #FFF0E5;
+  background: var(--ns-solid-2, #FFF0E5);
   color: var(--deep-blue);
 }
 
@@ -1372,7 +1373,7 @@
   padding: 10px 28px;
   border-radius: var(--radius-md);
   background: var(--gradient-cta);
-  color: var(--white);
+  color: #fffdf9;
   font-weight: 750;
   font-size: 0.85rem;
   border: none;

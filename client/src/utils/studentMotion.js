@@ -161,6 +161,68 @@ export function isStudentRole() {
   }
 }
 
+export const COLOR_SCHEME_STORAGE_KEY = 'color-scheme';
+const VALID_COLOR_SCHEMES = new Set(['light', 'dark']);
+
+/**
+ * Return the saved theme override ('light' | 'dark'), or 'system' when unset.
+ */
+export function getStoredColorScheme() {
+  if (typeof window === 'undefined') return 'system';
+  try {
+    const value = localStorage.getItem(COLOR_SCHEME_STORAGE_KEY);
+    return VALID_COLOR_SCHEMES.has(value) ? value : 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+/**
+ * Return the active OS color scheme ('light' | 'dark').
+ */
+export function getSystemColorScheme() {
+  if (typeof window === 'undefined' || !window.matchMedia) return 'light';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+/**
+ * Sync <meta name="color-scheme"> to 'light', 'dark', or 'light dark' (system).
+ */
+export function applyColorScheme(scheme = 'system') {
+  if (typeof document === 'undefined' || !document.head) return 'light dark';
+  const content = VALID_COLOR_SCHEMES.has(scheme) ? scheme : 'light dark';
+  let meta = document.head.querySelector('meta[name="color-scheme"]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.name = 'color-scheme';
+    document.head.appendChild(meta);
+  }
+  if (meta.content !== content) {
+    meta.content = content;
+  }
+  return content;
+}
+
+/**
+ * Persist a user theme override ('light' | 'dark'), or clear storage for 'system'.
+ */
+export function setColorSchemePreference(scheme = 'system') {
+  const normalized = VALID_COLOR_SCHEMES.has(scheme) ? scheme : 'system';
+  if (typeof window !== 'undefined') {
+    try {
+      if (normalized === 'system') {
+        localStorage.removeItem(COLOR_SCHEME_STORAGE_KEY);
+      } else {
+        localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, normalized);
+      }
+    } catch {
+      // Ignore storage write errors in restricted contexts
+    }
+  }
+  applyColorScheme(normalized);
+  return normalized;
+}
+
 export function getRouteOrder(pathname = '') {
   const idx = STUDENT_ROUTE_ORDER.findIndex(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
@@ -455,8 +517,6 @@ const STAGE_CARD_SELECTOR = [
   '.dashboard-panel',
   '.sr-hero',
   '.sr-wizard-card',
-  '.rb-hero',
-  '.rb-book-card',
   '.qbank-card',
   '.qbank-controls',
   '.mock-stepper',
@@ -469,12 +529,8 @@ const STAGE_CARD_SELECTOR = [
   '.mc-item',
   '.find-mentor-hero',
   '.find-mentor-card',
-  '.ph-hero',
-  '.ph-index-card',
   '.ielts-overview-card',
   '.ielts-module-card',
-  '.settings-hero-banner',
-  '.settings-panel-card',
   '.live-page__intro',
   '.live-page__card',
   '.forum-community-intro',
@@ -493,11 +549,12 @@ const STAGE_CARD_SELECTOR = [
  */
 export function animateStageExit(stageEl, dir = 1) {
   if (!stageEl || isReducedMotion() || typeof stageEl.animate !== 'function') {
-    return Promise.resolve();
+    return null;
   }
 
   const EXIT_MS = 180;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
+  const animations = [];
 
   const cards = [...stageEl.querySelectorAll(STAGE_CARD_SELECTOR)]
     .filter((el) => {
@@ -508,7 +565,7 @@ export function animateStageExit(stageEl, dir = 1) {
 
   cards.forEach((card, i) => {
     if (typeof card.animate !== 'function') return;
-    card.animate(
+    animations.push(card.animate(
       [
         { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
         { opacity: 0, transform: 'translate3d(0, 8px, 0) scale(0.985)' }
@@ -519,13 +576,13 @@ export function animateStageExit(stageEl, dir = 1) {
         easing: EASE_POWER2_IN,
         fill: 'forwards'
       }
-    );
+    ));
   });
 
   const headers = [...stageEl.querySelectorAll('.forum-header, .ielts-prep-header, .sr-view-tabs, .qbank-tabs-wrapper')].slice(0, 4);
   headers.forEach((el) => {
     if (typeof el.animate !== 'function') return;
-    el.animate(
+    animations.push(el.animate(
       [
         { opacity: 1, transform: 'translate3d(0, 0, 0)' },
         { opacity: 0, transform: 'translate3d(0, -6px, 0)' }
@@ -535,11 +592,11 @@ export function animateStageExit(stageEl, dir = 1) {
         easing: EASE_POWER1_IN,
         fill: 'forwards'
       }
-    );
+    ));
   });
 
   const target = stageEl.firstElementChild || stageEl;
-  const anim = target.animate(
+  const viewAnimation = target.animate(
     [
       { opacity: 1, transform: 'translate3d(0, 0, 0)' },
       { opacity: 0, transform: `translate3d(${-dir * 16}px, 0, 0)` }
@@ -550,8 +607,12 @@ export function animateStageExit(stageEl, dir = 1) {
       fill: 'forwards'
     }
   );
+  animations.push(viewAnimation);
 
-  return anim.finished.catch(() => {});
+  return {
+    finished: viewAnimation.finished.catch(() => {}),
+    cancel: () => animations.forEach((animation) => animation.cancel())
+  };
 }
 
 /**
@@ -799,7 +860,7 @@ export function bindHoverLift(rootEl, liftPx = -3) {
 
 export function popIcon(el) {
   if (!el || isReducedMotion() || typeof el.animate !== 'function') return;
-  const target = el.querySelector('svg, .settings-nav-icon');
+  const target = el.querySelector('svg');
   if (!target || typeof target.animate !== 'function') return;
   target.animate(
     [{ transform: 'scale(0.76)' }, { transform: 'scale(1)' }],
@@ -833,22 +894,6 @@ export function animateTabPanel(panelEl, dir = 1, vertical = false) {
  * content panel transitions with zero boilerplate inside individual pages.
  */
 export const STUDENT_SWITCHER_RULES = [
-  {
-    selector: '.forum-feed-tabs',
-    itemSelector: '.forum-feed-tab',
-    activeSelector: '.forum-feed-tab--active, [aria-selected="true"]',
-    radius: 10,
-    tone: 'card',
-    panelSelector: '#forum-feed-results'
-  },
-  {
-    selector: '.forum-categories',
-    itemSelector: '.forum-category-chip',
-    activeSelector: '.forum-category-chip--active, [aria-selected="true"]',
-    radius: 99,
-    tone: 'solid',
-    panelSelector: '#forum-feed-results'
-  },
   {
     selector: '.forum-search-tabs',
     itemSelector: '.forum-search-tab',
@@ -947,16 +992,6 @@ export const STUDENT_SWITCHER_RULES = [
     radius: 99,
     tone: 'solid',
     panelSibling: true
-  },
-  {
-    selector: '.settings-nav-sidebar',
-    itemSelector: '.settings-nav-btn:not(.settings-nav-btn--logout)',
-    activeSelector: '.settings-nav-btn--active',
-    radius: 12,
-    tone: 'soft',
-    vertical: true,
-    verticalMark: true,
-    panelSelector: '.settings-panel-card'
   },
   {
     selector: '[role="tablist"]',

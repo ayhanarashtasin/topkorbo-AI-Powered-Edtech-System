@@ -144,7 +144,7 @@ function PaginatedFeed({
         />
       ) : null}
       {error ? (
-        <div className="forum-error" role="alert">
+        <div className="forum-error" lang="en" role="alert">
           <span>{error}. Check your connection, then try again.</span>
           <button type="button" onClick={loadMore}>Try Again</button>
         </div>
@@ -168,7 +168,7 @@ function PaginatedFeed({
           {loading ? (
             <LoadingSkeleton count={2} />
           ) : (
-            <button type="button" className="forum-load-more" onClick={loadMore}>
+            <button type="button" className="forum-load-more" lang="en" onClick={loadMore}>
               Load More Discussions
             </button>
           )}

@@ -3,10 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const scheme = localStorage.getItem('color-scheme');
+        const meta = document.head.querySelector('meta[name="color-scheme"]');
+        if (meta && (scheme === 'light' || scheme === 'dark')) {
+          meta.content = scheme;
+        }
+      } catch {
+        // Storage access may be restricted in sandboxed contexts
+      }
+    </script>
     <title>TopKorbo — Where Champions Are Forged | Bangladesh's #1 Competitive EdTech</title>
     <meta name="description" content="TopKorbo is Bangladesh's leading competitive education platform. Live contests, AI tutoring, battle arenas, and mentorship from BUET, DU, Medical toppers. Join 50,000+ students." />
     <meta name="keywords" content="TopKorbo, EdTech, Bangladesh, BUET preparation, DU admission, Medical admission, competitive learning, AI tutor" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
     <link rel="canonical" href="https://topkorbo.com/" />
     
     <!-- Open Graph / Facebook -->

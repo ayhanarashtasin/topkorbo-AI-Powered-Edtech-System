@@ -7,6 +7,7 @@
   max-block-size: calc(100dvh - 24px);
   overflow: auto;
   overscroll-behavior: contain;
+  background: var(--ns-card, #fcfbf8);
   color: var(--text-primary);
 }
 

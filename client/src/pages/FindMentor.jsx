@@ -7,6 +7,7 @@ import MentorCard from '../components/mentor/MentorCard';
 import MentorProfileDialog from '../components/mentor/MentorProfileDialog';
 import { fetchMentorProfile, fetchMentors, sendMentorRequest, submitMentorReview } from '../services/mentorApi';
 import { getAuthToken, MENTOR_DIRECTORY_PATH } from '../utils/authStorage';
+import { useLanguage } from '../hooks/useLanguage';
 import './FindMentor.css';
 
 const VALID_SORTS = new Set(['rating', 'newest', 'name']);
@@ -44,6 +45,7 @@ function MentorGridSkeleton() {
 }
 
 export default function FindMentor() {
+  const { t, language } = useLanguage();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [user] = useState(getStoredUser);
@@ -79,8 +81,6 @@ export default function FindMentor() {
   }).toString();
 
   useEffect(() => {
-    document.title = 'Find a Mentor | TopKorbo';
-
     if (!hasSession) return undefined;
 
     if (user.role !== 'student') {
@@ -256,29 +256,29 @@ export default function FindMentor() {
 
   return (
     <div className="dashboard-container">
-      <a className="find-mentor-skip-link" href="#mentor-results">Skip to mentor results</a>
+      <a className="find-mentor-skip-link" href="#mentor-results">{t('mentor.directory.skip')}</a>
       <Sidebar activeTab="find-mentor" user={user} />
       <main className="dashboard-main" id="mentor-main">
         <div className="find-mentor-page">
           <header className="find-mentor-hero">
-            <h1>Find a mentor</h1>
-            <p>Compare guidance areas, academic backgrounds, and student reviews.</p>
+            <h1>{t('mentor.directory.title')}</h1>
+            <p>{t('mentor.directory.description')}</p>
           </header>
 
           {signInRequired ? (
             <section className="find-mentor-alert find-mentor-alert--signin" id="mentor-results" tabIndex={-1} aria-labelledby="mentor-signin-title">
               <div>
-                <h2 id="mentor-signin-title">Sign in to find mentors</h2>
-                <p>Use your student account to view profiles and send requests.</p>
+                <h2 id="mentor-signin-title">{t('mentor.directory.sign_in')}</h2>
+                <p>{t('mentor.directory.sign_in_description')}</p>
               </div>
-              <Link className="find-mentor-button find-mentor-button--primary" to={`/login?${signInSearch}`}>Sign in</Link>
+              <Link className="find-mentor-button find-mentor-button--primary" to={`/login?${signInSearch}`}>{t('session.sign_in')}</Link>
             </section>
           ) : (
             <>
-              <search className="find-mentor-discovery" aria-label="Mentor search and filters">
+              <search className="find-mentor-discovery" aria-label={t('mentor.directory.search_filters')}>
                 <div className="find-mentor-toolbar">
                   <label className="find-mentor-field find-mentor-field--search" htmlFor="mentor-search">
-                    <span>Search mentors</span>
+                    <span>{t('mentor.directory.search')}</span>
                     <span className="find-mentor-field__control">
                       <HiSearch size={19} aria-hidden="true" />
                       <input
@@ -288,29 +288,29 @@ export default function FindMentor() {
                         type="search"
                         value={search}
                         onChange={(event) => updateFilter('q', event.target.value)}
-                        placeholder="Name or subject…"
+                        placeholder={t('mentor.directory.search_hint')}
                         autoComplete="off"
                       />
                     </span>
                   </label>
 
                   <label className="find-mentor-field" htmlFor="mentor-university">
-                    <span>University</span>
+                    <span>{t('mentor.directory.university')}</span>
                     <span className="find-mentor-field__control">
                       <select id="mentor-university" name="mentor-university" value={university} onChange={(event) => updateFilter('university', event.target.value)}>
-                        <option value="">All</option>
+                        <option value="">{t('rb.filter.all')}</option>
                         {universityOptions.map((item) => <option key={item} value={item}>{item}</option>)}
                       </select>
                     </span>
                   </label>
 
                   <label className="find-mentor-field" htmlFor="mentor-sort">
-                    <span>Sort by</span>
+                    <span>{t('mentor.directory.sort')}</span>
                     <span className="find-mentor-field__control">
                       <select id="mentor-sort" name="mentor-sort" value={sort} onChange={(event) => updateFilter('sort', event.target.value)}>
-                        <option value="rating">Top rated</option>
-                        <option value="newest">Newest</option>
-                        <option value="name">Name A–Z</option>
+                        <option value="rating">{t('mentor.directory.top_rated')}</option>
+                        <option value="newest">{t('mentor.directory.newest')}</option>
+                        <option value="name">{t('mentor.directory.name_order')}</option>
                       </select>
                     </span>
                   </label>
@@ -318,7 +318,7 @@ export default function FindMentor() {
                   {hasActiveFilters ? (
                     <button type="button" className="find-mentor-clear" onClick={clearFilters}>
                       <HiX size={16} aria-hidden="true" />
-                      Clear filters
+                      {t('common.clear_filters')}
                     </button>
                   ) : null}
                 </div>
@@ -326,13 +326,15 @@ export default function FindMentor() {
 
               <section className="find-mentor-results" id="mentor-results" tabIndex={-1} aria-labelledby="mentor-results-title">
                 <div className="find-mentor-results__heading">
-                  <h2 id="mentor-results-title">Mentors</h2>
+                  <h2 id="mentor-results-title">{t('mentor.directory.results')}</h2>
                   <p role="status">
-                    {loading ? (directory.sort ? 'Updating mentors…' : 'Finding mentors…') : null}
-                    {!loading && !error ? `${numberFormatter.format(filteredMentors.length)} mentor${filteredMentors.length === 1 ? '' : 's'} found` : null}
+                    {loading ? t(directory.sort ? 'mentor.directory.updating' : 'mentor.directory.loading') : null}
+                    {!loading && !error ? t(filteredMentors.length === 1 ? 'mentor.directory.result_one' : 'mentor.directory.result_count', {
+                      count: filteredMentors.length.toLocaleString(language)
+                    }) : null}
                   </p>
                   {!loading && !error && filteredMentors.length > 0 ? (
-                    <dl className="find-mentor-overview" aria-label="Connection status in these results">
+                    <dl className="find-mentor-overview" lang="en" aria-label="Connection status in these results">
                       <div><dt>Open to requests</dt><dd>{numberFormatter.format(pageStats.openToRequests)}</dd></div>
                       <div><dt>Connected</dt><dd>{numberFormatter.format(pageStats.connected)}</dd></div>
                     </dl>
@@ -340,7 +342,7 @@ export default function FindMentor() {
                 </div>
 
                 {error ? (
-                  <div className="find-mentor-alert" role="alert">
+                  <div className="find-mentor-alert" lang="en" role="alert">
                     <div>
                       <strong>Mentors couldn’t be loaded</strong>
                       <p>Try loading the mentor directory again.</p>
@@ -355,7 +357,7 @@ export default function FindMentor() {
                 {loading && !showCards ? <MentorGridSkeleton /> : null}
 
                 {!loading && !error && filteredMentors.length === 0 ? (
-                  <div className="find-mentor-empty">
+                  <div className="find-mentor-empty" lang="en">
                     <h3>{search || university ? 'No matching mentors' : 'No mentors available yet'}</h3>
                     {search || university ? (
                       <>
@@ -372,9 +374,7 @@ export default function FindMentor() {
                       <MentorCard
                         key={mentor._id}
                         mentor={mentor}
-                        isRequesting={requestingMentorIds.has(mentor._id)}
                         onOpen={openProfile}
-                        onRequest={handleMentorRequest}
                       />
                     ))}
                   </div>

@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import english from '../../public/locales/en.json';
+import { LanguageContext } from '../context/LanguageContext';
 import { fetchMentorProfile, fetchMentors, sendMentorRequest } from '../services/mentorApi';
 import FindMentor from './FindMentor';
 
@@ -16,7 +18,12 @@ const available = { _id: 'a', name: 'Mira Khan', universityName: 'University A',
 const connected = { _id: 'b', name: 'Jamil Roy', universityName: 'University B', connectionStatus: 'accepted' };
 
 function renderDirectory(query = '') {
-  return render(<MemoryRouter initialEntries={[`/student/find-mentor${query}`]}><FindMentor /></MemoryRouter>);
+  const t = (key, params = {}) => english[key].replace(/\{(\w+)\}/g, (_, name) => params[name]);
+  return render(
+    <LanguageContext.Provider value={{ language: 'en', t }}>
+      <MemoryRouter initialEntries={[`/student/find-mentor${query}`]}><FindMentor /></MemoryRouter>
+    </LanguageContext.Provider>
+  );
 }
 
 beforeEach(() => {
@@ -77,6 +84,8 @@ describe('Find a mentor', () => {
     await act(async () => resolveRequest({ status: 'pending' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(within(screen.getByRole('article', { name: 'Mira Khan' })).getByRole('button', { name: 'Request pending' })).toBeDisabled();
+    const card = within(screen.getByRole('article', { name: 'Mira Khan' }));
+    expect(card.getByText('Request pending')).toBeInTheDocument();
+    expect(card.getAllByRole('button')).toHaveLength(1);
   });
 });

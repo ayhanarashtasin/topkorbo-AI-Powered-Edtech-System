@@ -1,964 +1,581 @@
-import { useState, useEffect } from 'react';
-import { HiLogout, HiFire, HiSparkles } from 'react-icons/hi';
-import { IoSchoolSharp, IoLocationSharp } from 'react-icons/io5';
-import { FcGoogle } from 'react-icons/fc'; // Added for Google logo
-import { useLanguage } from '../hooks/useLanguage';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { FiBookOpen, FiCamera, FiCreditCard, FiLink2, FiLogOut, FiMonitor, FiMoon, FiSun, FiUser } from 'react-icons/fi';
+import { FcGoogle } from 'react-icons/fc';
 import Sidebar from '../components/layout/Sidebar';
 import PlanPanel from '../components/settings/PlanPanel';
+import { useLanguage } from '../hooks/useLanguage';
+import { clearAuthStorage, syncUserStorage } from '../utils/authStorage';
+import {
+  COLOR_SCHEME_STORAGE_KEY,
+  getStoredColorScheme,
+  getSystemColorScheme,
+  setColorSchemePreference
+} from '../utils/studentMotion';
 import './Setting.css';
+
+const APPEARANCE_OPTIONS = [
+  { value: 'light', labelKey: 'settings.appearance.light', Icon: FiSun },
+  { value: 'dark', labelKey: 'settings.appearance.dark', Icon: FiMoon },
+  { value: 'system', labelKey: 'settings.appearance.system', Icon: FiMonitor }
+];
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const SECTIONS = [
+  { id: 'personal', icon: FiUser },
+  { id: 'academic', icon: FiBookOpen },
+  { id: 'linking', icon: FiLink2 },
+  { id: 'subscription', icon: FiCreditCard }
+];
+const STUDENT_BATCHES = ['2024', '2025', '2026', '2027'];
+const MENTOR_BATCHES = ['2020', '2021', '2022', '2023', '2024', '2025'];
+const GUIDE_AREAS = ['Medical', 'Engineering', 'University', 'Academic', 'IELTS'];
+
+function signOut() {
+  clearAuthStorage();
+  localStorage.removeItem('topkorbo_phone');
+  window.location.href = '/';
+}
+
+function cacheProfile(user) {
+  try {
+    syncUserStorage(user);
+  } catch {
+    // The profile is already loaded or saved even if browser storage is full.
+  }
+}
+
+function formFromProfile(profile) {
+  return {
+    fullName: profile.name || '',
+    collegeName: profile.collegeName || '',
+    hscBatch: profile.hscBatch || '2025',
+    stream: profile.stream || 'Science',
+    academicStatus: profile.academicStatus || 'HSC 2nd Year',
+    medium: profile.medium || 'Bangla Medium',
+    district: profile.district || 'Dhaka',
+    division: profile.division || 'Dhaka',
+    areaName: profile.areaName || '',
+    dob: profile.dob?.slice(0, 10) || '',
+    gender: profile.gender || 'Male',
+    optionalSubject: profile.optionalSubject || 'Math',
+    aspirations: profile.aspirations || [],
+    avatar: profile.avatar || '',
+    studentIdNumber: profile.studentIdNumber || '',
+    studentIdCardPhoto: profile.studentIdCardPhoto || '',
+    nidPhoto: profile.nidPhoto || '',
+    ieltsScore: profile.ieltsScore ?? '',
+    ieltsTrf: profile.ieltsTrf || '',
+    interestedToGuide: profile.interestedToGuide || [],
+    universityName: profile.universityName || '',
+    department: profile.department || '',
+    currentYearSemester: profile.currentYearSemester || '',
+    admissionAchievement: profile.admissionAchievement || ''
+  };
+}
+
+function SettingsField({ as: Control = 'input', label, name, children, ...props }) {
+  const id = `setting-${name}`;
+
+  return (
+    <div className="setting-field">
+      <label htmlFor={id}>{label}</label>
+      <Control id={id} name={name} className="setting-control" {...props}>
+        {children}
+      </Control>
+    </div>
+  );
+}
+
+function SettingsUpload({ name, label, accept, onChange, describedBy, children }) {
+  const id = `setting-${name}`;
+
+  return (
+    <div className="setting-upload">
+      <input
+        className="setting-upload__input"
+        type="file"
+        id={id}
+        name={name}
+        accept={accept}
+        aria-describedby={describedBy}
+        onChange={onChange}
+      />
+      <label className="setting-secondary" htmlFor={id}>{label}</label>
+      {children}
+    </div>
+  );
+}
 
 export default function Setting() {
   const { t, language } = useLanguage();
-  const [user, setUser] = useState({
-    name: localStorage.getItem('topkorbo_name') || 'Ayhan Arash Tasin',
+  const [searchParams] = useSearchParams();
+  const requestedSection = searchParams.get('section');
+  const section = SECTIONS.some(({ id }) => id === requestedSection) ? requestedSection : 'personal';
+  const isEditing = section === 'personal' || section === 'academic';
+  const [user, setUser] = useState(() => ({
+    name: localStorage.getItem('topkorbo_name') || '',
     avatar: localStorage.getItem('topkorbo_avatar') || '',
-    email: localStorage.getItem('topkorbo_email') || 'ayhan.arash.tasin@g.bracu.ac.bd',
+    email: localStorage.getItem('topkorbo_email') || '',
     role: localStorage.getItem('topkorbo_role') || 'student'
-  });
+  }));
+  const [form, setForm] = useState(() => formFromProfile(user));
+  const [profileState, setProfileState] = useState('loading');
+  const [googleLinked, setGoogleLinked] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [savedForm, setSavedForm] = useState(null);
+  const [saveError, setSaveError] = useState('');
+  const [uploadError, setUploadError] = useState('');
+  const [readingFiles, setReadingFiles] = useState(false);
+  const fileReaders = useRef(new Map());
+  const isMentor = user.role === 'tutor' || user.role === 'teacher';
+  const isStudentThemeEnabled = !isMentor && (user?.role || '').toLowerCase() !== 'admin';
+  const roleLabel = user.role === 'tutor' ? 'mentor' : user.role === 'teacher' ? 'teacher' : 'student';
+  const [streak] = useState(() => Number(localStorage.getItem('topkorbo_streak')) || 0);
+  const [colorScheme, setColorScheme] = useState(getStoredColorScheme);
+  const [systemScheme, setSystemScheme] = useState(getSystemColorScheme);
 
-  const activeTab = 'settings';
+  useEffect(() => {
+    if (!isStudentThemeEnabled) return undefined;
+    const mediaQuery = typeof window !== 'undefined' && window.matchMedia
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
 
-  // Settings view states
-  const [settingsActiveTab, setSettingsActiveTab] = useState('personal'); // 'personal', 'academic', 'linking'
-  const [settingsSuccess, setSettingsSuccess] = useState('');
-  const [settingsError, setSettingsError] = useState('');
-  const [settingsLoading, setSettingsLoading] = useState(false);
+    const handleMediaChange = (event) => {
+      // Only update the displayed OS hint; never clear the user's explicit light/dark override.
+      setSystemScheme(event.matches ? 'dark' : 'light');
+    };
+    const handleStorage = (event) => {
+      if (event.key === null || event.key === COLOR_SCHEME_STORAGE_KEY) {
+        setColorScheme(getStoredColorScheme());
+      }
+    };
 
-  const [settingsForm, setSettingsForm] = useState({
-    fullName: user.name || '',
-    collegeName: '',
-    hscBatch: '2025',
-    stream: 'Science',
-    academicStatus: 'HSC 2nd Year',
-    medium: 'Bangla Medium',
-    district: 'Dhaka',
-    division: 'Dhaka',
-    areaName: '',
-    phoneNumber: '',
-    dob: '',
-    gender: 'Male',
-    optionalSubject: 'Math',
-    aspirations: [],
-    avatar: user.avatar || '',
-    // Tutor specific fields
-    studentIdNumber: '',
-    studentIdCardPhoto: '',
-    nidPhoto: '',
-    ieltsScore: '',
-    ieltsTrf: '',
-    interestedToGuide: [],
-    universityName: '',
-    department: '',
-    currentYearSemester: '',
-    admissionAchievement: ''
-  });
+    mediaQuery?.addEventListener?.('change', handleMediaChange);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      mediaQuery?.removeEventListener?.('change', handleMediaChange);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, [isStudentThemeEnabled]);
 
-  const handleSignOut = () => {
-    // Clear all auth storage keys
-    localStorage.removeItem('topkorbo_token');
-    localStorage.removeItem('topkorbo_name');
-    localStorage.removeItem('topkorbo_avatar');
-    localStorage.removeItem('topkorbo_email');
-    localStorage.removeItem('topkorbo_phone');
-
-    // Redirect to homepage
-    window.location.href = '/';
+  const handleColorSchemeChange = (nextScheme) => {
+    setColorScheme(setColorSchemePreference(nextScheme));
   };
 
-  // Sync profile details and verify session validity on mount
   useEffect(() => {
     const token = localStorage.getItem('topkorbo_token');
     if (!token) {
       window.location.href = '/';
-      return;
+      return undefined;
     }
 
-    const fetchUserData = async () => {
+    const controller = new AbortController();
+    async function loadProfile() {
       try {
-        const backendBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-        const response = await fetch(`${backendBaseUrl}/auth/me`, {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
+        const response = await fetch(`${API_BASE}/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal
         });
-
         if (response.status === 401) {
-          handleSignOut();
+          signOut();
           return;
         }
-
-        const resData = await response.json();
-        if (resData.success && resData.data) {
-          setUser({
-            name: resData.data.name,
-            avatar: resData.data.avatar || '',
-            email: resData.data.email,
-            role: resData.data.role
-          });
-          // Update localStorage
-          localStorage.setItem('topkorbo_name', resData.data.name);
-          localStorage.setItem('topkorbo_avatar', resData.data.avatar || '');
-          localStorage.setItem('topkorbo_email', resData.data.email);
-          localStorage.setItem('topkorbo_role', resData.data.role);
-
-          setSettingsForm({
-            fullName: resData.data.name || '',
-            collegeName: resData.data.collegeName || '',
-            hscBatch: resData.data.hscBatch || '2025',
-            stream: resData.data.stream || 'Science',
-            academicStatus: resData.data.academicStatus || 'HSC 2nd Year',
-            medium: resData.data.medium || 'Bangla Medium',
-            district: resData.data.district || 'Dhaka',
-            division: resData.data.division || 'Dhaka',
-            areaName: resData.data.areaName || '',
-            phoneNumber: resData.data.phoneNumber ? resData.data.phoneNumber.replace('+880', '') : '',
-            dob: resData.data.dob || '',
-            gender: resData.data.gender || 'Male',
-            optionalSubject: resData.data.optionalSubject || 'Math',
-            aspirations: resData.data.aspirations || [],
-            avatar: resData.data.avatar || '',
-            // Tutor specific fields
-            studentIdNumber: resData.data.studentIdNumber || '',
-            studentIdCardPhoto: resData.data.studentIdCardPhoto || '',
-            nidPhoto: resData.data.nidPhoto || '',
-            ieltsScore: resData.data.ieltsScore || '',
-            ieltsTrf: resData.data.ieltsTrf || '',
-            interestedToGuide: resData.data.interestedToGuide || [],
-            universityName: resData.data.universityName || '',
-            department: resData.data.department || '',
-            currentYearSemester: resData.data.currentYearSemester || '',
-            admissionAchievement: resData.data.admissionAchievement || ''
-          });
+        const { success, data } = await response.json();
+        if (!response.ok || !success || !data) {
+          setProfileState('error');
+          return;
         }
-      } catch (err) {
-        console.error('Error fetching user data on setting page:', err);
+        const profile = { name: data.name, avatar: data.avatar || '', email: data.email, role: data.role };
+        setUser(profile);
+        setForm(formFromProfile(data));
+        setGoogleLinked(Boolean(data.googleId && !/^(topkorbo-guest-|seed-admin:)/.test(data.googleId)));
+        setProfileState('ready');
+        cacheProfile(profile);
+      } catch {
+        if (!controller.signal.aborted) setProfileState('error');
       }
-    };
+    }
 
-    fetchUserData();
+    void loadProfile();
+    return () => controller.abort();
   }, []);
 
-  const handleSettingsInputChange = (e) => {
-    const { name, value } = e.target;
-    setSettingsForm(prev => ({ ...prev, [name]: value }));
-  };
+  function updateField(name, value) {
+    setSaveError('');
+    setForm((previous) => ({ ...previous, [name]: value }));
+  }
 
-  const handleSettingsAvatarUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setSettingsForm(prev => ({ ...prev, avatar: reader.result }));
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  function field(name) {
+    return {
+      name,
+      value: form[name],
+      onChange: (event) => updateField(name, event.target.value)
+    };
+  }
 
-  const handleSettingsIdCardUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setSettingsForm(prev => ({ ...prev, studentIdCardPhoto: reader.result }));
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleSettingsNidUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setSettingsForm(prev => ({ ...prev, nidPhoto: reader.result }));
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleSettingsTrfUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
+  function handleUpload(event) {
+    const { files, name } = event.currentTarget;
+    const file = files[0];
+    if (!file) return;
+    if (name === 'ieltsTrf') {
+      setUploadError('');
       if (file.type !== 'application/pdf') {
-        alert('Please upload a PDF file for IELTS TRF.');
+        setUploadError(t('settings.upload.pdf_error'));
+        event.currentTarget.value = '';
         return;
       }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setSettingsForm(prev => ({ ...prev, ieltsTrf: reader.result }));
-      };
-      reader.readAsDataURL(file);
     }
-  };
 
-  const handleSettingsGuideCheckboxChange = (guideArea) => {
-    setSettingsForm(prev => {
-      const exists = prev.interestedToGuide.includes(guideArea);
-      const updated = exists
-        ? prev.interestedToGuide.filter(g => g !== guideArea)
-        : [...prev.interestedToGuide, guideArea];
-      return { ...prev, interestedToGuide: updated };
-    });
-  };
+    const reader = new FileReader();
+    fileReaders.current.set(name, reader);
+    setReadingFiles(true);
+    reader.onloadend = () => {
+      if (fileReaders.current.get(name) !== reader) return;
+      fileReaders.current.delete(name);
+      setReadingFiles(fileReaders.current.size > 0);
+      if (reader.error) {
+        setSaveError(t('settings.upload.read_error'));
+      } else {
+        updateField(name, reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
 
-  const handleSaveChanges = async () => {
-    setSettingsLoading(true);
-    setSettingsSuccess('');
-    setSettingsError('');
+  function toggleGuideArea(area) {
+    setSaveError('');
+    setForm((previous) => ({
+      ...previous,
+      interestedToGuide: previous.interestedToGuide.includes(area)
+        ? previous.interestedToGuide.filter((value) => value !== area)
+        : [...previous.interestedToGuide, area]
+    }));
+  }
+
+  async function handleSave(event) {
+    event.preventDefault();
+    if (saving || fileReaders.current.size) return;
+    setSaving(true);
+    setSavedForm(null);
+    setSaveError('');
+    const { fullName, collegeName, hscBatch, dob, gender, avatar, interestedToGuide } = form;
+    const profile = { name: fullName, collegeName, hscBatch, dob, gender, avatar };
+    const payload = isMentor ? {
+      ...profile,
+      studentIdNumber: form.studentIdNumber,
+      studentIdCardPhoto: form.studentIdCardPhoto,
+      nidPhoto: form.nidPhoto,
+      ieltsScore: interestedToGuide.includes('IELTS') ? form.ieltsScore : '',
+      ieltsTrf: interestedToGuide.includes('IELTS') ? form.ieltsTrf : '',
+      interestedToGuide,
+      universityName: form.universityName,
+      department: form.department,
+      currentYearSemester: form.currentYearSemester,
+      admissionAchievement: form.admissionAchievement
+    } : {
+      ...profile,
+      stream: form.stream,
+      academicStatus: form.academicStatus,
+      medium: form.medium,
+      district: form.district,
+      division: form.division,
+      areaName: form.areaName,
+      optionalSubject: form.optionalSubject,
+      aspirations: form.aspirations.length ? form.aspirations : ['Engineering']
+    };
 
     try {
-      const backendBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-      const token = localStorage.getItem('topkorbo_token');
-
-      let requestBody = {};
-      if (user.role === 'tutor' || user.role === 'teacher') {
-        requestBody = {
-          name: settingsForm.fullName,
-          dob: settingsForm.dob,
-          gender: settingsForm.gender,
-          studentIdNumber: settingsForm.studentIdNumber,
-          studentIdCardPhoto: settingsForm.studentIdCardPhoto,
-          nidPhoto: settingsForm.nidPhoto,
-          ieltsScore: settingsForm.interestedToGuide.includes('IELTS') ? settingsForm.ieltsScore : '',
-          ieltsTrf: settingsForm.interestedToGuide.includes('IELTS') ? settingsForm.ieltsTrf : '',
-          interestedToGuide: settingsForm.interestedToGuide,
-          collegeName: settingsForm.collegeName,
-          hscBatch: settingsForm.hscBatch,
-          universityName: settingsForm.universityName,
-          department: settingsForm.department,
-          currentYearSemester: settingsForm.currentYearSemester,
-          admissionAchievement: settingsForm.admissionAchievement,
-          avatar: settingsForm.avatar
-        };
-      } else {
-        requestBody = {
-          name: settingsForm.fullName,
-          collegeName: settingsForm.collegeName,
-          hscBatch: settingsForm.hscBatch,
-          stream: settingsForm.stream,
-          academicStatus: settingsForm.academicStatus,
-          medium: settingsForm.medium,
-          district: settingsForm.district,
-          division: settingsForm.division,
-          areaName: settingsForm.areaName,
-          dob: settingsForm.dob,
-          gender: settingsForm.gender,
-          optionalSubject: settingsForm.optionalSubject,
-          aspirations: settingsForm.aspirations.length > 0 ? settingsForm.aspirations : ['Engineering'],
-          avatar: settingsForm.avatar
-        };
-      }
-
-      const response = await fetch(`${backendBaseUrl}/auth/profile`, {
+      const response = await fetch(`${API_BASE}/auth/profile`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          Authorization: `Bearer ${localStorage.getItem('topkorbo_token')}`
         },
-        body: JSON.stringify(requestBody)
+        body: JSON.stringify(payload)
       });
-
-      const resData = await response.json();
-      if (resData.success) {
-        setSettingsSuccess('Profile updated successfully! ✨');
-        // Update local user state
-        setUser({
-          name: resData.data.name,
-          avatar: resData.data.avatar || '',
-          email: resData.data.email,
-          role: resData.data.role || user.role
-        });
-        localStorage.setItem('topkorbo_name', resData.data.name);
-        localStorage.setItem('topkorbo_avatar', resData.data.avatar || '');
-        localStorage.setItem('topkorbo_email', resData.data.email);
-        if (resData.data.role) localStorage.setItem('topkorbo_role', resData.data.role);
-      } else {
-        setSettingsError(resData.message || 'Failed to save changes.');
+      const { success, data, message } = await response.json();
+      if (!response.ok || !success || !data) {
+        setSaveError(response.status < 500 && message ? message : t('settings.error'));
+        return;
       }
-    } catch (e) {
-      console.error(e);
-      setSettingsError('Error communicating with backend.');
+      const updatedUser = { name: data.name, avatar: data.avatar || '', email: data.email, role: data.role || user.role };
+      setUser(updatedUser);
+      setSavedForm(form);
+      cacheProfile(updatedUser);
+    } catch {
+      setSaveError(t('settings.network_error'));
     } finally {
-      setSettingsLoading(false);
+      setSaving(false);
     }
-  };
+  }
+
+  const batches = isMentor ? MENTOR_BATCHES : STUDENT_BATCHES;
+  const batchOptions = batches.includes(form.hscBatch) ? batches : [form.hscBatch, ...batches];
+  const batchLabel = (year) => t('settings.option.hsc', { year });
+  const academicInfo = isMentor
+    ? [form.universityName, form.department, form.district].filter(Boolean)
+    : [batchLabel(form.hscBatch), form.district];
+  const sectionTitle = section === 'academic' && isMentor
+    ? t('settings.mentor.academic')
+    : t(`settings.tab.${section}`);
 
   return (
-    <div className="dashboard-container">
-      <Sidebar activeTab={activeTab} user={user} />
-
-      {/* Main Panel Content */}
-      <main className="dashboard-main">
+    <div className="dashboard-container setting-shell">
+      <Sidebar activeTab="settings" user={user} />
+      <main className="dashboard-main setting-main">
         <div className="dashboard-settings">
-          {/* Header Banner Showcase */}
-          <div className="settings-hero-banner">
-            <div className="settings-hero-profile">
-              <div className="settings-hero-avatar-wrapper">
-                {settingsForm.avatar ? (
-                  <img src={settingsForm.avatar} referrerPolicy="no-referrer" alt="Profile" className="settings-hero-avatar" />
-                ) : (
-                  <div className="settings-hero-avatar-placeholder">
-                    {user.name.charAt(0).toUpperCase()}
+          <div className="setting-body">
+            <div className="setting-heading">
+              <h1>{t('settings.title')}</h1>
+              <button type="button" className="setting-signout" onClick={signOut}>
+                <FiLogOut aria-hidden="true" />{t('settings.signout')}
+              </button>
+            </div>
+
+            <header className="setting-profile">
+              <div className="setting-profile__identity">
+                <div className="setting-profile__avatar" aria-hidden="true">
+                  {form.avatar ? (
+                    <img src={form.avatar} referrerPolicy="no-referrer" alt="" width={56} height={56} />
+                  ) : (user.name?.trim().charAt(0).toUpperCase() || <FiUser />)}
+                </div>
+                <div className="setting-profile__details">
+                  <strong>{user.name}</strong>
+                  {user.email && <p>{user.email}</p>}
+                  <p>{t(`settings.role.${roleLabel}`)}{profileState === 'ready' && ` · ${t('settings.status')}`}</p>
+                </div>
+                {profileState === 'ready' && (
+                  <SettingsUpload
+                    name="avatar"
+                    label={<><FiCamera aria-hidden="true" />{t('settings.change_picture')}</>}
+                    accept="image/*"
+                    onChange={handleUpload}
+                  />
+                )}
+              </div>
+              {profileState === 'ready' && (
+                <div className="setting-profile__record">
+                  <span><FiBookOpen aria-hidden="true" />{academicInfo.join(' · ')}</span>
+                  {!isMentor && <span>{t('settings.streak', { count: new Intl.NumberFormat(language).format(streak) })}</span>}
+                </div>
+              )}
+            </header>
+
+            {isStudentThemeEnabled && (
+              <fieldset className="setting-appearance">
+                <legend className="setting-appearance__legend">{t('settings.appearance.title')}</legend>
+                <div className="setting-appearance__row">
+                  <p className="setting-appearance__desc">{t('settings.appearance.desc')}</p>
+                  <div className="setting-appearance__options">
+                    {APPEARANCE_OPTIONS.map(({ value, labelKey, Icon }) => (
+                      <label key={value} className="setting-appearance__option">
+                        <input
+                          className="setting-appearance__input"
+                          type="radio"
+                          name="color-scheme"
+                          value={value}
+                          checked={colorScheme === value}
+                          onChange={() => handleColorSchemeChange(value)}
+                        />
+                        <Icon aria-hidden="true" />
+                        <span className="setting-appearance__option-label">
+                          <span>{t(labelKey)}</span>
+                          {value === 'system' && (
+                            <small className="setting-appearance__state">
+                              {t(systemScheme === 'dark' ? 'settings.appearance.currently_dark' : 'settings.appearance.currently_light')}
+                            </small>
+                          )}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </fieldset>
+            )}
+
+            <div className="setting-workspace">
+              <nav className="setting-menu" aria-label={t('settings.title')}>
+                {SECTIONS.map(({ id, icon: Icon }) => {
+                  const nextParams = new URLSearchParams(searchParams);
+                  if (id === 'personal') nextParams.delete('section');
+                  else nextParams.set('section', id);
+
+                  return (
+                    <Link key={id} to={{ search: nextParams.toString() }} aria-current={section === id ? 'page' : undefined}>
+                      <Icon aria-hidden="true" />{t(`settings.tab.${id}`)}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <section className="setting-panel">
+                <h2 id="setting-section-heading">{sectionTitle}</h2>
+                {section === 'subscription' && <PlanPanel />}
+
+                {section !== 'subscription' && profileState !== 'ready' && (
+                  <p role="status" className="setting-help">
+                    {t(profileState === 'loading' ? 'settings.loading' : 'settings.load_error')}
+                  </p>
+                )}
+
+                {section === 'linking' && profileState === 'ready' && (
+                  <div className="setting-linked">
+                    <FcGoogle size={24} aria-hidden="true" />
+                    <div className="setting-linked__details">
+                      <h3>{t('settings.linking.google')}</h3>
+                      {googleLinked && <p>{user.email}</p>}
+                    </div>
+                    <span className={googleLinked ? 'setting-linked__connected' : 'setting-help'}>
+                      {t(googleLinked ? 'settings.linking.status' : 'settings.linking.not_connected')}
+                    </span>
                   </div>
                 )}
-                <label htmlFor="settings-avatar-input-hero" className="settings-hero-avatar-edit-overlay" title={t('settings.change_picture')}>
-                  <span>📷 {t('settings.change_picture')}</span>
-                </label>
-                <input
-                  type="file"
-                  id="settings-avatar-input-hero"
-                  accept="image/*"
-                  onChange={handleSettingsAvatarUpload}
-                  style={{ display: 'none' }}
-                />
-              </div>
-              <div className="settings-hero-info">
-                <h3 className="settings-hero-name">{user.name}</h3>
-                <p className="settings-hero-email">{user.email}</p>
-                <div className="settings-hero-meta">
-                  {user.role === 'tutor' || user.role === 'teacher' ? (
-                    <>
-                      <span className="settings-badge-pill">
-                        <span className="settings-badge-icon">
-                          <IoSchoolSharp />
-                        </span>
-                        {settingsForm.universityName || 'University'} - {settingsForm.department || 'Department'}
-                      </span>
-                      <span className="settings-badge-pill">
-                        <span className="settings-badge-icon">
-                          <IoLocationSharp />
-                        </span>
-                        {settingsForm.district || 'Dhaka'}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="settings-badge-pill">
-                        <span className="settings-badge-icon">
-                          <HiFire />
-                        </span>
-                        {localStorage.getItem('topkorbo_streak') || '0'} {t('settings.streak')}
-                      </span>
-                      <span className="settings-badge-pill">
-                        <span className="settings-badge-icon">
-                          <IoSchoolSharp />
-                        </span>
-                        {t('settings.field.batch')}: HSC_{settingsForm.hscBatch ? settingsForm.hscBatch.slice(-2) : '25'}
-                      </span>
-                      <span className="settings-badge-pill">
-                        <span className="settings-badge-icon">
-                          <IoLocationSharp />
-                        </span>
-                        {settingsForm.district || 'Dhaka'}
-                      </span>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
+                {section === 'linking' && googleLinked && (
+                  <p className="setting-linked__hint">{t('settings.linking.desc')}</p>
+                )}
 
-            <div className="settings-hero-stats">
-              <div className="settings-stat-card">
-                <div className="settings-stat-val">
-                  {user.role === 'teacher'
-                    ? t('settings.role.teacher')
-                    : (user.role === 'tutor' ? t('settings.role.mentor') : t('settings.role.student'))}
-                </div>
-                <div className="settings-stat-lbl">{t('settings.role')}</div>
-              </div>
-              <div className="settings-stat-card">
-                <div className="settings-stat-val">
-                  <span className="pulse-indicator"></span>
-                  {t('settings.status')}
-                </div>
-                <div className="settings-stat-lbl">{t('settings.status.label')}</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Main Settings Grid */}
-          <div className="settings-workspace-grid">
-            {/* Left Navigation Bar */}
-            <div className="settings-nav-sidebar">
-              <button
-                type="button"
-                className={`settings-nav-btn ${settingsActiveTab === 'personal' ? 'settings-nav-btn--active' : ''}`}
-                onClick={() => setSettingsActiveTab('personal')}
-              >
-                <span className="settings-nav-icon">👤</span>
-                <div className="settings-nav-label-group">
-                  <span className="settings-nav-label">{t('settings.tab.personal')}</span>
-                  <span className="settings-nav-sub">Personal Details</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                className={`settings-nav-btn ${settingsActiveTab === 'academic' ? 'settings-nav-btn--active' : ''}`}
-                onClick={() => setSettingsActiveTab('academic')}
-              >
-                <span className="settings-nav-icon">🎓</span>
-                <div className="settings-nav-label-group">
-                  <span className="settings-nav-label">{t('settings.tab.academic')}</span>
-                  <span className="settings-nav-sub">School & Medium</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                className={`settings-nav-btn ${settingsActiveTab === 'linking' ? 'settings-nav-btn--active' : ''}`}
-                onClick={() => setSettingsActiveTab('linking')}
-              >
-                <span className="settings-nav-icon">🔗</span>
-                <div className="settings-nav-label-group">
-                  <span className="settings-nav-label">{t('settings.tab.linking')}</span>
-                  <span className="settings-nav-sub">Google Account</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                className={`settings-nav-btn ${settingsActiveTab === 'subscription' ? 'settings-nav-btn--active' : ''}`}
-                onClick={() => setSettingsActiveTab('subscription')}
-              >
-                <span className="settings-nav-icon">
-                  <HiSparkles size={18} />
-                </span>
-                <div className="settings-nav-label-group">
-                  <span className="settings-nav-label">Subscription</span>
-                  <span className="settings-nav-sub">Upgrade plan</span>
-                </div>
-              </button>
-
-              <hr className="settings-nav-divider-line" />
-
-              <button
-                type="button"
-                className="settings-nav-btn settings-nav-btn--logout"
-                onClick={handleSignOut}
-              >
-                <span className="settings-nav-icon settings-nav-icon--logout">
-                  <HiLogout size={18} />
-                </span>
-                <div className="settings-nav-label-group">
-                  <span className="settings-nav-label settings-nav-label--logout">{t('db.menu.signout')}</span>
-                  <span className="settings-nav-sub">End Active Session</span>
-                </div>
-              </button>
-            </div>
-
-            {/* Right Active Panel Card */}
-            <div className="settings-pane-card">
-              {settingsActiveTab === 'personal' && (
-                <div className="settings-pane-content animate-fade-in">
-                  <div className="settings-pane-header">
-                    <h4>{t('settings.tab.personal')}</h4>
-                  </div>
-
-                  {user.role === 'tutor' || user.role === 'teacher' ? (
-                    <>
-                      <div className="settings-field-group">
-                        <label className="settings-field-label">Full Name</label>
-                        <input
-                          type="text"
-                          name="fullName"
-                          value={settingsForm.fullName}
-                          onChange={handleSettingsInputChange}
-                          className="settings-field-input"
-                          placeholder="Enter your full name"
-                        />
-                      </div>
-
-                      <div className="settings-field-row">
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">Gender (optional)</label>
-                          <select
-                            name="gender"
-                            value={settingsForm.gender}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-select"
-                          >
-                            <option value="">Select Gender</option>
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                          </select>
-                        </div>
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">Date of Birth (optional)</label>
-                          <input
-                            type="date"
-                            name="dob"
-                            value={settingsForm.dob}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-input"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="settings-field-row">
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">NID Photo</label>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <label htmlFor="settings-nid-upload" className="btn btn-secondary btn-sm" style={{ cursor: 'pointer', background: 'rgba(230, 204, 178, 0.15)', border: '1px solid rgba(230, 204, 178, 0.4)', color: 'var(--text-primary)', display: 'inline-flex', padding: '8px 14px', borderRadius: 'var(--radius-sm)', fontWeight: '600', fontSize: '0.85rem' }}>
-                              {settingsForm.nidPhoto ? 'Change NID' : 'Upload NID Photo'}
-                            </label>
-                            <input
-                              type="file"
-                              id="settings-nid-upload"
-                              accept="image/*"
-                              onChange={handleSettingsNidUpload}
-                              style={{ display: 'none' }}
-                            />
-                            {settingsForm.nidPhoto && (
-                              <span style={{ fontSize: '1.2rem', color: '#10B981' }}>✅</span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      {settingsForm.nidPhoto && (
-                        <div className="settings-field-group" style={{ marginTop: '10px', marginBottom: '16px' }}>
-                          <label className="settings-field-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>NID Photo Preview</label>
-                          <div style={{ width: '100%', height: '140px', borderRadius: 'var(--radius-sm)', overflow: 'hidden', border: '1px solid rgba(230, 204, 178, 0.3)', background: '#fcf8f2', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <img src={settingsForm.nidPhoto} alt="NID Preview" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="settings-field-row">
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">Student ID Number</label>
-                          <input
-                            type="text"
-                            name="studentIdNumber"
-                            value={settingsForm.studentIdNumber}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-input"
-                            placeholder="e.g. 21101424"
-                          />
-                        </div>
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">Student ID Photo</label>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <label htmlFor="settings-id-card-upload" className="btn btn-secondary btn-sm" style={{ cursor: 'pointer', background: 'rgba(230, 204, 178, 0.15)', border: '1px solid rgba(230, 204, 178, 0.4)', color: 'var(--text-primary)', display: 'inline-flex', padding: '8px 14px', borderRadius: 'var(--radius-sm)', fontWeight: '600', fontSize: '0.85rem' }}>
-                              {settingsForm.studentIdCardPhoto ? 'Change Photo' : 'Upload ID Photo'}
-                            </label>
-                            <input
-                              type="file"
-                              id="settings-id-card-upload"
-                              accept="image/*"
-                              onChange={handleSettingsIdCardUpload}
-                              style={{ display: 'none' }}
-                            />
-                            {settingsForm.studentIdCardPhoto && (
-                              <span style={{ fontSize: '1.2rem', color: '#10B981' }}>✅</span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      {settingsForm.studentIdCardPhoto && (
-                        <div className="settings-field-group" style={{ marginTop: '10px' }}>
-                          <label className="settings-field-label" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>ID Photo Preview</label>
-                          <div style={{ width: '100%', height: '140px', borderRadius: 'var(--radius-sm)', overflow: 'hidden', border: '1px solid rgba(230, 204, 178, 0.3)', background: '#fcf8f2', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <img src={settingsForm.studentIdCardPhoto} alt="Student ID Card Preview" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <div className="settings-field-group">
-                        <label className="settings-field-label">{t('settings.field.fullname')}</label>
-                        <input
-                          type="text"
-                          name="fullName"
-                          value={settingsForm.fullName}
-                          onChange={handleSettingsInputChange}
-                          className="settings-field-input"
-                          placeholder={t('settings.field.fullname.placeholder')}
-                        />
-                      </div>
-
-                      <div className="settings-field-row">
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">{t('settings.field.district')}</label>
-                          <input
-                            type="text"
-                            name="district"
-                            value={settingsForm.district}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-input"
-                            placeholder={t('settings.field.district.placeholder')}
-                          />
-                        </div>
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">{t('settings.field.division')}</label>
-                          <input
-                            type="text"
-                            name="division"
-                            value={settingsForm.division}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-input"
-                            placeholder={t('settings.field.division.placeholder')}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="settings-field-group">
-                        <label className="settings-field-label">{t('settings.field.area')}</label>
-                        <input
-                          type="text"
-                          name="areaName"
-                          value={settingsForm.areaName}
-                          onChange={handleSettingsInputChange}
-                          className="settings-field-input"
-                          placeholder={t('settings.field.area.placeholder')}
-                        />
-                      </div>
-
-                      <div className="settings-field-row">
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">{t('settings.field.dob')}</label>
-                          <input
-                            type="date"
-                            name="dob"
-                            value={settingsForm.dob}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-input"
-                          />
-                        </div>
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">{t('settings.field.gender')}</label>
-                          <select
-                            name="gender"
-                            value={settingsForm.gender}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-select"
-                          >
+                {isEditing && profileState === 'ready' && (
+                  <form method="post" className="setting-form" aria-labelledby="setting-section-heading" onSubmit={handleSave}>
+                    {section === 'personal' ? (
+                      <>
+                        <SettingsField {...field('fullName')} label={t('settings.field.fullname')} autoComplete="name" />
+                        {!isMentor && (
+                          <>
+                            <div className="setting-fields">
+                              <SettingsField {...field('district')} label={t('settings.field.district')} autoComplete="address-level2" />
+                              <SettingsField {...field('division')} label={t('settings.field.division')} autoComplete="address-level1" />
+                            </div>
+                            <SettingsField {...field('areaName')} label={t('settings.field.area')} autoComplete="address-level3" />
+                          </>
+                        )}
+                        <div className="setting-fields">
+                          <SettingsField {...field('dob')} label={t('settings.field.dob')} type="date" autoComplete="bday" />
+                          <SettingsField as="select" {...field('gender')} label={t('settings.field.gender')} autoComplete="sex">
+                            {isMentor && <option value="">{t('settings.option.gender.unspecified')}</option>}
                             <option value="Male">{t('settings.option.gender.male')}</option>
                             <option value="Female">{t('settings.option.gender.female')}</option>
-                          </select>
+                          </SettingsField>
                         </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-
-              {settingsActiveTab === 'academic' && (
-                <div className="settings-pane-content animate-fade-in">
-                  <div className="settings-pane-header">
-                    <h4>{(user.role === 'tutor' || user.role === 'teacher') ? 'Academic & Guide Info' : t('settings.tab.academic')}</h4>
-                  </div>
-
-                  {(user.role === 'tutor' || user.role === 'teacher') ? (
-                    <>
-                      <div className="settings-field-row">
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">College Name</label>
-                          <input
-                            type="text"
-                            name="collegeName"
-                            value={settingsForm.collegeName}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-input"
-                            placeholder="e.g. Notre Dame College"
-                          />
-                        </div>
-
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">HSC Batch</label>
-                          <select
-                            name="hscBatch"
-                            value={settingsForm.hscBatch}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-select"
-                          >
-                            <option value="2020">HSC 2020</option>
-                            <option value="2021">HSC 2021</option>
-                            <option value="2022">HSC 2022</option>
-                            <option value="2023">HSC 2023</option>
-                            <option value="2024">HSC 2024</option>
-                            <option value="2025">HSC 2025</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      <div className="settings-field-row">
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">University Name</label>
-                          <input
-                            type="text"
-                            name="universityName"
-                            value={settingsForm.universityName}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-input"
-                            placeholder="e.g. BUET"
-                          />
-                        </div>
-
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">Department</label>
-                          <input
-                            type="text"
-                            name="department"
-                            value={settingsForm.department}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-input"
-                            placeholder="e.g. CSE"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="settings-field-row">
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">Current Year / Semester</label>
-                          <input
-                            type="text"
-                            name="currentYearSemester"
-                            value={settingsForm.currentYearSemester}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-input"
-                            placeholder="e.g. 3rd Year 2nd Semester"
-                          />
-                        </div>
-
-                        <div className="settings-field-group" style={{ opacity: 0, pointerEvents: 'none' }}>
-                          <label className="settings-field-label">Placeholder</label>
-                          <input type="text" className="settings-field-input" readOnly />
-                        </div>
-                      </div>
-
-                      <div className="settings-field-group" style={{ marginBottom: '16px' }}>
-                        <label className="settings-field-label">Interested to Guide</label>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '10px', marginTop: '6px' }}>
-                          {['Medical', 'Engineering', 'University', 'Academic', 'IELTS'].map((guideArea) => (
-                            <label key={guideArea} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px', borderRadius: 'var(--radius-sm)', background: 'rgba(255, 248, 240, 0.6)', border: '1px solid rgba(230, 204, 178, 0.3)', cursor: 'pointer', fontSize: '0.88rem', fontWeight: '600' }}>
-                              <input
-                                type="checkbox"
-                                checked={settingsForm.interestedToGuide.includes(guideArea)}
-                                onChange={() => handleSettingsGuideCheckboxChange(guideArea)}
-                                style={{ accentColor: 'var(--sky-blue)', width: '16px', height: '16px' }}
-                              />
-                              <span>{guideArea}</span>
-                            </label>
-                          ))}
-                        </div>
-                      </div>
-
-                      {settingsForm.interestedToGuide.includes('IELTS') && (
-                        <div className="settings-field-row" style={{ background: 'rgba(56, 189, 248, 0.04)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px dashed rgba(56, 189, 248, 0.3)', marginBottom: '16px', marginTop: '16px' }}>
-                          <div className="settings-field-group">
-                            <label className="settings-field-label" style={{ color: 'var(--sky-blue)' }}>IELTS Score</label>
-                            <input
-                              type="text"
-                              name="ieltsScore"
-                              placeholder="e.g. 7.5"
-                              value={settingsForm.ieltsScore}
-                              onChange={handleSettingsInputChange}
-                              className="settings-field-input"
-                            />
-                          </div>
-
-                          <div className="settings-field-group">
-                            <label className="settings-field-label" style={{ color: 'var(--sky-blue)' }}>IELTS Test Report Form (TRF) PDF</label>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minHeight: '40px', height: 'auto', flexWrap: 'wrap' }}>
-                              <label htmlFor="settings-trf-pdf-upload" className="btn btn-secondary btn-sm" style={{ cursor: 'pointer', background: 'rgba(230, 204, 178, 0.15)', border: '1px solid rgba(230, 204, 178, 0.4)', color: 'var(--text-primary)', display: 'inline-flex', padding: '8px 14px', borderRadius: 'var(--radius-sm)', fontWeight: '600', fontSize: '0.85rem' }}>
-                                {settingsForm.ieltsTrf ? 'Change PDF' : 'Upload TRF PDF'}
-                              </label>
-                              <input
-                                type="file"
-                                id="settings-trf-pdf-upload"
-                                accept="application/pdf"
-                                onChange={handleSettingsTrfUpload}
-                                style={{ display: 'none' }}
-                              />
-                              {settingsForm.ieltsTrf && (
-                                <span style={{ fontSize: '0.85rem', color: '#10B981', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                  <span>✅ Loaded</span>
-                                </span>
-                              )}
+                        {isMentor && (
+                          <fieldset className="setting-group">
+                            <legend>{t('settings.mentor.identity')}</legend>
+                            <SettingsUpload name="nidPhoto" label={t('settings.mentor.nid')} accept="image/*" onChange={handleUpload} />
+                            {form.nidPhoto && <img className="setting-document" src={form.nidPhoto} alt={t('settings.mentor.nid_preview')} width={240} height={120} />}
+                            <div className="setting-fields">
+                              <SettingsField {...field('studentIdNumber')} label={t('settings.mentor.student_id')} autoComplete="off" />
+                              <SettingsUpload name="studentIdCardPhoto" label={t('settings.mentor.id_photo')} accept="image/*" onChange={handleUpload} />
                             </div>
-                          </div>
+                            {form.studentIdCardPhoto && <img className="setting-document" src={form.studentIdCardPhoto} alt={t('settings.mentor.id_preview')} width={240} height={120} />}
+                          </fieldset>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <div className="setting-fields">
+                          <SettingsField {...field('collegeName')} label={t('settings.field.college')} placeholder={t('settings.field.college.placeholder')} />
+                          <SettingsField as="select" {...field('hscBatch')} label={t('settings.field.batch')}>
+                            {batchOptions.map((year) => <option key={year} value={year}>{batchLabel(year)}</option>)}
+                          </SettingsField>
                         </div>
-                      )}
-
-                      <div className="settings-field-group">
-                        <label className="settings-field-label">Academic or Admission Achievements description (BIO)</label>
-                        <textarea
-                          name="admissionAchievement"
-                          value={settingsForm.admissionAchievement}
-                          onChange={handleSettingsInputChange}
-                          className="settings-field-input"
-                          placeholder="Describe your achievements..."
-                          rows={3}
-                          style={{ resize: 'vertical', minHeight: '80px', lineHeight: '1.4' }}
-                        />
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="settings-field-group">
-                        <label className="settings-field-label">{t('settings.field.college')}</label>
-                        <input
-                          type="text"
-                          name="collegeName"
-                          value={settingsForm.collegeName}
-                          onChange={handleSettingsInputChange}
-                          className="settings-field-input"
-                          placeholder={t('settings.field.college.placeholder')}
-                        />
-                      </div>
-
-                      <div className="settings-field-row">
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">{t('settings.field.batch')}</label>
-                          <select
-                            name="hscBatch"
-                            value={settingsForm.hscBatch}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-select"
-                          >
-                            <option value="2024">{t('settings.option.hsc').replace('{year}', '2024')}</option>
-                            <option value="2025">{t('settings.option.hsc').replace('{year}', '2025')}</option>
-                            <option value="2026">{t('settings.option.hsc').replace('{year}', '2026')}</option>
-                            <option value="2027">{t('settings.option.hsc').replace('{year}', '2027')}</option>
-                          </select>
-                        </div>
-
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">{t('settings.field.status')}</label>
-                          <select
-                            name="academicStatus"
-                            value={settingsForm.academicStatus}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-select"
-                          >
-                            <option value="HSC 1st Year">{t('settings.option.status.1')}</option>
-                            <option value="HSC 2nd Year">{t('settings.option.status.2')}</option>
-                            <option value="HSC Passed">{t('settings.option.status.passed')}</option>
-                            <option value="Admission Candidate">{t('settings.option.status.candidate')}</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      <div className="settings-field-row">
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">{t('settings.field.medium')}</label>
-                          <select
-                            name="medium"
-                            value={settingsForm.medium}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-select"
-                          >
-                            <option value="Bangla Medium">{t('settings.option.medium.bangla')}</option>
-                            <option value="English Version">{t('settings.option.medium.english_ver')}</option>
-                            <option value="English Medium">{t('settings.option.medium.english_med')}</option>
-                          </select>
-                        </div>
-
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">{t('settings.field.stream')}</label>
-                          <select
-                            name="stream"
-                            value={settingsForm.stream}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-select"
-                          >
-                            <option value="Science">{t('settings.option.stream.science')}</option>
-                            <option value="Business Studies">{t('settings.option.stream.business')}</option>
-                            <option value="Humanities">{t('settings.option.stream.humanities')}</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      <div className="settings-field-row">
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">{t('settings.field.goal')}</label>
-                          <select
-                            name="aspirations"
-                            value={settingsForm.aspirations[0] || 'Engineering'}
-                            onChange={(e) => setSettingsForm(prev => ({ ...prev, aspirations: [e.target.value] }))}
-                            className="settings-field-select"
-                          >
-                            <option value="Engineering">{t('settings.option.goal.engineering')}</option>
-                            <option value="University">{t('settings.option.goal.university')}</option>
-                            <option value="Medical">{t('settings.option.goal.medical')}</option>
-                          </select>
-                        </div>
-
-                        <div className="settings-field-group">
-                          <label className="settings-field-label">{t('settings.field.optional_subject')}</label>
-                          <select
-                            name="optionalSubject"
-                            value={settingsForm.optionalSubject || 'Math'}
-                            onChange={handleSettingsInputChange}
-                            className="settings-field-select"
-                          >
-                            <option value="Math">{t('settings.option.subject.math')}</option>
-                            <option value="Biology">{t('settings.option.subject.biology')}</option>
-                            <option value="Statistics">{t('settings.option.subject.statistics')}</option>
-                          </select>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-
-              {settingsActiveTab === 'linking' && (
-                <div className="settings-pane-content animate-fade-in">
-                  <div className="settings-pane-header">
-                    <h4>{t('settings.linking.title')}</h4>
-                  </div>
-
-                  <div className="settings-visual-card">
-                    <div className="settings-visual-google-branding">
-                      <div className="settings-visual-google-icon-wrapper">
-                        <FcGoogle size={26} />
-                      </div>
-                      <div className="settings-visual-google-text-group">
-                        <h5>{t('settings.linking.google')}</h5>
-                        <span className="settings-visual-google-connected-pill">
-                          <span className="live-pulse-dot"></span>
-                          {t('settings.linking.status')}
-                        </span>
-                      </div>
-                    </div>
-                    <p className="settings-visual-google-desc">
-                      {t('settings.linking.desc')}
-                    </p>
-                    <hr className="settings-visual-divider" />
-                    <div className="settings-visual-meta-row">
-                      <span className="settings-visual-meta-label">Linked Email:</span>
-                      <span className="settings-visual-meta-value">{user.email}</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {settingsActiveTab === 'subscription' && (
-                <div className="settings-pane-content animate-fade-in">
-                  <PlanPanel />
-                </div>
-              )}
-
-              {/* Global Save Actions Row inside the pane card */}
-              {settingsActiveTab !== 'linking' && settingsActiveTab !== 'subscription' && (
-                <div className="settings-pane-footer">
-                  <button
-                    type="button"
-                    onClick={handleSaveChanges}
-                    disabled={settingsLoading}
-                    className="settings-save-btn"
-                  >
-                    {settingsLoading ? t('settings.saving') : t('settings.save')}
-                  </button>
-                  {settingsSuccess && <p className="settings-feedback-text settings-feedback-text--success">{t('settings.success')}</p>}
-                  {settingsError && <p className="settings-feedback-text settings-feedback-text--error">{t('settings.error')}</p>}
-                </div>
-              )}
+                        {isMentor ? (
+                          <>
+                            <div className="setting-fields">
+                              <SettingsField {...field('universityName')} label={t('settings.mentor.university')} />
+                              <SettingsField {...field('department')} label={t('settings.mentor.department')} />
+                            </div>
+                            <SettingsField {...field('currentYearSemester')} label={t('settings.mentor.semester')} />
+                            <fieldset className="setting-group">
+                              <legend>{t('settings.mentor.guide')}</legend>
+                              <div className="setting-guide-areas">
+                                {GUIDE_AREAS.map((area) => (
+                                  <label key={area} htmlFor={`setting-guide-${area}`}>
+                                    <input
+                                      type="checkbox"
+                                      id={`setting-guide-${area}`}
+                                      name="interestedToGuide"
+                                      value={area}
+                                      checked={form.interestedToGuide.includes(area)}
+                                      onChange={() => toggleGuideArea(area)}
+                                    />
+                                    {t(`settings.mentor.guide.${area.toLowerCase()}`)}
+                                  </label>
+                                ))}
+                              </div>
+                              {form.interestedToGuide.includes('IELTS') && (
+                                <div className="setting-fields">
+                                  <SettingsField {...field('ieltsScore')} label={t('settings.mentor.ielts_score')} inputMode="decimal" placeholder="7.5" />
+                                  <SettingsUpload
+                                    name="ieltsTrf"
+                                    label={t('settings.mentor.ielts_trf')}
+                                    accept="application/pdf"
+                                    onChange={handleUpload}
+                                    describedBy="setting-upload-message"
+                                  >
+                                    <span id="setting-upload-message" className={uploadError ? 'setting-error' : 'setting-help'} role="status">
+                                      {uploadError || (form.ieltsTrf && t('settings.upload.selected'))}
+                                    </span>
+                                  </SettingsUpload>
+                                </div>
+                              )}
+                            </fieldset>
+                            <SettingsField as="textarea" {...field('admissionAchievement')} label={t('settings.mentor.achievements')} rows={3} />
+                          </>
+                        ) : (
+                          <>
+                            <div className="setting-fields">
+                              <SettingsField as="select" {...field('academicStatus')} label={t('settings.field.status')}>
+                                <option value="HSC 1st Year">{t('settings.option.status.1')}</option>
+                                <option value="HSC 2nd Year">{t('settings.option.status.2')}</option>
+                                <option value="HSC Passed">{t('settings.option.status.passed')}</option>
+                                <option value="Admission Candidate">{t('settings.option.status.candidate')}</option>
+                              </SettingsField>
+                              <SettingsField as="select" {...field('medium')} label={t('settings.field.medium')}>
+                                <option value="Bangla Medium">{t('settings.option.medium.bangla')}</option>
+                                <option value="English Version">{t('settings.option.medium.english_ver')}</option>
+                                <option value="English Medium">{t('settings.option.medium.english_med')}</option>
+                              </SettingsField>
+                            </div>
+                            <div className="setting-fields">
+                              <SettingsField as="select" {...field('stream')} label={t('settings.field.stream')}>
+                                <option value="Science">{t('settings.option.stream.science')}</option>
+                                <option value="Business Studies">{t('settings.option.stream.business')}</option>
+                                <option value="Humanities">{t('settings.option.stream.humanities')}</option>
+                              </SettingsField>
+                              <SettingsField
+                                as="select"
+                                name="aspirations"
+                                label={t('settings.field.goal')}
+                                value={form.aspirations[0] || 'Engineering'}
+                                onChange={(event) => updateField('aspirations', [event.target.value])}
+                              >
+                                <option value="Engineering">{t('settings.option.goal.engineering')}</option>
+                                <option value="University">{t('settings.option.goal.university')}</option>
+                                <option value="Medical">{t('settings.option.goal.medical')}</option>
+                              </SettingsField>
+                            </div>
+                            <div className="setting-fields">
+                              <SettingsField as="select" {...field('optionalSubject')} label={t('settings.field.optional_subject')}>
+                                <option value="Math">{t('settings.option.subject.math')}</option>
+                                <option value="Biology">{t('settings.option.subject.biology')}</option>
+                                <option value="Statistics">{t('settings.option.subject.statistics')}</option>
+                              </SettingsField>
+                            </div>
+                          </>
+                        )}
+                      </>
+                    )}
+                    <footer className="setting-form__footer">
+                      <button type="submit" className="setting-primary" disabled={saving || readingFiles}>
+                        {t(saving ? 'settings.saving' : readingFiles ? 'settings.upload.reading' : 'settings.save')}
+                      </button>
+                      <p className={saveError ? 'setting-error' : 'setting-success'} role="status">
+                        {saveError || (savedForm === form && t('settings.success'))}
+                      </p>
+                    </footer>
+                  </form>
+                )}
+              </section>
             </div>
           </div>
         </div>

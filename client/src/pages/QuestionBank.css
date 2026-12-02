@@ -102,12 +102,12 @@
 }
 
 .qbank-tab-btn:hover {
-    color: #c08552;
+    color: var(--ns-accent, #c08552);
 }
 
 .qbank-tab-btn--active {
-    background: var(--white);
-    color: #8c5a3c !important;
+    background: var(--ns-card, var(--white));
+    color: var(--ns-study-accent, #8c5a3c) !important;
     box-shadow: 0 4px 12px rgba(140, 90, 60, 0.08);
 }
 
@@ -130,8 +130,8 @@
 
 .qbank-search-input {
     width: 100%;
-    background-color: var(--white);
-    border: 1.5px solid rgba(192, 133, 82, 0.3);
+    background-color: var(--ns-card, var(--white));
+    border: 1.5px solid var(--ns-study-control-line, rgba(192, 133, 82, 0.3));
     border-radius: var(--radius-pill);
     padding: 10px 16px 10px 42px;
     font-family: var(--font-body);
@@ -142,7 +142,7 @@
 
 .qbank-search-input:focus {
     outline: none;
-    border-color: #c08552;
+    border-color: var(--ns-accent, #c08552);
     box-shadow: 0 0 12px rgba(192, 133, 82, 0.2);
 }
 
@@ -155,7 +155,7 @@
     font-family: var(--font-heading);
     font-size: 1.35rem;
     font-weight: 800;
-    color: #8c5a3c;
+    color: var(--ns-study-accent, #8c5a3c);
     text-transform: uppercase;
     letter-spacing: 0.03em;
     margin: 0 0 6px 0;
@@ -197,10 +197,10 @@
 /* Base Card Styling with Glassmorphism and animations */
 .qbank-card {
     position: relative;
-    background: rgba(255, 255, 255, 0.7);
+    background: var(--ns-card, rgba(255, 255, 255, 0.7));
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
-    border: 1.5px solid rgba(192, 133, 82, 0.2);
+    border: 1.5px solid var(--ns-line, rgba(192, 133, 82, 0.2));
     border-radius: var(--radius-lg);
     padding: 24px;
     display: flex;
@@ -298,8 +298,8 @@
 .card-english-2 {
     background: linear-gradient(
         135deg,
-        rgba(244, 63, 94, 0.07) 0%,
-        rgba(255, 255, 255, 0.6) 100%
+        rgba(244, 63, 94, 0.08) 0%,
+        var(--ns-card, rgba(255, 255, 255, 0.6)) 100%
     );
     border-color: rgba(244, 63, 94, 0.25);
 }
@@ -312,7 +312,7 @@
 .card-english-1 .qbank-card__visual,
 .card-english-2 .qbank-card__visual {
     background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
-    color: var(--white);
+    color: #fffdf9;
     box-shadow: 0 4px 15px rgba(239, 68, 68, 0.25);
 }
 
@@ -321,8 +321,8 @@
 .card-bangla-2 {
     background: linear-gradient(
         135deg,
-        rgba(245, 158, 11, 0.07) 0%,
-        rgba(255, 255, 255, 0.6) 100%
+        rgba(245, 158, 11, 0.08) 0%,
+        var(--ns-card, rgba(255, 255, 255, 0.6)) 100%
     );
     border-color: rgba(245, 158, 11, 0.25);
 }
@@ -335,7 +335,7 @@
 .card-bangla-1 .qbank-card__visual,
 .card-bangla-2 .qbank-card__visual {
     background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-    color: var(--white);
+    color: #fffdf9;
     box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25);
 }
 
@@ -343,8 +343,8 @@
 .card-ict {
     background: linear-gradient(
         135deg,
-        rgba(99, 102, 241, 0.07) 0%,
-        rgba(255, 255, 255, 0.6) 100%
+        rgba(99, 102, 241, 0.08) 0%,
+        var(--ns-card, rgba(255, 255, 255, 0.6)) 100%
     );
     border-color: rgba(99, 102, 241, 0.25);
 }
@@ -355,7 +355,7 @@
 
 .card-ict .qbank-card__visual {
     background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-    color: var(--white);
+    color: #fffdf9;
     box-shadow: 0 4px 15px rgba(99, 102, 241, 0.25);
 }
 
@@ -364,8 +364,8 @@
 .card-physics-2 {
     background: linear-gradient(
         135deg,
-        rgba(59, 130, 246, 0.07) 0%,
-        rgba(255, 255, 255, 0.6) 100%
+        rgba(59, 130, 246, 0.08) 0%,
+        var(--ns-card, rgba(255, 255, 255, 0.6)) 100%
     );
     border-color: rgba(59, 130, 246, 0.25);
 }
@@ -378,7 +378,7 @@
 .card-physics-1 .qbank-card__visual,
 .card-physics-2 .qbank-card__visual {
     background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-    color: var(--white);
+    color: #fffdf9;
     box-shadow: 0 4px 15px rgba(59, 130, 246, 0.25);
 }
 
@@ -387,8 +387,8 @@
 .card-chemistry-2 {
     background: linear-gradient(
         135deg,
-        rgba(139, 92, 246, 0.07) 0%,
-        rgba(255, 255, 255, 0.6) 100%
+        rgba(139, 92, 246, 0.08) 0%,
+        var(--ns-card, rgba(255, 255, 255, 0.6)) 100%
     );
     border-color: rgba(139, 92, 246, 0.25);
 }
@@ -401,7 +401,7 @@
 .card-chemistry-1 .qbank-card__visual,
 .card-chemistry-2 .qbank-card__visual {
     background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
-    color: var(--white);
+    color: #fffdf9;
     box-shadow: 0 4px 15px rgba(139, 92, 246, 0.25);
 }
 
@@ -410,8 +410,8 @@
 .card-math-2 {
     background: linear-gradient(
         135deg,
-        rgba(212, 163, 115, 0.08) 0%,
-        rgba(255, 255, 255, 0.6) 100%
+        rgba(212, 163, 115, 0.09) 0%,
+        var(--ns-card, rgba(255, 255, 255, 0.6)) 100%
     );
     border-color: rgba(212, 163, 115, 0.28);
 }
@@ -424,7 +424,7 @@
 .card-math-1 .qbank-card__visual,
 .card-math-2 .qbank-card__visual {
     background: linear-gradient(135deg, #d4a373 0%, #8c5a3c 100%);
-    color: var(--white);
+    color: #fffdf9;
     box-shadow: 0 4px 15px rgba(140, 90, 60, 0.25);
 }
 
@@ -433,8 +433,8 @@
 .card-biology-2 {
     background: linear-gradient(
         135deg,
-        rgba(16, 185, 129, 0.07) 0%,
-        rgba(255, 255, 255, 0.6) 100%
+        rgba(16, 185, 129, 0.08) 0%,
+        var(--ns-card, rgba(255, 255, 255, 0.6)) 100%
     );
     border-color: rgba(16, 185, 129, 0.25);
 }
@@ -447,7 +447,7 @@
 .card-biology-1 .qbank-card__visual,
 .card-biology-2 .qbank-card__visual {
     background: linear-gradient(135deg, #10b981 0%, #047857 100%);
-    color: var(--white);
+    color: #fffdf9;
     box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);
 }
 
@@ -459,7 +459,7 @@
     background: linear-gradient(
         135deg,
         color-mix(in srgb, var(--card-brand) 7%, transparent) 0%,
-        rgba(255, 255, 255, 0.6) 100%
+        var(--ns-card, rgba(255, 255, 255, 0.6)) 100%
     );
     border-color: color-mix(in srgb, var(--card-brand) 25%, transparent);
     align-items: flex-start;
@@ -580,7 +580,7 @@
     background: linear-gradient(
         135deg,
         color-mix(in srgb, var(--college-color) 8%, transparent) 0%,
-        rgba(255, 255, 255, 0.6) 100%
+        var(--ns-card, rgba(255, 255, 255, 0.6)) 100%
     );
     border-color: color-mix(in srgb, var(--college-color) 25%, transparent);
     align-items: flex-start;
@@ -603,7 +603,7 @@
         var(--college-color) 0%,
         color-mix(in srgb, var(--college-color) 70%, #000) 100%
     );
-    color: var(--white);
+    color: #fffdf9;
     box-shadow: 0 4px 12px
         color-mix(in srgb, var(--college-color) 30%, transparent);
 }
@@ -668,7 +668,7 @@
 }
 
 .qbank-locked-card {
-    background: rgba(255, 255, 255, 0.65);
+    background: var(--ns-card, rgba(255, 255, 255, 0.65));
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1.5px dashed rgba(192, 133, 82, 0.35);
@@ -718,8 +718,8 @@
 .qbank-empty {
     grid-column: 1 / -1;
     text-align: center;
-    background: rgba(255, 255, 255, 0.4);
-    border: 1.5px dashed rgba(192, 133, 82, 0.2);
+    background: var(--ns-card-2, rgba(255, 255, 255, 0.4));
+    border: 1.5px dashed var(--ns-line-2, rgba(192, 133, 82, 0.2));
     border-radius: var(--radius-md);
     padding: 48px 24px;
 }
@@ -800,10 +800,10 @@
     align-items: center;
     gap: 8px;
     background: rgba(192, 133, 82, 0.05);
-    border: 1px solid rgba(192, 133, 82, 0.2);
+    border: 1px solid var(--ns-line-2, rgba(192, 133, 82, 0.2));
     padding: 8px 16px;
     border-radius: var(--radius-pill);
-    color: #8c5a3c;
+    color: var(--ns-study-accent, #8c5a3c);
     font-family: var(--font-body);
     font-weight: 750;
     font-size: 0.88rem;
@@ -826,7 +826,7 @@
     font-family: var(--font-heading);
     font-size: 1.8rem;
     font-weight: 800;
-    color: #8c5a3c;
+    color: var(--ns-study-accent, #8c5a3c);
     margin: 0 0 6px 0;
 }
 
@@ -847,10 +847,10 @@
 
 .qbank-option-card {
     position: relative;
-    background: rgba(255, 255, 255, 0.7);
+    background: var(--ns-card, rgba(255, 255, 255, 0.7));
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
-    border: 1.5px solid rgba(192, 133, 82, 0.2);
+    border: 1.5px solid var(--ns-line, rgba(192, 133, 82, 0.2));
     border-radius: var(--radius-lg);
     padding: 30px 24px;
     display: flex;
@@ -944,9 +944,9 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    border: 1.5px solid rgba(192, 133, 82, 0.22);
+    border: 1.5px solid var(--ns-line, rgba(192, 133, 82, 0.22));
     background:
-        linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 247, 237, 0.72) 100%),
+        linear-gradient(135deg, var(--ns-card, rgba(255, 255, 255, 0.78)) 0%, var(--ns-card-2, rgba(255, 247, 237, 0.72)) 100%),
         radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--english-section-accent) 24%, transparent) 0%, transparent 44%);
     box-shadow: 0 10px 30px rgba(140, 90, 60, 0.06);
     transition: all 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
@@ -1147,8 +1147,8 @@
 .qbank-modal-card {
     position: relative;
     width: min(500px, 100%);
-    background: #ffffff;
-    border: 4px solid #e2e8f0;
+    background: var(--ns-card, #ffffff);
+    border: 4px solid var(--ns-line, #e2e8f0);
     border-radius: 24px;
     box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.3);
     padding: 40px 32px 32px 32px;
@@ -1169,16 +1169,16 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #f1f5f9;
-    color: #64748b;
-    border: 2px solid #e2e8f0;
+    background: var(--ns-card-2, #f1f5f9);
+    color: var(--ns-muted, #64748b);
+    border: 2px solid var(--ns-line, #e2e8f0);
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .qbank-modal-close:hover {
-    background: #e2e8f0;
-    color: #0f172a;
+    background: var(--ns-card-3, #e2e8f0);
+    color: var(--ns-ink, #0f172a);
     transform: scale(1.05);
 }
 
@@ -1198,7 +1198,7 @@
     margin: 0 0 4px 0;
     font-size: 1.5rem;
     font-family: var(--font-heading);
-    color: #0f172a;
+    color: var(--ns-ink, #0f172a);
     font-weight: 800;
 }
 
@@ -1206,15 +1206,15 @@
     margin: 0 0 16px 0;
     font-size: 0.9rem;
     font-weight: 700;
-    color: #64748b;
-    background: #f1f5f9;
+    color: var(--ns-ink-2, #64748b);
+    background: var(--ns-card-2, #f1f5f9);
     padding: 4px 12px;
     border-radius: var(--radius-pill);
 }
 
 .qbank-modal-desc {
     margin: 0 0 28px 0;
-    color: #475569;
+    color: var(--ns-ink-2, #475569);
     font-size: 0.95rem;
     line-height: 1.6;
 }
@@ -1223,8 +1223,8 @@
     width: 100%;
     min-height: 48px;
     border-radius: 12px;
-    background: #8c5a3c;
-    color: #ffffff;
+    background: var(--ns-study-action, #8c5a3c);
+    color: #fffdf9;
     font-weight: 800;
     font-size: 1rem;
     border: none;
@@ -1234,7 +1234,7 @@
 }
 
 .qbank-modal-cta:hover {
-    background: #73482f;
+    background: var(--ns-study-action-hover, #73482f);
 }
 
 .qbank-modal-cta:active {
@@ -1311,7 +1311,7 @@
     font-family: var(--font-heading);
     font-size: 1.1rem;
     font-weight: 800;
-    color: #8c5a3c;
+    color: var(--ns-study-accent, #8c5a3c);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1326,10 +1326,10 @@
 
 .qbank-source-card {
     position: relative;
-    background: rgba(255, 255, 255, 0.78);
+    background: var(--ns-card, rgba(255, 255, 255, 0.78));
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
-    border: 1.5px solid rgba(192, 133, 82, 0.18);
+    border: 1.5px solid var(--ns-line, rgba(192, 133, 82, 0.18));
     border-radius: var(--radius-lg);
     padding: 22px 22px 18px 22px;
     display: flex;
@@ -1345,8 +1345,8 @@
     border-color: rgba(59, 130, 246, 0.22);
     background: linear-gradient(
         135deg,
-        rgba(59, 130, 246, 0.06) 0%,
-        rgba(255, 255, 255, 0.7) 100%
+        rgba(59, 130, 246, 0.08) 0%,
+        var(--ns-card, rgba(255, 255, 255, 0.7)) 100%
     );
 }
 
@@ -1354,8 +1354,8 @@
     border-color: rgba(236, 72, 153, 0.22);
     background: linear-gradient(
         135deg,
-        rgba(236, 72, 153, 0.05) 0%,
-        rgba(255, 255, 255, 0.7) 100%
+        rgba(236, 72, 153, 0.07) 0%,
+        var(--ns-card, rgba(255, 255, 255, 0.7)) 100%
     );
 }
 
@@ -1444,16 +1444,16 @@
     font-family: var(--font-heading);
     font-size: 0.88rem;
     font-weight: 750;
-    color: #8c5a3c;
+    color: var(--ns-study-accent, #8c5a3c);
     transition: all var(--transition-base);
 }
 
 .qbank-source-card--board .qbank-source-card__action {
-    color: #1d4ed8;
+    color: var(--ns-info, #1d4ed8);
 }
 
 .qbank-source-card--college .qbank-source-card__action {
-    color: #be185d;
+    color: color-mix(in oklab, #f472b6 55%, var(--ns-ink, #be185d));
 }
 
 .qbank-source-card:hover .qbank-source-card__action {
@@ -1465,8 +1465,8 @@
 .qbank-source-modal {
     position: relative;
     width: min(420px, 100%);
-    background: #ffffff;
-    border: 4px solid #e2e8f0;
+    background: var(--ns-card, #ffffff);
+    border: 4px solid var(--ns-line, #e2e8f0);
     border-radius: 24px;
     box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.3);
     padding: 32px 24px 24px 24px;
@@ -1496,17 +1496,17 @@
     gap: 6px;
     padding: 6px 12px;
     border-radius: var(--radius-pill);
-    background: #eff6ff;
-    color: #1d4ed8;
+    background: var(--ns-info-soft, #eff6ff);
+    color: var(--ns-info, #1d4ed8);
     font-weight: 700;
     font-size: 0.78rem;
-    border: 2px solid #dbeafe;
+    border: 2px solid color-mix(in oklab, var(--ns-info, #93c5fd) 40%, transparent);
 }
 
 .qbank-source-modal__badge--college {
-    background: #fdf2f8;
-    color: #be185d;
-    border-color: #fbcfe8;
+    background: rgba(190, 24, 93, 0.12);
+    color: color-mix(in oklab, #f472b6 55%, var(--ns-ink, #be185d));
+    border-color: rgba(244, 114, 182, 0.35);
 }
 
 .qbank-source-modal__title {
@@ -1514,7 +1514,7 @@
     font-family: var(--font-heading);
     font-size: 1.35rem;
     font-weight: 800;
-    color: #0f172a;
+    color: var(--ns-ink, #0f172a);
     text-align: center;
 }
 
@@ -1532,9 +1532,9 @@
     gap: 5px;
     padding: 5px 10px;
     border-radius: var(--radius-pill);
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
-    color: #475569;
+    background: var(--ns-card-2, #f8fafc);
+    border: 1.5px solid var(--ns-line, #e2e8f0);
+    color: var(--ns-ink-2, #475569);
     font-size: 0.8rem;
     font-weight: 600;
 }
@@ -1580,14 +1580,14 @@
 }
 
 .qbank-source-modal__btn--secondary {
-    background: #ffffff;
-    color: #15803d;
-    border: 2px solid #15803d;
+    background: var(--ns-card-2, #ffffff);
+    color: var(--ns-good, #15803d);
+    border: 2px solid var(--ns-good, #15803d);
     box-shadow: 0 4px 0 #dcfce7;
 }
 
 .qbank-source-modal__btn--secondary:hover {
-    background: #f0fdf4;
+    background: var(--ns-good-soft, #f0fdf4);
 }
 
 .qbank-source-modal__btn--secondary:active {
@@ -1596,15 +1596,15 @@
 }
 
 .qbank-source-modal__btn--ghost {
-    background: #ffffff;
-    color: #475569;
-    border: 2px solid #e2e8f0;
-    box-shadow: 0 4px 0 #e2e8f0;
+    background: var(--ns-card-2, #ffffff);
+    color: var(--ns-ink-2, #475569);
+    border: 2px solid var(--ns-line, #e2e8f0);
+    box-shadow: 0 4px 0 var(--ns-line, #e2e8f0);
 }
 
 .qbank-source-modal__btn--ghost:hover {
-    background: #f8fafc;
-    color: #0f172a;
+    background: var(--ns-card-3, #f8fafc);
+    color: var(--ns-ink, #0f172a);
 }
 
 .qbank-source-modal__btn--ghost:active {
@@ -1617,17 +1617,17 @@
     width: 100%;
     max-height: 50vh;
     overflow-y: auto;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--ns-line, #e2e8f0);
     border-radius: 14px;
     padding: 8px 4px;
-    background: #f8fafc;
+    background: var(--ns-card-2, #f8fafc);
     margin-bottom: 4px;
 }
 
 .qbank-source-preview__loading {
     padding: 28px 16px;
     text-align: center;
-    color: #64748b;
+    color: var(--ns-muted, #64748b);
     font-weight: 600;
     font-size: 0.9rem;
 }
@@ -1642,10 +1642,10 @@
     display: flex;
     gap: 10px;
     padding: 10px 14px;
-    border-bottom: 1px dashed #e2e8f0;
+    border-bottom: 1px dashed var(--ns-line, #e2e8f0);
     font-size: 0.88rem;
     line-height: 1.5;
-    color: #0f172a;
+    color: var(--ns-ink, #0f172a);
 }
 
 .qbank-source-preview__item:last-child {
@@ -1655,7 +1655,7 @@
 .qbank-source-preview__num {
     font-family: var(--font-heading);
     font-weight: 800;
-    color: #1d4ed8;
+    color: var(--ns-info, #1d4ed8);
     flex-shrink: 0;
     min-width: 24px;
 }
@@ -1683,11 +1683,11 @@
     font-family: var(--font-heading);
     font-size: 1.15rem;
     font-weight: 850;
-    color: #8c5a3c;
+    color: var(--ns-study-accent, #8c5a3c);
     display: flex;
     align-items: center;
     gap: 10px;
-    border-bottom: 1.5px solid rgba(192, 133, 82, 0.12);
+    border-bottom: 1.5px solid var(--ns-line, rgba(192, 133, 82, 0.12));
     padding-bottom: 8px;
     margin: 0;
     text-transform: uppercase;
@@ -1695,18 +1695,18 @@
 }
 
 .qbank-group-icon {
-    color: #c08552;
+    color: var(--ns-accent, #c08552);
     flex-shrink: 0;
 }
 
 .qbank-group-badge {
-    background: rgba(192, 133, 82, 0.08);
-    color: #8c5a3c;
+    background: var(--ns-accent-soft, rgba(192, 133, 82, 0.08));
+    color: var(--ns-study-accent, #8c5a3c);
     font-size: 0.78rem;
     font-weight: 800;
     padding: 1px 10px;
     border-radius: var(--radius-full);
-    border: 1px solid rgba(192, 133, 82, 0.15);
+    border: 1px solid var(--ns-line, rgba(192, 133, 82, 0.15));
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1725,7 +1725,7 @@
 
 .qbank-segment-btn {
     background: rgba(192, 133, 82, 0.05);
-    border: 1.5px solid rgba(192, 133, 82, 0.2);
+    border: 1.5px solid var(--ns-line-2, rgba(192, 133, 82, 0.2));
     padding: 8px 20px;
     font-family: var(--font-body);
     font-weight: 750;
@@ -1741,14 +1741,14 @@
 
 .qbank-segment-btn:hover {
     background: rgba(192, 133, 82, 0.1);
-    color: #8c5a3c;
+    color: var(--ns-study-accent, #8c5a3c);
     border-color: rgba(192, 133, 82, 0.45);
 }
 
 .qbank-segment-btn--active {
-    background: #8c5a3c !important;
-    color: var(--white) !important;
-    border-color: #8c5a3c !important;
+    background: var(--ns-study-action, #8c5a3c) !important;
+    color: #fffdf9 !important;
+    border-color: var(--ns-study-action, #8c5a3c) !important;
     box-shadow: 0 4px 12px rgba(140, 90, 60, 0.18);
 }
 
@@ -1758,8 +1758,8 @@
     border-color: rgba(140, 90, 60, 0.22);
     background: linear-gradient(
         135deg,
-        rgba(192, 133, 82, 0.06) 0%,
-        rgba(255, 255, 255, 0.7) 100%
+        rgba(192, 133, 82, 0.08) 0%,
+        var(--ns-card, rgba(255, 255, 255, 0.7)) 100%
     );
 }
 
@@ -1782,20 +1782,20 @@
     align-self: flex-start;
     font-size: 0.75rem;
     font-weight: 750;
-    color: #8c5a3c;
-    background: rgba(192, 133, 82, 0.08);
-    border: 1px solid rgba(192, 133, 82, 0.2);
+    color: var(--ns-study-accent, #8c5a3c);
+    background: var(--ns-study-selection, rgba(192, 133, 82, 0.08));
+    border: 1px solid var(--ns-line-2, rgba(192, 133, 82, 0.2));
     padding: 3px 10px;
     border-radius: var(--radius-full);
     margin-top: -4px;
 }
 
 .qbank-source-card--admission .qbank-source-card__action {
-    color: #8c5a3c;
+    color: var(--ns-study-accent, #8c5a3c);
 }
 
 .qbank-source-modal__badge--admission {
-    background: #fef3c7;
-    color: #d97706;
-    border-color: #fcd34d;
+    background: var(--ns-warn-soft, #fef3c7);
+    color: var(--ns-warn, #d97706);
+    border-color: color-mix(in oklab, var(--ns-warn, #fcd34d) 45%, transparent);
 }
