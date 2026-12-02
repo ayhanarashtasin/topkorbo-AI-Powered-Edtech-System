@@ -1,3 +1,4 @@
+import { notifySessionExpired } from '../utils/authStorage';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
@@ -10,6 +11,7 @@ import ChapterNav from '../components/reader/ChapterNav';
 import ReaderHeader from '../components/reader/ReaderHeader';
 import ReaderToolbar from '../components/reader/ReaderToolbar';
 import PdfCanvas from '../components/reader/PdfCanvas';
+import { splitStrokePoints } from '../components/reader/readerInputGeometry';
 import HighlightSidebar from '../components/reader/HighlightSidebar';
 import ChatSidebar from '../components/reader/ChatSidebar';
 import MindMapModal from '../components/reader/MindMapModal';
@@ -97,7 +99,7 @@ export default function ReadingBookView() {
   // are Pro+ features. Enforcement is server-side; this only hides the UI.
   const { canReadingTools, canReadingAI } = usePlan();
 
-  const { highlights, addHighlight, deleteHighlight, updateHighlight } = useHighlights({ bookId, chapterId, apiBase });
+  const { highlights, addHighlight, deleteHighlight, updateHighlight, restoreHighlight } = useHighlights({ bookId, chapterId, apiBase });
   const chat = useChat({
     bookId,
     chapterId: chapterId,
@@ -186,10 +188,11 @@ export default function ReadingBookView() {
         if (cancelled) return;
         const serverPens = (data?.annotations || [])
           .filter((annotation) => annotation.type === 'pen')
-          .map(withStableClientId);
+          .map(withStableClientId)
+          .filter((stroke) => !autosave.restoredDeletes.has(stroke.clientId));
         const byClientId = new Map(serverPens.map((stroke) => [stroke.clientId, stroke]));
         for (const restored of autosave.restoredStrokes) {
-          if (!byClientId.has(restored.clientId)) byClientId.set(restored.clientId, restored);
+          byClientId.set(restored.clientId, restored);
         }
         const merged = Array.from(byClientId.values());
         setAllAnnotations(merged);
@@ -205,23 +208,19 @@ export default function ReadingBookView() {
     };
     loadPageAnnotations();
     return () => { cancelled = true; };
-  }, [autosave.restoredStrokes, chapterId, pageNumber, resetHistory]);
+  }, [autosave.restoredDeletes, autosave.restoredStrokes, chapterId, pageNumber, resetHistory]);
 
   // Validate the auth token and refresh the cached user profile.
   useEffect(() => {
     const token = localStorage.getItem('topkorbo_token');
-    if (!token) {
-      window.location.href = '/';
-      return;
-    }
+    if (!token) return;
     const fetchUser = async () => {
       try {
         const res = await fetch(`${apiBase}/auth/me`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (res.status === 401) {
-          localStorage.removeItem('topkorbo_token');
-          window.location.href = '/';
+          notifySessionExpired(token);
           return;
         }
         const data = await res.json();
@@ -417,51 +416,31 @@ export default function ReadingBookView() {
   const handleAnnotate = useCallback((payload) => {
     if (payload.type !== 'pen') return;
     const clientId = makeClientId();
-    const newStroke = {
-      _id: `local-${clientId}`,
-      clientId,
+    const strokes = splitStrokePoints(payload.points).map((points, index) => ({
+      _id: `local-${clientId}:part:${index}`,
+      clientId: `${clientId}:part:${index}`,
       pageNumber,
       type: 'pen',
       color: payload.color,
       strokeWidth: payload.strokeWidth,
       referenceWidth: payload.referenceWidth,
-      points: payload.points
-    };
+      points
+    }));
+    const ids = new Set(strokes.map(strokeIdentity));
     history.push({
       label: 'draw',
-      stroke: newStroke,
-      do: (state) => state.some((item) => strokeIdentity(item) === clientId) ? state : [...state, newStroke],
-      undo: (state) => state.filter((item) => strokeIdentity(item) !== clientId)
+      strokes,
+      do: (state) => [...state.filter((item) => !ids.has(strokeIdentity(item))), ...strokes],
+      undo: (state) => state.filter((item) => !ids.has(strokeIdentity(item)))
     });
-    autosave.enqueue(newStroke);
+    strokes.forEach(autosave.enqueue);
   }, [autosave, history, pageNumber]);
 
-  const handleAnnotationEraseBatch = useCallback((items) => {
-    if (activeTool !== 'eraser') return;
-    const strokes = (Array.isArray(items) ? items : [items]).filter(Boolean);
-    if (strokes.length === 0) return;
-    const ids = new Set(strokes.map(strokeIdentity).filter(Boolean));
-    history.push({
-      label: 'erase',
-      strokes,
-      do: (state) => state.filter((stroke) => !ids.has(strokeIdentity(stroke))),
-      undo: (state) => {
-        const presentIds = new Set(state.map(strokeIdentity));
-        return [...state, ...strokes.filter((stroke) => !presentIds.has(strokeIdentity(stroke)))];
-      }
-    });
-    strokes.forEach(autosave.remove);
-  }, [activeTool, autosave, history]);
-
-  const handleAnnotationClick = useCallback((item) => {
-    handleAnnotationEraseBatch([item]);
-  }, [handleAnnotationEraseBatch]);
-
-  const handleAnnotationPartialEraseBatch = useCallback((modifications) => {
+  const handleEraseCommit = useCallback((modifications, erasedHighlights = [], highlightChanges = {}) => {
     const valid = (Array.isArray(modifications) ? modifications : []).filter(
       (entry) => entry?.originalStroke && Array.isArray(entry.newSegments)
     );
-    if (valid.length === 0) return;
+    if (valid.length === 0 && erasedHighlights.length === 0) return;
 
     const originals = valid.map((entry) => withStableClientId(entry.originalStroke));
     const originalIds = new Set(originals.map(strokeIdentity));
@@ -480,57 +459,50 @@ export default function ReadingBookView() {
     }));
     const segmentIds = new Set(segments.map(strokeIdentity));
     const action = {
-      label: 'partial-erase',
+      label: 'erase',
       originals,
       segments,
+      highlights: erasedHighlights,
+      highlightChanges,
       do: (state) => [...state.filter((stroke) => !originalIds.has(strokeIdentity(stroke))), ...segments],
       undo: (state) => [...state.filter((stroke) => !segmentIds.has(strokeIdentity(stroke))), ...originals]
     };
     history.push(action);
     originals.forEach(autosave.remove);
     segments.forEach(autosave.enqueue);
-  }, [autosave, history, pageNumber]);
-
-  const handleAnnotationPartialErase = useCallback((originalStroke, newSegments) => {
-    handleAnnotationPartialEraseBatch([{ originalStroke, newSegments }]);
-  }, [handleAnnotationPartialEraseBatch]);
-
-  const handleHighlightPartialEraseEnd = useCallback(async (modifications) => {
-    // Apply batched highlight modifications: empty rects mean delete.
-    const operations = Object.entries(modifications).map(([id, newRects]) => {
-      if (newRects.length === 0) {
-        return deleteHighlight(id);
-      }
-      return updateHighlight(id, { rects: newRects });
+    erasedHighlights.forEach((highlight) => {
+      const rects = highlightChanges[highlight._id];
+      if (rects.length) updateHighlight(highlight.clientId || highlight._id, { rects });
+      else deleteHighlight(highlight.clientId || highlight._id);
     });
-    await Promise.allSettled(operations);
-  }, [deleteHighlight, updateHighlight]);
+  }, [autosave, deleteHighlight, history, pageNumber, updateHighlight]);
 
   const handleClearPage = useCallback(() => {
     const strokes = [...history.present];
-    if (strokes.length === 0) return;
-    history.push({
-      label: 'clear-page',
-      strokes,
-      do: () => [],
-      undo: () => strokes
-    });
-    strokes.forEach(autosave.remove);
+    const pageHighlights = highlights.filter((highlight) => highlight.pageNumber === pageNumber);
+    if (strokes.length === 0 && pageHighlights.length === 0) return;
+    handleEraseCommit(strokes.map((originalStroke) => ({ originalStroke, newSegments: [] })), pageHighlights, Object.fromEntries(pageHighlights.map((highlight) => [highlight._id, []])));
     toast.success(t('rb.reader.clear_success') || 'Page cleared');
-  }, [autosave, history, t]);
+  }, [handleEraseCommit, highlights, history.present, pageNumber, t]);
 
   const syncHistoryAction = useCallback((action, direction) => {
     if (!action) return;
     const isUndo = direction === 'undo';
     if (action.label === 'draw') {
-      (isUndo ? autosave.remove : autosave.enqueue)(action.stroke);
-    } else if (action.label === 'erase' || action.label === 'clear-page') {
-      action.strokes.forEach(isUndo ? autosave.enqueue : autosave.remove);
-    } else if (action.label === 'partial-erase') {
+      action.strokes.forEach(isUndo ? autosave.remove : autosave.enqueue);
+    } else if (action.label === 'erase') {
       action.originals.forEach(isUndo ? autosave.enqueue : autosave.remove);
       action.segments.forEach(isUndo ? autosave.remove : autosave.enqueue);
+      action.highlights.forEach((highlight) => {
+        if (isUndo) restoreHighlight(highlight);
+        else {
+          const rects = action.highlightChanges[highlight._id];
+          if (rects.length) updateHighlight(highlight.clientId || highlight._id, { rects });
+          else deleteHighlight(highlight.clientId || highlight._id);
+        }
+      });
     }
-  }, [autosave]);
+  }, [autosave, deleteHighlight, restoreHighlight, updateHighlight]);
 
   // Undo / redo wrappers that also kick the autosave scheduler so the
 // canvas and the server stay in sync.
@@ -592,9 +564,10 @@ export default function ReadingBookView() {
   }, [bookId, flushPenAutosave, navigate]);
 
   const handleAskBookAI = useCallback(() => {
+    if (!canReadingAI) return;
     setTutorScope('book');
     setIsChatSidebarOpen(true);
-  }, []);
+  }, [canReadingAI]);
 
   const handleOpenMindMap = useCallback(() => {
     if (!canReadingAI) {
@@ -830,15 +803,6 @@ export default function ReadingBookView() {
           activeChapterId={chapterId}
           pageNumber={pageNumber}
           onSelectChapter={handleSelectChapter}
-          onAskBookAI={handleAskBookAI}
-          isOpen={isNavOpen}
-          key={`${bookId}-${chapterId}`}
-          book={book}
-          chapters={chapters}
-          activeChapterId={chapterId}
-          pageNumber={pageNumber}
-          onSelectChapter={handleSelectChapter}
-          onAskBookAI={handleAskBookAI}
           isOpen={isNavOpen}
           onClose={() => setIsNavOpen(false)}
           bookmarks={readingState?.bookmarks || []}
@@ -848,10 +812,7 @@ export default function ReadingBookView() {
           hasNext={hasNextChapter}
           onPrevChapter={goPrevChapter}
           onNextChapter={goNextChapter}
-          onOpenMindMap={handleOpenMindMap}
           onOpenHighlights={() => setIsHighlightSidebarOpen(true)}
-          canReadingAI={canReadingAI}
-          knowledgeStatus={knowledgeStatus}
         />
 
         <div className="rb-reader__main">
@@ -860,7 +821,29 @@ export default function ReadingBookView() {
               isOpen={isNavOpen}
               onToggle={() => setIsNavOpen((open) => !open)}
               backLabel={t('rb.title')}
-            />
+            >
+              <details className="rb-reader-tools">
+                <summary>{canReadingAI ? 'AI tools' : 'AI tools (Pro+)'}</summary>
+                <div className="rb-reader-tools__choices">
+                  {canReadingAI ? (
+                    <>
+                      <button type="button" onClick={(event) => {
+                        const tools = event.currentTarget.closest('details');
+                        tools.open = false;
+                        tools.querySelector('summary').focus();
+                        handleAskBookAI();
+                      }}>Ask Book</button>
+                      <button type="button" onClick={(event) => {
+                        const tools = event.currentTarget.closest('details');
+                        tools.open = false;
+                        tools.querySelector('summary').focus();
+                        handleOpenMindMap();
+                      }}>Mind Map</button>
+                    </>
+                  ) : <Link to="/pricing">View Pro+ plans</Link>}
+                </div>
+              </details>
+            </ReaderHeader.Navigation>
             <ReaderHeader.Context
               bookTitle={book?.title}
               chapterTitle={chapter?.title}
@@ -944,6 +927,7 @@ export default function ReadingBookView() {
             ) : (
               <ErrorBoundary>
                 <PdfCanvas
+                  key={`${chapterId}:${pageNumber}`}
                   fileUrl={fileUrl}
                   fileHeaders={pdfRequestHeaders}
                   pageNumber={pageNumber}
@@ -957,18 +941,13 @@ export default function ReadingBookView() {
                   eraserType={eraserType}
                   eraserWidth={eraserWidth}
                   onAnnotate={handleAnnotate}
-                  onAnnotationClick={handleAnnotationClick}
-                  onAnnotationEraseBatch={handleAnnotationEraseBatch}
-                  onAnnotationPartialErase={handleAnnotationPartialErase}
-                  onAnnotationPartialEraseBatch={handleAnnotationPartialEraseBatch}
-                  onHighlightPartialEraseEnd={handleHighlightPartialEraseEnd}
+                  onEraseCommit={handleEraseCommit}
                   onAddHighlight={addHighlight}
-                  onDeleteHighlight={deleteHighlight}
                   onDocumentLoad={onDocumentLoadSuccess}
                   onDocumentError={onDocumentLoadError}
                   onPageTextReady={handlePageTextReady}
                   onSummarizeSelection={canReadingAI ? handleAskHighlightAI : undefined}
-                  canAnnotate={canReadingTools}
+                  canAnnotate={canReadingTools && annotationPageKey === currentAnnotationPageKey}
                 />
               </ErrorBoundary>
             )}

@@ -1817,16 +1817,10 @@
 }
 
 /* Lightbox preview */
-.mc-lightbox-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 1400;
-  background: rgba(0, 0, 0, 0.82);
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
+.mc-lightbox-dialog {
+  border: 0;
+  padding: 0;
+  background: transparent;
 }
 .mc-lightbox-content {
   background: #1A1412;

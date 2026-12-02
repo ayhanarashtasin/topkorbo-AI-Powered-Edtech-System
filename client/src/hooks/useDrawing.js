@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
 import {
-  getSampledPoints,
-  drawActiveStroke,
   drawTaperedStroke,
   computeWidth,
   clamp
@@ -41,27 +39,13 @@ export function useDrawing({
     return {
       nx: clamp((event.clientX - rect.left) / rect.width, 0, 1),
       ny: clamp((event.clientY - rect.top) / rect.height, 0, 1),
-      pressure: typeof event.pressure === 'number' ? event.pressure : 0,
+      pressure: event.pointerType === 'pen' && event.pressure > 0 ? event.pressure : 0,
       t: event.timeStamp || performance.now(),
       rect
     };
   }, [canvasRef]);
 
-  const redrawActiveStroke = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || pxRef.current.length === 0) return;
-    const ctx = canvas.getContext('2d');
-    const dpr = window.devicePixelRatio || 1;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawTaperedStroke(ctx, pxRef.current, color);
-    drawnIdxRef.current = pxRef.current.length;
-  }, [canvasRef, color]);
-
-  // Draw only newly received segments during pointer movement. The committed
-  // high-quality ribbon is still rendered once on release, reducing an active
-  // N-point stroke from O(N²) redraw work to O(N).
+  // Render only new segments; work stays linear for long strokes.
   const drawPendingSegments = useCallback(() => {
     const canvas = canvasRef.current;
     const points = pxRef.current;
@@ -71,16 +55,12 @@ export function useDrawing({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     if (drawnIdxRef.current === 0) {
-      drawActiveStroke(ctx, [points[0]], color, points[0].w || baseWidth);
+      drawTaperedStroke(ctx, [points[0]], color);
       drawnIdxRef.current = 1;
     }
-    for (let index = Math.max(1, drawnIdxRef.current); index < points.length; index += 1) {
-      const previous = points[index - 1];
-      const current = points[index];
-      drawActiveStroke(ctx, [previous, current], color, ((previous.w || baseWidth) + (current.w || baseWidth)) / 2);
-    }
+    if (points.length > drawnIdxRef.current) drawTaperedStroke(ctx, points.slice(drawnIdxRef.current - 1), color);
     drawnIdxRef.current = points.length;
-  }, [baseWidth, canvasRef, color]);
+  }, [canvasRef, color]);
 
   const scheduleDraw = useCallback(() => {
     if (rafIdRef.current) return;
@@ -106,7 +86,11 @@ export function useDrawing({
       const velocity = previous
         ? Math.hypot((raw.x - previous.x) * local.rect.width, (raw.y - previous.y) * local.rect.height) / dt
         : 0;
-      const width = computeWidth(velocity / Math.max(local.rect.width, local.rect.height), baseWidth, raw.p, pressureSimEnabled);
+      const targetWidth = computeWidth(velocity, baseWidth, raw.p, pressureSimEnabled);
+      const width = previous
+        ? (nativeEvent.type === 'pointerup' ? previous.w : previous.w + (targetWidth - previous.w) * 0.35)
+        : targetWidth;
+      raw.w = width;
       strokeRef.current.push(raw);
       pxRef.current.push({ x: raw.x * local.rect.width, y: raw.y * local.rect.height, w: width });
     }
@@ -119,8 +103,8 @@ export function useDrawing({
       cancelAnimationFrame(rafIdRef.current);
       rafIdRef.current = 0;
     }
-    try { canvasRef.current?.releasePointerCapture(pointerId); } catch { /* already released */ }
     activePointerIdRef.current = null;
+    try { canvasRef.current?.releasePointerCapture(pointerId); } catch { /* already released */ }
     activeRectRef.current = null;
     strokeRef.current = [];
     pxRef.current = [];
@@ -170,10 +154,9 @@ export function useDrawing({
       cancelAnimationFrame(rafIdRef.current);
       rafIdRef.current = 0;
     }
-    redrawActiveStroke();
-    const sampled = getSampledPoints(strokeRef.current);
+    drawPendingSegments();
+    const sampled = strokeRef.current;
     const referenceWidth = activeRectRef.current?.width || pageWidth;
-    const referenceHeight = activeRectRef.current?.height || pageHeight;
     activePointerIdRef.current = null;
     try { canvasRef.current?.releasePointerCapture(pointerId); } catch { /* already released */ }
     activeRectRef.current = null;
@@ -182,22 +165,9 @@ export function useDrawing({
     drawnIdxRef.current = 0;
 
     if (sampled.length === 0) return;
-    const points = sampled.map((sample, index) => {
-      const previous = sampled[Math.max(0, index - 1)];
-      const dt = Math.max(1, sample.t - previous.t);
-      const velocity = Math.hypot(
-        (sample.x - previous.x) * referenceWidth,
-        (sample.y - previous.y) * referenceHeight
-      ) / dt / Math.max(referenceWidth, referenceHeight);
-      return {
-        x: sample.x,
-        y: sample.y,
-        w: computeWidth(velocity, baseWidth, sample.p || 0, pressureSimEnabled),
-        p: sample.p || 0
-      };
-    });
+    const points = sampled.map(({ x, y, w, p }) => ({ x, y, w, p }));
     onCommit?.({ color, baseWidth, referenceWidth, points, clientTs: Date.now() });
-  }, [active, appendSamples, baseWidth, canvasRef, color, onCommit, pageHeight, pageWidth, pressureSimEnabled, redrawActiveStroke]);
+  }, [active, appendSamples, baseWidth, canvasRef, color, drawPendingSegments, onCommit, pageWidth]);
 
   useEffect(() => () => {
     if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
@@ -207,6 +177,8 @@ export function useDrawing({
     if (!active) abandonStroke();
   }, [abandonStroke, active]);
 
+  useEffect(() => () => abandonStroke(), [abandonStroke, pageWidth, pageHeight]);
+
   return {
     handlers: {
       onPointerDown,
@@ -214,8 +186,7 @@ export function useDrawing({
       onPointerUp: finishStroke,
       onPointerCancel: abandonStroke,
       onLostPointerCapture: abandonStroke
-    },
-    forceRedraw: redrawActiveStroke
+    }
   };
 }
 

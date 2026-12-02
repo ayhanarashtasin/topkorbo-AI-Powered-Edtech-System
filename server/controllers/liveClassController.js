@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const mongoose = require('mongoose');
-const { AccessToken, RoomServiceClient, TrackSource, WebhookReceiver } = require('livekit-server-sdk');
+const { AccessToken, RoomAgentDispatch, RoomConfiguration, RoomServiceClient, TrackSource, WebhookReceiver } = require('livekit-server-sdk');
 const LiveSession = require('../models/LiveSession');
 const ClassAttendance = require('../models/ClassAttendance');
 const MentorConnection = require('../models/MentorConnection');
@@ -191,6 +191,10 @@ async function createToken({
     ttl: SESSION_TTL_SECONDS,
     metadata: JSON.stringify(metadata),
   });
+  const captionAgent = process.env.LIVEKIT_CAPTION_AGENT?.trim();
+  if (captionAgent) {
+    at.roomConfig = new RoomConfiguration({ agents: [new RoomAgentDispatch({ agentName: captionAgent })] });
+  }
 
   at.addGrant({
     roomJoin: true,

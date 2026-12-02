@@ -1,448 +1,245 @@
-import { useEffect, useState, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
+import { DisconnectReason } from 'livekit-client';
+import { HiCalendar, HiPlay, HiSearch } from 'react-icons/hi';
 import Sidebar from '../components/layout/Sidebar';
 import LiveClassRoom from '../components/liveclass/LiveClassRoom';
 import { fetchStudentLiveSessions, joinStudentLiveClass } from '../services/liveClassApi';
-import { DisconnectReason } from 'livekit-client';
-import {
-  HiVideoCamera,
-  HiCalendar,
-  HiClock,
-  HiPlay,
-  HiExclamationCircle,
-  HiSearch,
-  HiAcademicCap,
-  HiSparkles,
-} from 'react-icons/hi';
 import './LiveClassPages.css';
 
+const SESSION_FILTERS = [
+  { id: 'all', label: 'All classes' },
+  { id: 'live', label: 'Live now', statuses: ['live'] },
+  { id: 'upcoming', label: 'Upcoming', statuses: ['scheduled'] },
+  { id: 'history', label: 'History', statuses: ['completed', 'cancelled'] },
+];
+
+const STATUS_LABELS = { live: 'Live now', scheduled: 'Scheduled', completed: 'Completed', cancelled: 'Cancelled' };
+
+function formatClassTime(value) {
+  if (!value) return 'Time not set';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Time not set';
+  return date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+}
+
 export default function StudentLiveClass() {
-  const navigate = useNavigate();
-  const [user] = useState({
+  const [user] = useState(() => ({
     name: localStorage.getItem('topkorbo_name') || 'Student',
     avatar: localStorage.getItem('topkorbo_avatar') || '',
-    email: localStorage.getItem('topkorbo_email') || '',
     role: localStorage.getItem('topkorbo_role') || 'student',
-  });
-
-  const [sessions, setSessions] = useState([]);
+  }));
+  const [sessions, setSessions] = useState(null);
   const [connection, setConnection] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [joiningRoom, setJoiningRoom] = useState('');
-  const [error, setError] = useState('');
-  const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'live' | 'upcoming' | 'history'
+  const [listError, setListError] = useState('');
+  const [joinError, setJoinError] = useState(null);
+  const [activeFilter, setActiveFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-
-  const formatDisconnectReason = useCallback((reason) => {
-    if (reason === undefined || reason === null) return '';
-    const name = DisconnectReason[reason] || String(reason);
-    if (name === 'DUPLICATE_IDENTITY') {
-      return 'LiveKit disconnected because another browser tab/device connected with your student identity.';
-    }
-    if (name === 'ROOM_DELETED') {
-      return 'The live session was ended by the mentor.';
-    }
-    if (name === 'JOIN_FAILURE') {
-      return 'LiveKit connection failed while joining. Please check permissions and room token.';
-    }
-    return `Disconnected: ${name}.`;
-  }, []);
-
-  const formatClassTime = useCallback((value) => {
-    if (!value) return 'Time not set';
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return 'Time not set';
-    return date.toLocaleString([], {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    });
-  }, []);
+  const listRequest = useRef(0);
+  const joinRequest = useRef(false);
+  const lastJoinRoom = useRef('');
+  const directoryHeading = useRef(null);
+  const joinButtons = useRef(new Map());
 
   const loadSessions = useCallback(async () => {
+    const request = ++listRequest.current;
     try {
       const data = await fetchStudentLiveSessions();
-      setSessions(Array.isArray(data) ? data : []);
-    } catch (err) {
-      setError(err.message || 'Failed to load live classes.');
-    } finally {
-      setLoading(false);
+      if (request !== listRequest.current) return;
+      const next = Array.isArray(data) ? data : [];
+      setSessions([...next].sort((a, b) => Number(b.status === 'live') - Number(a.status === 'live')));
+      setListError('');
+    } catch {
+      if (request === listRequest.current) setListError('Live classes could not be refreshed.');
     }
   }, []);
 
   useEffect(() => {
-    if (user.role !== 'student') {
-      window.location.href = '/dashboard';
-      return;
-    }
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadSessions();
+    if (user.role !== 'student') return;
+    const initial = window.setTimeout(loadSessions, 0);
     const timer = window.setInterval(loadSessions, 15000);
-    return () => window.clearInterval(timer);
-  }, [user.role, loadSessions]);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(initial);
+      listRequest.current += 1;
+    };
+  }, [loadSessions, user.role]);
 
-  const handleJoin = async (roomName) => {
+  const restoreJoinFocus = (roomName, opener) => {
+    requestAnimationFrame(() => {
+      const target = opener?.isConnected ? opener : joinButtons.current.get(roomName) || directoryHeading.current;
+      target?.focus();
+    });
+  };
+
+  const handleJoin = async (roomName, opener) => {
+    if (joinRequest.current) return;
+    joinRequest.current = true;
+    lastJoinRoom.current = roomName;
+    setJoiningRoom(roomName);
+    setJoinError(null);
     try {
-      setJoiningRoom(roomName);
-      setError('');
       const data = await joinStudentLiveClass(roomName);
-      setConnection(data);
-    } catch (err) {
-      setError(err.message || 'Failed to join live class.');
+      setConnection({ ...data, roomName });
+    } catch {
+      setJoinError({ roomName, message: 'Could not join this class. Try joining again.' });
+      restoreJoinFocus(roomName, opener);
     } finally {
+      joinRequest.current = false;
       setJoiningRoom('');
     }
   };
 
-  const liveSessions = useMemo(() => sessions.filter((s) => s.status === 'live'), [sessions]);
-  const upcomingSessions = useMemo(() => sessions.filter((s) => s.status === 'scheduled'), [sessions]);
-  const historySessions = useMemo(
-    () => sessions.filter((s) => ['completed', 'cancelled'].includes(s.status)),
-    [sessions]
-  );
+  const leaveRoom = (message) => {
+    const roomName = lastJoinRoom.current;
+    setConnection(null);
+    if (message) setJoinError({ roomName, message });
+    loadSessions();
+    restoreJoinFocus(roomName);
+  };
 
-  const filteredSessions = useMemo(() => {
-    let list = sessions;
-    if (activeFilter === 'live') list = liveSessions;
-    else if (activeFilter === 'upcoming') list = upcomingSessions;
-    else if (activeFilter === 'history') list = historySessions;
+  const scope = SESSION_FILTERS.find(({ id }) => id === activeFilter);
+  const search = searchQuery.trim().toLowerCase();
+  const matches = (session) =>
+    [session.title, session.mentor?.name, session.mentor?.department, session.mentor?.universityName]
+      .some((value) => value?.toLowerCase().includes(search));
+  const matchesScope = (session, filter) => !filter.statuses || filter.statuses.includes(session.status);
+  const filteredSessions = (sessions || []).filter((session) => matchesScope(session, scope) && (!search || matches(session)));
+  const visibleJoinError = joinError && !filteredSessions.some((session) => session.roomName === joinError.roomName && session.status === 'live');
 
-    if (!searchQuery.trim()) return list;
-    const q = searchQuery.toLowerCase();
-    return list.filter((s) => {
-      const title = (s.title || '').toLowerCase();
-      const mentorName = (s.mentor?.name || '').toLowerCase();
-      const dept = (s.mentor?.department || '').toLowerCase();
-      const uni = (s.mentor?.universityName || '').toLowerCase();
-      return title.includes(q) || mentorName.includes(q) || dept.includes(q) || uni.includes(q);
-    });
-  }, [sessions, activeFilter, liveSessions, upcomingSessions, historySessions, searchQuery]);
+  if (user.role !== 'student') return <Navigate to="/dashboard" replace />;
 
   return (
     <div className="dashboard-container">
       <Sidebar activeTab="live-class" user={user} />
       <main className="dashboard-main">
-        <div className="live-page">
-          {/* Hero Banner */}
-          <section className="live-page__intro">
-            <div className="live-page__intro-content">
-              <div className="live-page__intro-icon">
-                <HiVideoCamera size={26} />
-              </div>
-              <div className="live-page__intro-text">
-                <h1>Live Learning Hub</h1>
-                <p>
-                  Join real-time classrooms conducted by your mentors, participate in discussions,
-                  and learn interactively.
-                </p>
-              </div>
-            </div>
-
-            <div className="live-page__usage-card">
-              <div className="live-page__usage-header">
-                <span>Active Classes</span>
-                <span className="live-page__usage-count" style={{ color: '#059669' }}>
-                  {liveSessions.length} Live
-                </span>
-              </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                {upcomingSessions.length} upcoming scheduled
-              </div>
-            </div>
-          </section>
-
-          {/* Error Alert */}
-          {error ? (
-            <div className="live-page__error" role="alert">
-              <HiExclamationCircle size={20} />
-              <span>{error}</span>
-            </div>
-          ) : null}
-
-          {/* Connected Classroom Viewport */}
+        <div className="live-page student-live-page">
           {connection ? (
-            <section className="live-page__section" style={{ padding: '16px' }}>
+            <section className="live-page__section student-live-room" aria-label="Live classroom">
               <LiveClassRoom
                 token={connection.token}
                 wsUrl={connection.wsUrl}
                 mode="student"
-                connect={true}
+                connect
                 sessionTitle={connection.session?.title || 'Live Class'}
-                onConnected={() => {
-                  setError('');
-                }}
-                onError={(err) => {
-                  console.error('LiveKit student connection error:', err);
-                  setError(
-                    `LiveKit connection failed: ${err?.message || 'Unknown error'}. Check if the mentor is broadcasting.`
-                  );
-                }}
+                onError={() => leaveRoom('Connection failed. Check your network and try joining again.')}
                 onDisconnected={(reason) => {
-                  setConnection(null);
-                  loadSessions();
-                  setError((prev) => prev || `Live class disconnected. ${formatDisconnectReason(reason)}`);
+                  if (reason === DisconnectReason.CLIENT_INITIATED) leaveRoom('');
+                  else if (reason === DisconnectReason.ROOM_DELETED) leaveRoom('The mentor ended this class.');
+                  else if (reason === DisconnectReason.DUPLICATE_IDENTITY) leaveRoom('This class was opened on another tab or device.');
+                  else leaveRoom('Connection lost. Try joining the class again.');
                 }}
-                onEndClass={null}
               />
             </section>
           ) : (
             <>
-              {/* Filter Tabs & Search Bar */}
-              <div className="live-page__filter-bar">
-                <div className="live-page__tab-pills">
-                  <button
-                    type="button"
-                    className={`live-page__tab-pill ${activeFilter === 'all' ? 'live-page__tab-pill--active' : ''}`}
-                    onClick={() => setActiveFilter('all')}
-                  >
-                    All Classes
-                    <span className="live-page__tab-counter">{sessions.length}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`live-page__tab-pill ${activeFilter === 'live' ? 'live-page__tab-pill--active' : ''}`}
-                    onClick={() => setActiveFilter('live')}
-                  >
-                    <span className="live-room__live-pulse" style={{ width: '6px', height: '6px' }} />
-                    Live Now
-                    <span className="live-page__tab-counter">{liveSessions.length}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`live-page__tab-pill ${activeFilter === 'upcoming' ? 'live-page__tab-pill--active' : ''}`}
-                    onClick={() => setActiveFilter('upcoming')}
-                  >
-                    Upcoming
-                    <span className="live-page__tab-counter">{upcomingSessions.length}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`live-page__tab-pill ${activeFilter === 'history' ? 'live-page__tab-pill--active' : ''}`}
-                    onClick={() => setActiveFilter('history')}
-                  >
-                    History
-                    <span className="live-page__tab-counter">{historySessions.length}</span>
-                  </button>
-                </div>
+              <header className="student-live-heading">
+                <h1 ref={directoryHeading} tabIndex={-1}>Live Classes</h1>
+                <p>Join a live session or see when your mentors are teaching next.</p>
+              </header>
 
-                <div className="live-page__search-box">
-                  <HiSearch size={16} color="#8c7b79" />
-                  <input
-                    type="text"
-                    placeholder="Search by mentor or topic..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
+              <div className="live-page__filter-bar">
+                <div className="live-page__tab-pills" role="group" aria-label="Class status">
+                  {SESSION_FILTERS.map((filter) => (
+                    <button key={filter.id} type="button"
+                      className={"live-page__tab-pill" + (activeFilter === filter.id ? " live-page__tab-pill--active" : "")}
+                      aria-pressed={activeFilter === filter.id}
+                      onClick={() => setActiveFilter(filter.id)}>
+                      {filter.label}
+                      {sessions && <span className="live-page__tab-counter">{sessions.filter((session) => matchesScope(session, filter) && (!search || matches(session))).length}</span>}
+                    </button>
+                  ))}
                 </div>
+                <label className="live-page__search-box student-live-search">
+                  <HiSearch size={16} aria-hidden="true" />
+                  <span>Search classes</span>
+                  <input type="search" placeholder="Class or mentor" value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)} />
+                </label>
               </div>
 
-              {/* Spotlight: Live Now Classes */}
-              {(activeFilter === 'all' || activeFilter === 'live') && liveSessions.length > 0 && (
-                <section className="live-page__section">
-                  <div className="live-page__section-head">
-                    <div>
-                      <h2>
-                        <span className="live-room__live-pulse" />
-                        Live Classrooms Happening Now
-                      </h2>
-                      <p>Click below to join and participate immediately.</p>
-                    </div>
-                    <span className="live-page__section-badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#047857' }}>
-                      {liveSessions.length} active
-                    </span>
-                  </div>
-
-                  <div className="live-page__cards-grid">
-                    {liveSessions.map((session) => (
-                      <article key={session._id} className="live-page__card" style={{ border: '2px solid rgba(16, 185, 129, 0.35)' }}>
-                        <div>
-                          <div className="live-page__card-header">
-                            <span className="live-page__card-tag live-page__card-tag--live">
-                              <span className="live-room__live-pulse" style={{ width: '6px', height: '6px' }} />
-                              Live Now
-                            </span>
-                            <span style={{ fontSize: '0.8rem', fontWeight: '700', color: '#047857' }}>
-                              {session.durationMinutes || 60} mins
-                            </span>
-                          </div>
-
-                          <h3 className="live-page__card-title">{session.title}</h3>
-
-                          <div className="live-page__card-mentor-row">
-                            <div className="live-page__card-avatar">
-                              {session.mentor?.avatar ? (
-                                <img src={session.mentor.avatar} alt={session.mentor.name} referrerPolicy="no-referrer" />
-                              ) : (
-                                (session.mentor?.name || 'M').charAt(0).toUpperCase()
-                              )}
-                            </div>
-                            <div>
-                              <div style={{ fontSize: '0.9rem', fontWeight: '700', color: 'var(--text-primary)' }}>
-                                {session.mentor?.name || 'Mentor'}
-                              </div>
-                              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                                {session.mentor?.department || session.mentor?.universityName || 'Verified Mentor'}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="live-page__card-actions">
-                          <button
-                            type="button"
-                            className="btn btn-primary"
-                            style={{ width: '100%' }}
-                            disabled={joiningRoom === session.roomName}
-                            onClick={() => handleJoin(session.roomName)}
-                          >
-                            <HiPlay size={18} />
-                            {joiningRoom === session.roomName ? 'Connecting...' : 'Join Classroom Now'}
-                          </button>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {/* Main Directory / Filtered List */}
-              <section className="live-page__section">
-                <div className="live-page__section-head">
-                  <div>
-                    <h2>
-                      <HiAcademicCap size={22} color="#c08552" />
-                      {activeFilter === 'all'
-                        ? 'All Mentor Sessions'
-                        : activeFilter === 'live'
-                        ? 'Live Sessions'
-                        : activeFilter === 'upcoming'
-                        ? 'Upcoming Schedule'
-                        : 'Class History'}
-                    </h2>
-                    <p>Sessions curated for your connected mentorship tracks.</p>
-                  </div>
-                  <span className="live-page__section-badge">
-                    {filteredSessions.length} {filteredSessions.length === 1 ? 'class' : 'classes'}
-                  </span>
+              {listError && (
+                <div className="live-page__error">
+                  <p role="alert">{listError}{sessions ? ' Showing the last loaded schedule.' : ''}</p>
+                  <button type="button" className="btn btn-secondary" onClick={loadSessions}>Try again</button>
                 </div>
+              )}
+              {visibleJoinError && <p className="live-page__error" role="alert">{joinError.message}</p>}
 
-                {loading ? (
-                  <div className="live-page__empty">
-                    <p>Loading live classrooms...</p>
-                  </div>
-                ) : filteredSessions.length === 0 ? (
-                  <div className="live-page__empty">
-                    <div className="live-page__empty-icon">
-                      <HiCalendar />
-                    </div>
-                    <h4>No live classes found</h4>
-                    <p>
-                      {searchQuery
-                        ? 'No sessions match your search query.'
-                        : 'Your mentors have not scheduled new classes at the moment.'}
-                    </p>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      style={{ marginTop: '12px' }}
-                      onClick={() => navigate('/student/find-mentor')}
-                    >
-                      <HiSparkles size={16} />
-                      Find & Connect with Mentors
-                    </button>
-                  </div>
-                ) : (
+              <section className="live-page__section" aria-label="Class schedule">
+                {sessions && <p className="student-live-count" role="status">{filteredSessions.length} {filteredSessions.length === 1 ? 'class' : 'classes'}</p>}
+                {!sessions && !listError && <p role="status">Loading live classes…</p>}
+                {filteredSessions.length > 0 ? (
                   <div className="live-page__cards-grid">
                     {filteredSessions.map((session) => {
                       const isLive = session.status === 'live';
-                      const isUpcoming = session.status === 'scheduled';
+                      const tag = session.status === 'scheduled' ? 'upcoming' : session.status;
+                      const isJoining = joiningRoom === session.roomName;
+                      const errorId = 'join-error-' + session._id;
+                      const error = joinError?.roomName === session.roomName && joinError.message;
                       return (
                         <article key={session._id} className="live-page__card">
                           <div>
                             <div className="live-page__card-header">
-                              <span
-                                className={`live-page__card-tag ${
-                                  isLive
-                                    ? 'live-page__card-tag--live'
-                                    : isUpcoming
-                                    ? 'live-page__card-tag--upcoming'
-                                    : session.status === 'cancelled'
-                                    ? 'live-page__card-tag--cancelled'
-                                    : 'live-page__card-tag--completed'
-                                }`}
-                              >
-                                {isLive && <span className="live-room__live-pulse" style={{ width: '5px', height: '5px' }} />}
-                                {isLive
-                                  ? 'Live Now'
-                                  : isUpcoming
-                                  ? 'Scheduled'
-                                  : session.status === 'cancelled'
-                                  ? 'Cancelled'
-                                  : 'Completed'}
-                              </span>
-                              <span style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                                {session.durationMinutes || 60} mins
-                              </span>
+                              <span className={"live-page__card-tag live-page__card-tag--" + tag}>{STATUS_LABELS[session.status]}</span>
+                              {session.durationMinutes > 0 && <span>{session.durationMinutes} min</span>}
                             </div>
-
-                            <h3 className="live-page__card-title">{session.title}</h3>
-
+                            <h2 className="live-page__card-title">{session.title}</h2>
                             <div className="live-page__card-meta">
-                              <div className="live-page__card-meta-item">
-                                <HiCalendar size={15} color="#c08552" />
-                                <span>{formatClassTime(session.scheduledStart || session.actualStart)}</span>
-                              </div>
+                              <span className="live-page__card-meta-item">
+                                <HiCalendar size={15} aria-hidden="true" />
+                                {formatClassTime(session.actualStart || session.scheduledStart)}
+                              </span>
                             </div>
-
-                            {session.description ? (
-                              <p className="live-page__card-desc">{session.description}</p>
-                            ) : null}
-
+                            {session.description && <p className="live-page__card-desc">{session.description}</p>}
                             <div className="live-page__card-mentor-row">
-                              <div className="live-page__card-avatar">
-                                {session.mentor?.avatar ? (
-                                  <img src={session.mentor.avatar} alt={session.mentor.name} referrerPolicy="no-referrer" />
-                                ) : (
-                                  (session.mentor?.name || 'M').charAt(0).toUpperCase()
-                                )}
+                              <div className="live-page__card-avatar" aria-hidden="true">
+                                {session.mentor?.avatar
+                                  ? <img src={session.mentor.avatar} alt="" referrerPolicy="no-referrer" />
+                                  : (session.mentor?.name || 'M').charAt(0).toUpperCase()}
                               </div>
                               <div>
-                                <div style={{ fontSize: '0.88rem', fontWeight: '700', color: 'var(--text-primary)' }}>
-                                  {session.mentor?.name || 'Mentor'}
-                                </div>
-                                <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                                  {session.mentor?.department || session.mentor?.universityName || 'Verified Mentor'}
-                                </div>
+                                <strong>{session.mentor?.name || 'Mentor'}</strong>
+                                {(session.mentor?.department || session.mentor?.universityName) && (
+                                  <div className="student-live-mentor-detail">{session.mentor.department || session.mentor.universityName}</div>
+                                )}
                               </div>
                             </div>
                           </div>
-
-                          <div className="live-page__card-actions">
-                            {isLive ? (
-                              <button
-                                type="button"
-                                className="btn btn-primary"
-                                style={{ width: '100%' }}
-                                disabled={joiningRoom === session.roomName}
-                                onClick={() => handleJoin(session.roomName)}
-                              >
-                                <HiPlay size={16} />
-                                {joiningRoom === session.roomName ? 'Connecting...' : 'Join Classroom'}
+                          {isLive && (
+                            <div className="live-page__card-actions">
+                              {error && <p id={errorId} role="alert">{error}</p>}
+                              <button type="button" className="btn btn-primary"
+                                ref={(element) => {
+                                  if (element) joinButtons.current.set(session.roomName, element);
+                                  else joinButtons.current.delete(session.roomName);
+                                }}
+                                aria-disabled={Boolean(joiningRoom)}
+                                aria-describedby={error ? errorId : undefined}
+                                onClick={(event) => handleJoin(session.roomName, event.currentTarget)}>
+                                <HiPlay size={16} aria-hidden="true" />
+                                {isJoining ? 'Connecting…' : 'Join class'}
                               </button>
-                            ) : isUpcoming ? (
-                              <button type="button" className="btn btn-secondary" style={{ width: '100%' }} disabled>
-                                <HiClock size={16} />
-                                Starts {formatClassTime(session.scheduledStart)}
-                              </button>
-                            ) : (
-                              <button type="button" className="btn btn-secondary" style={{ width: '100%' }} disabled>
-                                {session.status === 'cancelled' ? 'Cancelled' : 'Ended'}
-                              </button>
-                            )}
-                          </div>
+                            </div>
+                          )}
                         </article>
                       );
                     })}
+                  </div>
+                ) : sessions && !listError && (
+                  <div className="live-page__empty">
+                    <h2>{search ? 'No matching classes' : activeFilter === 'live' ? 'No classes are live' : 'No classes to show'}</h2>
+                    {search ? (
+                      <button type="button" className="btn btn-secondary" onClick={() => setSearchQuery('')}>Clear search</button>
+                    ) : activeFilter !== 'all' ? (
+                      <button type="button" className="btn btn-secondary" onClick={() => setActiveFilter('all')}>See all classes</button>
+                    ) : (
+                      <>
+                        <p>Your mentors haven’t scheduled any classes yet.</p>
+                        <Link className="btn btn-secondary" to="/student/find-mentor">Find a mentor</Link>
+                      </>
+                    )}
                   </div>
                 )}
               </section>

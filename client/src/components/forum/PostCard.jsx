@@ -12,7 +12,7 @@
  *   onBookmarkChange - Callback fired when the bookmark state changes.
  *   detail           - When true, renders the full post view (no link wrapper).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { HiDotsHorizontal, HiOutlineHeart, HiHeart, HiOutlineBookmark, HiBookmark, HiFlag, HiPencilAlt, HiTrash } from 'react-icons/hi';
 import { FaRegCommentDots } from 'react-icons/fa';
@@ -42,6 +42,8 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
   const { user, toggleReaction, subscribeReaction, toggleBookmark } = useForum();
   const [menuOpen, setMenuOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const menuTrigger = useRef(null);
+  const menuContainer = useRef(null);
   const [busy, setBusy] = useState(false);
 
   const isOwner = user && String(user._id) === String(post.author?._id);
@@ -51,6 +53,15 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
   const [counts, setCounts] = useState(post.reactionsCount || { like: 0, love: 0 });
   const [myReaction, setMyReaction] = useState(post.userReaction || null);
   const [bookmarked, setBookmarked] = useState(!!post.bookmarked);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOutside = (event) => {
+      if (!menuContainer.current?.contains(event.target)) setMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, [menuOpen]);
 
   /**
    * Subscribe to live reaction updates for this specific post. When another
@@ -238,19 +249,31 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
         </button>
 
         {/* Overflow menu: edit/delete for owners, report for others. */}
-        <div className="forum-post__menu">
+        <div
+          className="forum-post__menu"
+          ref={menuContainer}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+          }}
+          onKeyDown={(event) => {
+            if (menuOpen && event.key === 'Escape') {
+              setMenuOpen(false);
+              menuTrigger.current?.focus();
+            }
+          }}
+        >
           <button
             type="button"
+            ref={menuTrigger}
             className="forum-action-btn"
             onClick={() => setMenuOpen((v) => !v)}
-            aria-haspopup="menu"
             aria-expanded={menuOpen}
             aria-label="More discussion actions"
           >
             <HiDotsHorizontal size={18} aria-hidden="true" />
           </button>
           {menuOpen && (
-            <div className="forum-menu-list" role="menu" onMouseLeave={() => setMenuOpen(false)}>
+            <div className="forum-menu-list" role="group" aria-label="Discussion actions">
               {isOwner && (
                 <>
                   <button
@@ -297,6 +320,7 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
         target={post._id}
         open={reportOpen}
         onClose={() => setReportOpen(false)}
+        returnFocusRef={menuTrigger}
       />
     </article>
   );

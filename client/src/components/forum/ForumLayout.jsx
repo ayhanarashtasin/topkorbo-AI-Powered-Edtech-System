@@ -6,10 +6,8 @@
  * alongside the main content area so navigation remains accessible while
  * browsing different forum views.
  *
- * Auth guard: redirects unauthenticated users to the landing page on mount
- * by checking for the presence of a JWT in localStorage.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { HiBookmark, HiPlus, HiSearch, HiUserCircle } from 'react-icons/hi';
 import Sidebar from '../layout/Sidebar';
@@ -24,12 +22,6 @@ export default function ForumLayout() {
   const { user } = useForum();
   const { t } = useLanguage();
   const [query, setQuery] = useState('');
-
-  /** Auth guard: bounce unauthenticated visitors back to the home page. */
-  useEffect(() => {
-    const token = localStorage.getItem('topkorbo_token');
-    if (!token) window.location.href = '/';
-  }, []);
 
   /** Submit the search form and navigate to the search results page. */
   function onSearch(event) {

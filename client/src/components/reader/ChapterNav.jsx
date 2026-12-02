@@ -23,11 +23,7 @@ export default function ChapterNav({
   onNextChapter,
   hasPrev,
   hasNext,
-  onAskBookAI,
-  onOpenMindMap,
-  onOpenHighlights,
-  canReadingAI = false,
-  knowledgeStatus = 'pending'
+  onOpenHighlights
 }) {
   const { t } = useLanguage();
 
@@ -95,21 +91,6 @@ export default function ChapterNav({
           <div className="rb-chapnav__section-head">
             <p className="rb-chapnav__section-title">{t('rb.reader.chapters')}</p>
             <div className="rb-chapnav__section-actions">
-              <button
-                type="button"
-                className="rb-chapnav__book-ai-btn"
-                onClick={onAskBookAI}
-              >
-                <span>Ask Book</span>
-              </button>
-              <button
-                type="button"
-                className="rb-chapnav__book-ai-btn"
-                onClick={onOpenMindMap}
-                title={canReadingAI ? `Mind map: ${knowledgeStatus}` : 'Mind map is a Pro+ feature'}
-              >
-                <span>Mind Map</span>
-              </button>
               {onOpenHighlights && (
                 <button
                   type="button"

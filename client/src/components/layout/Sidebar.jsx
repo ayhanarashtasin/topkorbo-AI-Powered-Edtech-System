@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   LuLayoutDashboard,
@@ -32,12 +32,108 @@ import {
 } from 'react-icons/lu';
 import { useLanguage } from '../../hooks/useLanguage';
 import { usePlan } from '../../hooks/usePlan';
+import {
+  moveLiquidPill,
+  moveRailMark,
+  captureSidebarFlipAnchors,
+  playSidebarFlipAnchors,
+  saveSidebarScroll,
+  getSidebarScroll,
+  prefetchStudentRoute,
+  popIcon
+} from '../../utils/studentMotion';
 import './Sidebar.css';
 
-export default function Sidebar({ activeTab, user }) {
+/**
+ * When StudentPersistentShell mounts a single persistent <Sidebar isPersistentHost />
+ * around student routes, nested page <Sidebar /> calls sync their latest user/activeTab
+ * up through this context and return null — keeping the sidebar DOM & liquid pill
+ * continuously alive with zero unmount flicker across feature transitions.
+ */
+export const PersistentSidebarContext = createContext(null);
+
+function TopKorboEmblem({ className }) {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      fill="none"
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path
+        d="M 28,45 C 28,45 28,58 50,68 C 72,58 72,45 72,45"
+        stroke="currentColor"
+        strokeWidth="5.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="currentColor"
+        fillOpacity="0.12"
+      />
+      <path
+        d="M 50,15 L 90,36 L 50,57 L 10,36 Z"
+        stroke="currentColor"
+        strokeWidth="5.2"
+        strokeLinejoin="round"
+        fill="currentColor"
+        fillOpacity="0.18"
+      />
+      <path
+        d="M 37,25 H 63 M 50,25 V 45"
+        stroke="currentColor"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 44,28 V 44 M 44,36 L 55,28 M 44,36 L 55,44"
+        stroke="currentColor"
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 50,36 C 40,30 20,25 18,32 L 18,50"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <circle cx="18" cy="52" r="3.6" fill="currentColor" />
+      <path d="M 14.5,55 H 21.5 L 23.5,76 H 12.5 Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+export default function Sidebar({ activeTab, user, isPersistentHost = false }) {
+  const shellCtx = useContext(PersistentSidebarContext);
+  const delegatedToHost = Boolean(shellCtx && !isPersistentHost);
+
+  useEffect(() => {
+    if (!delegatedToHost || !shellCtx) return;
+    if (user && (user.name || user.role || user.avatar)) {
+      shellCtx.syncUser(user);
+    }
+  }, [delegatedToHost, shellCtx, user?.name, user?.role, user?.avatar]);
+
+  if (delegatedToHost) {
+    return null;
+  }
+
+  return <SidebarView activeTab={activeTab} user={user} />;
+}
+
+function SidebarView({ activeTab, user }) {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const { isMentorPro, plan: currentPlan, planExpiresAt, planIsTrial } = usePlan();
+
+  const asideRef = useRef(null);
+  const navRef = useRef(null);
+  const pillRef = useRef(null);
+  const flipAnchorsRef = useRef(null);
+  const prevCollapsedRef = useRef(null);
+  const firstMountRef = useRef(true);
 
   // Defensive safeUser defaults
   const safeUser = useMemo(() => ({
@@ -96,6 +192,22 @@ export default function Sidebar({ activeTab, user }) {
 
   // Mobile menu open state
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Floating fixed tooltip for collapsed rail mode (never clipped by scroll or footer)
+  const [railTip, setRailTip] = useState(null);
+
+  const showRailTip = useCallback((el, label, tag = '') => {
+    if (!el || typeof el.getBoundingClientRect !== 'function') return;
+    const rect = el.getBoundingClientRect();
+    setRailTip({
+      label,
+      tag,
+      left: rect.right + 12,
+      top: rect.top + rect.height / 2
+    });
+  }, []);
+
+  const hideRailTip = useCallback(() => setRailTip(null), []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -157,7 +269,11 @@ export default function Sidebar({ activeTab, user }) {
     setIsMobileMenuOpen(false);
   }, [activeTab]);
 
-  const toggleSidebar = useCallback(() => {
+  const toggleSidebar = useCallback((event) => {
+    if (event?.currentTarget) {
+      popIcon(event.currentTarget);
+    }
+    flipAnchorsRef.current = captureSidebarFlipAnchors(asideRef.current);
     setIsSidebarCollapsed(prev => {
       const nextVal = !prev;
       try {
@@ -167,8 +283,36 @@ export default function Sidebar({ activeTab, user }) {
     });
   }, []);
 
+  // Keyboard `[` shortcut to toggle desktop rail mode (Nousa ergonomics)
+  useEffect(() => {
+    if (isMobile) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key !== '[' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target;
+      if (target && target.closest && target.closest('input, textarea, select, [contenteditable]')) return;
+      if (window.innerWidth <= 768) return;
+      toggleSidebar();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMobile, toggleSidebar]);
+
   // Collapsed icon mode ONLY takes effect on desktop viewports
   const isCollapsedMode = isSidebarCollapsed && !isMobile;
+
+  useEffect(() => {
+    if (!isCollapsedMode) setRailTip(null);
+  }, [isCollapsedMode, activeTab]);
+
+  // Two-stage FLIP playback when rail state commits
+  useLayoutEffect(() => {
+    if (prevCollapsedRef.current !== null && prevCollapsedRef.current !== isCollapsedMode && flipAnchorsRef.current) {
+      const expanding = !isCollapsedMode;
+      playSidebarFlipAnchors(asideRef.current, flipAnchorsRef.current, expanding);
+      flipAnchorsRef.current = null;
+    }
+    prevCollapsedRef.current = isCollapsedMode;
+  }, [isCollapsedMode]);
 
   // ── Helper to check if item is currently active ──
   const isItemActive = useCallback((itemId) => {
@@ -190,7 +334,6 @@ export default function Sidebar({ activeTab, user }) {
   }, [activeTab, isTeacher]);
 
   // ── Section Definitions according to requirements ──
-  // Main, Learning, Guideline, Compete, More
   const sections = useMemo(() => {
     const mainItems = [
       {
@@ -453,6 +596,102 @@ export default function Sidebar({ activeTab, user }) {
     }
   }, [activeTab, sections, isItemActive]);
 
+  // Preserve sidebar nav scroll offset across mounts
+  useLayoutEffect(() => {
+    const navEl = navRef.current;
+    if (!navEl) return;
+    const saved = getSidebarScroll();
+    if (saved > 0) {
+      navEl.scrollTop = saved;
+    }
+  }, []);
+
+  useEffect(() => {
+    const navEl = navRef.current;
+    if (!navEl) return undefined;
+    const onScroll = () => saveSidebarScroll(navEl.scrollTop);
+    navEl.addEventListener('scroll', onScroll, { passive: true });
+    return () => navEl.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Synchronize liquid clip-path elastic pill + vertical rail active bar (Nousa `So` + `.snav__mark`)
+  const syncLiquidPill = useCallback((animate = true) => {
+    const navEl = navRef.current;
+    const pillEl = pillRef.current;
+    if (!navEl || !pillEl) return;
+
+    const activeBtn = navEl.querySelector('.dashboard-sidebar__menu-btn--active');
+    if (!activeBtn) {
+      moveLiquidPill(pillEl, null, { animate: false, radius: 10 });
+      navEl.querySelectorAll('.ns-snav-mark').forEach((m) => moveRailMark(m, null, false));
+      return;
+    }
+
+    const parentBody = activeBtn.closest('.dashboard-sidebar__section-body');
+    if (parentBody && !parentBody.classList.contains('dashboard-sidebar__section-body--expanded')) {
+      moveLiquidPill(pillEl, null, { animate: false, radius: 10 });
+      navEl.querySelectorAll('.ns-snav-mark').forEach((m) => moveRailMark(m, null, false));
+      return;
+    }
+
+    moveLiquidPill(pillEl, activeBtn, {
+      animate,
+      radius: 10,
+      persistKey: `${activeTab}:${isCollapsedMode ? 'rail' : 'wide'}`
+    });
+
+    // Smoothly glide the 3.5x16 vertical guide-rail marker inside the active section's tree
+    const activeTree = activeBtn.closest('.dashboard-sidebar__menu--tree');
+    navEl.querySelectorAll('.ns-snav-mark').forEach((markEl) => {
+      const ownTree = markEl.parentElement;
+      if (ownTree === activeTree) {
+        const li = activeBtn.closest('.dashboard-sidebar__menu-li') || activeBtn;
+        moveRailMark(markEl, li, animate);
+      } else {
+        moveRailMark(markEl, null, false);
+      }
+    });
+  }, [activeTab, isCollapsedMode]);
+
+  // Always keep latest syncLiquidPill in a ref so observers attach ONCE and never re-trigger on every click
+  const syncLiquidPillRef = useRef(syncLiquidPill);
+  syncLiquidPillRef.current = syncLiquidPill;
+
+  // Animate liquid pill whenever activeTab or collapsed mode changes
+  useLayoutEffect(() => {
+    const shouldAnimate = !firstMountRef.current;
+    syncLiquidPill(shouldAnimate);
+    firstMountRef.current = false;
+  }, [activeTab, isCollapsedMode, syncLiquidPill]);
+
+  // Attach transitionend + ResizeObserver ONCE (never re-subscribe on route switch)
+  useEffect(() => {
+    const navEl = navRef.current;
+    if (!navEl) return undefined;
+
+    const onTransitionEnd = (e) => {
+      if (e.propertyName === 'grid-template-rows') {
+        syncLiquidPillRef.current(false);
+      }
+    };
+    navEl.addEventListener('transitionend', onTransitionEnd);
+
+    let observer = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => syncLiquidPillRef.current(false));
+      observer.observe(navEl);
+    }
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => syncLiquidPillRef.current(false)).catch(() => {});
+    }
+
+    return () => {
+      navEl.removeEventListener('transitionend', onTransitionEnd);
+      if (observer) observer.disconnect();
+    };
+  }, []);
+
   // Toggle individual section accordion with non-blocking instant state update
   const handleSectionToggle = useCallback((sectionKey) => {
     setExpandedSections(prev => ({
@@ -462,7 +701,11 @@ export default function Sidebar({ activeTab, user }) {
   }, []);
 
   // ── Menu Item Click Handler ──
-  const handleMenuClick = useCallback((item) => {
+  const handleMenuClick = useCallback((item, event) => {
+    if (event?.currentTarget) {
+      popIcon(event.currentTarget);
+    }
+
     const isLockedForTutor = isMentor && !isMentorPro &&
       item.id !== 'dashboard' && item.id !== 'pricing' && item.id !== 'support';
 
@@ -489,7 +732,6 @@ export default function Sidebar({ activeTab, user }) {
     const isLockedForTutor = isMentor && !isMentorPro &&
       item.id !== 'dashboard' && item.id !== 'pricing' && item.id !== 'support';
 
-    // Item has sub-dropdown children (e.g. IELTS for teachers)
     if (item.children && item.children.length > 0) {
       const isSubExpanded = isIeltsSubOpen;
       const isAnyChildActive = item.children.some(child => isItemActive(child.id));
@@ -497,9 +739,12 @@ export default function Sidebar({ activeTab, user }) {
 
       return (
         <li key={item.id} className="dashboard-sidebar__menu-li">
-          <div style={{ display: 'flex', alignItems: 'center', width: '100%', position: 'relative' }}>
+          <div className="dashboard-sidebar__sub-trigger-row">
             <button
               type="button"
+              data-nav-id={item.id}
+              onPointerEnter={() => prefetchStudentRoute(item.path)}
+              onFocus={() => prefetchStudentRoute(item.path)}
               onClick={() => {
                 navigate(item.path);
                 setIsMobileMenuOpen(false);
@@ -527,74 +772,37 @@ export default function Sidebar({ activeTab, user }) {
                 setIsIeltsSubOpen(prev => !prev);
               }}
               aria-label={isSubExpanded ? (language === 'en' ? 'Collapse IELTS' : 'আইইএলটিএস বন্ধ করুন') : (language === 'en' ? 'Expand IELTS' : 'আইইএলটিএস খুলুন')}
-              style={{
-                position: 'absolute',
-                right: '4px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'transparent',
-                border: 'none',
-                cursor: 'pointer',
-                padding: '6px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: isAnyChildActive ? 'var(--sky-blue, #C08552)' : '#A3938F',
-                borderRadius: '4px',
-                zIndex: 2,
-              }}
+              className={`dashboard-sidebar__sub-toggle ${isAnyChildActive ? 'is-active' : ''}`}
             >
               <LuChevronDown
                 size={14}
-                style={{
-                  transform: isSubExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                }}
+                className={`dashboard-sidebar__section-chevron ${isSubExpanded ? 'dashboard-sidebar__section-chevron--open' : ''}`}
               />
             </button>
           </div>
 
-          {/* Sub-menu accordion items */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateRows: isSubExpanded ? '1fr' : '0fr',
-              transition: 'grid-template-rows 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-              overflow: 'hidden',
-            }}
-          >
-            <div style={{ minHeight: 0, overflow: 'hidden' }}>
-              <ul className="dashboard-sidebar__menu" style={{
-                marginLeft: '18px',
-                paddingLeft: '8px',
-                borderLeft: '1.5px solid rgba(192, 133, 82, 0.2)',
-                marginTop: '3px',
-                marginBottom: '4px',
-                gap: '2px',
-                display: 'flex',
-                flexDirection: 'column',
-              }}>
+          <div className={`dashboard-sidebar__section-body ${isSubExpanded ? 'dashboard-sidebar__section-body--expanded' : ''}`}>
+            <div className="dashboard-sidebar__section-inner">
+              <ul className="dashboard-sidebar__menu dashboard-sidebar__menu--sub-tree">
                 {item.children.map(child => {
                   const childActive = isItemActive(child.id);
                   return (
                     <li key={child.id} className="dashboard-sidebar__menu-li">
                       <button
                         type="button"
-                        onClick={() => handleMenuClick(child)}
-                        className={`dashboard-sidebar__menu-btn ${
+                        data-nav-id={child.id}
+                        onPointerEnter={() => prefetchStudentRoute(child.path)}
+                        onFocus={() => prefetchStudentRoute(child.path)}
+                        onClick={(e) => handleMenuClick(child, e)}
+                        className={`dashboard-sidebar__menu-btn dashboard-sidebar__menu-btn--sub ${
                           childActive ? 'dashboard-sidebar__menu-btn--active' : ''
                         }`}
-                        style={{
-                          fontSize: '0.82rem',
-                          padding: '6px 8px',
-                          color: childActive ? '#8C5230' : '#6E5A56',
-                        }}
                         aria-current={childActive ? 'page' : undefined}
                       >
                         {childActive && (
                           <span className="dashboard-sidebar__active-indicator" aria-hidden="true" />
                         )}
-                        <span className="dashboard-sidebar__menu-icon" style={{ width: '15px', height: '15px', marginRight: '8px' }}>
+                        <span className="dashboard-sidebar__menu-icon dashboard-sidebar__menu-icon--sub">
                           {child.icon}
                         </span>
                         <span className="dashboard-sidebar__menu-label">
@@ -617,7 +825,18 @@ export default function Sidebar({ activeTab, user }) {
       <li key={item.id} className="dashboard-sidebar__menu-li">
         <button
           type="button"
-          onClick={() => handleMenuClick(item)}
+          data-nav-id={item.id}
+          onPointerEnter={(e) => {
+            prefetchStudentRoute(item.path);
+            if (isCollapsedMode) showRailTip(e.currentTarget, item.label, item.tag || '');
+          }}
+          onPointerLeave={hideRailTip}
+          onFocus={(e) => {
+            prefetchStudentRoute(item.path);
+            if (isCollapsedMode) showRailTip(e.currentTarget, item.label, item.tag || '');
+          }}
+          onBlur={hideRailTip}
+          onClick={(e) => handleMenuClick(item, e)}
           className={`dashboard-sidebar__menu-btn ${
             active ? 'dashboard-sidebar__menu-btn--active' : ''
           } ${isLockedForTutor ? 'dashboard-sidebar__menu-btn--locked' : ''} ${
@@ -655,7 +874,7 @@ export default function Sidebar({ activeTab, user }) {
             />
           )}
 
-          {/* Floating tooltip for desktop collapsed mode */}
+          {/* Fallback inline tooltip for non-rail contexts */}
           <div className="dashboard-sidebar__menu-tooltip" aria-hidden="true">
             <span className="tooltip-title">{item.label}</span>
             {item.tag && <span className="tooltip-tag">{item.tag}</span>}
@@ -671,26 +890,9 @@ export default function Sidebar({ activeTab, user }) {
       <header className="dashboard-mobile-topbar">
         <div className="dashboard-sidebar__logo-container">
           <a href="/" className="dashboard-sidebar__logo" title="TopKorbo Home">
-            <svg viewBox="0 0 100 100" fill="none" className="dashboard-sidebar__logo-svg" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="dbLogoGradMobile" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#C08552" />
-                  <stop offset="35%" stopColor="#D4A373" />
-                  <stop offset="70%" stopColor="#8C5A3C" />
-                  <stop offset="100%" stopColor="#4B2E2B" />
-                </linearGradient>
-              </defs>
-              <path d="M 28,45 C 28,45 28,58 50,68 C 72,58 72,45 72,45" stroke="url(#dbLogoGradMobile)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="rgba(37, 24, 23, 0.2)" />
-              <path d="M 50,15 L 90,36 L 50,57 L 10,36 Z" stroke="url(#dbLogoGradMobile)" strokeWidth="4.5" strokeLinejoin="round" fill="rgba(37, 24, 23, 0.55)" />
-              <path d="M 50,19 L 82,36 L 50,53 L 18,36 Z" stroke="url(#dbLogoGradMobile)" strokeWidth="1" strokeLinejoin="round" fill="url(#dbLogoGradMobile)" fillOpacity="0.08" />
-              <path d="M 37,25 H 63 M 50,25 V 45" stroke="url(#dbLogoGradMobile)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M 37,25 V 29 M 63,25 V 29" stroke="url(#dbLogoGradMobile)" strokeWidth="3" strokeLinecap="round" />
-              <path d="M 44,28 V 44" stroke="url(#dbLogoGradMobile)" strokeWidth="3.5" strokeLinecap="round" />
-              <path d="M 44,36 L 55,28 M 44,36 L 55,44" stroke="url(#dbLogoGradMobile)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M 50,36 C 40,30 20,25 18,32 L 18,50" stroke="url(#dbLogoGradMobile)" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-              <circle cx="18" cy="52" r="3.5" fill="url(#dbLogoGradMobile)" />
-              <path d="M 14,55 H 22 L 24,78 H 12 Z" fill="url(#dbLogoGradMobile)" />
-            </svg>
+            <span className="dashboard-sidebar__logo-mark dashboard-sidebar__logo-mark--sm">
+              <TopKorboEmblem className="dashboard-sidebar__logo-svg" />
+            </span>
             <div className="dashboard-sidebar__logo-brand">
               <span className="dashboard-sidebar__logo-text">TopKorbo</span>
               <span className="dashboard-sidebar__logo-badge">EDTECH</span>
@@ -704,7 +906,7 @@ export default function Sidebar({ activeTab, user }) {
           aria-label={isMobileMenuOpen ? 'Close navigation' : 'Open navigation'}
           type="button"
         >
-          {isMobileMenuOpen ? <LuX size={22} /> : <LuMenu size={22} />}
+          {isMobileMenuOpen ? <LuX size={20} /> : <LuMenu size={20} />}
         </button>
       </header>
 
@@ -719,6 +921,8 @@ export default function Sidebar({ activeTab, user }) {
 
       {/* Main Sidebar Aside */}
       <aside
+        ref={asideRef}
+        data-panel={isStudent ? 'student' : (isMentor ? 'mentor' : 'teacher')}
         className={`dashboard-sidebar ${
           isCollapsedMode ? 'dashboard-sidebar--collapsed' : ''
         } ${isMobileMenuOpen ? 'dashboard-sidebar--mobile-open' : ''}`}
@@ -727,26 +931,9 @@ export default function Sidebar({ activeTab, user }) {
         {/* Mobile-Only Drawer Header with Brand Logo & Close (X) Button */}
         <div className="dashboard-sidebar__mobile-header">
           <a href="/" className="dashboard-sidebar__logo" title="TopKorbo Home" onClick={() => setIsMobileMenuOpen(false)}>
-            <svg viewBox="0 0 100 100" fill="none" className="dashboard-sidebar__logo-svg" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="dbLogoGradMobileDrawer" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#C08552" />
-                  <stop offset="35%" stopColor="#D4A373" />
-                  <stop offset="70%" stopColor="#8C5A3C" />
-                  <stop offset="100%" stopColor="#4B2E2B" />
-                </linearGradient>
-              </defs>
-              <path d="M 28,45 C 28,45 28,58 50,68 C 72,58 72,45 72,45" stroke="url(#dbLogoGradMobileDrawer)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="rgba(37, 24, 23, 0.2)" />
-              <path d="M 50,15 L 90,36 L 50,57 L 10,36 Z" stroke="url(#dbLogoGradMobileDrawer)" strokeWidth="4.5" strokeLinejoin="round" fill="rgba(37, 24, 23, 0.55)" />
-              <path d="M 50,19 L 82,36 L 50,53 L 18,36 Z" stroke="url(#dbLogoGradMobileDrawer)" strokeWidth="1" strokeLinejoin="round" fill="url(#dbLogoGradMobileDrawer)" fillOpacity="0.08" />
-              <path d="M 37,25 H 63 M 50,25 V 45" stroke="url(#dbLogoGradMobileDrawer)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M 37,25 V 29 M 63,25 V 29" stroke="url(#dbLogoGradMobileDrawer)" strokeWidth="3" strokeLinecap="round" />
-              <path d="M 44,28 V 44" stroke="url(#dbLogoGradMobileDrawer)" strokeWidth="3.5" strokeLinecap="round" />
-              <path d="M 44,36 L 55,28 M 44,36 L 55,44" stroke="url(#dbLogoGradMobileDrawer)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M 50,36 C 40,30 20,25 18,32 L 18,50" stroke="url(#dbLogoGradMobileDrawer)" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-              <circle cx="18" cy="52" r="3.5" fill="url(#dbLogoGradMobileDrawer)" />
-              <path d="M 14,55 H 22 L 24,78 H 12 Z" fill="url(#dbLogoGradMobileDrawer)" />
-            </svg>
+            <span className="dashboard-sidebar__logo-mark dashboard-sidebar__logo-mark--sm">
+              <TopKorboEmblem className="dashboard-sidebar__logo-svg" />
+            </span>
             <div className="dashboard-sidebar__logo-brand">
               <span className="dashboard-sidebar__logo-text">TopKorbo</span>
               <span className="dashboard-sidebar__logo-badge">EDTECH</span>
@@ -759,33 +946,16 @@ export default function Sidebar({ activeTab, user }) {
             onClick={() => setIsMobileMenuOpen(false)}
             aria-label={language === 'en' ? 'Close sidebar menu' : 'সাইডবার মেনু বন্ধ করুন'}
           >
-            <LuX size={19} />
+            <LuX size={18} />
           </button>
         </div>
 
         {/* Desktop Brand Header */}
         <div className="dashboard-sidebar__logo-container desktop-only-logo">
           <a href="/" className="dashboard-sidebar__logo" title="TopKorbo Home">
-            <svg viewBox="0 0 100 100" fill="none" className="dashboard-sidebar__logo-svg" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="dbLogoGradDesktop" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#C08552" />
-                  <stop offset="35%" stopColor="#D4A373" />
-                  <stop offset="70%" stopColor="#8C5A3C" />
-                  <stop offset="100%" stopColor="#4B2E2B" />
-                </linearGradient>
-              </defs>
-              <path d="M 28,45 C 28,45 28,58 50,68 C 72,58 72,45 72,45" stroke="url(#dbLogoGradDesktop)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" fill="rgba(37, 24, 23, 0.2)" />
-              <path d="M 50,15 L 90,36 L 50,57 L 10,36 Z" stroke="url(#dbLogoGradDesktop)" strokeWidth="4.5" strokeLinejoin="round" fill="rgba(37, 24, 23, 0.55)" />
-              <path d="M 50,19 L 82,36 L 50,53 L 18,36 Z" stroke="url(#dbLogoGradDesktop)" strokeWidth="1" strokeLinejoin="round" fill="url(#dbLogoGradDesktop)" fillOpacity="0.08" />
-              <path d="M 37,25 H 63 M 50,25 V 45" stroke="url(#dbLogoGradDesktop)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M 37,25 V 29 M 63,25 V 29" stroke="url(#dbLogoGradDesktop)" strokeWidth="3" strokeLinecap="round" />
-              <path d="M 44,28 V 44" stroke="url(#dbLogoGradDesktop)" strokeWidth="3.5" strokeLinecap="round" />
-              <path d="M 44,36 L 55,28 M 44,36 L 55,44" stroke="url(#dbLogoGradDesktop)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M 50,36 C 40,30 20,25 18,32 L 18,50" stroke="url(#dbLogoGradDesktop)" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-              <circle cx="18" cy="52" r="3.5" fill="url(#dbLogoGradDesktop)" />
-              <path d="M 14,55 H 22 L 24,78 H 12 Z" fill="url(#dbLogoGradDesktop)" />
-            </svg>
+            <span className="dashboard-sidebar__logo-mark" data-flip-key="brand-mark">
+              <TopKorboEmblem className="dashboard-sidebar__logo-svg" />
+            </span>
             <div className="dashboard-sidebar__logo-brand">
               <span className="dashboard-sidebar__logo-text">TopKorbo</span>
               <span className="dashboard-sidebar__logo-badge">EDTECH</span>
@@ -795,7 +965,10 @@ export default function Sidebar({ activeTab, user }) {
           <button
             type="button"
             className="dashboard-sidebar__toggle-btn"
+            data-flip-key="collapse-btn"
             onClick={toggleSidebar}
+            aria-pressed={isCollapsedMode}
+            aria-keyshortcuts="["
             aria-label={isSidebarCollapsed ? (language === 'en' ? 'Expand sidebar' : 'সাইডবার প্রসারিত করুন') : (language === 'en' ? 'Collapse sidebar' : 'সাইডবার সঙ্কুচিত করুন')}
           >
             {isSidebarCollapsed ? (
@@ -811,8 +984,9 @@ export default function Sidebar({ activeTab, user }) {
           </button>
         </div>
 
-        {/* Scrollable Navigation Area */}
-        <nav className="dashboard-sidebar__nav">
+        {/* Scrollable Navigation Area with Persistent Liquid Clip-Path Active Pill */}
+        <nav className="dashboard-sidebar__nav" ref={navRef}>
+          <span className="ns-snav-pill" ref={pillRef} aria-hidden="true" />
           <div className="dashboard-sidebar__accordion-container">
             {sections.map((section) => {
               const isExpanded = !!expandedSections[section.key];
@@ -871,7 +1045,7 @@ export default function Sidebar({ activeTab, user }) {
                     </div>
                   </button>
 
-                  {/* Accordion Content with Ultra-Smooth Hardware-Accelerated CSS Grid Transition */}
+                  {/* Accordion Content with Hardware-Accelerated CSS Grid Transition */}
                   <div
                     id={`sidebar-section-${section.key}`}
                     className={`dashboard-sidebar__section-body ${
@@ -880,6 +1054,7 @@ export default function Sidebar({ activeTab, user }) {
                   >
                     <div className="dashboard-sidebar__section-inner">
                       <ul className="dashboard-sidebar__menu dashboard-sidebar__menu--tree">
+                        <li className="ns-snav-mark" role="presentation" aria-hidden="true" />
                         {section.items.map(item => renderMenuItem(item, true))}
                       </ul>
                     </div>
@@ -894,6 +1069,16 @@ export default function Sidebar({ activeTab, user }) {
         <div className="dashboard-sidebar__footer">
           <div
             className="dashboard-sidebar__profile"
+            onPointerEnter={(e) => {
+              prefetchStudentRoute('/setting');
+              if (isCollapsedMode) showRailTip(e.currentTarget, safeUser.name, safeUser.role || 'Student');
+            }}
+            onPointerLeave={hideRailTip}
+            onFocus={(e) => {
+              prefetchStudentRoute('/setting');
+              if (isCollapsedMode) showRailTip(e.currentTarget, safeUser.name, safeUser.role || 'Student');
+            }}
+            onBlur={hideRailTip}
             onClick={() => navigate('/setting')}
             role="button"
             tabIndex={0}
@@ -905,7 +1090,7 @@ export default function Sidebar({ activeTab, user }) {
             }}
             title={language === 'en' ? 'User Settings' : 'ব্যবহারকারী সেটিংস'}
           >
-            <div className="dashboard-sidebar__avatar-wrapper">
+            <div className="dashboard-sidebar__avatar-wrapper" data-flip-key="profile-av">
               {safeUser.avatar ? (
                 <img
                   src={safeUser.avatar}
@@ -918,6 +1103,7 @@ export default function Sidebar({ activeTab, user }) {
                   {userInitial}
                 </div>
               )}
+              <span className="dashboard-sidebar__avatar-dot" aria-hidden="true" />
             </div>
 
             <div className="dashboard-sidebar__user-info">
@@ -941,7 +1127,6 @@ export default function Sidebar({ activeTab, user }) {
               <LuSettings size={16} />
             </div>
 
-            {/* Profile Tooltip for Collapsed Sidebar */}
             <div className="dashboard-sidebar__menu-tooltip dashboard-sidebar__profile-tooltip" aria-hidden="true">
               <span className="tooltip-title">{safeUser.name}</span>
               <span className="tooltip-tag">{safeUser.role || 'Student'}</span>
@@ -949,7 +1134,18 @@ export default function Sidebar({ activeTab, user }) {
           </div>
         </div>
       </aside>
+
+      {/* Fixed Nousa rail hover tooltip — never clipped by scroll container */}
+      {isCollapsedMode && railTip && (
+        <div
+          className="ns-rail-tip"
+          style={{ left: railTip.left, top: railTip.top }}
+          role="tooltip"
+        >
+          <span>{railTip.label}</span>
+          {railTip.tag && <span className="tooltip-tag">{railTip.tag}</span>}
+        </div>
+      )}
     </>
   );
 }
-

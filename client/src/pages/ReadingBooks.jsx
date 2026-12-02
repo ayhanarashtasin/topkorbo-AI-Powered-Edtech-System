@@ -1,4 +1,5 @@
-import React, {
+import { notifySessionExpired } from '../utils/authStorage';
+import {
   useCallback,
   useDeferredValue,
   useEffect,
@@ -8,8 +9,6 @@ import React, {
 } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  HiAdjustments,
-  HiArrowDown,
   HiArrowRight,
   HiBookOpen,
   HiDocumentText,
@@ -18,7 +17,6 @@ import {
   HiPlus,
   HiRefresh,
   HiSearch,
-  HiSparkles,
   HiTrash,
   HiX
 } from 'react-icons/hi';
@@ -120,53 +118,19 @@ function getStatusLabel(status, language) {
   return localize(language, 'Queued', 'অপেক্ষমাণ');
 }
 
-function LibraryHero({ bookCount, language, role, onUpload }) {
-  const numberFormatter = React.useMemo(
-    () => new Intl.NumberFormat(language === 'en' ? 'en-US' : 'bn-BD'),
-    [language]
-  );
-
+function LibraryHero({ language, role, onUpload }) {
   return (
     <header className="rb-hero">
-      <div className="rb-hero__icon" aria-hidden="true">
-        <HiLibrary size={24} />
-      </div>
-
       <div className="rb-hero__copy">
-        <div className="rb-hero__eyebrow">
-          <HiSparkles aria-hidden="true" size={16} />
-          <span>{localize(language, 'TopKorbo Reading Room', 'টপকরবো রিডিং রুম')}</span>
-        </div>
-        <h1>
-          {localize(language, 'Find your next chapter.', 'আপনার পরবর্তী অধ্যায়টি খুঁজুন।')}
-        </h1>
-        <p>
-          {localize(
-            language,
-            'Open a book by chapter and keep every reading tool in one calm, focused workspace.',
-            'অধ্যায় ধরে বই খুলুন এবং মনোযোগ দিয়ে পড়ার সব টুল এক জায়গায় পান।'
-          )}
-        </p>
+        <h1>{localize(language, 'Reading Books', 'পড়ার বই')}</h1>
+        <p>{localize(language, 'Find a book and open the chapter you want to study.', 'বই খুঁজে আপনার পছন্দের অধ্যায় খুলুন।')}</p>
       </div>
-
-      <div className="rb-hero__meta">
-        <div className="rb-hero__count">
-          <strong>{numberFormatter.format(bookCount)}</strong>
-          <span>{localize(language, 'Books Available', 'বই আছে')}</span>
-        </div>
-        <div className="rb-hero__actions">
-          <a className="rb-hero__browse" href="#library-catalog">
-            <span>{localize(language, 'Browse the Shelf', 'বইয়ের তাক দেখুন')}</span>
-            <HiArrowDown aria-hidden="true" size={16} />
-          </a>
-          {role === 'teacher' ? (
-            <button className="rb-hero__upload" type="button" onClick={onUpload}>
-              <HiPlus aria-hidden="true" size={18} />
-              <span>{localize(language, 'Upload a Book', 'বই আপলোড করুন')}</span>
-            </button>
-          ) : null}
-        </div>
-      </div>
+      {role === 'teacher' ? (
+        <button className="rb-hero__upload" type="button" onClick={onUpload}>
+          <HiPlus aria-hidden="true" size={18} />
+          {localize(language, 'Upload a Book', 'বই আপলোড করুন')}
+        </button>
+      ) : null}
     </header>
   );
 }
@@ -207,29 +171,7 @@ function LibraryFilters({
 }) {
   return (
     <section className="rb-discovery" aria-labelledby="rb-discovery-title">
-      <div className="rb-discovery__heading">
-        <div>
-          <span className="rb-section-kicker">
-            {localize(language, 'Discover', 'খুঁজে নিন')}
-          </span>
-          <h2 id="rb-discovery-title">
-            {localize(language, 'Search the Library', 'লাইব্রেরিতে খুঁজুন')}
-          </h2>
-        </div>
-        {activeFilterCount > 0 ? (
-          <button className="rb-clear-filters" type="button" onClick={onClear}>
-            <HiX aria-hidden="true" size={16} />
-            <span>
-              {localize(
-                language,
-                `Clear ${activeFilterCount} ${activeFilterCount === 1 ? 'Filter' : 'Filters'}`,
-                'সব ফিল্টার মুছুন'
-              )}
-            </span>
-          </button>
-        ) : null}
-      </div>
-
+      <h2 id="rb-discovery-title" className="rb-sr-only">{localize(language, 'Search the Library', 'লাইব্রেরিতে খুঁজুন')}</h2>
       <div className="rb-search">
         <HiSearch className="rb-search__icon" aria-hidden="true" size={20} />
         <label className="rb-sr-only" htmlFor="rb-book-search">
@@ -256,11 +198,9 @@ function LibraryFilters({
         ) : null}
       </div>
 
-      <div className="rb-filter-row">
-        <div className="rb-filter-row__label" aria-hidden="true">
-          <HiAdjustments size={18} />
-          <span>{localize(language, 'Refine', 'ফিল্টার')}</span>
-        </div>
+      <details className="rb-filter-disclosure">
+        <summary>{localize(language, 'Filters', 'ফিল্টার')}{activeFilterCount ? ` (${activeFilterCount})` : ''}</summary>
+        <div className="rb-filter-row">
         <div className="rb-filter-grid">
           <FilterSelect
             id="rb-category-filter"
@@ -306,7 +246,14 @@ function LibraryFilters({
             <span>{localize(language, 'My Uploads', 'আমার আপলোড')}</span>
           </button>
         ) : null}
-      </div>
+          {activeFilterCount > 0 ? (
+            <button className="rb-clear-filters" type="button" onClick={onClear}>
+              <HiX aria-hidden="true" size={16} />
+              {localize(language, 'Clear filters', 'সব ফিল্টার মুছুন')}
+            </button>
+          ) : null}
+        </div>
+      </details>
     </section>
   );
 }
@@ -790,10 +737,7 @@ export default function ReadingBooks() {
 
   useEffect(() => {
     const token = localStorage.getItem('topkorbo_token');
-    if (!token) {
-      window.location.href = '/';
-      return undefined;
-    }
+    if (!token) return undefined;
 
     const controller = new AbortController();
     const fetchUser = async () => {
@@ -803,8 +747,7 @@ export default function ReadingBooks() {
           signal: controller.signal
         });
         if (response.status === 401) {
-          localStorage.removeItem('topkorbo_token');
-          window.location.href = '/';
+          notifySessionExpired(token);
           return;
         }
         const data = await response.json();
@@ -1074,7 +1017,6 @@ export default function ReadingBooks() {
         <div className="rb-workspace">
           <div className="rb-page">
             <LibraryHero
-              bookCount={books.length}
               language={language}
               role={user.role}
               onUpload={handleUploadClick}

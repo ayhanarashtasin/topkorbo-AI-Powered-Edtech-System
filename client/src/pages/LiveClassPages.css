@@ -873,3 +873,19 @@
     gap: 12px;
   }
 }
+.student-live-heading { padding: 12px 0 0; }
+.student-live-heading h1 { margin: 0; }
+.student-live-heading p { margin: 8px 0 0; }
+.student-live-page .live-page__filter-bar { padding-block: 8px; }
+.student-live-search { flex-wrap: wrap; }
+.student-live-search input { min-width: 0; min-height: 44px; }
+.student-live-page .live-page__tab-pill,
+.student-live-page .btn { min-height: 44px; }
+.student-live-page .live-page__card-actions { display: grid; }
+.student-live-page .live-page__card-actions p { margin: 0; color: #a42327; }
+.student-live-page .live-page__card-actions button { width: 100%; }
+.student-live-page .live-page__section { padding: clamp(12px, 2vw, 24px); }
+.student-live-page .live-page__error { flex-wrap: wrap; align-items: center; }
+.student-live-page .live-page__error p { margin: 0; }
+.student-live-count { margin: 0 0 12px; color: var(--text-secondary); }
+.student-live-mentor-detail { color: var(--text-secondary); font-size: .82rem; }

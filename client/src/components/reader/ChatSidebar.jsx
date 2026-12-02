@@ -200,12 +200,13 @@ export default function ChatSidebar({
           </div>
         </div>
 
-        <div className="rb-chat-mode-row" role="tablist" aria-label="AI tutor mode">
+        <div className="rb-chat-mode-row" role="group" aria-label="AI tutor mode">
           {Object.entries(MODE_LABELS).map(([key, label]) => (
             <button
               key={key}
               type="button"
               className={`rb-chat-mode-pill ${scope === key ? 'rb-chat-mode-pill--active' : ''}`}
+              aria-pressed={scope === key}
               onClick={() => onScopeChange?.(key)}
             >
               {label}

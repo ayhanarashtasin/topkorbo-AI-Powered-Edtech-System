@@ -1,5 +1,5 @@
 import { startTransition, useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { HiSearch } from 'react-icons/hi';
 import forumApi from '../services/forumApi';
 import useDebounce from '../hooks/useDebounce';
@@ -10,12 +10,11 @@ const EMPTY_RESULTS = { posts: [], users: [], categories: [] };
 
 export default function ForumSearch() {
   const [params, setParams] = useSearchParams();
-  const navigate = useNavigate();
   const initial = params.get('q') || '';
   const [q, setQ] = useState(initial);
   const [tab, setTab] = useState('all');
-  const [data, setData] = useState({ posts: [], users: [], categories: [] });
-  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [retry, setRetry] = useState(0);
   const debounced = useDebounce(q, 350);
 
   useEffect(() => {
@@ -27,28 +26,27 @@ export default function ForumSearch() {
       return;
     }
     let cancelled = false;
-    startTransition(() => setLoading(true));
+    const request = { query: debounced, tab, retry };
     forumApi
       .search(debounced, tab)
       .then((r) => {
-        if (!cancelled) setData(r.data || { posts: [], users: [], categories: [] });
+        if (!cancelled) setResult({ ...request, data: r.data || EMPTY_RESULTS });
       })
       .catch(() => {
-        if (!cancelled) setData({ posts: [], users: [], categories: [] });
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setResult({ ...request, error: true });
       });
     return () => { cancelled = true; };
-  }, [debounced, tab]);
+  }, [debounced, tab, retry]);
 
   function onSubmit(e) {
     e.preventDefault();
     setParams(q ? { q } : {});
   }
 
-  const visibleData = q.trim() && debounced.trim() ? data : EMPTY_RESULTS;
-  const searching = loading && Boolean(q.trim()) && Boolean(debounced.trim());
+  const matches = result?.query === q && result.tab === tab && result.retry === retry;
+  const visibleData = matches ? result.data || EMPTY_RESULTS : EMPTY_RESULTS;
+  const searching = Boolean(q.trim()) && !matches;
+  const failed = matches && result.error;
 
   return (
     <div style={{ maxWidth: 820, margin: '0 auto' }}>
@@ -64,11 +62,12 @@ export default function ForumSearch() {
         />
       </form>
 
-      <div className="forum-search-tabs" role="tablist" style={{ marginTop: 18 }}>
+      <div className="forum-search-tabs" role="group" aria-label="Search scope" style={{ marginTop: 18 }}>
         {['all', 'post', 'user', 'category'].map((t) => (
           <button
             key={t}
             type="button"
+            aria-pressed={tab === t}
             className={`forum-search-tab ${tab === t ? 'forum-search-tab--active' : ''}`}
             onClick={() => setTab(t)}
           >
@@ -77,13 +76,14 @@ export default function ForumSearch() {
         ))}
       </div>
 
-      {searching && <p className="forum-muted">Searching…</p>}
+      {searching && <p className="forum-muted" role="status">Searching…</p>}
+      {failed && <div className="forum-error" role="alert">Search couldn’t load. <button type="button" onClick={() => setRetry((n) => n + 1)}>Try again</button></div>}
 
       {!q && (
         <EmptyState title="Type to search" message="Find posts, people, and categories from across the community." />
       )}
 
-      {!searching && q && visibleData.posts.length === 0 && visibleData.users.length === 0 && visibleData.categories.length === 0 && (
+      {!searching && !failed && q.trim() && visibleData.posts.length === 0 && visibleData.users.length === 0 && visibleData.categories.length === 0 && (
         <EmptyState title="No results" message={`Nothing matches "${q}". Try a different keyword.`} />
       )}
 
@@ -91,10 +91,10 @@ export default function ForumSearch() {
         <section>
           <h3 style={{ marginBottom: 10 }}>Posts</h3>
           {visibleData.posts.map((p) => (
-            <div
+            <Link
               key={p._id}
               className="forum-search-result"
-              onClick={() => navigate(`/forum/post/${p._id}`)}
+              to={`/forum/post/${p._id}`}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
                 <UserAvatar user={p.author} size="sm" />
@@ -105,7 +105,7 @@ export default function ForumSearch() {
               <div className="forum-muted" style={{ fontSize: '0.88rem' }}>
                 {(p.contentText || '').slice(0, 200)}…
               </div>
-            </div>
+            </Link>
           ))}
         </section>
       )}
@@ -115,10 +115,10 @@ export default function ForumSearch() {
           <h3 style={{ marginBottom: 10 }}>People</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 12 }}>
             {visibleData.users.map((u) => (
-              <div
+              <Link
                 key={u._id}
                 className="forum-search-result"
-                onClick={() => navigate(`/forum/u/${u._id}`)}
+                to={`/forum/u/${u._id}`}
               >
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
                   <UserAvatar user={u} />
@@ -129,7 +129,7 @@ export default function ForumSearch() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </section>
@@ -140,17 +140,13 @@ export default function ForumSearch() {
           <h3 style={{ marginBottom: 10 }}>Categories</h3>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {visibleData.categories.map((c) => (
-              <button
+              <Link
                 key={c.name}
-                type="button"
                 className="forum-category-chip"
-                onClick={() => {
-                  setQ(c.name);
-                  navigate(`/forum?category=${encodeURIComponent(c.name)}`);
-                }}
+                to={`/forum?category=${encodeURIComponent(c.name)}`}
               >
                 {c.name}
-              </button>
+              </Link>
             ))}
           </div>
         </section>

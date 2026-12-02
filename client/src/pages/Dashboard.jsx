@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -27,6 +27,7 @@ import CohortInsightsRadar from '../components/mentor/dashboard/CohortInsightsRa
 import StudentDossierDrawer from '../components/mentor/dashboard/StudentDossierDrawer';
 import MentorDashboardSkeleton from '../components/mentor/dashboard/MentorDashboardSkeleton';
 import { buildStudentAnalytics } from '../utils/dashboardAnalytics';
+import { bindHoverLift } from '../utils/studentMotion';
 import './Dashboard.css';
 import '../components/mentor/dashboard/MentorDashboard.css';
 
@@ -176,6 +177,14 @@ export default function Dashboard() {
   const activeTab = 'dashboard';
   const isMentor = user.role === 'tutor' || user.role === 'teacher';
   const isTeacher = user.role === 'teacher';
+
+  useEffect(() => {
+    if (isMentor) {
+      delete document.documentElement.dataset.studentPanel;
+    } else {
+      document.documentElement.dataset.studentPanel = 'true';
+    }
+  }, [isMentor]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -414,8 +423,15 @@ export default function Dashboard() {
     }
   };
 
+  const studentWorkspaceRef = useRef(null);
+
+  useEffect(() => {
+    if (dashboardLoading || dashboardError || isMentor) return undefined;
+    return bindHoverLift(studentWorkspaceRef.current, -3);
+  }, [dashboardLoading, dashboardError, isMentor]);
+
   const renderStudentWorkspace = () => (
-    <div className="student-dashboard-grid">
+    <div className="student-dashboard-grid" ref={studentWorkspaceRef}>
       <StudentProfileSection
         user={user}
         practiceStats={practiceStats}
@@ -522,7 +538,25 @@ export default function Dashboard() {
           <div className="dashboard-workspace__body">
             {dashboardError ? <div className="dashboard-empty dashboard-empty--error">{dashboardError}</div> : null}
             {dashboardLoading
-              ? (isMentor ? <MentorDashboardSkeleton /> : <div className="dashboard-empty">Loading dashboard...</div>)
+              ? (isMentor ? <MentorDashboardSkeleton /> : (
+                <div className="ns-dash-skeleton" role="status" aria-live="polite">
+                  <div className="ns-dash-skeleton__card ns-dash-skeleton__hero">
+                    <div className="ns-dash-skeleton__avatar" />
+                    <div className="ns-dash-skeleton__lines">
+                      <span className="ns-dash-skeleton__bar ns-dash-skeleton__bar--sm" />
+                      <span className="ns-dash-skeleton__bar ns-dash-skeleton__bar--lg" />
+                      <span className="ns-dash-skeleton__bar ns-dash-skeleton__bar--md" />
+                    </div>
+                    <div className="ns-dash-skeleton__kpis">
+                      <span className="ns-dash-skeleton__kpi" />
+                      <span className="ns-dash-skeleton__kpi" />
+                      <span className="ns-dash-skeleton__kpi" />
+                    </div>
+                  </div>
+                  <div className="ns-dash-skeleton__card ns-dash-skeleton__chart" />
+                  <div className="dashboard-empty ns-dash-skeleton__label">Loading dashboard...</div>
+                </div>
+              ))
               : null}
             {!dashboardLoading && !dashboardError && (isMentor ? renderMentorWorkspace() : renderStudentWorkspace())}
           </div>

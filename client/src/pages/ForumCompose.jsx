@@ -5,6 +5,10 @@ import RichTextEditor from '../components/forum/RichTextEditor';
 import MentionInput from '../components/forum/MentionInput';
 import forumApi from '../services/forumApi';
 import { useForum } from '../context/ForumContext';
+import { sanitizeHtml } from '../utils/safeHtml';
+import { signInUrl } from '../utils/authStorage';
+
+const pendingImages = new Map();
 
 const CATEGORIES = [
   'Mathematics', 'Physics', 'Chemistry', 'Biology',
@@ -14,21 +18,32 @@ const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_COUNT = 8;
 
 export default function ForumCompose() {
-  const navigate = useNavigate();
   const [search] = useSearchParams();
   const editId = search.get('edit');
-  const { user } = useForum();
+  return <Composer key={editId || 'new'} editId={editId} />;
+}
 
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('General');
-  const [type, setType] = useState('text');
-  const [tags, setTags] = useState('');
-  const [contentHtml, setContentHtml] = useState('');
-  const [imageFiles, setImageFiles] = useState([]);
+function Composer({ editId }) {
+  const navigate = useNavigate();
+  const { user } = useForum();
+  const draftKey = `topkorbo_forum_draft:${localStorage.getItem('topkorbo_email') || 'current'}:${editId || 'new'}`;
+  const [initialDraft] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem(draftKey)); } catch { return null; }
+  });
+
+  const [title, setTitle] = useState(initialDraft?.title || '');
+  const [category, setCategory] = useState(initialDraft?.category || 'General');
+  const [type, setType] = useState(initialDraft?.type || 'text');
+  const [tags, setTags] = useState(initialDraft?.tags || '');
+  const [contentHtml, setContentHtml] = useState(() => sanitizeHtml(initialDraft?.contentHtml || ''));
+  const [imageFiles, setImageFiles] = useState(() => pendingImages.get(draftKey) || []);
   const [existingImages, setExistingImages] = useState([]);
+  const [loaded, setLoaded] = useState(!editId);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const editorRef = useRef(null);
+  const savedPost = useRef(null);
+  const storageFailed = useRef(false);
 
   useEffect(() => {
     if (!editId) return;
@@ -37,18 +52,62 @@ export default function ForumCompose() {
       try {
         const r = await forumApi.getPost(editId);
         if (cancelled) return;
-        setTitle(r.data.title || '');
-        setCategory(r.data.category || 'General');
-        setType(r.data.type || 'text');
-        setTags((r.data.tags || []).join(', '));
-        setContentHtml(r.data.contentHtml || '');
-        setExistingImages(r.data.images || []);
+        savedPost.current = {
+          title: r.data.title || '', category: r.data.category || 'General',
+          type: r.data.type || 'text', tags: (r.data.tags || []).join(', '),
+          contentHtml: r.data.contentHtml || '',
+          keepImages: (r.data.images || []).map((image) => image.publicId || image.url)
+        };
+        if (!initialDraft) {
+          setTitle(r.data.title || '');
+          setCategory(r.data.category || 'General');
+          setType(r.data.type || 'text');
+          setTags((r.data.tags || []).join(', '));
+          setContentHtml(r.data.contentHtml || '');
+        }
+        setExistingImages((r.data.images || []).filter((image) =>
+          !initialDraft?.keepImages || initialDraft.keepImages.includes(image.publicId || image.url)
+        ));
+        setLoaded(true);
       } catch {
         toast.error('Could not load post for editing.');
       }
     })();
     return () => { cancelled = true; };
-  }, [editId]);
+  }, [editId, initialDraft]);
+
+  useEffect(() => {
+    if (!loaded || submitting) return;
+    const draft = JSON.stringify({
+      title, category, type, tags, contentHtml,
+      keepImages: existingImages.map((image) => image.publicId || image.url)
+    });
+    const unchanged = editId ? draft === JSON.stringify(savedPost.current)
+      : !title && !tags && !contentHtml && category === 'General' && type === 'text';
+    try {
+      if (unchanged) sessionStorage.removeItem(draftKey);
+      else sessionStorage.setItem(draftKey, draft);
+      storageFailed.current = false;
+    } catch {
+      storageFailed.current = !unchanged;
+    }
+  }, [title, category, type, tags, contentHtml, existingImages, draftKey, loaded, submitting, editId]);
+
+  useEffect(() => {
+    if (imageFiles.length) pendingImages.set(draftKey, imageFiles);
+    else pendingImages.delete(draftKey);
+  }, [draftKey, imageFiles]);
+
+  useEffect(() => {
+    if (submitting) return;
+    const warn = (event) => {
+      if (!imageFiles.length && !storageFailed.current) return;
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [imageFiles.length, submitting]);
 
   // Create object URLs for the image previews and revoke them on cleanup so
   // we don't leak memory when files change or the component unmounts.
@@ -97,7 +156,7 @@ export default function ForumCompose() {
   async function submit() {
     if (!user) {
       toast.error('Please sign in to post.');
-      navigate('/');
+      navigate(signInUrl(window.location.pathname + window.location.search));
       return;
     }
     if (!contentHtml.trim() || !editorRef.current?.getText()) {
@@ -118,12 +177,16 @@ export default function ForumCompose() {
           keepImages: existingImages.map((image) => image.publicId || image.url)
         });
         toast.success('Post updated.');
+        pendingImages.delete(draftKey);
+        try { sessionStorage.removeItem(draftKey); } catch { /* Storage may be blocked. */ }
         navigate(`/forum/post/${editId}`);
       } else {
         await forumApi.createPost({
           contentHtml, title, category, type, tags, images: imageFiles
         });
         toast.success('Posted!');
+        pendingImages.delete(draftKey);
+        try { sessionStorage.removeItem(draftKey); } catch { /* Storage may be blocked. */ }
         navigate('/forum');
       }
     } catch (e) {
@@ -136,13 +199,15 @@ export default function ForumCompose() {
     <div className="forum-composer" style={{ maxWidth: 760, margin: '0 auto' }}>
       <h2>{editId ? 'Edit post' : 'Create a new post'}</h2>
 
-      {error && <div className="forum-error">{error}</div>}
+      {error && <div className="forum-error" role="alert">{error}</div>}
 
       <div className="forum-composer__row">
         <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category">
           {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
+        <label htmlFor="forum-post-title">Title (optional)</label>
         <input
+          id="forum-post-title"
           type="text"
           placeholder="Add a title (optional)"
           value={title}
@@ -160,7 +225,9 @@ export default function ForumCompose() {
       </div>
 
       <div className="forum-composer__row">
+        <label htmlFor="forum-post-tags">Tags (optional)</label>
         <input
+          id="forum-post-tags"
           type="text"
           placeholder="Tags (comma separated, e.g. python, vectors, mock-test)"
           value={tags}
@@ -172,6 +239,7 @@ export default function ForumCompose() {
       <RichTextEditor
         ref={editorRef}
         initialHtml={contentHtml}
+        label="Post body"
         placeholder="What would you like to share with the community?"
         onChange={setContentHtml}
         onImageFiles={addImages}
@@ -207,7 +275,7 @@ export default function ForumCompose() {
           {imagePreviews.map((src, i) => (
             <div className="forum-image-previews__item" key={i}>
               <img src={src} alt="" />
-              <button type="button" className="forum-image-previews__remove" onClick={() => removeImage(i)}>×</button>
+              <button type="button" className="forum-image-previews__remove" aria-label={`Remove ${imageFiles[i].name}`} onClick={() => removeImage(i)}>×</button>
             </div>
           ))}
         </div>
@@ -221,7 +289,7 @@ export default function ForumCompose() {
           type="button"
           className="forum-composer__submit"
           onClick={submit}
-          disabled={submitting}
+          disabled={submitting || !loaded}
         >
           {submitting ? (editId ? 'Saving…' : 'Posting…') : (editId ? 'Save changes' : 'Publish post')}
         </button>

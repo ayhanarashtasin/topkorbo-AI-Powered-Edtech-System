@@ -61,12 +61,31 @@ export function bulkCreateAnnotations(payload) {
  * payload is safe: upserts use the per-user clientId key and deletes are
  * owner/page scoped.
  */
-export function syncAnnotations(payload) {
-  return request('/books/annotations/sync', {
-    method: 'POST',
-    headers: buildHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify(payload)
-  });
+export async function syncAnnotations({ upserts = [], deletes = [], ...context }) {
+  const annotations = [];
+  let upsertIndex = 0;
+  let deleteIndex = 0;
+  // Match server limits. The caller serializes intents and can retry these
+  // idempotent batches if a later chunk fails.
+  while (upsertIndex < upserts.length || deleteIndex < deletes.length) {
+    const batch = [];
+    let points = 0;
+    while (upsertIndex < upserts.length && batch.length < 100) {
+      const stroke = upserts[upsertIndex];
+      if (batch.length && points + stroke.points.length > 50000) break;
+      batch.push(stroke);
+      points += stroke.points.length;
+      upsertIndex += 1;
+    }
+    const result = await request('/books/annotations/sync', {
+      method: 'POST',
+      headers: buildHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ ...context, upserts: batch, deletes: deletes.slice(deleteIndex, deleteIndex + 100) })
+    });
+    annotations.push(...(result?.annotations || []));
+    deleteIndex += 100;
+  }
+  return { annotations };
 }
 
 /**

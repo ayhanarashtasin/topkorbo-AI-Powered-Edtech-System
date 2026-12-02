@@ -281,7 +281,10 @@ function normalizeRoutine(rawDays, startDate, startDayNumber = 1) {
   if (!Array.isArray(rawDays) || rawDays.length === 0) return null;
 
   return rawDays.map((d, index) => {
-    const dayDate = d.dayDate ? new Date(d.dayDate) : new Date(startDate.getTime() + index * 86400000);
+    const requestedDate = d.dayDate ? new Date(d.dayDate) : null;
+    const dayDate = requestedDate && Number.isFinite(requestedDate.getTime())
+      ? requestedDate
+      : new Date(startDate.getTime() + index * 86400000);
     const isRest = Boolean(d.isRest);
 
     const segments = Array.isArray(d.segments)
@@ -550,7 +553,23 @@ async function saveRoutine(req, res, next) {
  */
 async function replaceRoutine(req, res, next) {
   try {
-    const { routine, studentProfile, examInfo } = req.body;
+    const { routine, studentProfile, examInfo, expectedUpdatedAt } = req.body;
+    if (expectedUpdatedAt !== undefined) {
+      const version = expectedUpdatedAt === null ? null : new Date(expectedUpdatedAt);
+      const validVersion = version === null || (typeof expectedUpdatedAt === 'string' && Number.isFinite(version.getTime()));
+      if (!validVersion || !Array.isArray(routine) || !routine.length) {
+        return ApiResponse.error(res, 'Invalid routine proposal', 400);
+      }
+      const updated = await StudyRoutine.findOneAndUpdate(
+        { userId: req.user.id, updatedAt: version },
+        { $set: { routine } },
+        { new: true, runValidators: true }
+      );
+      if (!updated) {
+        return ApiResponse.error(res, 'Your routine changed since this proposal. Discard it and ask the coach again.', 409);
+      }
+      return ApiResponse.success(res, updated, 'Study routine updated successfully');
+    }
     let routineDoc = await StudyRoutine.findOne({ userId: req.user.id });
 
     if (!routineDoc) {
@@ -958,25 +977,37 @@ async function startSession(req, res, next) {
  */
 async function stopSession(req, res, next) {
   try {
-    const { segmentId, dayIndex, markCompleted } = req.body;
+    const { segmentId, markCompleted, activeSeconds, sessionId } = req.body;
+    if (activeSeconds !== undefined && (!Number.isSafeInteger(activeSeconds) || activeSeconds < 0)) {
+      return ApiResponse.error(res, 'Active duration must be a nonnegative number of seconds', 400);
+    }
 
-    const session = await StudySession.findOne({ userId: req.user.id, status: 'active' });
-    if (!session) {
+    if (sessionId !== undefined && (typeof sessionId !== 'string' || !/^[\da-f]{24}$/i.test(sessionId))) {
+      return ApiResponse.error(res, 'Invalid focus session', 400);
+    }
+    const activeFilter = { userId: req.user.id, status: 'active', ...(sessionId && { _id: sessionId }) };
+    const activeSession = await StudySession.findOne(activeFilter);
+    if (!activeSession) {
       return ApiResponse.error(res, 'No active study session found', 404);
     }
 
     const endedAt = new Date();
-    const durationMinutes = Math.max(1, Math.round((endedAt.getTime() - session.startedAt.getTime()) / 60000));
+    const elapsedSeconds = Math.max(0, (endedAt.getTime() - activeSession.startedAt.getTime()) / 1000);
+    const durationMinutes = activeSeconds === undefined
+      ? Math.max(1, Math.round(elapsedSeconds / 60))
+      : Math.min(activeSeconds, elapsedSeconds) / 60;
 
-    session.endedAt = endedAt;
-    session.durationMinutes = durationMinutes;
-    session.status = 'completed';
-    await session.save();
+    const session = await StudySession.findOneAndUpdate(
+      { ...activeFilter, _id: activeSession._id },
+      { $set: { endedAt, durationMinutes, status: 'completed' } },
+      { new: true, runValidators: true }
+    );
+    if (!session) return ApiResponse.error(res, 'This focus session has already ended', 409);
 
     // Optionally mark the corresponding routine segment completed
     let routineDoc = null;
-    const targetSegmentId = segmentId || session.segmentId;
-    if (markCompleted || targetSegmentId) {
+    const targetSegmentId = session.segmentId || segmentId;
+    if (markCompleted !== false && targetSegmentId) {
       routineDoc = await StudyRoutine.findOne({ userId: req.user.id });
       if (routineDoc && targetSegmentId) {
         let found = false;
@@ -1070,7 +1101,7 @@ async function aiChat(req, res, next) {
 async function aiModify(req, res, next) {
   try {
     const message = sanitizeText(req.body.message, 500);
-    const currentRoutineInput = req.body.currentRoutine;
+    const { currentRoutine: currentRoutineInput, preview } = req.body;
 
     if (!message) {
       return ApiResponse.error(res, 'Modification message is required', 400);
@@ -1085,7 +1116,6 @@ async function aiModify(req, res, next) {
       return ApiResponse.error(res, 'No current routine available to modify', 400);
     }
 
-    const groq = getGroqClient();
     const systemInstruction = `You are TopKorbo's expert AI Academic Study Coach.
 A student wants to modify their study schedule with this request: "${message}".
 
@@ -1100,6 +1130,7 @@ CRITICAL INSTRUCTIONS:
       "isRest": false,
       "segments": [
         {
+          "_id": "Original segment ID when editing or moving an existing segment",
           "time": "07:00 AM - 08:30 AM",
           "subject": "Physics",
           "paper": "1st Paper",
@@ -1115,7 +1146,7 @@ CRITICAL INSTRUCTIONS:
     }
   ]
 }
-2. Preserve existing segment completion status (do not uncheck completed segments unless explicitly asked).
+2. Preserve each existing segment's _id when keeping, editing or moving that segment. Omit _id for a new segment. Keep completed segments and their completion status.
 3. Apply the student's modification accurately while preserving overall routine balance.
 4. Keep the same number of days and valid ISO date strings.`;
 
@@ -1125,10 +1156,11 @@ ${JSON.stringify(baseRoutine, null, 2)}
 Student Request:
 "${message}"`;
 
-    let reply = "I've updated your study routine according to your request.";
+    let reply = 'Review the proposed changes to your study routine.';
     let modifiedDays = null;
 
     try {
+      const groq = getGroqClient();
       const completion = await callGroqWithRetry(() =>
         groq.chat.completions.create({
           model: GROQ_MODEL,
@@ -1146,14 +1178,40 @@ Student Request:
       if (parsed) {
         if (parsed.reply) reply = sanitizeText(parsed.reply, 300);
         const rawDays = parsed.routine || parsed.modifiedRoutine;
-        if (Array.isArray(rawDays) && rawDays.length > 0) {
+        if (Array.isArray(rawDays) && rawDays.length === baseRoutine.length) {
           const startDate = routineDoc?.startDate || new Date();
           modifiedDays = normalizeRoutine(rawDays, startDate, baseRoutine[0]?.day || 1);
+          const originals = new Map(baseRoutine.flatMap((day) => (day.segments || [])
+            .filter((segment) => segment._id).map((segment) => [String(segment._id), segment])));
+          modifiedDays.forEach((day, dayIndex) => {
+            day.segments.forEach((segment, segmentIndex) => {
+              const id = String(rawDays[dayIndex].segments[segmentIndex]._id || '');
+              const original = originals.get(id);
+              if (!original) return;
+              Object.assign(segment, {
+                _id: original._id,
+                completed: original.completed,
+                completedAt: original.completedAt,
+                notified: original.notified
+              });
+              originals.delete(id);
+            });
+          });
+          if (preview === true && [...originals.values()].some((segment) => segment.completed)) modifiedDays = null;
         }
       }
     } catch (llmErr) {
       console.warn('[StudyRoutineController] Groq modify error:', llmErr.message);
-      reply = "We adjusted your schedule based on your request.";
+      modifiedDays = null;
+    }
+
+    if (preview === true) {
+      if (!modifiedDays) return ApiResponse.error(res, 'The coach could not generate a proposal. Try again.', 503);
+      return ApiResponse.success(res, {
+        reply,
+        routine: modifiedDays,
+        updatedAt: routineDoc?.updatedAt ?? null
+      }, 'Routine proposal ready');
     }
 
     if (modifiedDays && routineDoc) {

@@ -94,6 +94,7 @@ export default function MyClass() {
   const [data, setData] = useState(EMPTY_CLASS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
   const [tab, setTab] = useState('work');
   const [filter, setFilter] = useState('todo');
   const [openId, setOpenId] = useState('');
@@ -127,15 +128,15 @@ export default function MyClass() {
             stats: computeStats(assignments)
           };
         });
-      } catch (err) {
-        if (!cancelled) setError(err.message || 'Failed to load your class.');
+      } catch {
+        if (!cancelled) setError('Your class couldn’t load. Try again.');
       } finally {
         if (!cancelled) setLoading(false);
       }
     };
     load();
     return () => { cancelled = true; };
-  }, []);
+  }, [retry]);
 
   // Live Socket Sync for real-time updates without refreshing the page
   useEffect(() => {
@@ -254,9 +255,10 @@ export default function MyClass() {
   const [selectedMentor, setSelectedMentor] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState('');
-  const [reviewDraft, setReviewDraft] = useState({ rating: 5, comment: '' });
+  const [reviewDrafts, setReviewDrafts] = useState(() => new Map());
   const [reviewSaving, setReviewSaving] = useState(false);
   const profileRequestIdRef = useRef(0);
+  const reviewDraft = reviewDrafts.get(selectedMentorId) || selectedMentor?.currentUserReview || { rating: 5, comment: '' };
 
   const closeProfile = useCallback(() => {
     profileRequestIdRef.current += 1;
@@ -282,10 +284,6 @@ export default function MyClass() {
       const mentorData = await fetchMentorProfile(mentorId);
       if (requestId !== profileRequestIdRef.current) return;
       setSelectedMentor(mentorData);
-      setReviewDraft({
-        rating: mentorData?.currentUserReview?.rating || 5,
-        comment: mentorData?.currentUserReview?.comment || ''
-      });
     } catch (err) {
       if (requestId === profileRequestIdRef.current) {
         setProfileError(err.message || 'Could not load mentor profile.');
@@ -302,8 +300,20 @@ export default function MyClass() {
     if (!selectedMentorId || reviewSaving) return;
     setReviewSaving(true);
     try {
-      const updated = await submitMentorReview(selectedMentorId, reviewDraft);
-      setSelectedMentor(updated);
+      const mentorId = selectedMentorId;
+      const saved = await submitMentorReview(mentorId, { rating: reviewDraft.rating, comment: reviewDraft.comment });
+      setSelectedMentor((current) => current?._id === mentorId ? {
+        ...current,
+        currentUserReview: saved,
+        reviewCount: (Number(current.reviewCount) || 0) + (current.currentUserReview ? 0 : 1),
+        reviews: [saved, ...(current.reviews || []).filter((item) => item._id !== saved._id)]
+      } : current);
+      setReviewDrafts((current) => {
+        if (current.get(mentorId) !== reviewDraft) return current;
+        const next = new Map(current);
+        next.delete(mentorId);
+        return next;
+      });
       toast.success('Review saved.');
     } catch (err) {
       toast.error(err.message || 'Could not save review.');
@@ -344,9 +354,10 @@ export default function MyClass() {
 
               {error ? (
                 <section className="mc-section">
-                  <div className="mc-zero">
+                  <div className="mc-zero" role="alert">
                     <span className="mc-zero__title">Could not load your class</span>
                     <p>{error}</p>
+                    <button type="button" className="mc-btn" onClick={() => { setError(''); setLoading(true); setRetry((value) => value + 1); }}>Try again</button>
                   </div>
                 </section>
               ) : loading ? (
@@ -476,7 +487,7 @@ export default function MyClass() {
           onClose={closeProfile}
           onRetry={() => openProfile(selectedMentorId, selectedMentor)}
           onRequest={() => {}}
-          onReviewChange={(patch) => setReviewDraft((prev) => ({ ...prev, ...patch }))}
+          onReviewChange={(draft) => setReviewDrafts((current) => new Map(current).set(selectedMentorId, draft))}
           onReviewSubmit={handleReviewSubmit}
         />
       )}
@@ -497,6 +508,7 @@ function AssignmentCard({
   onUnsubmit,
   onOpenMentorProfile
 }) {
+  const [uploading, setUploading] = useState(false);
   const status = describeAssignment(assignment);
   const title = assignment.target || 'Assignment';
   const due = formatDue(assignment.dueAt);
@@ -506,43 +518,27 @@ function AssignmentCard({
 
   return (
     <article className={`cls-card cls-card--${status.id}`}>
-      <div
-        className="cls-card__head"
-        onClick={onToggle}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onToggle();
-          }
-        }}
-        role="button"
-        tabIndex={0}
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-      >
-        <span className="cls-card__title" title={title}>{title}</span>
+      <div className="cls-card__head">
+        <button
+          className="cls-card__toggle cls-card__title"
+          type="button"
+          onClick={onToggle}
+          aria-expanded={isOpen}
+          aria-controls={panelId}
+        >
+          {title}
+        </button>
         <span className="cls-card__meta">
           {assignment.mentor && (
-            <span
+            <button
+              type="button"
               className="cls-card__from cls-card__from--btn"
-              role="button"
-              tabIndex={0}
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenMentorProfile && onOpenMentorProfile(assignment.mentor._id, assignment.mentor);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.stopPropagation();
-                  e.preventDefault();
-                  onOpenMentorProfile && onOpenMentorProfile(assignment.mentor._id, assignment.mentor);
-                }
-              }}
-              title={`View ${assignment.mentor.name}'s profile details`}
+              onClick={() => onOpenMentorProfile?.(assignment.mentor._id, assignment.mentor)}
+              aria-label={`View ${assignment.mentor.name}'s profile`}
             >
               <StudentAvatar name={assignment.mentor.name} src={assignment.mentor.avatar} size="sm" />
               <span className="cls-mentor-name">{formatDisplayName(assignment.mentor.name)}</span>
-            </span>
+            </button>
           )}
           <span className="cls-card__posted">Posted {formatRelativeTime(assignment.createdAt)}</span>
           {due && (
@@ -555,8 +551,8 @@ function AssignmentCard({
         <span className={`mc-status mc-status--${status.tone}`}>{status.label}</span>
       </div>
 
-      {isOpen && (
-        <div className="cls-card__body" id={panelId}>
+      <div className="cls-card__body" id={panelId} hidden={!isOpen}>
+        {isOpen && <>
           <p className="cls-card__brief">{assignment.body}</p>
 
           {assignment.attachments?.length > 0 && (
@@ -599,7 +595,7 @@ function AssignmentCard({
                   Submitted {formatRelativeTime(assignment.submission?.submittedAt)} · waiting on your mentor
                 </span>
                 <button type="button" className="mc-btn" disabled={isBusy} onClick={onUnsubmit}>
-                  {isBusy ? 'Working…' : 'Unsubmit'}
+                  {isBusy ? 'Withdrawing…' : 'Withdraw to edit'}
                 </button>
               </div>
             </>
@@ -621,20 +617,22 @@ function AssignmentCard({
               <FileAttachmentPicker
                 attachments={attachments}
                 onChange={onAttachmentsChange}
+                onUploadingChange={setUploading}
                 disabled={isBusy}
                 label="Attach PDF Solution or Photo"
               />
 
               <div className="cls-actions">
                 <span className="mc-count">{value.length}/4000</span>
-                <button type="button" className="mc-btn mc-btn--primary" disabled={isBusy} onClick={onSubmit}>
-                  {isBusy ? 'Turning in…' : (value.trim() || attachments.length) ? 'Turn in' : 'Mark as done'}
+                <button type="button" className="mc-btn mc-btn--primary" disabled={isBusy || uploading} onClick={onSubmit}>
+                  {isBusy ? 'Turning in…' : 'Turn in assignment'}
                 </button>
               </div>
+              <p className="mc-note-line">You can withdraw and revise your submission until your mentor completes the review.</p>
             </>
           )}
-        </div>
-      )}
+        </>}
+      </div>
     </article>
   );
 }

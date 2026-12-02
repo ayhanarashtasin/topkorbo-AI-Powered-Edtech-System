@@ -4,7 +4,7 @@ import { HiX, HiArrowLeft, HiCheckCircle } from 'react-icons/hi';
 import { FcGoogle } from 'react-icons/fc';
 import { useLanguage } from '../../hooks/useLanguage';
 import httpClient from '../../services/httpClient';
-import { clearAuthStorage } from '../../utils/authStorage';
+import { clearAuthStorage, clearAuthReturn, rememberAuthReturn, takeAuthReturn } from '../../utils/authStorage';
 import './SignUpModal.css';
 
 const GUEST_LOGIN_ENABLED = import.meta.env.VITE_ENABLE_GUEST_LOGIN !== 'false';
@@ -132,6 +132,7 @@ export default function SignUpModal({ isOpen, onClose, initialMode = 'signup' })
   if (!isOpen) return null;
 
   const handleClose = () => {
+    clearAuthReturn();
     // SECURITY PATCH: If there's a token in localStorage, but they close the modal before completing the registration steps (step !== 'success'),
     // it means they are attempting to bypass the profile completion or phone verification. We must clear their session to prevent illegal access!
     if (localStorage.getItem('topkorbo_token') && step !== 'success') {
@@ -188,6 +189,7 @@ export default function SignUpModal({ isOpen, onClose, initialMode = 'signup' })
     setOauthLoading(true);
     try {
       await httpClient.warmupBackend({ timeoutMs: 15000 });
+      rememberAuthReturn();
       window.location.href = targetUrl;
     } catch (err) {
       setErrorMsg(err?.message || httpClient.BACKEND_DELAYED_MESSAGE);
@@ -226,7 +228,8 @@ export default function SignUpModal({ isOpen, onClose, initialMode = 'signup' })
       localStorage.setItem('topkorbo_forum_role', forumRole);
       localStorage.setItem('topkorbo_guest', 'true');
 
-      window.location.assign(forumRole === 'admin' ? '/admin/dashboard' : '/dashboard');
+      const returnTo = takeAuthReturn(data.role, forumRole);
+      window.location.assign(returnTo || (forumRole === 'admin' ? '/admin/dashboard' : '/dashboard'));
     } catch (err) {
       setErrorMsg(err?.message || 'Guest login is unavailable right now. Please try again.');
       setGuestLoading('');
@@ -578,8 +581,9 @@ export default function SignUpModal({ isOpen, onClose, initialMode = 'signup' })
   };
 
   const handleSuccessRedirect = () => {
+    const returnTo = takeAuthReturn(role, localStorage.getItem('topkorbo_forum_role'));
     handleClose();
-    window.location.href = role === 'tutor' ? '/setting' : '/dashboard';
+    window.location.href = returnTo || (role === 'tutor' ? '/setting' : '/dashboard');
   };
 
   return (

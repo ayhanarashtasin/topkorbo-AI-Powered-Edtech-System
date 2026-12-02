@@ -1,0 +1,1851 @@
+/* ==========================================================================
+   TopKorbo Student Panel — Nousa Design System & Smooth UI Layer
+   Source reference: D:\Design (tokens.css, 01..04 docs, screenshots)
+   Scoped strictly to `html[data-student-panel="true"]` so Landing Page,
+   Admin Panel, and Mentor/Teacher workspaces remain completely untouched.
+   ========================================================================== */
+
+/* ---- Local Variable Urbanist Font (zero network latency) ---- */
+@font-face {
+  font-family: 'Urbanist';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/urbanist-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---- Nousa Design Tokens ---- */
+:root {
+  --ns-font: "Urbanist", system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif;
+  --ns-fs-2xs: 11px;
+  --ns-fs-xs: 12px;
+  --ns-fs-sm: 12.5px;
+  --ns-fs-md: 13.5px;
+  --ns-fs-base: 14px;
+  --ns-fs-lg: 15px;
+  --ns-fs-xl: 17px;
+  --ns-fs-2xl: 20px;
+  --ns-fs-3xl: 22px;
+  --ns-fs-4xl: 26px;
+  --ns-fs-display: 34px;
+
+  --ns-r-sm: 9px;
+  --ns-r-md: 12px;
+  --ns-r-lg: 16px;
+  --ns-r-xl: 20px;
+
+  --ns-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ns-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ns-ease-back: cubic-bezier(0.34, 1.46, 0.64, 1);
+
+  --ns-max: 1440px;
+  --ns-gap: 16px;
+  --ns-side-w: 252px;
+  --ns-side-rail: 80px;
+
+  /* Light Mode — Warm Stone Paper & TopKorbo Terracotta-Copper (#E29B6A family) */
+  --ns-bg: #f1efe9;
+  --ns-card: #fcfbf8;
+  --ns-card-2: #f5f3ee;
+  --ns-card-3: #28221812;
+  --ns-solid-2: #ebe8e1;
+  --ns-ink: #1b1a17;
+  --ns-ink-2: #3a3833;
+  --ns-muted: #66635b;
+  --ns-line: #28221816;
+  --ns-line-2: #28221826;
+
+  --ns-shadow: 0 1px 1px #281e100a, 0 10px 26px -18px #281e104d;
+  --ns-shadow-hover: 0 2px 4px #281e1010, 0 18px 36px -20px #281e1059;
+  --ns-shadow-lg: 0 2px 6px #281e1014, 0 34px 70px -26px #281e1066;
+
+  --ns-accent-bright: #e29b6a;
+  --ns-accent: #c97d4b;
+  --ns-accent-hi: #b56a39;
+  --ns-accent-ink: #fffdf9;
+  --ns-accent-soft: #e29b6a30;
+  --ns-accent-text: #944f23;
+  --ns-data: #c97d4b;
+  --ns-data-2: #c8563a;
+  --ns-ember: #e29b6a;
+  --ns-count: #c45335;
+
+  --ns-up: #22985a;
+  --ns-down: #d1443a;
+  --ns-good: #1b7044;
+  --ns-bad: #b3302a;
+  --ns-warn: #875400;
+  --ns-info: #8a5632;
+  --ns-good-soft: #22985a21;
+  --ns-bad-soft: #d1443a1c;
+  --ns-warn-soft: #d6921e2b;
+  --ns-info-soft: #e29b6a24;
+
+  /* Warm Pastel KPI Tiles (zero blue — apricot, blush clay, golden sand, sage) */
+  --ns-tile-1: #f6e2d2;
+  --ns-tile-2: #f7ddd2;
+  --ns-tile-3: #f2e7c8;
+  --ns-tile-4: #dfebdd;
+  --ns-tile-ink: #1b1a17;
+  --ns-tile-muted: #1b1a17ad;
+
+  /* Category & Avatar Grounds */
+  --ns-c1: #c97d4b;
+  --ns-c2: #d95f43;
+  --ns-c3: #b4820f;
+  --ns-c4: #3c8653;
+  --ns-c5: #9a5b32;
+  --ns-h0: #e6e3dc;
+  --ns-h1: #f4dfce;
+  --ns-h2: #fadcd1;
+  --ns-h3: #f3e5bf;
+  --ns-h4: #d6ead8;
+  --ns-h5: #efe3d4;
+}
+
+/* ==========================================================================
+   1. STUDENT PANEL ROOT TOKEN REMAPPING & SMOOTHNESS ENGINEERING
+   ========================================================================== */
+html[data-student-panel="true"] {
+  scroll-behavior: auto;
+  interpolate-size: allow-keywords;
+  color-scheme: light;
+
+  /* Remap legacy TopKorbo CSS tokens so every student view harmonizes natively */
+  --cream: var(--ns-bg);
+  --peach: var(--ns-card-2);
+  --ice-blue: #d9d4c9;
+  --sky-blue: var(--ns-accent);
+  --deep-blue: var(--ns-accent-hi);
+  --dark-blue: var(--ns-ink-2);
+  --navy: var(--ns-ink);
+  --bg-primary: var(--ns-bg);
+  --bg-secondary: var(--ns-card);
+  --bg-accent-warm: var(--ns-card-2);
+  --bg-accent-cool: var(--ns-accent-soft);
+  --bg-card: var(--ns-card);
+  --text-primary: var(--ns-ink);
+  --text-secondary: var(--ns-ink-2);
+  --text-muted: var(--ns-muted);
+  --text-accent: var(--ns-accent-text);
+  --glass-bg: var(--ns-card);
+  --glass-border: var(--ns-line);
+  --gradient-cta: linear-gradient(135deg, var(--ns-accent), var(--ns-accent-hi));
+  --shadow-sm: var(--ns-shadow);
+  --shadow-md: var(--ns-shadow);
+  --shadow-lg: var(--ns-shadow-lg);
+  --shadow-card: var(--ns-shadow);
+  --shadow-card-hover: var(--ns-shadow-hover);
+  --radius-sm: var(--ns-r-sm);
+  --radius-md: var(--ns-r-md);
+  --radius-lg: var(--ns-r-lg);
+  --radius-xl: var(--ns-r-xl);
+  --font-heading: var(--ns-font);
+  --font-body: var(--ns-font);
+}
+
+html[data-student-panel="true"] body {
+  background: var(--ns-bg);
+  color: var(--ns-ink);
+  font-family: var(--ns-font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-student-panel="true"][lang="bn"] body,
+html[data-student-panel="true"][lang="bn"] h1,
+html[data-student-panel="true"][lang="bn"] h2,
+html[data-student-panel="true"][lang="bn"] h3,
+html[data-student-panel="true"][lang="bn"] h4 {
+  font-family: var(--font-bengali), var(--ns-font);
+}
+
+html[data-student-panel="true"] ::selection {
+  background: var(--ns-accent-soft);
+  color: var(--ns-ink);
+}
+
+html[data-student-panel="true"] :is(button, a, input, select, textarea, [role="button"], [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--ns-accent) !important;
+  outline-offset: 2px !important;
+  border-radius: 8px;
+}
+
+/* Native quiet scrollbars across student panel (including root html viewport) */
+html[data-student-panel="true"],
+html[data-student-panel="true"] * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(40, 34, 24, 0.2) transparent;
+}
+
+html[data-student-panel="true"]::-webkit-scrollbar,
+html[data-student-panel="true"] ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+html[data-student-panel="true"]::-webkit-scrollbar-track,
+html[data-student-panel="true"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-student-panel="true"]::-webkit-scrollbar-thumb,
+html[data-student-panel="true"] ::-webkit-scrollbar-thumb {
+  background: rgba(40, 34, 24, 0.2);
+  border-radius: 999px;
+}
+
+html[data-student-panel="true"]::-webkit-scrollbar-thumb:hover,
+html[data-student-panel="true"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(40, 34, 24, 0.34);
+}
+
+/* Route fallback spinner harmonized with student panel */
+html[data-student-panel="true"] .route-fallback-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--ns-accent-soft);
+  border-top-color: var(--ns-accent);
+}
+
+/* ==========================================================================
+   2. UNIFIED WARM STONE CANVAS ACROSS ALL STUDENT ROUTES
+   (Removes old ruled notebook lines & mismatched beige/cream gradients)
+   ========================================================================== */
+html[data-student-panel="true"] .dashboard-container,
+html[data-student-panel="true"] .dashboard-main,
+html[data-student-panel="true"] .dashboard-main--class,
+html[data-student-panel="true"] .dashboard-container:has(.rb-workspace) > .dashboard-main,
+html[data-student-panel="true"] .dashboard-container:has(.qbank-workspace) > .dashboard-main,
+html[data-student-panel="true"] .mock-dashboard-main,
+html[data-student-panel="true"] .study-routine-page,
+html[data-student-panel="true"] .study-routine-main,
+html[data-student-panel="true"] .practice-history-page,
+html[data-student-panel="true"] .practice-history-main,
+html[data-student-panel="true"] .find-mentor-page,
+html[data-student-panel="true"] .contests-page,
+html[data-student-panel="true"] .contests-content,
+html[data-student-panel="true"] .ba-main,
+html[data-student-panel="true"] .ielts-prep-container,
+html[data-student-panel="true"] .ielts-prep-main,
+html[data-student-panel="true"] .live-page,
+html[data-student-panel="true"] .dashboard-settings,
+html[data-student-panel="true"] .forum-shell,
+html[data-student-panel="true"] .forum-main {
+  background: var(--ns-bg);
+  background-image: none;
+  color: var(--ns-ink);
+  font-family: var(--ns-font);
+}
+
+html[data-student-panel="true"] .dashboard-settings::before,
+html[data-student-panel="true"] .dashboard-settings::after {
+  display: none;
+}
+
+/* Shared smooth hover-lift behavior for [data-lift] cards */
+html[data-student-panel="true"] [data-lift] {
+  transition: transform 0.36s var(--ns-ease), box-shadow 0.28s var(--ns-ease), background-color 0.2s ease;
+  will-change: transform;
+}
+
+.ns-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   3. STUDENT DASHBOARD — NOUSA TODAY LAYOUT, PASTEL KPI TILES & CHARTS
+   ========================================================================== */
+html[data-student-panel="true"] .dashboard-workspace {
+  padding: 26px 32px 48px;
+}
+
+html[data-student-panel="true"] .dashboard-workspace__body {
+  max-width: 1280px;
+}
+
+html[data-student-panel="true"] .student-dashboard-grid {
+  display: grid;
+  gap: var(--ns-gap);
+  min-width: 0;
+}
+
+/* Base Nousa Card Surface (zero heavy borders, crisp hairline inset + ambient shadow) */
+html[data-student-panel="true"] .dashboard-panel {
+  background: var(--ns-card);
+  background-image: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  border-radius: var(--ns-r-lg);
+  padding: 20px 22px 22px;
+  box-shadow: inset 0 0 0 1px var(--ns-line), var(--ns-shadow);
+  transition: box-shadow 0.24s var(--ns-ease);
+}
+
+html[data-student-panel="true"] .dashboard-panel:hover {
+  background: var(--ns-card);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--ns-line-2), var(--ns-shadow);
+}
+
+html[data-student-panel="true"] .dashboard-panel__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+html[data-student-panel="true"] .dashboard-panel__header h3 {
+  font-family: var(--ns-font);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  color: var(--ns-ink);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+html[data-student-panel="true"] .dashboard-panel__header p {
+  font-size: 13px;
+  color: var(--ns-muted);
+  margin: 3px 0 0;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+html[data-student-panel="true"] .dashboard-stat-pill {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--ns-card-2);
+  color: var(--ns-ink-2);
+  border: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---- Profile Hero + Tinted Pastel KPI Tiles ---- */
+html[data-student-panel="true"] .student-profile-section {
+  padding: 22px 24px;
+  background: var(--ns-card);
+  border-radius: var(--ns-r-lg);
+}
+
+html[data-student-panel="true"] .student-profile-card {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.88fr) minmax(0, 2.12fr);
+  align-items: center;
+  gap: 20px;
+}
+
+html[data-student-panel="true"] .student-profile-card__main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+html[data-student-panel="true"] .student-profile-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50% 50% 16px 16px;
+  background: linear-gradient(145deg, var(--ns-accent-bright) 0%, var(--ns-accent) 100%);
+  color: var(--ns-accent-ink);
+  box-shadow: inset 0 -4px #0000001f;
+  position: relative;
+  overflow: visible;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+html[data-student-panel="true"] .student-profile-avatar img {
+  border-radius: inherit;
+}
+
+html[data-student-panel="true"] .student-profile-avatar__dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--ns-up);
+  box-shadow: 0 0 0 2.5px var(--ns-card);
+}
+
+html[data-student-panel="true"] .student-profile-copy {
+  min-width: 0;
+}
+
+html[data-student-panel="true"] .student-profile-kicker {
+  display: block;
+  font-size: var(--ns-fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ns-muted);
+  margin-bottom: 4px;
+}
+
+html[data-student-panel="true"] .student-profile-card h3 {
+  font-family: var(--ns-font);
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  color: var(--ns-ink);
+}
+
+html[data-student-panel="true"] .student-profile-card p {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ns-muted);
+}
+
+html[data-student-panel="true"] .student-profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+html[data-student-panel="true"] .student-profile-meta span {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--ns-card-2);
+  border: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+  color: var(--ns-ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 3 Nousa Tinted Pastel KPI Tiles */
+html[data-student-panel="true"] .student-rating-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-left: 0;
+  width: 100%;
+}
+
+html[data-student-panel="true"] .student-rating-card {
+  position: relative;
+  min-width: 0;
+  min-height: 122px;
+  padding: 14px 14px 13px;
+  border-radius: var(--ns-r-lg);
+  border: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+  color: var(--ns-tile-ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+html[data-student-panel="true"] .student-rating-card::before {
+  display: none;
+}
+
+html[data-student-panel="true"] .student-rating-card.ns-kpi--1 {
+  background: var(--ns-tile-1);
+}
+
+html[data-student-panel="true"] .student-rating-card.ns-kpi--3 {
+  background: var(--ns-tile-3);
+}
+
+html[data-student-panel="true"] .student-rating-card.ns-kpi--4 {
+  background: var(--ns-tile-4);
+}
+
+html[data-student-panel="true"] .student-rating-card:hover {
+  box-shadow: inset 0 0 0 1px var(--ns-line-2), var(--ns-shadow);
+}
+
+html[data-student-panel="true"] .student-rating-card.ns-kpi--1:hover {
+  background: var(--ns-tile-1);
+}
+
+html[data-student-panel="true"] .student-rating-card.ns-kpi--3:hover {
+  background: var(--ns-tile-3);
+}
+
+html[data-student-panel="true"] .student-rating-card.ns-kpi--4:hover {
+  background: var(--ns-tile-4);
+}
+
+html[data-student-panel="true"] .student-rating-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 12px;
+  flex-wrap: nowrap;
+}
+
+html[data-student-panel="true"] .student-rating-card__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ns-tile-muted);
+  min-width: 0;
+}
+
+html[data-student-panel="true"] .student-rating-card__top strong {
+  font-family: var(--ns-font);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ns-tile-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-student-panel="true"] .student-rating-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ns-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+html[data-student-panel="true"] .student-rating-card__values {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+}
+
+html[data-student-panel="true"] .student-rating-card__values div {
+  display: grid;
+  gap: 3px;
+}
+
+html[data-student-panel="true"] .student-rating-card__values span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ns-tile-muted);
+}
+
+html[data-student-panel="true"] .student-rating-card__values strong {
+  font-family: var(--ns-font);
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ns-tile-ink);
+}
+
+/* ---- Contest Rating Smooth Spline Area Chart ---- */
+html[data-student-panel="true"] .student-rating-graph-section {
+  content-visibility: visible;
+}
+
+html[data-student-panel="true"] .cf-rank-pill {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 6px;
+  border: none;
+  background: color-mix(in oklab, var(--rank-color, var(--ns-accent)) 14%, transparent);
+  color: color-mix(in oklab, var(--rank-color, var(--ns-accent)) 82%, #1b1a17);
+}
+
+html[data-student-panel="true"] .cf-rank-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--rank-color, var(--ns-accent));
+  flex-shrink: 0;
+}
+
+html[data-student-panel="true"] .student-rating-change {
+  min-width: auto;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  border: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-student-panel="true"] .student-rating-change--up,
+html[data-student-panel="true"] .trend-up {
+  background: var(--ns-good-soft);
+  color: var(--ns-good);
+  border: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-student-panel="true"] .student-rating-change--down,
+html[data-student-panel="true"] .trend-down {
+  background: var(--ns-bad-soft);
+  color: var(--ns-bad);
+  border: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-student-panel="true"] .cf-rating-chart {
+  position: relative;
+  border: none;
+  border-radius: 14px;
+  background: var(--ns-card-2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+  padding: 8px 6px 6px;
+  touch-action: pan-y;
+  overflow: visible;
+}
+
+html[data-student-panel="true"] .cf-chart-gridline {
+  stroke: var(--ns-line-2);
+  stroke-dasharray: 3 4;
+}
+
+html[data-student-panel="true"] .cf-chart-axis-line {
+  stroke: var(--ns-line-2);
+}
+
+html[data-student-panel="true"] .cf-chart-axis-text {
+  fill: var(--ns-muted);
+  font-family: var(--ns-font);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+html[data-student-panel="true"] .cf-rating-line {
+  stroke: var(--ns-data);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+html[data-student-panel="true"] .ns-area-cursor {
+  stroke: var(--ns-line-2);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+html[data-student-panel="true"] .cf-rating-point {
+  cursor: pointer;
+}
+
+html[data-student-panel="true"] .ns-charttip {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  background: var(--ns-ink);
+  color: var(--ns-bg);
+  padding: 7px 11px;
+  border-radius: var(--ns-r-sm);
+  box-shadow: var(--ns-shadow);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  animation: nsTipIn 0.18s var(--ns-ease);
+}
+
+html[data-student-panel="true"] .ns-charttip--below {
+  transform: translate(-50%, 0);
+  animation: nsTipBelowIn 0.18s var(--ns-ease);
+}
+
+@keyframes nsTipBelowIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -5px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+html[data-student-panel="true"] .ns-charttip b {
+  font-weight: 700;
+  color: var(--ns-bg);
+}
+
+html[data-student-panel="true"] .ns-charttip span {
+  font-size: 11px;
+  opacity: 0.78;
+}
+
+@keyframes nsTipIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% + 5px));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%);
+  }
+}
+
+html[data-student-panel="true"] .student-contest-trend-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+html[data-student-panel="true"] .student-contest-trend-item {
+  padding: 12px 14px;
+  border: none;
+  border-radius: var(--ns-r-md);
+  background: var(--ns-card-2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+}
+
+html[data-student-panel="true"] .student-contest-trend-item:hover {
+  background: var(--ns-card);
+  box-shadow: inset 0 0 0 1px var(--ns-line-2), var(--ns-shadow);
+}
+
+html[data-student-panel="true"] .student-contest-trend-item strong {
+  color: var(--ns-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+html[data-student-panel="true"] .student-contest-trend-item span {
+  color: var(--ns-muted);
+  font-size: 12px;
+}
+
+html[data-student-panel="true"] .student-contest-trend-item > span {
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+html[data-student-panel="true"] .dashboard-empty {
+  border: none;
+  background: var(--ns-card-2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+  border-radius: 14px;
+  padding: 26px 22px;
+  color: var(--ns-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+html[data-student-panel="true"] .dashboard-empty--error {
+  background: var(--ns-bad-soft);
+  color: var(--ns-bad);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ns-bad) 26%, transparent);
+}
+
+/* ---- Daily Progress OKLab Heatmap & 3x2 Stat Tiles ---- */
+html[data-student-panel="true"] .student-progress-section {
+  background: var(--ns-card);
+  background-image: none;
+  border: none;
+  border-radius: var(--ns-r-lg);
+  content-visibility: visible;
+}
+
+html[data-student-panel="true"] .student-progress-heatmap-wrap {
+  position: relative;
+}
+
+html[data-student-panel="true"] .student-progress-heatmap {
+  --heat-cell: 13px;
+  --heat-gap: 4px;
+  border: none;
+  border-radius: 14px;
+  background: var(--ns-card-2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+  padding: 16px 18px;
+}
+
+html[data-student-panel="true"] .student-heatmap-month,
+html[data-student-panel="true"] .student-heatmap-weekday {
+  color: var(--ns-muted);
+  font-weight: 600;
+}
+
+/* OKLab perceptually uniform warm terracotta heatmap ramp (built from #E29B6A) */
+html[data-student-panel="true"] .student-heat-cell {
+  border: none;
+  border-radius: 3.5px;
+  transition: transform 0.16s var(--ns-ease), box-shadow 0.16s ease;
+}
+
+html[data-student-panel="true"] .student-heat-cell--0 {
+  background: var(--ns-card-3);
+}
+
+html[data-student-panel="true"] .student-heat-cell--1 {
+  background: color-mix(in oklab, var(--ns-accent-bright) 34%, var(--ns-card-3));
+}
+
+html[data-student-panel="true"] .student-heat-cell--2 {
+  background: color-mix(in oklab, var(--ns-accent-bright) 64%, var(--ns-card-3));
+}
+
+html[data-student-panel="true"] .student-heat-cell--3 {
+  background: var(--ns-accent);
+}
+
+html[data-student-panel="true"] .student-heat-cell--4 {
+  background: #8f481f;
+}
+
+html[data-student-panel="true"] .student-heatmap-grid .student-heat-cell:hover {
+  outline: none;
+  transform: scale(1.22);
+  box-shadow: 0 0 0 2px var(--ns-data-2);
+  position: relative;
+  z-index: 2;
+}
+
+html[data-student-panel="true"] .ns-heat-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: var(--ns-ink);
+  color: var(--ns-bg);
+  font-size: 12px;
+  animation: nsTipIn 0.16s var(--ns-ease);
+}
+
+html[data-student-panel="true"] .ns-heat-readout b {
+  font-weight: 700;
+}
+
+html[data-student-panel="true"] .ns-heat-readout span {
+  opacity: 0.72;
+}
+
+html[data-student-panel="true"] .student-heatmap-legend {
+  color: var(--ns-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+html[data-student-panel="true"] .student-progress-stats--solve {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+html[data-student-panel="true"] .student-progress-stats div {
+  padding: 15px 17px;
+  border-radius: 14px;
+  border: none;
+  background: var(--ns-card-2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+}
+
+html[data-student-panel="true"] .student-progress-stats div.ns-stat-tile--1 {
+  background: var(--ns-tile-1);
+}
+
+html[data-student-panel="true"] .student-progress-stats div.ns-stat-tile--2 {
+  background: var(--ns-tile-2);
+}
+
+html[data-student-panel="true"] .student-progress-stats div.ns-stat-tile--4 {
+  background: var(--ns-tile-4);
+}
+
+html[data-student-panel="true"] .student-progress-stats div:hover {
+  box-shadow: inset 0 0 0 1px var(--ns-line-2), var(--ns-shadow);
+}
+
+html[data-student-panel="true"] .student-progress-stats strong {
+  font-family: var(--ns-font);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--ns-ink);
+  margin-bottom: 4px;
+}
+
+html[data-student-panel="true"] .student-progress-stats span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ns-tile-muted);
+}
+
+/* ---- Dashboard Loading Shimmer Skeleton ---- */
+.ns-dash-skeleton {
+  display: grid;
+  gap: 16px;
+}
+
+.ns-dash-skeleton__card {
+  background: var(--ns-card);
+  border-radius: var(--ns-r-lg);
+  box-shadow: inset 0 0 0 1px var(--ns-line), var(--ns-shadow);
+  padding: 22px;
+}
+
+.ns-dash-skeleton__hero {
+  display: grid;
+  grid-template-columns: 60px minmax(140px, 1fr) minmax(0, 1.8fr);
+  align-items: center;
+  gap: 18px;
+}
+
+.ns-dash-skeleton__avatar,
+.ns-dash-skeleton__bar,
+.ns-dash-skeleton__kpi,
+.ns-dash-skeleton__chart {
+  background: linear-gradient(
+    90deg,
+    var(--ns-card-2) 0%,
+    var(--ns-solid-2) 48%,
+    var(--ns-card-2) 100%
+  );
+  background-size: 220% 100%;
+  animation: nsSkeletonPulse 1.4s ease-in-out infinite;
+}
+
+.ns-dash-skeleton__avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50% 50% 16px 16px;
+}
+
+.ns-dash-skeleton__lines {
+  display: grid;
+  gap: 8px;
+}
+
+.ns-dash-skeleton__bar {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+}
+
+.ns-dash-skeleton__bar--sm { width: 42%; height: 10px; }
+.ns-dash-skeleton__bar--lg { width: 78%; height: 20px; }
+.ns-dash-skeleton__bar--md { width: 64%; }
+
+.ns-dash-skeleton__kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.ns-dash-skeleton__kpi {
+  display: block;
+  height: 104px;
+  border-radius: var(--ns-r-lg);
+}
+
+.ns-dash-skeleton__chart {
+  height: 220px;
+}
+
+.ns-dash-skeleton__label {
+  padding: 14px 18px;
+  font-size: 13px;
+}
+
+@keyframes nsSkeletonPulse {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* ==========================================================================
+   4. STUDENT PANEL PAGES HARMONIZATION (ALL 14 FEATURE PAGES)
+   Consistent Nousa stone cards, hairline insets, cobalt-indigo actions & tabs
+   ========================================================================== */
+
+/* ---- Shared Tactile Primary Buttons across Student Pages ---- */
+html[data-student-panel="true"] :is(
+  .sr-btn--primary,
+  .rb-hero__upload,
+  .mock-next-btn,
+  .ba-btn--primary,
+  .ielts-btn-primary,
+  .create-ticket-btn,
+  .submit-ticket-btn,
+  .forum-compose-btn,
+  .forum-community-intro__primary,
+  .btn-primary
+) {
+  background: linear-gradient(135deg, var(--ns-accent-bright) 0%, var(--ns-accent) 100%);
+  color: var(--ns-accent-ink);
+  border: none;
+  border-radius: 11px;
+  box-shadow: 0 8px 18px -10px var(--ns-accent);
+  transition: background-color 0.18s ease, transform 0.24s var(--ns-ease), box-shadow 0.24s var(--ns-ease), filter 0.18s ease;
+}
+
+html[data-student-panel="true"] :is(
+  .sr-btn--primary,
+  .rb-hero__upload,
+  .mock-next-btn,
+  .ba-btn--primary,
+  .ielts-btn-primary,
+  .create-ticket-btn,
+  .submit-ticket-btn,
+  .forum-compose-btn,
+  .forum-community-intro__primary,
+  .btn-primary
+):hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--ns-accent) 0%, var(--ns-accent-hi) 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -10px var(--ns-accent-hi);
+}
+
+/* ---- Shared Elevated Hero & Section Cards ---- */
+html[data-student-panel="true"] :is(
+  .sr-hero,
+  .rb-hero,
+  .rb-discovery,
+  .rb-book-card,
+  .find-mentor-discovery,
+  .find-mentor-card,
+  .ph-hero,
+  .ph-signal-card,
+  .contests-filter-bar,
+  .contests-table-container,
+  .ielts-overview-card,
+  .ielts-dist-card,
+  .ielts-segment-card,
+  .ticket-card,
+  .support-modal,
+  .settings-hero-banner,
+  .settings-nav-sidebar,
+  .settings-pane-card,
+  .live-page__intro,
+  .live-page__filter-bar,
+  .live-page__card,
+  .forum-community-intro,
+  .forum-side-card,
+  .forum-post,
+  .mock-config-card,
+  .ba-mode-card
+) {
+  background: var(--ns-card);
+  background-image: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  border-radius: var(--ns-r-lg);
+  box-shadow: inset 0 0 0 1px var(--ns-line), var(--ns-shadow);
+  transition: transform 0.28s var(--ns-ease), box-shadow 0.24s var(--ns-ease), background-color 0.18s ease;
+}
+
+html[data-student-panel="true"] :is(
+  .rb-book-card,
+  .find-mentor-card,
+  .ielts-dist-card,
+  .ielts-segment-card,
+  .ticket-card,
+  .live-page__card,
+  .forum-post,
+  .ba-mode-card
+):hover {
+  box-shadow: inset 0 0 0 1px var(--ns-line-2), var(--ns-shadow-hover);
+  transform: translateY(-2px);
+}
+
+/* ---- My Class Student Classroom ---- */
+html[data-student-panel="true"] .dashboard-main--class .mc-metrics,
+html[data-student-panel="true"] .dashboard-main--class .mc-section {
+  background: var(--ns-card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  border-radius: var(--ns-r-lg);
+  box-shadow: inset 0 0 0 1px var(--ns-line), var(--ns-shadow);
+}
+
+html[data-student-panel="true"] .dashboard-main--class .mc-metric {
+  border-left-color: var(--ns-line);
+}
+
+html[data-student-panel="true"] .dashboard-main--class .cls-mentor {
+  background: var(--ns-card);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--ns-line), var(--ns-shadow);
+}
+
+html[data-student-panel="true"] .dashboard-main--class .cls-mentor--btn:hover {
+  color: var(--ns-accent-text);
+  box-shadow: inset 0 0 0 1px var(--ns-accent), var(--ns-shadow);
+}
+
+/* ---- Community / Forum Header & Pills ---- */
+html[data-student-panel="true"] .forum-header {
+  background: var(--ns-bg);
+  border-bottom: 1px solid var(--ns-line);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-student-panel="true"] .forum-header__mark {
+  background: var(--ns-accent);
+  color: var(--ns-accent-ink);
+  border-radius: 50% 50% 10px 10px;
+  box-shadow: inset 0 -2px #00000024;
+}
+
+html[data-student-panel="true"] .forum-search {
+  background: var(--ns-card);
+  border: none;
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 1px var(--ns-line), var(--ns-shadow);
+}
+
+html[data-student-panel="true"] .forum-search:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--ns-accent), 0 0 0 4px var(--ns-accent-soft);
+}
+
+html[data-student-panel="true"] .forum-icon-btn {
+  background: var(--ns-card);
+  border: none;
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 1px var(--ns-line), var(--ns-shadow);
+  color: var(--ns-ink);
+}
+
+html[data-student-panel="true"] .forum-icon-btn:hover {
+  background: var(--ns-card-2);
+}
+
+html[data-student-panel="true"] .forum-category-chip--active,
+html[data-student-panel="true"] .forum-feed-tab--active {
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
+  border-color: transparent;
+}
+
+/* ---- Study Routine Scoped Token Remap ---- */
+html[data-student-panel="true"] .study-routine-page {
+  --sr-cream: var(--ns-bg);
+  --sr-peach: var(--ns-card-2);
+  --sr-sand: var(--ns-line-2);
+  --sr-terracotta: var(--ns-accent);
+  --sr-bronze: var(--ns-accent-hi);
+  --sr-espresso: var(--ns-ink-2);
+  --sr-navy: var(--ns-ink);
+  --sr-white: var(--ns-card);
+  --sr-offwhite: var(--ns-card);
+  --sr-card-bg: var(--ns-card);
+  --sr-success: var(--ns-good);
+  --sr-success-bg: var(--ns-good-soft);
+  --sr-danger: var(--ns-bad);
+  --sr-danger-bg: var(--ns-bad-soft);
+  --sr-warning: var(--ns-warn);
+  --sr-warning-bg: var(--ns-warn-soft);
+}
+
+html[data-student-panel="true"] .sr-view-tabs {
+  background: var(--ns-card-2);
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+  border-radius: 11px;
+  border: none;
+  padding: 4px;
+}
+
+html[data-student-panel="true"] .sr-tab-btn--active {
+  background: var(--ns-card);
+  color: var(--ns-ink);
+  box-shadow: 0 1px 2px #00000018;
+  border-radius: 8px;
+}
+
+/* ---- Practice History Scoped Token Remap ---- */
+html[data-student-panel="true"] .practice-history-page {
+  --ph-ink: var(--ns-ink);
+  --ph-green: var(--ns-accent);
+  --ph-green-light: var(--ns-accent-hi);
+  --ph-paper: var(--ns-bg);
+  --ph-paper-deep: var(--ns-card-2);
+  --ph-rule: var(--ns-line-2);
+  --ph-muted: var(--ns-muted);
+}
+
+/* ---- Find Mentor Scoped Token Remap ---- */
+html[data-student-panel="true"] .find-mentor-page {
+  --mentor-copper: var(--ns-accent);
+  --mentor-espresso: var(--ns-ink);
+  --mentor-cream: var(--ns-card);
+  --mentor-blue: var(--ns-info);
+  --mentor-line: var(--ns-line);
+  --mentor-focus: var(--ns-accent-soft);
+}
+
+/* ---- Question Bank & Mock Test & Battle ---- */
+html[data-student-panel="true"] .qbank-tabs-wrapper {
+  background: var(--ns-card-2);
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+  border: none;
+  border-radius: 11px;
+  padding: 4px;
+}
+
+html[data-student-panel="true"] .qbank-tab-btn--active {
+  background: var(--ns-card);
+  color: var(--ns-ink);
+  box-shadow: 0 1px 2px #0000001c;
+  border-radius: 8px;
+}
+
+html[data-student-panel="true"] .qbank-search-bar,
+html[data-student-panel="true"] .contests-search-input,
+html[data-student-panel="true"] .rb-search {
+  background: var(--ns-card);
+  border: none;
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 1px var(--ns-line), var(--ns-shadow);
+}
+
+html[data-student-panel="true"] .qbank-search-bar:focus-within,
+html[data-student-panel="true"] .contests-search-input:focus,
+html[data-student-panel="true"] .rb-search:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--ns-accent), 0 0 0 4px var(--ns-accent-soft);
+}
+
+html[data-student-panel="true"] .mock-streak-widget {
+  background: var(--ns-tile-2);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+  color: var(--ns-ink);
+}
+
+html[data-student-panel="true"] .mock-stepper__dot--current,
+html[data-student-panel="true"] .mock-stepper__dot--done,
+html[data-student-panel="true"] .ba-stepper__dot--current,
+html[data-student-panel="true"] .ba-stepper__dot--done {
+  background: var(--ns-accent);
+  border-color: var(--ns-accent);
+  color: var(--ns-accent-ink);
+}
+
+html[data-student-panel="true"] .mock-subject-card--selected,
+html[data-student-panel="true"] .ba-mode-card--selected {
+  box-shadow: inset 0 0 0 2px var(--ns-accent), 0 0 0 4px var(--ns-accent-soft);
+}
+
+/* ---- Contests & IELTS Headers ---- */
+html[data-student-panel="true"] .contests-header__badge {
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
+  border: none;
+  border-radius: 8px;
+}
+
+html[data-student-panel="true"] .contests-header__badge-dot {
+  background: var(--ns-accent);
+  box-shadow: none;
+}
+
+html[data-student-panel="true"] .contests-section-header__icon--active,
+html[data-student-panel="true"] .contests-page .empty-icon-wrap {
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
+}
+
+html[data-student-panel="true"] .contests-section-header__icon {
+  border-radius: 12px;
+}
+
+html[data-student-panel="true"] .contest-metric-item.time {
+  border-left-color: var(--ns-accent);
+}
+
+html[data-student-panel="true"] .ielts-prep-header {
+  background: var(--ns-bg);
+  border-bottom: 1px solid var(--ns-line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ---- Live Class & Settings Polish ---- */
+html[data-student-panel="true"] .live-page__tab-pills {
+  background: var(--ns-card-2);
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+  border-radius: 11px;
+  padding: 3px;
+}
+
+html[data-student-panel="true"] .live-page__tab-pill--active {
+  background: var(--ns-card);
+  color: var(--ns-ink);
+  box-shadow: 0 1px 2px #00000018;
+}
+
+html[data-student-panel="true"] .settings-hero-avatar-wrapper {
+  background: linear-gradient(145deg, var(--ns-accent-bright) 0%, var(--ns-accent) 100%);
+  box-shadow: 0 8px 22px -10px var(--ns-accent);
+}
+
+html[data-student-panel="true"] .settings-badge-pill {
+  background: var(--ns-card-2);
+  color: var(--ns-ink-2);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+}
+
+html[data-student-panel="true"] .settings-badge-icon {
+  color: var(--ns-accent-text);
+}
+
+html[data-student-panel="true"] .settings-stat-val {
+  color: var(--ns-ink);
+}
+
+html[data-student-panel="true"] .settings-nav-btn--active {
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
+  border: none;
+  border-left: 3.5px solid var(--ns-accent);
+  box-shadow: none;
+}
+
+html[data-student-panel="true"] .settings-nav-btn--active .settings-nav-icon {
+  background: var(--ns-accent);
+  color: var(--ns-accent-ink);
+}
+
+html[data-student-panel="true"] .settings-field-input,
+html[data-student-panel="true"] .settings-field-select {
+  background-color: var(--ns-card-2);
+  border: none;
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+  border-radius: 11px;
+}
+
+html[data-student-panel="true"] .settings-field-input:focus,
+html[data-student-panel="true"] .settings-field-select:focus {
+  background-color: var(--ns-card);
+  box-shadow: inset 0 0 0 1.5px var(--ns-accent), 0 0 0 4px var(--ns-accent-soft);
+}
+
+html[data-student-panel="true"] .settings-save-btn {
+  background: linear-gradient(135deg, var(--ns-accent-bright) 0%, var(--ns-accent) 100%);
+  color: var(--ns-accent-ink);
+  border: none;
+  border-radius: 11px;
+  box-shadow: 0 8px 18px -10px var(--ns-accent);
+  transition: background-color 0.18s ease, transform 0.24s var(--ns-ease), box-shadow 0.24s var(--ns-ease);
+}
+
+html[data-student-panel="true"] .settings-save-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--ns-accent) 0%, var(--ns-accent-hi) 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -10px var(--ns-accent-hi);
+}
+
+html[data-student-panel="true"] .settings-stat-card {
+  background: var(--ns-card-2);
+  border: none;
+  border-radius: var(--ns-r-md);
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+}
+
+/* ---- Eliminate remaining legacy blue accents in Contests, Support & Question Bank ---- */
+html[data-student-panel="true"] .contest-table-cta--register {
+  background-color: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
+  border-color: rgba(201, 125, 75, 0.32);
+}
+
+html[data-student-panel="true"] .contest-table-cta--register:hover:not(:disabled) {
+  background-color: var(--ns-accent);
+  color: var(--ns-accent-ink);
+  border-color: var(--ns-accent);
+  box-shadow: 0 6px 14px -6px rgba(181, 106, 57, 0.35);
+}
+
+html[data-student-panel="true"] .contest-table-cta--participated {
+  background-color: var(--ns-accent-soft) !important;
+  color: var(--ns-accent-text) !important;
+  border-color: rgba(201, 125, 75, 0.32) !important;
+}
+
+html[data-student-panel="true"] .status-open {
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
+}
+
+html[data-student-panel="true"] .priority-normal {
+  border-color: rgba(201, 125, 75, 0.35);
+  color: var(--ns-accent-text);
+}
+
+html[data-student-panel="true"] .qbank-source-card--board .qbank-source-card__action,
+html[data-student-panel="true"] .qbank-source-preview__num {
+  color: var(--ns-accent-text);
+}
+
+html[data-student-panel="true"] .qbank-source-modal__badge {
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
+  border-color: rgba(201, 125, 75, 0.32);
+}
+
+/* ==========================================================================
+   4B. UNIVERSAL NOUSA LIQUID SWITCHER PILLS & TACTILE CLICK TRANSITIONS
+   Every student page tab bar, segmented control, filter strip, step rail &
+   settings sidebar receives the exact same asymmetric clip-path glide (`So()`)
+   ========================================================================== */
+.contests-lb-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  margin: 4px 0 16px;
+  border-radius: 999px;
+  background: var(--ns-card-2, #f5f3ee);
+  box-shadow: inset 0 0 0 1px var(--ns-line, #28221816);
+}
+
+.contests-lb-toggle .contest-table-cta {
+  cursor: pointer;
+  border: none !important;
+  border-radius: 999px;
+  padding: 8px 18px;
+  background: transparent;
+  color: var(--ns-accent-text, #944f23);
+  font-weight: 700;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.contests-lb-toggle .contest-table-cta:hover:not(.contest-table-cta--active) {
+  background: var(--ns-card-3, #28221812);
+  color: var(--ns-ink, #1b1a17);
+}
+
+.contests-lb-toggle .contest-table-cta--active {
+  background: linear-gradient(135deg, var(--ns-accent-bright, #e29b6a), var(--ns-accent, #c97d4b));
+  color: var(--ns-accent-ink, #fffdf9) !important;
+}
+
+/* Host container stacking context & static->relative promotion (never overrides sticky) */
+html[data-student-panel="true"] [data-ns-glide] {
+  isolation: isolate;
+}
+
+html[data-student-panel="true"] [data-ns-glide-pos="rel"] {
+  position: relative !important;
+}
+
+/* Ensure all interactive children paint cleanly above the gliding liquid pill */
+html[data-student-panel="true"] [data-ns-glide] > button,
+html[data-student-panel="true"] [data-ns-glide] > a {
+  position: relative;
+  z-index: 1;
+}
+
+/* The asymmetric elastic liquid clip-path pill (exact Nousa `So()` surface) */
+html[data-student-panel="true"] .ns-glide-pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: clip-path, opacity;
+  transition: opacity 0.2s ease;
+}
+
+html[data-student-panel="true"] .ns-glide-pill--solid {
+  background: linear-gradient(135deg, var(--ns-accent-bright) 0%, var(--ns-accent) 100%);
+  filter: drop-shadow(0 4px 10px rgba(181, 106, 57, 0.24));
+}
+
+html[data-student-panel="true"] .ns-glide-pill--card {
+  background: var(--ns-card);
+  filter: drop-shadow(0 1px 2px rgba(40, 30, 16, 0.12));
+}
+
+html[data-student-panel="true"] .ns-glide-pill--soft {
+  background: var(--ns-accent-soft);
+}
+
+/* Vertical gliding guide-rail marker (Settings sidebar, matching main Sidebar `.ns-snav-mark`) */
+html[data-student-panel="true"] .ns-glide-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3.5px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--ns-accent);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 2;
+  will-change: transform, opacity;
+}
+
+html[data-student-panel="true"] .settings-nav-btn:hover {
+  transform: none;
+  background: var(--ns-card-3);
+}
+
+/* When live liquid pill is active (opacity: 1), let the gliding pill own the active background */
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .forum-feed-tab--active,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .forum-category-chip--active,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .forum-search-tab--active,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .sr-tab-btn--active,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .sr-step-item--active,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .qbank-tab-btn--active,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .qbank-segment-btn--active,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .mock-type-pill--selected,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .mock-preset-chip--selected,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .ba-type-pill--selected,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .ba-preset--selected,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .live-page__tab-pill--active,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .contest-table-cta--active,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .settings-nav-btn--active,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > button[aria-pressed="true"],
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > [role="tab"][aria-selected="true"] {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Remove static left border on Settings active button when gliding `.ns-glide-mark` is active */
+html[data-student-panel="true"] .settings-nav-sidebar:has(> .ns-glide-pill[style*="opacity: 1"]) .settings-nav-btn--active {
+  border-left-color: transparent !important;
+}
+
+/* Keep solid-pill switcher active labels crisp white with smooth color crossfade */
+html[data-student-panel="true"] [data-ns-glide="solid"] > .forum-category-chip--active,
+html[data-student-panel="true"] [data-ns-glide="solid"] > .sr-tab-btn--active,
+html[data-student-panel="true"] [data-ns-glide="solid"] > .qbank-segment-btn--active,
+html[data-student-panel="true"] [data-ns-glide="solid"] > .mock-type-pill--selected,
+html[data-student-panel="true"] [data-ns-glide="solid"] > .mock-preset-chip--selected,
+html[data-student-panel="true"] [data-ns-glide="solid"] > .ba-type-pill--selected,
+html[data-student-panel="true"] [data-ns-glide="solid"] > .ba-preset--selected,
+html[data-student-panel="true"] [data-ns-glide="solid"] > .mc-chip[aria-pressed="true"],
+html[data-student-panel="true"] [data-ns-glide="solid"] > .live-page__tab-pill--active,
+html[data-student-panel="true"] [data-ns-glide="solid"] > .contest-table-cta--active {
+  color: var(--ns-accent-ink) !important;
+}
+
+/* Keep inactive chip tracks subtly translucent so the gliding liquid pill stays 100% visible in transit */
+html[data-student-panel="true"] [data-ns-glide="solid"] > .forum-category-chip:not(.forum-category-chip--active),
+html[data-student-panel="true"] [data-ns-glide="solid"] > .qbank-segment-btn:not(.qbank-segment-btn--active),
+html[data-student-panel="true"] [data-ns-glide="solid"] > .mock-type-pill:not(.mock-type-pill--selected),
+html[data-student-panel="true"] [data-ns-glide="solid"] > .mock-preset-chip:not(.mock-preset-chip--selected),
+html[data-student-panel="true"] [data-ns-glide="solid"] > .ba-type-pill:not(.ba-type-pill--selected),
+html[data-student-panel="true"] [data-ns-glide="solid"] > .ba-preset:not(.ba-preset--selected),
+html[data-student-panel="true"] [data-ns-glide="solid"] > .mc-chip:not([aria-pressed="true"]) {
+  background: rgba(252, 251, 248, 0.56);
+  border-color: var(--ns-line);
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Clean warm tracks for horizontal pill groups */
+html[data-student-panel="true"] .sr-view-tabs,
+html[data-student-panel="true"] .qbank-tabs-wrapper,
+html[data-student-panel="true"] .live-page__tab-pills {
+  background: var(--ns-card-2);
+  box-shadow: inset 0 0 0 1px var(--ns-line);
+}
+
+html[data-student-panel="true"] .forum-feed-tabs {
+  background: var(--ns-card-2);
+  border-color: var(--ns-line);
+}
+
+html[data-student-panel="true"] .forum-feed-tab--active {
+  color: var(--ns-ink) !important;
+}
+
+/* Smooth tactile button click compression + toggle spring across ALL student views */
+html[data-student-panel="true"] :where(
+  .sr-btn,
+  .rb-btn,
+  .rb-clear-filters,
+  .forum-community-intro__primary,
+  .forum-community-intro__secondary,
+  .forum-action-btn,
+  .forum-icon-btn,
+  .forum-compose-btn,
+  .contest-table-cta,
+  .ba-btn,
+  .mock-btn,
+  .find-mentor-button,
+  .find-mentor-clear,
+  .create-ticket-btn,
+  .submit-ticket-btn,
+  .settings-save-btn,
+  .ielts-module-card__cta,
+  .live-page__action-btn
+) {
+  transition:
+    transform 0.22s var(--ns-ease),
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.24s var(--ns-ease);
+}
+
+html[data-student-panel="true"] :where(
+  .sr-btn,
+  .rb-btn,
+  .rb-clear-filters,
+  .forum-community-intro__primary,
+  .forum-community-intro__secondary,
+  .forum-action-btn,
+  .forum-icon-btn,
+  .forum-compose-btn,
+  .ba-btn,
+  .mock-btn,
+  .find-mentor-button,
+  .create-ticket-btn,
+  .submit-ticket-btn,
+  .settings-save-btn,
+  .live-page__action-btn
+):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Smooth spring knob on switches (e.g. Battle negative marking toggle) */
+html[data-student-panel="true"] .ba-toggle__knob,
+html[data-student-panel="true"] [role="switch"] > * {
+  transition: transform 0.42s var(--ns-ease-back), background-color 0.2s ease;
+}
+
+/* Fine-pointer tactile hover lift across interactive student feature cards */
+@media (hover: hover) and (pointer: fine) {
+  html[data-student-panel="true"] :where(
+    .qbank-card,
+    .rb-book-card,
+    .ba-mode-card,
+    .mock-standard-card,
+    .ielts-module-card,
+    .find-mentor-card,
+    .live-page__card,
+    .support-ticket-card,
+    .forum-post,
+    .sr-segment-card
+  ) {
+    transition:
+      transform 0.34s var(--ns-ease),
+      box-shadow 0.34s var(--ns-ease),
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  html[data-student-panel="true"] :where(
+    .qbank-card,
+    .rb-book-card,
+    .ba-mode-card,
+    .mock-standard-card,
+    .ielts-module-card,
+    .find-mentor-card,
+    .live-page__card,
+    .support-ticket-card
+  ):hover {
+    transform: translate3d(0, -3px, 0);
+    box-shadow: var(--ns-shadow-hover);
+  }
+}
+
+/* ---- Smooth Modal Entry (@starting-style progressive enhancement) ---- */
+html[data-student-panel="true"] .support-modal,
+html[data-student-panel="true"] [role="dialog"] {
+  transition: opacity 0.24s var(--ns-ease), transform 0.34s var(--ns-ease-back);
+}
+
+@starting-style {
+  html[data-student-panel="true"] .support-modal {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+/* ==========================================================================
+   5. RESPONSIVE, COARSE POINTER & ACCESSIBILITY GUARDS
+   ========================================================================== */
+@media (max-width: 1120px) {
+  html[data-student-panel="true"] .student-profile-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  html[data-student-panel="true"] .ns-dash-skeleton__hero {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+
+  html[data-student-panel="true"] .ns-dash-skeleton__kpis {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 900px) {
+  html[data-student-panel="true"] .student-contest-trend-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  html[data-student-panel="true"] .dashboard-workspace {
+    padding: 16px 14px 32px;
+  }
+
+  html[data-student-panel="true"] .dashboard-panel {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  html[data-student-panel="true"] .student-rating-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    overflow: visible;
+  }
+
+  html[data-student-panel="true"] .student-rating-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  html[data-student-panel="true"] .student-contest-trend-list {
+    grid-template-columns: 1fr;
+  }
+
+  html[data-student-panel="true"] .student-progress-stats--solve {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  /* Prevent iOS Safari input auto-zoom (Nousa mobile ergonomics) */
+  html[data-student-panel="true"] input:not([type="checkbox"]):not([type="radio"]),
+  html[data-student-panel="true"] select,
+  html[data-student-panel="true"] textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  html[data-student-panel="true"] .student-rating-cards,
+  html[data-student-panel="true"] .student-progress-stats--solve {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Windows Forced Colors (High Contrast) support — Modern Web Guidance */
+@media (forced-colors: active) {
+  html[data-student-panel="true"] .dashboard-panel,
+  html[data-student-panel="true"] .student-rating-card,
+  html[data-student-panel="true"] .student-progress-stats div,
+  html[data-student-panel="true"] .student-contest-trend-item,
+  html[data-student-panel="true"] .cf-rating-chart,
+  html[data-student-panel="true"] .student-progress-heatmap,
+  .dashboard-sidebar {
+    border: 1px solid CanvasText !important;
+  }
+
+  .dashboard-sidebar__menu-btn--active,
+  html[data-student-panel="true"] [data-ns-glide] > [aria-selected="true"],
+  html[data-student-panel="true"] [data-ns-glide] > [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* Reduced Motion — disable spatial/shimmer movement while preserving state feedback */
+@media (prefers-reduced-motion: reduce) {
+  html[data-student-panel="true"] [data-lift],
+  html[data-student-panel="true"] .dashboard-panel,
+  html[data-student-panel="true"] .student-heat-cell,
+  html[data-student-panel="true"] .ba-toggle__knob,
+  html[data-student-panel="true"] [role="switch"] > * {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+
+  html[data-student-panel="true"] .ns-dash-skeleton__avatar,
+  html[data-student-panel="true"] .ns-dash-skeleton__bar,
+  html[data-student-panel="true"] .ns-dash-skeleton__kpi,
+  html[data-student-panel="true"] .ns-dash-skeleton__chart,
+  html[data-student-panel="true"] .ns-charttip,
+  html[data-student-panel="true"] .ns-heat-readout {
+    animation: none !important;
+  }
+}
+/* Accessible emphasis on audited student routes. */
+html[data-student-panel="true"] :is(
+  .forum-compose-btn, .forum-community-intro__primary, .student-live-page .btn-primary,
+  .study-routine-page .sr-btn--primary, .rb-page .rb-hero__upload,
+  .mc-workspace .mc-btn--primary
+):not(:disabled) {
+  background: #7b472f;
+  color: #fffdf9;
+}
+
+html[data-student-panel="true"] :is(
+  .forum-compose-btn, .forum-community-intro__primary, .student-live-page .btn-primary,
+  .study-routine-page .sr-btn--primary, .rb-page .rb-hero__upload,
+  .mc-workspace .mc-btn--primary
+):hover:not(:disabled) { background: #643725; }
+
+html[data-student-panel="true"] :is(
+  .forum-categories, .sr-view-tabs, .student-live-page .live-page__tab-pills, .mc-chips
+) > .ns-glide-pill--solid {
+  background: #ead3bf;
+}
+
+html[data-student-panel="true"] :is(
+  .forum-categories, .sr-view-tabs, .student-live-page .live-page__tab-pills, .mc-chips
+) :is(.forum-category-chip--active, .sr-tab-btn--active, .live-page__tab-pill--active, .mc-chip[aria-pressed="true"]),
+html[data-student-panel="true"] .student-live-page .live-page__tab-pill--active .live-page__tab-counter {
+  color: #43291f !important;
+}
+
+html[data-student-panel="true"] .student-live-page .live-page__tab-pill--active { background: #ead3bf !important; }
+html[data-student-panel="true"] .mc-workspace .mc-chip[aria-pressed="true"] { background: #ead3bf; }
+
+html[data-student-panel="true"] :is(.sr-view-tabs .sr-tab-btn, .forum-categories .forum-category-chip, .mc-chips .mc-chip) {
+  min-height: 44px;
+}

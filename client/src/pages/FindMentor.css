@@ -19,7 +19,7 @@
   background-size: 100% 32px, 100% 100%;
 }
 
-.find-mentor-page > section {
+.find-mentor-page > :is(header, search, section) {
   width: min(1220px, 100%);
   margin-inline: auto;
 }
@@ -63,159 +63,69 @@
 }
 
 .find-mentor-hero {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 18px;
-  margin-bottom: 16px;
-  padding: 22px 24px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: var(--radius-lg, 20px);
-  background:
-    radial-gradient(circle at 92% 15%, rgba(230, 204, 178, 0.45), transparent 24%),
-    rgba(255, 253, 251, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 4px 20px rgba(140, 90, 60, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  background-image:
-    linear-gradient(rgba(192, 133, 82, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(192, 133, 82, 0.03) 1px, transparent 1px);
-  background-size: 100% 32px, 32px 100%;
-}
-
-.find-mentor-hero__icon {
-  display: grid;
-  width: 52px;
-  height: 52px;
-  place-items: center;
-  border-radius: var(--radius-md, 12px);
-  color: #ffffff;
-  background: var(--gradient-cta, linear-gradient(135deg, #c08552, #8c5a3c));
-  box-shadow: 5px 5px 0 rgba(230, 204, 178, 0.95);
-}
-
-.find-mentor-hero__copy {
-  min-width: 0;
-}
-
-.find-mentor-eyebrow {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--mentor-copper-dark);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  margin-bottom: 18px;
 }
 
 .find-mentor-hero h1 {
   margin: 0;
   color: var(--mentor-espresso);
   font-family: var(--font-heading);
-  font-size: clamp(1.55rem, 2.6vw, 2rem);
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1.1;
   text-wrap: balance;
 }
 
-.find-mentor-hero__copy > p {
+.find-mentor-hero > p {
   max-width: 610px;
   margin: 5px 0 0;
   color: var(--text-secondary);
-  font-size: 0.86rem;
+  font-size: 0.94rem;
   line-height: 1.55;
   text-wrap: pretty;
 }
 
-.find-mentor-hero__meta {
+.find-mentor-overview {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 16px;
+  margin: 0 0 0 auto;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
 }
 
-.find-mentor-hero__stats {
+.find-mentor-overview div {
   display: flex;
-  align-items: stretch;
-  min-height: 44px;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  border-radius: 999px;
-  background: rgba(255, 253, 251, 0.55);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  align-items: baseline;
+  gap: 5px;
 }
 
-.find-mentor-hero__stats div {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 11px;
-}
-
-.find-mentor-hero__stats div + div {
-  border-left: 1px solid var(--mentor-line);
-}
-
-.find-mentor-hero__stats dd {
+.find-mentor-overview dd {
+  order: -1;
   margin: 0;
   color: var(--mentor-copper-dark);
-  font-family: var(--font-heading);
-  font-size: 1rem;
+  font-weight: 750;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.find-mentor-hero__stats dt {
-  color: var(--text-secondary);
-  font-size: 0.68rem;
-  font-weight: 700;
-  line-height: 1.15;
-  white-space: nowrap;
 }
 
 .find-mentor-discovery {
-  margin-bottom: 30px;
-  padding: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 22px;
-  background: rgba(255, 253, 251, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 4px 20px rgba(140, 90, 60, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  background-image:
-    linear-gradient(rgba(192, 133, 82, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(192, 133, 82, 0.03) 1px, transparent 1px);
-  background-size: 100% 32px, 32px 100%;
+  margin-bottom: 22px;
+  padding: 16px;
+  border: 1px solid var(--mentor-line);
+  border-radius: 18px;
+  background: var(--mentor-cream);
 }
 
-.find-mentor-discovery__heading,
 .find-mentor-results__heading {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 2px 14px;
 }
 
-.find-mentor-discovery__heading {
-  margin-bottom: 17px;
-}
-
-.find-mentor-discovery__heading > div > span,
-.find-mentor-results__heading > div > span {
-  display: block;
-  margin-bottom: 3px;
-  color: var(--mentor-copper-dark);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.find-mentor-discovery h2,
+.find-mentor-alert--signin h2,
 .find-mentor-results h2 {
   margin: 0;
   color: var(--mentor-espresso);
@@ -228,7 +138,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 38px;
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 44px;
   padding: 7px 11px;
   border-radius: 10px;
   background: transparent;
@@ -244,8 +156,8 @@
 
 .find-mentor-toolbar {
   display: grid;
-  grid-template-columns: minmax(260px, 1.35fr) minmax(180px, 0.7fr) minmax(210px, 0.85fr);
-  gap: 13px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 8px 12px;
 }
 
 .find-mentor-field {
@@ -256,7 +168,7 @@
 
 .find-mentor-field > span:first-child {
   color: var(--text-secondary);
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 750;
 }
 
@@ -265,25 +177,25 @@
   align-items: center;
   gap: 9px;
   min-height: 48px;
-  padding: 0 13px;
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  border-radius: 13px;
-  background: rgba(255, 253, 251, 0.65);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  padding-inline: 10px;
+  border: 1px solid var(--mentor-line);
+  border-radius: 12px;
+  background: #fffdfb;
   color: var(--mentor-copper-dark);
   transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
 
 .find-mentor-field__control:focus-within {
-  border-color: var(--mentor-copper);
+  border-color: var(--mentor-copper-dark);
   background: rgba(255, 253, 251, 0.85);
-  box-shadow: 0 0 0 3px var(--mentor-focus);
+  outline: 2px solid var(--mentor-copper-dark);
+  outline-offset: 2px;
 }
 
 .find-mentor-field input,
 .find-mentor-field select {
   width: 100%;
+  min-width: 0;
   min-height: 44px;
   border: 0;
   outline: 0;
@@ -297,12 +209,13 @@
   color: var(--text-muted);
 }
 
-.find-mentor-results {
-  scroll-margin-top: 18px;
+.find-mentor-page .find-mentor-field :is(input, select):focus-visible {
+  outline: none !important;
 }
 
-.find-mentor-results__heading {
-  margin: 0 2px 16px;
+.find-mentor-results,
+.find-mentor-alert--signin {
+  scroll-margin-top: 18px;
 }
 
 .find-mentor-results__heading > p {
@@ -323,7 +236,6 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 510px;
   padding: 19px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.65);
@@ -367,6 +279,7 @@
 
 .find-mentor-card__topline {
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 17px;
 }
@@ -430,7 +343,7 @@
 
 .find-mentor-card__identity {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto;
+  grid-template-columns: 64px minmax(0, 1fr);
   align-items: center;
   gap: 13px;
   width: 100%;
@@ -483,14 +396,12 @@
 
 .find-mentor-card__identity-copy h3 {
   margin: 0;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--mentor-espresso);
   font-family: var(--font-heading);
   font-size: 1.15rem;
   font-weight: 750;
   line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .find-mentor-card__identity-copy > span {
@@ -502,30 +413,6 @@
   line-height: 1.35;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-}
-
-.find-mentor-card__profile-arrow {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: transparent;
-  color: var(--mentor-copper);
-  transition: background-color 160ms ease, color 160ms ease;
-}
-
-.find-mentor-card__profile-arrow:hover {
-  background: rgba(169, 105, 63, 0.1);
-  color: var(--mentor-copper-dark);
-}
-
-.find-mentor-card__profile-arrow svg {
-  transition: transform 160ms ease;
-}
-
-.find-mentor-card__profile-arrow:hover svg {
-  transform: translateX(3px);
 }
 
 .find-mentor-card__academic {
@@ -551,14 +438,19 @@
 
 .find-mentor-card__achievement {
   display: -webkit-box;
-  min-height: 61px;
-  margin: 13px 0 0;
+  margin: 10px 0 0;
   overflow: hidden;
   color: var(--text-secondary);
   font-size: 0.8rem;
   line-height: 1.55;
+  overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+}
+
+.find-mentor-card__academic span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .find-mentor-card__guidance {
@@ -570,7 +462,7 @@
   display: block;
   margin-bottom: 8px;
   color: var(--text-muted);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -593,14 +485,13 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #316c8d;
-  font-size: 0.68rem;
+  font-size: 0.77rem;
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .find-mentor-card__review {
-  min-height: 74px;
   margin: 15px 0 0;
   padding: 12px 13px;
   border-left: 2px solid rgba(169, 105, 63, 0.42);
@@ -619,15 +510,20 @@
   margin: 0;
   overflow: hidden;
   color: var(--text-secondary);
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-style: italic;
   line-height: 1.48;
+  overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
 .find-mentor-card__review--empty {
-  border-left-color: rgba(102, 63, 48, 0.16);
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .find-mentor-card__review--empty p {
@@ -645,11 +541,11 @@
 .find-mentor-button {
   justify-content: center;
   gap: 7px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 9px 13px;
   border: 1px solid transparent;
   border-radius: 12px;
-  font-size: 0.76rem;
+  font-size: 0.82rem;
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
@@ -661,6 +557,7 @@
   border-color: var(--mentor-copper-dark);
   background: var(--mentor-copper-dark);
   color: #fff;
+  text-decoration: none;
   box-shadow: 0 8px 18px rgba(123, 71, 47, 0.16);
 }
 
@@ -714,6 +611,22 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   color: #8e332d;
+}
+
+.find-mentor-alert--signin {
+  margin-bottom: 0;
+  border-color: var(--mentor-line);
+  background: var(--mentor-cream);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.find-mentor-alert--signin p {
+  color: var(--text-secondary);
+}
+
+.find-mentor-alert--signin a {
+  flex: none;
 }
 
 .find-mentor-alert strong {
@@ -863,9 +776,9 @@
   float: right;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  margin: 0 0 -40px;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 -44px;
   border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: 12px;
   background: rgba(255, 253, 251, 0.75);
@@ -1111,6 +1024,7 @@
 
 .mentor-rating-input__options {
   display: flex;
+  flex-wrap: wrap;
   width: fit-content;
   gap: 3px;
 }
@@ -1119,19 +1033,23 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   cursor: pointer;
 }
 
 .mentor-rating-input__option input {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
+  cursor: pointer;
 }
 
 .mentor-rating-input__star {
+  pointer-events: none;
   color: rgba(169, 105, 63, 0.2);
   transition: color 140ms ease, transform 140ms ease;
 }
@@ -1222,16 +1140,6 @@
 }
 
 @media (max-width: 1120px) {
-  .find-mentor-hero {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .find-mentor-hero__meta {
-    grid-column: 2;
-    justify-content: flex-start;
-  }
-
   .find-mentor-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1240,14 +1148,6 @@
 @media (max-width: 980px) {
   .find-mentor-page {
     padding-inline: 28px;
-  }
-
-  .find-mentor-toolbar {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .find-mentor-field--search {
-    grid-column: 1 / -1;
   }
 
   .find-mentor-profile-layout {
@@ -1261,34 +1161,30 @@
     padding: 18px 16px 36px;
   }
 
-  .find-mentor-hero {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 14px;
-    padding: 18px;
-    border-radius: 18px;
+  .find-mentor-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .find-mentor-hero__icon {
-    width: 44px;
-    height: 44px;
-  }
-
-  .find-mentor-hero__meta {
+  .find-mentor-field--search {
     grid-column: 1 / -1;
-    justify-content: flex-start;
-    width: 100%;
   }
 
   .find-mentor-discovery {
-    padding: 18px;
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+
+  .find-mentor-field :is(input, select) {
+    font-size: 1rem;
+  }
+
+  .find-mentor-overview {
+    flex-basis: 100%;
+    margin-left: 0;
   }
 
   .find-mentor-grid {
     grid-template-columns: 1fr;
-  }
-
-  .find-mentor-card {
-    min-height: 490px;
   }
 
   .find-mentor-modal {
@@ -1321,51 +1217,8 @@
 }
 
 @media (max-width: 540px) {
-  .find-mentor-hero__meta {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .find-mentor-hero__stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: 100%;
-    border-radius: 16px;
-  }
-
-  .find-mentor-hero__stats div {
-    justify-content: center;
-    min-width: 0;
-  }
-
-  .find-mentor-hero__stats dt {
-    white-space: normal;
-  }
-
-  .find-mentor-toolbar {
-    grid-template-columns: 1fr;
-  }
-
-  .find-mentor-field--search {
-    grid-column: auto;
-  }
-
-  .find-mentor-discovery__heading,
-  .find-mentor-results__heading {
-    align-items: flex-start;
-  }
-
-  .find-mentor-results__heading {
-    flex-direction: column;
-    gap: 6px;
-  }
-
   .find-mentor-card__actions {
-    grid-template-columns: 1fr;
-  }
-
-  .find-mentor-card {
-    min-height: 530px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .find-mentor-alert {
@@ -1382,8 +1235,6 @@
 @media (prefers-reduced-motion: reduce) {
   .find-mentor-card,
   .find-mentor-button,
-  .find-mentor-card__profile-arrow,
-  .find-mentor-card__profile-arrow svg,
   .find-mentor-clear,
   .find-mentor-modal,
   .find-mentor-modal__panel,

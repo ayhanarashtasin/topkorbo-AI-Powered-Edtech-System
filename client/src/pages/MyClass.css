@@ -277,11 +277,22 @@
   font-weight: 700;
   line-height: 1.5;
   color: var(--text-primary, #251817);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   min-width: 0;
 }
+
+.cls-card__toggle,
+.cls-card__from--btn { min-height: 44px; }
+
+.cls-card__toggle {
+  justify-self: stretch;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+}
+
+.cls-card__toggle:hover { text-decoration: underline; }
+.cls-card__body[hidden] { display: none; }
 
 .cls-card__head .mc-status {
   grid-column: 2;
@@ -674,13 +685,8 @@
     width: 100%;
   }
 
-  /* One column reads better than two cramped ones at this width. */
   .dashboard-main--class .mc-metrics {
-    grid-template-columns: 1fr;
-  }
-  .dashboard-main--class .mc-metric:nth-child(n + 2) {
-    border-left: 0;
-    border-top: 1px solid rgba(192, 133, 82, 0.14);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .cls-mentors {

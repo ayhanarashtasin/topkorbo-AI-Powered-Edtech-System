@@ -1,3 +1,4 @@
+import { notifySessionExpired } from '../utils/authStorage';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
@@ -83,6 +84,7 @@ export default function UploadBook() {
   const [chapterTitle, setChapterTitle] = useState('Chapter 1');
   const [firstPdf, setFirstPdf] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [publishError, setPublishError] = useState('');
   const [taxonomyTree, setTaxonomyTree] = useState([]);
 
   const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -91,15 +93,14 @@ export default function UploadBook() {
   // Verify the session and load the current user so we can gate teacher-only actions.
   useEffect(() => {
     const token = localStorage.getItem('topkorbo_token');
-    if (!token) { window.location.href = '/'; return; }
+    if (!token) return;
     const fetchUser = async () => {
       try {
         const res = await fetch(`${apiBase}/auth/me`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (res.status === 401) {
-          localStorage.removeItem('topkorbo_token');
-          window.location.href = '/';
+          notifySessionExpired(token);
           return;
         }
         const data = await res.json();
@@ -230,9 +231,11 @@ export default function UploadBook() {
 
   const isTeacher = user.role === 'teacher';
 
-  const handlePublish = async () => {
+  const handlePublish = async (event) => {
+    event.preventDefault();
     if (!isTeacher) return;
     if (submitting) return;
+    setPublishError('');
 
     if (!title.trim() || title.trim().length < 3) {
       toast.error(language === 'en' ? 'Writer name must be at least 3 characters' : 'লেখকের নাম কমপক্ষে ৩টি অক্ষর হতে হবে');
@@ -248,7 +251,8 @@ export default function UploadBook() {
         return;
       }
       if (!firstPdf) {
-        toast.error(t('rb.upload.error.pdf'));
+        setPublishError(t('rb.upload.error.pdf'));
+        event.currentTarget.querySelector('#rb-first-pdf')?.focus();
         return;
       }
     }
@@ -293,20 +297,21 @@ export default function UploadBook() {
         });
       }
 
+      if (res.status === 401) {
+        notifySessionExpired(token);
+        return;
+      }
       const data = await res.json();
       if (!data.success) {
-        toast.error(data.message || (language === 'en' ? 'Operation failed' : 'অপারেশন ব্যর্থ'));
+        setPublishError(data.message || (language === 'en' ? 'Couldn’t save the book. Try again.' : 'অপারেশন ব্যর্থ'));
         setSubmitting(false);
         return;
       }
 
       toast.success(bookId ? (language === 'en' ? 'Book updated successfully' : 'বই সফলভাবে আপডেট করা হয়েছে') : t('rb.upload.success'));
       navigate('/reading-books', { state: { refreshAt: Date.now() } });
-    } catch (err) {
-      console.error('Operation error:', err);
-      toast.error(language === 'en' 
-        ? `Network error: ${err.message}` 
-        : `নেটওয়ার্ক ত্রুটি: ${err.message}`);
+    } catch {
+      setPublishError(language === 'en' ? 'The book could not be saved. Try again.' : 'বইটি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।');
     } finally {
       setSubmitting(false);
     }
@@ -352,14 +357,17 @@ export default function UploadBook() {
         </header>
 
         <div className="rb-workspace rb-upload-workspace animate-fade-in">
-          <div className="rb-upload-step">
+          <form className="rb-upload-step" onSubmit={handlePublish}>
             <div className="rb-form-grid">
               {/* Writer Name of the Book */}
               <div className="rb-form-field rb-form-field--full">
-                <label className="rb-form-label">
+                <label className="rb-form-label" htmlFor="rb-writer-name">
                   {language === 'en' ? 'Writer Name of the Book *' : 'বইয়ের লেখকের নাম *'}
                 </label>
                 <input
+                  id="rb-writer-name"
+                  required
+                  minLength={3}
                   type="text"
                   className="rb-form-input"
                   value={title}
@@ -370,8 +378,9 @@ export default function UploadBook() {
 
               {/* Description */}
               <div className="rb-form-field rb-form-field--full">
-                <label className="rb-form-label">{t('rb.upload.field.description')}</label>
+                <label className="rb-form-label" htmlFor="rb-book-description">{t('rb.upload.field.description')}</label>
                 <textarea
+                  id="rb-book-description"
                   className="rb-form-textarea"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -382,8 +391,8 @@ export default function UploadBook() {
 
               {/* Category */}
               <div className="rb-form-field">
-                <label className="rb-form-label">{t('rb.upload.field.category')} *</label>
-                <select className="rb-form-select" value={category} onChange={(e) => setCategory(e.target.value)}>
+                <label className="rb-form-label" htmlFor="rb-upload-category">{t('rb.upload.field.category')} *</label>
+                <select id="rb-upload-category" required className="rb-form-select" value={category} onChange={(e) => setCategory(e.target.value)}>
                   <option value="">{language === 'en' ? 'Select…' : 'নির্বাচন করুন…'}</option>
                   {CATEGORY_OPTIONS.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -395,8 +404,10 @@ export default function UploadBook() {
 
               {/* Academic stream — drives the available subject list below. */}
               <div className="rb-form-field">
-                <label className="rb-form-label">{t('rb.upload.field.group')} *</label>
+                <label className="rb-form-label" htmlFor="rb-upload-group">{t('rb.upload.field.group')} *</label>
                 <select
+                  id="rb-upload-group"
+                  required
                   className="rb-form-select"
                   value={group}
                   onChange={(e) => {
@@ -417,8 +428,10 @@ export default function UploadBook() {
 
               {/* Subject — disabled until a group is selected, since subjects are grouped. */}
               <div className="rb-form-field">
-                <label className="rb-form-label">{t('rb.upload.field.subject')} *</label>
+                <label className="rb-form-label" htmlFor="rb-upload-subject">{t('rb.upload.field.subject')} *</label>
                 <select
+                  id="rb-upload-subject"
+                  required
                   className="rb-form-select"
                   value={subject}
                   onChange={(e) => {
@@ -442,8 +455,8 @@ export default function UploadBook() {
 
               {/* Paper (1st / 2nd / N/A) — only used for subjects split across papers. */}
               <div className="rb-form-field">
-                <label className="rb-form-label">{t('rb.upload.field.paper')} *</label>
-                <select className="rb-form-select" value={paper} onChange={(e) => setPaper(e.target.value)}>
+                <label className="rb-form-label" htmlFor="rb-upload-paper">{t('rb.upload.field.paper')} *</label>
+                <select id="rb-upload-paper" required className="rb-form-select" value={paper} onChange={(e) => setPaper(e.target.value)}>
                   <option value="">{language === 'en' ? 'Select…' : 'নির্বাচন করুন…'}</option>
                   {availablePaperOptions.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -456,9 +469,12 @@ export default function UploadBook() {
               {/* Chapter number — only shown while creating a brand-new book. */}
               {!bookId && (
                 <div className="rb-form-field">
-                  <label className="rb-form-label">{t('rb.upload.field.chapter_number')} *</label>
+                  <label className="rb-form-label" htmlFor="rb-chapter-number">{t('rb.upload.field.chapter_number')} *</label>
                   <input
-                    type="text"
+                    id="rb-chapter-number"
+                    required
+                    type="number"
+                    min="1"
                     className="rb-form-input"
                     value={chapterNumber}
                     onChange={(e) => setChapterNumber(e.target.value)}
@@ -469,8 +485,10 @@ export default function UploadBook() {
 
               {!bookId && (
                 <div className="rb-form-field">
-                  <label className="rb-form-label">{t('rb.upload.field.chapter_title')} *</label>
+                  <label className="rb-form-label" htmlFor="rb-chapter-title">{t('rb.upload.field.chapter_title')} *</label>
                   <input
+                    id="rb-chapter-title"
+                    required
                     type="text"
                     className="rb-form-input"
                     value={chapterTitle}
@@ -482,22 +500,26 @@ export default function UploadBook() {
 
               {!bookId && (
                 <div className="rb-form-field rb-form-field--full">
-                  <label className="rb-form-label">{t('rb.upload.field.first_pdf')} *</label>
+                  <label className="rb-form-label" id="rb-first-pdf-label" htmlFor="rb-first-pdf">{t('rb.upload.field.first_pdf')} *</label>
                   <FileInput
-                    onFile={setFirstPdf}
+                    onFile={(file) => {
+                      setFirstPdf(file);
+                      if (file && publishError === t('rb.upload.error.pdf')) setPublishError('');
+                    }}
                     file={firstPdf}
                     id="rb-first-pdf"
+                    error={publishError === t('rb.upload.error.pdf')}
                   />
                 </div>
               )}
             </div>
 
+            {publishError ? <p role="alert" id="rb-publish-error">{publishError}</p> : null}
             <div className="rb-step-actions" style={{ borderTop: '1px solid var(--bg-accent-warm, #F7EBE1)', marginTop: 28 }}>
               <div style={{ flex: 1 }} />
               <button
-                type="button"
+                type="submit"
                 className="rb-btn rb-btn--primary"
-                onClick={handlePublish}
                 disabled={submitting}
               >
                 {submitting ? (
@@ -510,20 +532,23 @@ export default function UploadBook() {
                 )}
               </button>
             </div>
-          </div>
+          </form>
         </div>
       </main>
     </div>
   );
 }
 
-function FileInput({ onFile, file, id }) {
+function FileInput({ onFile, file, id, error }) {
   const filename = file ? file.name : '';
   return (
     <div className="rb-file-input">
       <input
         id={id}
         type="file"
+        aria-labelledby={id + '-label'}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? 'rb-publish-error' : undefined}
         accept="application/pdf"
         onChange={(e) => {
           const f = e.target.files && e.target.files[0] ? e.target.files[0] : null;
@@ -533,7 +558,7 @@ function FileInput({ onFile, file, id }) {
       />
       <label htmlFor={id} className="rb-file-input__label">
         <HiDocumentText size={16} />
-        <span>{filename || (window.innerWidth > 600 ? 'Choose PDF' : 'PDF')}</span>
+        <span>{filename || 'Choose PDF'}</span>
       </label>
       {filename && (
         <span className="rb-file-input__filename" title={filename}>

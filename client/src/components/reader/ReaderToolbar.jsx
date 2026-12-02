@@ -164,7 +164,49 @@ export default function ReaderToolbar({
   const hint = toolHint || hintByTool[activeTool] || '';
 
   return (
-    <div className="rb-toolbar" role="toolbar" aria-label="PDF Reading Tools">
+    <div className="rb-toolbar" role="group" aria-label="PDF reading tools">
+      <div className="rb-toolbar__group" role="group" aria-label="Page Navigation">
+        <button
+          type="button"
+          className="rb-toolbar__btn rb-toolbar__btn--icon"
+          onClick={onPrevPage}
+          disabled={pageNumber <= 1}
+          title={t('rb.reader.prev')}
+          aria-label={t('rb.reader.prev')}
+        >
+          <HiOutlineChevronLeft size={16} aria-hidden="true" />
+        </button>
+        <span className="rb-toolbar__pages">
+          <input
+            type="number"
+            className="rb-toolbar__page-input"
+            name="reader-page"
+            value={pageInputVal}
+            onChange={handlePageInputChange}
+            onBlur={handlePageInputBlur}
+            onKeyDown={handlePageInputKeyDown}
+            min={1}
+            max={pageCount || 1}
+            inputMode="numeric"
+            autoComplete="off"
+            aria-label="Go to page"
+          />
+          <span className="rb-toolbar__page-count">/ {pageCount || 1}</span>
+        </span>
+        <button
+          type="button"
+          className="rb-toolbar__btn rb-toolbar__btn--icon"
+          onClick={onNextPage}
+          disabled={pageNumber >= (pageCount || 1)}
+          title={t('rb.reader.next')}
+          aria-label={t('rb.reader.next')}
+        >
+          <HiOutlineChevronRight size={16} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="rb-toolbar__divider" aria-hidden="true" />
+
       <div className="rb-toolbar__group" role="group" aria-label="Reading Tools">
         {tools.map((tool) => (
           <button
@@ -423,48 +465,6 @@ export default function ReaderToolbar({
           aria-label={t('rb.reader.tools.redo')}
         >
           <LuRedo2 size={16} aria-hidden="true" />
-        </button>
-      </div>
-
-      <div className="rb-toolbar__divider" aria-hidden="true" />
-
-      <div className="rb-toolbar__group" role="group" aria-label="Page Navigation">
-        <button
-          type="button"
-          className="rb-toolbar__btn rb-toolbar__btn--icon"
-          onClick={onPrevPage}
-          disabled={pageNumber <= 1}
-          title={t('rb.reader.prev')}
-          aria-label={t('rb.reader.prev')}
-        >
-          <HiOutlineChevronLeft size={16} aria-hidden="true" />
-        </button>
-        <span className="rb-toolbar__pages">
-          <input
-            type="number"
-            className="rb-toolbar__page-input"
-            name="reader-page"
-            value={pageInputVal}
-            onChange={handlePageInputChange}
-            onBlur={handlePageInputBlur}
-            onKeyDown={handlePageInputKeyDown}
-            min={1}
-            max={pageCount || 1}
-            inputMode="numeric"
-            autoComplete="off"
-            aria-label="Go to page"
-          />
-          <span className="rb-toolbar__page-count">/ {pageCount || 1}</span>
-        </span>
-        <button
-          type="button"
-          className="rb-toolbar__btn rb-toolbar__btn--icon"
-          onClick={onNextPage}
-          disabled={pageNumber >= (pageCount || 1)}
-          title={t('rb.reader.next')}
-          aria-label={t('rb.reader.next')}
-        >
-          <HiOutlineChevronRight size={16} aria-hidden="true" />
         </button>
       </div>
 

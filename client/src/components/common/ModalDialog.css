@@ -1,0 +1,15 @@
+.app-dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  margin: auto;
+  max-inline-size: calc(100% - 24px);
+  max-block-size: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text-primary);
+}
+
+.app-dialog::backdrop {
+  background: rgba(32, 23, 19, 0.62);
+}

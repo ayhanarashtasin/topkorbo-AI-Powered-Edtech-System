@@ -915,3 +915,16 @@
     border-radius: 12px;
   }
 }
+.live-room__captions {
+  position: absolute;
+  inset: auto 8% 4%;
+  z-index: 4;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #211712;
+  color: #fff;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.live-room__inline-error { color: #a42327; margin: 8px 12px; }
+.live-room .live-room__dock-btn { min-height: 44px; min-width: 44px; }

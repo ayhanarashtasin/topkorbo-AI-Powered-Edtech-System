@@ -923,18 +923,14 @@ export default function Contests() {
           </div>
 
           {/* Points / Rating toggle */}
-          <div style={{ display: 'flex', gap: 8, margin: '4px 0 16px' }}>
+          <div className="contests-lb-toggle" role="group" aria-label="Leaderboard ranking metric">
             {['points', 'rating'].map((key) => (
               <button
                 key={key}
+                type="button"
+                aria-pressed={lbBy === key}
                 onClick={() => setLbBy(key)}
-                className="contest-table-cta"
-                style={{
-                  cursor: 'pointer',
-                  background: lbBy === key ? '#8C5A3C' : 'transparent',
-                  color: lbBy === key ? '#fff' : '#8C5A3C',
-                  border: '1.5px solid #8C5A3C'
-                }}
+                className={`contest-table-cta ${lbBy === key ? 'contest-table-cta--active' : ''}`}
               >
                 {key === 'points'
                   ? (language === 'en' ? 'By Points' : 'পয়েন্ট অনুযায়ী')
@@ -948,7 +944,7 @@ export default function Contests() {
               style={{
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 padding: '12px 16px', marginBottom: 16, borderRadius: 12,
-                background: 'rgba(140, 90, 60, 0.08)', border: '1px solid rgba(140, 90, 60, 0.25)', fontWeight: 700
+                background: 'var(--bg-accent-cool, rgba(140, 90, 60, 0.08))', border: '1px solid var(--glass-border, rgba(140, 90, 60, 0.25))', fontWeight: 700
               }}
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>

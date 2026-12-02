@@ -146,6 +146,7 @@
 }
 .rb-file-input__label {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
@@ -160,6 +161,10 @@
 }
 .rb-file-input__label:hover {
   background: rgba(192, 133, 82, 0.25);
+}
+.rb-file-input__native:focus-visible + .rb-file-input__label {
+  outline: 2px solid #7b472f;
+  outline-offset: 3px;
 }
 .rb-file-input__filename {
   font-size: 12px;

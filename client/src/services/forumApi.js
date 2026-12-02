@@ -7,6 +7,8 @@
  * server. On failure, it throws an Error with `.status` and `.payload` so
  * callers can distinguish 401/403/404/500 responses in try/catch blocks.
  */
+import { notifySessionExpired } from '../utils/authStorage';
+
 // Base URL: in production the Vite proxy or same-origin serves /api, in
 // development the explicit localhost URL avoids CORS issues during HMR.
 const DEFAULT_BASE = import.meta.env.VITE_API_URL
@@ -55,6 +57,7 @@ async function request(path, { method = 'GET', body, headers = {}, isForm = fals
     throw new Error(`Server returned non-JSON (${res.status})`);
   }
   if (!res.ok || json.success === false) {
+    if (res.status === 401) notifySessionExpired(t);
     const err = new Error(json.message || `Request failed (${res.status})`);
     err.status = res.status;
     err.payload = json;

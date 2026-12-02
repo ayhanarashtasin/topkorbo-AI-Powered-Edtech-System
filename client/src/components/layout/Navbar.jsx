@@ -3,7 +3,7 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { HiMenuAlt3, HiX } from 'react-icons/hi';
 import { IoGlobeOutline } from 'react-icons/io5';
 import SignUpModal from './SignUpModal';
-import { clearAuthStorage } from '../../utils/authStorage';
+import { clearAuthStorage, clearAuthReturn, takeAuthReturn } from '../../utils/authStorage';
 import './Navbar.css';
 
 export default function Navbar({ initialAuthMode = null }) {
@@ -71,17 +71,20 @@ export default function Navbar({ initialAuthMode = null }) {
       
       if (isComplete) {
         // Fully registered admins should land in the admin workspace immediately.
+        const returnTo = takeAuthReturn(role, forumRole);
         window.history.replaceState({}, document.title, window.location.pathname);
-        window.location.href = forumRole === 'admin' ? '/admin/dashboard' : '/dashboard';
+        window.location.href = returnTo || (forumRole === 'admin' ? '/admin/dashboard' : '/dashboard');
       } else {
         // Partially registered: show profile completion modal
         setModalMode('signup');
         setShowSignUpModal(true);
       }
-    } else if (initialAuthMode) {
-      // User tried to log in but has no account: show signup modal directly
-      setModalMode(initialAuthMode === 'login' ? 'login' : 'signup');
-      setShowSignUpModal(true);
+    } else {
+      if (params.has('error')) clearAuthReturn();
+      if (initialAuthMode) {
+        setModalMode(initialAuthMode === 'login' ? 'login' : 'signup');
+        setShowSignUpModal(true);
+      }
     }
   }, [initialAuthMode]);
 

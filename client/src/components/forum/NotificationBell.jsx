@@ -58,13 +58,25 @@ export default function NotificationBell() {
   } = useForum();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  const trigger = useRef(null);
 
   useEffect(() => {
     function onClick(e) {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false);
     }
-    if (open) document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
+    function onKey(event) {
+      if (event.key === 'Escape' && ref.current?.contains(document.activeElement)) {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    }
+    if (!open) return;
+    document.addEventListener('pointerdown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -91,6 +103,7 @@ export default function NotificationBell() {
     <div className="forum-bell" ref={ref}>
       <button
         type="button"
+        ref={trigger}
         className="forum-icon-btn"
         onClick={() => setOpen((v) => !v)}
         aria-label="Notifications"
@@ -103,7 +116,7 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div id="forum-notifications-panel" className="forum-bell__panel" role="dialog" aria-label="Notifications">
+        <section id="forum-notifications-panel" className="forum-bell__panel" aria-label="Notifications">
           <div className="forum-bell__header">
             <h4>Notifications</h4>
             {unreadCount > 0 && (
@@ -147,7 +160,7 @@ export default function NotificationBell() {
               </button>
             )}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

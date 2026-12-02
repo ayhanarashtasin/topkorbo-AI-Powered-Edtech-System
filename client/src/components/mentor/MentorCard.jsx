@@ -1,4 +1,4 @@
-import { HiAcademicCap, HiArrowRight, HiCheckCircle, HiClock, HiUserAdd } from 'react-icons/hi';
+import { HiAcademicCap, HiCheckCircle, HiClock, HiUserAdd } from 'react-icons/hi';
 import MentorAvatar from './MentorAvatar';
 import { RatingDisplay } from './RatingStars';
 import { formatRating, formatReviewCount, getConnectionDetails } from './mentorPresentation';
@@ -40,25 +40,7 @@ export default function MentorCard({ mentor, isRequesting, onOpen, onRequest }) 
           <h3 id={mentorTitleId}>{mentorName}</h3>
           <span>{mentor.universityName || 'University details not added'}</span>
         </span>
-        <button
-          type="button"
-          className="find-mentor-card__profile-arrow"
-          onClick={() => onOpen(mentor._id, mentor)}
-          aria-label={`View ${mentorName}'s profile`}
-        >
-          <HiArrowRight size={19} aria-hidden="true" />
-        </button>
       </div>
-
-      <div className="find-mentor-card__academic">
-        <HiAcademicCap size={18} aria-hidden="true" />
-        <span>{mentor.department || mentor.currentYearSemester || 'Academic mentor'}</span>
-        {mentor.department && mentor.currentYearSemester ? <small>{mentor.currentYearSemester}</small> : null}
-      </div>
-
-      <p className="find-mentor-card__achievement">
-        {mentor.admissionAchievement || 'Guidance for admission strategy, subject planning, and steady progress.'}
-      </p>
 
       <div className="find-mentor-card__guidance">
         <span className="find-mentor-card__section-label">Can guide you in</span>
@@ -68,6 +50,16 @@ export default function MentorCard({ mentor, isRequesting, onOpen, onRequest }) 
         </div>
       </div>
 
+      <div className="find-mentor-card__academic">
+        <HiAcademicCap size={18} aria-hidden="true" />
+        <span>{mentor.department || mentor.currentYearSemester || 'Academic mentor'}</span>
+        {mentor.department && mentor.currentYearSemester ? <small>{mentor.currentYearSemester}</small> : null}
+      </div>
+
+      {mentor.admissionAchievement ? (
+        <p className="find-mentor-card__achievement">{mentor.admissionAchievement}</p>
+      ) : null}
+
       {recentReview ? (
         <blockquote className="find-mentor-card__review">
           <span>Student perspective</span>
@@ -75,13 +67,17 @@ export default function MentorCard({ mentor, isRequesting, onOpen, onRequest }) 
         </blockquote>
       ) : (
         <div className="find-mentor-card__review find-mentor-card__review--empty">
-          <span>Student perspective</span>
-          <p>Be the first connected student to share a review.</p>
+          <p>No written reviews yet.</p>
         </div>
       )}
 
       <div className="find-mentor-card__actions">
-        <button type="button" className="find-mentor-button find-mentor-button--secondary" onClick={() => onOpen(mentor._id, mentor)}>
+        <button
+          type="button"
+          className="find-mentor-button find-mentor-button--secondary"
+          onClick={() => onOpen(mentor._id, mentor)}
+          aria-label={`View profile for ${mentorName}`}
+        >
           View profile
         </button>
         <button

@@ -12,25 +12,19 @@
   user-select: none;
 }
 
-/* Highlight: enable text selection on the text layer so the user can
-   drag across lines. Pointer events on .rb-pdf-canvas (the pen layer)
-   stay disabled by the default canvas pointer-events:none rule.
-
-   `touch-action: auto` is critical for stylus/pen input (XP-Pen,
-   Wacom, etc.): react-pdf's TextLayer sets `touch-action: none` by
-   default, which tells the browser to capture pen pointer events for
-   scroll/pan and BLOCKS the native drag-selection. Forcing `auto`
-   here restores the drag-to-select gesture for pen drivers. */
-.rb-pdf-page-wrap--highlighter,
-.rb-pdf-page-wrap--highlighter * {
+/* Touch/stylus selection is handled by pointer events in highlight mode. */
+.rb-pdf-page-wrap--highlighter .rb-pdf-page-container,
+.rb-pdf-page-wrap--highlighter .rb-pdf-page-container * {
   touch-action: none !important;
 }
 
 
-.rb-pdf-page-wrap--eraser,
-.rb-pdf-page-wrap--eraser * {
+.rb-pdf-page-wrap--eraser .rb-pdf-page-container,
+.rb-pdf-page-wrap--eraser .rb-pdf-page-container * {
   cursor: none !important;
   touch-action: none !important;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .rb-pdf-page-inner {

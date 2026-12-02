@@ -91,6 +91,9 @@ export function useAnnotationAutosave({
       _id: `local-${operation.clientId}`,
       pageNumber
     })), [pageNumber, restoredOperations]);
+  const restoredDeletes = useMemo(() => new Set(restoredOperations
+    .filter((operation) => operation.kind === 'delete')
+    .map((operation) => operation.clientId)), [restoredOperations]);
 
   useEffect(() => { onSavedRef.current = onSaved; }, [onSaved]);
   useEffect(() => { onErrorRef.current = onError; }, [onError]);
@@ -284,7 +287,7 @@ export function useAnnotationAutosave({
     return () => window.removeEventListener('pagehide', onPageHide);
   }, [debounced, persistDurable]);
 
-  return { enqueue, remove, flush, schedule, pending, saving, error, lastSavedAt, restoredStrokes };
+  return { enqueue, remove, flush, schedule, pending, saving, error, lastSavedAt, restoredStrokes, restoredDeletes };
 }
 
 export default useAnnotationAutosave;

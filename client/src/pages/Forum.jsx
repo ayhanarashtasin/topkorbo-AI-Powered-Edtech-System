@@ -52,13 +52,12 @@ function CommunityIntro() {
 
 function FeedNavigation({ activeFeed, onChange }) {
   return (
-    <div className="forum-feed-tabs" role="tablist" aria-label="Discussion feed">
+    <div className="forum-feed-tabs" role="group" aria-label="Discussion feed">
       {FEEDS.map((feed) => (
         <button
           key={feed.id}
           type="button"
-          role="tab"
-          aria-selected={activeFeed === feed.id}
+          aria-pressed={activeFeed === feed.id}
           aria-controls="forum-feed-results"
           className={`forum-feed-tab ${activeFeed === feed.id ? 'forum-feed-tab--active' : ''}`}
           onClick={() => onChange(feed.id)}
@@ -159,7 +158,7 @@ export default function Forum() {
               onChange={(nextFeed) => updateFilter('feed', nextFeed, 'latest')}
             />
 
-            <div id="forum-feed-results" role="tabpanel" aria-live="polite">
+            <div id="forum-feed-results" aria-live="polite">
               <InfiniteFeed
                 feedKey={`${feed}|${category}`}
                 fetchPage={fetchPage}

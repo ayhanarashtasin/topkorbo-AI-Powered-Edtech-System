@@ -2368,6 +2368,40 @@ textarea:focus-visible {
   margin: 0;
 }
 
+dialog.sr-drawer {
+  inset: 0 0 0 auto;
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+}
+
+dialog.sr-modal {
+  border: 0;
+  max-width: min(520px, calc(100% - 24px));
+}
+
+button.sr-week-col, button.sr-month-cell {
+  font: inherit;
+  color: inherit;
+  text-align: start;
+}
+
+.sr-week-col__day-name, .sr-week-col__date, .sr-week-seg-block,
+.sr-week-col__footer, .sr-month-cell > span + span, .sr-subject-bar-track,
+.sr-subject-bar-fill {
+  display: block;
+}
+
+.sr-inline-error { color: #a42327; }
+.sr-drawer__close-btn, .sr-chat-send-btn, .sr-step-item { min-height: 44px; }
+.sr-drawer__close-btn, .sr-chat-send-btn { min-width: 44px; }
+.sr-coach-proposal { padding: 12px; border: 1px solid #cdb8ac; border-radius: 12px; }
+.sr-coach-proposal summary { cursor: pointer; min-height: 44px; }
+.sr-coach-proposal button { margin: 4px; }
+
 /* --------------------------------------------------------------------------
    13. Accessibility & Media Optimization
    -------------------------------------------------------------------------- */

@@ -12,6 +12,7 @@ import {
   eraseHighlightsByPath,
   eraseStrokeByPath,
   highlightIntersectsPath,
+  strokeGroup,
   strokeIntersectsPath
 } from './readerInputGeometry';
 import './PdfCanvas.css';
@@ -68,13 +69,8 @@ export default function PdfCanvas({
   eraserWidth = 16,
   highlights = [],
   onAnnotate,
-  onAnnotationClick,
-  onAnnotationEraseBatch,
-  onAnnotationPartialErase,
-  onAnnotationPartialEraseBatch,
-  onHighlightPartialEraseEnd,
+  onEraseCommit,
   onAddHighlight,
-  onDeleteHighlight,
   onDocumentLoad,
   onDocumentError,
   onPageTextReady,
@@ -89,12 +85,13 @@ export default function PdfCanvas({
   const pendingHighlightPointRef = useRef(null);
   const highlightRafRef = useRef(0);
   const eraserRafRef = useRef(0);
+  const eraserPreviewRafRef = useRef(0);
   const finalizePointerRef = useRef(null);
   const extractedForKeyRef = useRef(null);
   const [pageSize, setPageSize] = useState({ width: 0, height: 0 });
   const [selectionPopup, setSelectionPopup] = useState(null);
   const [activeNotePopup, setActiveNotePopup] = useState(null);
-  const [localHighlights, setLocalHighlights] = useState(highlights);
+  const [eraserPreview, setEraserPreview] = useState(null);
 
   const documentFile = useMemo(
     () => fileHeaders ? { url: fileUrl, httpHeaders: fileHeaders } : fileUrl,
@@ -105,12 +102,8 @@ export default function PdfCanvas({
     [annotations]
   );
 
-  useEffect(() => {
-    if (activePointerRef.current?.mode !== 'eraser') setLocalHighlights(highlights);
-  }, [highlights]);
-
   const pageMetrics = useCallback(() => {
-    const element = wrapperRef.current?.querySelector('.rb-pdf-page-container');
+    const element = wrapperRef.current?.querySelector('.rb-pdf-page');
     if (!element) return null;
     const rect = element.getBoundingClientRect();
     if (!rect.width || !rect.height) return null;
@@ -121,8 +114,8 @@ export default function PdfCanvas({
     const metrics = pageMetrics();
     if (!metrics) return null;
     return {
-      x: clamp(event.clientX - metrics.rect.left, 0, metrics.rect.width),
-      y: clamp(event.clientY - metrics.rect.top, 0, metrics.rect.height),
+      x: event.clientX - metrics.rect.left,
+      y: event.clientY - metrics.rect.top,
       nx: clamp((event.clientX - metrics.rect.left) / metrics.rect.width, 0, 1),
       ny: clamp((event.clientY - metrics.rect.top) / metrics.rect.height, 0, 1),
       ...metrics
@@ -132,18 +125,19 @@ export default function PdfCanvas({
   const appendEraserSamples = useCallback((event) => {
     const active = activePointerRef.current;
     if (!active || active.mode !== 'eraser') return;
+    const metrics = pageMetrics();
+    if (!metrics) return;
     const nativeEvent = event.nativeEvent || event;
     const coalesced = nativeEvent.getCoalescedEvents?.() || [];
     const events = coalesced.length > 0 ? coalesced : [nativeEvent];
     for (const sample of events) {
-      const point = pagePoint(sample);
-      if (!point) continue;
+      const point = { x: sample.clientX - metrics.rect.left, y: sample.clientY - metrics.rect.top };
       const previous = active.path[active.path.length - 1];
       if (!previous || previous.x !== point.x || previous.y !== point.y) {
-        active.path.push({ x: point.x, y: point.y, nx: point.nx, ny: point.ny });
+        active.path.push(point);
       }
     }
-  }, [pagePoint]);
+  }, [pageMetrics]);
 
   const updateEraserHover = useCallback((event) => {
     const point = pagePoint(event);
@@ -151,16 +145,10 @@ export default function PdfCanvas({
     if (eraserRafRef.current) cancelAnimationFrame(eraserRafRef.current);
     eraserRafRef.current = requestAnimationFrame(() => {
       eraserRafRef.current = 0;
-      const hit = penAnnotations.find((stroke) => strokeIntersectsPath(
-        stroke,
-        [{ x: point.x, y: point.y }],
-        point.rect.width,
-        point.rect.height,
-        eraserType === 'standard' ? eraserWidth / 2 : 8
-      ));
-      annotationCanvasRef.current?.setEraserHover({ x: point.nx, y: point.ny, stroke: hit });
+      const inside = point.x >= 0 && point.y >= 0 && point.x <= point.rect.width && point.y <= point.rect.height;
+      annotationCanvasRef.current?.setEraserHover(inside ? { x: point.nx, y: point.ny } : null);
     });
-  }, [eraserType, eraserWidth, pagePoint, penAnnotations]);
+  }, [pagePoint]);
 
   const applyHighlighterPoint = useCallback((clientX, clientY) => {
     const anchor = highlighterAnchorRef.current;
@@ -181,6 +169,7 @@ export default function PdfCanvas({
     let lastRect = null;
     for (let rangeIndex = 0; rangeIndex < selection.rangeCount; rangeIndex += 1) {
       const range = selection.getRangeAt(rangeIndex);
+      if (!metrics.element.contains(range.commonAncestorContainer)) continue;
       text += range.toString();
       for (const domRect of range.getClientRects()) {
         const left = clamp(domRect.left - metrics.rect.left, 0, metrics.rect.width);
@@ -231,55 +220,67 @@ export default function PdfCanvas({
     }
   }, [activeTool, canAnnotate, collectSelection, onAddHighlight, pageNumber, penColor]);
 
-  const applyEraser = useCallback((active) => {
-    const metrics = pageMetrics();
-    if (!metrics || active.path.length === 0) return;
-    const radius = eraserType === 'standard' ? eraserWidth / 2 : 8;
-    if (eraserType === 'stroke') {
-      const strokes = penAnnotations.filter((stroke) => strokeIntersectsPath(
-        stroke, active.path, metrics.rect.width, metrics.rect.height, radius
-      ));
-      if (strokes.length > 0) {
-        if (onAnnotationEraseBatch) onAnnotationEraseBatch(strokes);
-        else strokes.forEach((stroke) => onAnnotationClick?.(stroke));
+  const previewEraser = useCallback((active) => {
+    if (active.processed === active.path.length) return;
+    // Process only new motion once per frame, retaining the connecting segment.
+    const path = active.path.slice(Math.max(0, active.processed - 1));
+    active.processed = active.path.length;
+    const { width, height, radius, type } = active;
+    let changed = false;
+    for (const [original, segments] of active.strokes) {
+      const next = [];
+      let touched = false;
+      for (const points of segments) {
+        const stroke = { ...original, points };
+        if (type === 'stroke') {
+          if (strokeIntersectsPath(stroke, path, width, height, radius)) touched = true;
+          else next.push(points);
+        } else {
+          const remaining = eraseStrokeByPath(stroke, path, width, height, radius);
+          if (remaining) { touched = true; next.push(...remaining); }
+          else next.push(points);
+        }
       }
-      const highlightIds = localHighlights
-        .filter((highlight) => highlightIntersectsPath(
-          highlight, active.path, metrics.rect.width, metrics.rect.height, radius
-        ))
-        .map((highlight) => highlight._id);
-      highlightIds.forEach((id) => onDeleteHighlight?.(id));
-      if (highlightIds.length > 0) {
-        const removed = new Set(highlightIds.map(String));
-        setLocalHighlights((current) => current.filter((highlight) => !removed.has(String(highlight._id))));
+      if (touched) {
+        changed = true;
+        active.strokes.set(original, next);
+        active.modifications.set(original, next);
       }
-      return;
     }
+    if (type === 'stroke' && changed) {
+      const groups = new Set(Array.from(active.modifications.keys(), strokeGroup));
+      for (const original of active.strokes.keys()) {
+        if (groups.has(strokeGroup(original))) {
+          active.strokes.set(original, []);
+          active.modifications.set(original, []);
+        }
+      }
+    }
+    const changes = type === 'stroke'
+      ? Object.fromEntries(active.highlights.filter((highlight) => highlightIntersectsPath(highlight, path, width, height, radius)).map((highlight) => [highlight._id, []]))
+      : eraseHighlightsByPath(active.highlights, path, width, height, radius);
+    if (Object.keys(changes).length) {
+      changed = true;
+      Object.assign(active.highlightChanges, changes);
+      active.highlights = active.highlights.flatMap((highlight) => {
+        const rects = changes[highlight._id];
+        return rects ? (rects.length ? [{ ...highlight, rects }] : []) : [highlight];
+      });
+    }
+    if (changed) setEraserPreview({
+      strokes: Array.from(active.strokes, ([stroke, segments]) => segments.map((points) => ({ ...stroke, points }))).flat(),
+      highlights: active.highlights
+    });
+  }, []);
 
-    const modifications = [];
-    for (const stroke of penAnnotations) {
-      const newSegments = eraseStrokeByPath(
-        stroke, active.path, metrics.rect.width, metrics.rect.height, radius
-      );
-      if (newSegments) modifications.push({ originalStroke: stroke, newSegments });
-    }
-    if (modifications.length > 0) {
-      if (onAnnotationPartialEraseBatch) onAnnotationPartialEraseBatch(modifications);
-      else modifications.forEach(({ originalStroke, newSegments }) => onAnnotationPartialErase?.(originalStroke, newSegments));
-    }
-
-    const highlightChanges = eraseHighlightsByPath(
-      localHighlights, active.path, metrics.rect.width, metrics.rect.height, radius
-    );
-    if (Object.keys(highlightChanges).length > 0) {
-      setLocalHighlights((current) => current
-        .map((highlight) => highlightChanges[String(highlight._id)] === undefined
-          ? highlight
-          : { ...highlight, rects: highlightChanges[String(highlight._id)] })
-        .filter((highlight) => highlight.rects.length > 0));
-      onHighlightPartialEraseEnd?.(highlightChanges);
-    }
-  }, [eraserType, eraserWidth, localHighlights, onAnnotationClick, onAnnotationEraseBatch, onAnnotationPartialErase, onAnnotationPartialEraseBatch, onDeleteHighlight, onHighlightPartialEraseEnd, pageMetrics, penAnnotations]);
+  const commitEraser = useCallback((active) => {
+    if (eraserPreviewRafRef.current) cancelAnimationFrame(eraserPreviewRafRef.current);
+    eraserPreviewRafRef.current = 0;
+    previewEraser(active);
+    const modifications = Array.from(active.modifications, ([originalStroke, newSegments]) => ({ originalStroke, newSegments }));
+    onEraseCommit?.(modifications, active.originalHighlights.filter((highlight) => active.highlightChanges[highlight._id]), active.highlightChanges);
+    setEraserPreview(null);
+  }, [onEraseCommit, previewEraser]);
 
   const releasePointer = useCallback((pointerId) => {
     try { wrapperRef.current?.releasePointerCapture(pointerId); } catch { /* already released */ }
@@ -290,13 +291,13 @@ export default function PdfCanvas({
     if (!active || (event.pointerId !== undefined && event.pointerId !== active.pointerId)) return;
     if (active.mode === 'eraser') {
       appendEraserSamples(event);
-      applyEraser(active);
+      commitEraser(active);
     } else if (active.mode === 'highlighter') {
       if (highlightRafRef.current) {
         cancelAnimationFrame(highlightRafRef.current);
         highlightRafRef.current = 0;
       }
-      const finalPoint = pendingHighlightPointRef.current || { x: event.clientX, y: event.clientY };
+      const finalPoint = { x: event.clientX, y: event.clientY };
       applyHighlighterPoint(finalPoint.x, finalPoint.y);
       finishSelection();
     } else if (active.mode === 'native-highlighter' || active.mode === 'native-select') {
@@ -306,7 +307,7 @@ export default function PdfCanvas({
     highlighterAnchorRef.current = null;
     pendingHighlightPointRef.current = null;
     releasePointer(active.pointerId);
-  }, [appendEraserSamples, applyEraser, applyHighlighterPoint, finishSelection, releasePointer]);
+  }, [appendEraserSamples, commitEraser, applyHighlighterPoint, finishSelection, releasePointer]);
 
   useEffect(() => { finalizePointerRef.current = finalizePointer; }, [finalizePointer]);
 
@@ -325,8 +326,10 @@ export default function PdfCanvas({
   }, []);
 
   const onWrapperPointerDown = useCallback((event) => {
+    if (event.target.closest?.('button, input, textarea, .rb-highlight-popup')) return;
     if (event.isPrimary === false || activePointerRef.current) return;
     if (event.button !== 0) return;
+    if (!canAnnotate && activeTool !== 'select') return;
     if (activeTool === 'highlighter' && (event.pointerType === 'touch' || event.pointerType === 'pen')) {
       const anchor = caretFromPoint(event.clientX, event.clientY);
       const container = pageMetrics()?.element;
@@ -347,12 +350,21 @@ export default function PdfCanvas({
       return;
     }
     if (activeTool !== 'eraser') return;
+    const point = pagePoint(event);
+    if (!point || point.x < 0 || point.y < 0 || point.x > point.rect.width || point.y > point.rect.height) return;
     event.preventDefault();
-    activePointerRef.current = { mode: 'eraser', pointerId: event.pointerId, path: [] };
+    window.getSelection()?.removeAllRanges();
+    activePointerRef.current = {
+      mode: 'eraser', pointerId: event.pointerId, path: [], processed: 0,
+      width: point.rect.width, height: point.rect.height, radius: eraserWidth / 2, type: eraserType,
+      strokes: new Map(penAnnotations.map((stroke) => [stroke, [stroke.points]])),
+      modifications: new Map(), highlights, originalHighlights: highlights, highlightChanges: {}
+    };
     try { wrapperRef.current?.setPointerCapture(event.pointerId); } catch { /* unsupported browser */ }
     appendEraserSamples(event);
+    previewEraser(activePointerRef.current);
     updateEraserHover(event);
-  }, [activeTool, appendEraserSamples, pageMetrics, updateEraserHover]);
+  }, [activeTool, appendEraserSamples, canAnnotate, eraserType, eraserWidth, highlights, pageMetrics, pagePoint, penAnnotations, previewEraser, updateEraserHover]);
 
   const onWrapperPointerMove = useCallback((event) => {
     const active = activePointerRef.current;
@@ -373,8 +385,14 @@ export default function PdfCanvas({
     if (active?.pointerId === event.pointerId && active.mode === 'eraser') {
       event.preventDefault();
       appendEraserSamples(event);
+      if (!eraserPreviewRafRef.current) {
+        eraserPreviewRafRef.current = requestAnimationFrame(() => {
+          eraserPreviewRafRef.current = 0;
+          if (activePointerRef.current === active) previewEraser(active);
+        });
+      }
     }
-  }, [activeTool, appendEraserSamples, applyHighlighterPoint, updateEraserHover]);
+  }, [activeTool, appendEraserSamples, applyHighlighterPoint, previewEraser, updateEraserHover]);
 
   const cancelPointer = useCallback((event) => {
     const active = activePointerRef.current;
@@ -384,8 +402,14 @@ export default function PdfCanvas({
     pendingHighlightPointRef.current = null;
     if (highlightRafRef.current) cancelAnimationFrame(highlightRafRef.current);
     highlightRafRef.current = 0;
+    if (eraserPreviewRafRef.current) cancelAnimationFrame(eraserPreviewRafRef.current);
+    eraserPreviewRafRef.current = 0;
+    setEraserPreview(null);
+    if (active.mode === 'highlighter') window.getSelection()?.removeAllRanges();
     releasePointer(active.pointerId);
   }, [releasePointer]);
+
+  useEffect(() => { cancelPointer({}); }, [activeTool, scale, cancelPointer]);
 
   const onWrapperPointerUp = useCallback((event) => {
     if (activePointerRef.current) {
@@ -400,6 +424,7 @@ export default function PdfCanvas({
   useEffect(() => () => {
     if (eraserRafRef.current) cancelAnimationFrame(eraserRafRef.current);
     if (highlightRafRef.current) cancelAnimationFrame(highlightRafRef.current);
+    if (eraserPreviewRafRef.current) cancelAnimationFrame(eraserPreviewRafRef.current);
   }, []);
 
   const onPageLoadSuccess = useCallback((page) => {
@@ -458,6 +483,8 @@ export default function PdfCanvas({
       onPointerMove={onWrapperPointerMove}
       onPointerLeave={() => {
         if (!activePointerRef.current && activeTool === 'eraser') {
+          if (eraserRafRef.current) cancelAnimationFrame(eraserRafRef.current);
+          eraserRafRef.current = 0;
           annotationCanvasRef.current?.setEraserHover(null);
         }
       }}
@@ -485,8 +512,8 @@ export default function PdfCanvas({
               ref={annotationCanvasRef}
               pageWidth={pageSize.width}
               pageHeight={pageSize.height}
-              strokes={penAnnotations}
-              activeTool={activeTool}
+              strokes={eraserPreview?.strokes || penAnnotations}
+              activeTool={canAnnotate ? activeTool : 'select'}
               color={penColor}
               penWidth={penWidth}
               pressureSimEnabled={pressureSimEnabled}
@@ -495,7 +522,7 @@ export default function PdfCanvas({
               onStrokeCommit={handleStrokeCommit}
             />
             <HighlightLayer
-              highlights={localHighlights}
+              highlights={eraserPreview?.highlights || highlights}
               activeTool={activeTool}
               onHighlightClick={(highlight, event) => {
                 if ((activeTool === 'select' || activeTool === 'highlighter') && highlight.note) {

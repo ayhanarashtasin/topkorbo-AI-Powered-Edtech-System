@@ -93,7 +93,7 @@
 .rb-reader-header__nav-button,
 .rb-reader-header__back-link {
   display: inline-flex;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 7px;
@@ -499,7 +499,7 @@
 
   .rb-reader-header__nav-button,
   .rb-reader-header__back-link {
-    width: 42px;
+    width: 44px;
     padding-inline: 0;
   }
 }
@@ -614,4 +614,44 @@
   .rb-reader__viewport {
     scroll-behavior: auto;
   }
+}
+.rb-reader-tools { position: relative; }
+
+.rb-reader-tools > summary {
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid #d8c6bb;
+  border-radius: 12px;
+  background: #fffdf9;
+  color: #604238;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rb-reader-tools__choices {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  display: grid;
+  min-width: 130px;
+  padding: 4px;
+  border: 1px solid #d8c6bb;
+  border-radius: 12px;
+  background: #fffdf9;
+  box-shadow: 0 6px 20px #35232126;
+}
+
+.rb-reader-tools__choices :is(button, a) {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 10px;
+  color: #604238;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
 }

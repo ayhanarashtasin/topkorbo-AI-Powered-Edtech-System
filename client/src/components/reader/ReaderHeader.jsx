@@ -10,7 +10,7 @@ function ReaderHeaderRoot({ children }) {
   return <header className="rb-reader-header">{children}</header>;
 }
 
-function ReaderHeaderNavigation({ isOpen, onToggle, backLabel }) {
+function ReaderHeaderNavigation({ isOpen, onToggle, backLabel, children }) {
   const navigationLabel = isOpen ? 'Hide Chapters' : 'Show Chapters';
 
   return (
@@ -26,10 +26,11 @@ function ReaderHeaderNavigation({ isOpen, onToggle, backLabel }) {
         <HiMenu size={18} aria-hidden="true" />
         <span>{navigationLabel}</span>
       </button>
-      <Link className="rb-reader-header__back-link" to="/reading-books">
+      <Link className="rb-reader-header__back-link" to="/reading-books" aria-label={backLabel}>
         <HiArrowLeft size={18} aria-hidden="true" />
         <span>{backLabel}</span>
       </Link>
+      {children}
     </nav>
   );
 }

@@ -1,4 +1,5 @@
 import { notifyPaywall } from '../utils/paywall';
+import { notifySessionExpired } from '../utils/authStorage';
 
 const API_BASE = import.meta.env.VITE_API_URL
   || (import.meta.env.PROD ? '/api' : 'http://localhost:5000/api');
@@ -161,6 +162,10 @@ async function request(path, init = {}) {
     }
 
     if (!res.ok || (payload && payload.success === false)) {
+      const authorization = fetchInit.headers.Authorization;
+      if (res.status === 401 && authorization?.startsWith('Bearer ') && typeof window !== 'undefined') {
+        notifySessionExpired(authorization.slice(7));
+      }
       notifyPaywall(payload);
       throw new ApiError(
         (payload && (payload.message || payload.data?.message)) || res.statusText || 'Request failed',

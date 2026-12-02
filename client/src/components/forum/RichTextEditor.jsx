@@ -11,6 +11,7 @@ function RichTextEditor(
     ref,
     initialHtml = '',
     placeholder = 'Share something with the community…',
+    label = 'Message',
     onChange,
     onImageFiles,
     minHeight = 160
@@ -107,6 +108,9 @@ function RichTextEditor(
         ref={editorRef}
         className="forum-composer__textarea"
         contentEditable
+        role="textbox"
+        aria-label={label}
+        aria-multiline="true"
         suppressContentEditableWarning
         data-placeholder={placeholder}
         onInput={handleInput}

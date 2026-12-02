@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { HiOutlineDocumentText, HiExternalLink, HiX, HiOutlineBan } from 'react-icons/hi';
+import ModalDialog from './ModalDialog';
 
 /**
  * Renders the files attached to an announcement, an assignment or a hand-in.
@@ -41,16 +42,6 @@ function formatSize(bytes) {
 
 export default function AttachmentView({ attachments = [], title = 'Attachments' }) {
   const [activeImage, setActiveImage] = useState(null);
-
-  // Escape closes the lightbox, matching every other overlay in the product.
-  useEffect(() => {
-    if (!activeImage) return undefined;
-    const onKey = (event) => {
-      if (event.key === 'Escape') setActiveImage(null);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [activeImage]);
 
   if (!attachments || !attachments.length) return null;
 
@@ -136,14 +127,12 @@ export default function AttachmentView({ attachments = [], title = 'Attachments'
 
       {/* Image Preview Lightbox Modal */}
       {activeImage && (
-        <div
-          className="mc-lightbox-modal"
-          role="dialog"
-          aria-modal="true"
+        <ModalDialog
+          className="mc-lightbox-dialog"
           aria-label={activeImage.name || 'Image preview'}
-          onClick={() => setActiveImage(null)}
+          onClose={() => setActiveImage(null)}
         >
-          <div className="mc-lightbox-content" onClick={(e) => e.stopPropagation()}>
+          <div className="mc-lightbox-content">
             <div className="mc-lightbox-header">
               <span className="mc-lightbox-name">{activeImage.name || 'Image Preview'}</span>
               <div style={{ display: 'flex', gap: '8px' }}>
@@ -159,6 +148,7 @@ export default function AttachmentView({ attachments = [], title = 'Attachments'
                 </a>
                 <button
                   type="button"
+                  data-initial-focus
                   className="mc-icon-btn"
                   onClick={() => setActiveImage(null)}
                   aria-label="Close image preview"
@@ -176,7 +166,7 @@ export default function AttachmentView({ attachments = [], title = 'Attachments'
               />
             </div>
           </div>
-        </div>
+        </ModalDialog>
       )}
     </div>
   );

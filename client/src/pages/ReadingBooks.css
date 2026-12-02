@@ -1460,3 +1460,23 @@
     transform: none;
   }
 }
+.rb-page > .rb-hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 0;
+  padding: 14px 18px;
+}
+
+.rb-filter-disclosure > summary {
+  min-height: 44px;
+  padding-block: 12px;
+  color: #7b472f;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rb-page > .rb-discovery {
+  padding: 12px 16px;
+}

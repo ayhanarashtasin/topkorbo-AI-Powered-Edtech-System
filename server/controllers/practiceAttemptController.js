@@ -381,7 +381,7 @@ exports.getStats = async (req, res) => {
 
     const baseMatch = { userId: toObjectId(userId), isDeleted: false };
 
-    const [overall, byMode, bySubject, byChapter, recent, last14Days] = await Promise.all([
+    const [overall, byMode, bySubject, byChapter, recent, last14Days, filterOptions] = await Promise.all([
       // Overall totals + accuracy
       PracticeAttempt.aggregate([
         { $match: baseMatch },
@@ -512,6 +512,17 @@ exports.getStats = async (req, res) => {
           }
         },
         { $sort: { _id: 1 } }
+      ]),
+      PracticeAttempt.aggregate([
+        { $match: baseMatch },
+        { $project: { entries: { $concatArrays: [
+          ...['subjects', 'papers', 'chapters', 'topics'].map((field) => ({
+            $map: { input: { $ifNull: [`$${field}`, []] }, as: 'value', in: { field, value: '$$value' } }
+          }))
+        ] } } },
+        { $unwind: '$entries' },
+        { $match: { 'entries.value': { $nin: ['', null] } } },
+        { $group: { _id: '$entries.field', values: { $addToSet: '$entries.value' } } }
       ])
     ]);
 
@@ -535,7 +546,8 @@ exports.getStats = async (req, res) => {
       bySubject,
       byChapter,
       recent,
-      last14Days
+      last14Days,
+      filterOptions: Object.fromEntries(filterOptions.map(({ _id, values }) => [_id, values]))
     });
   } catch (err) {
     console.error('[practiceAttempt] getStats error:', err);

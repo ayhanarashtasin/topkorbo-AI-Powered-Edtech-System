@@ -32,6 +32,7 @@ import {
 import toast from "react-hot-toast";
 import katex from "katex";
 import Sidebar from "../components/layout/Sidebar";
+import ModalDialog from "../components/common/ModalDialog";
 import {
   deleteAttempt,
   getAttempt,
@@ -123,6 +124,22 @@ function getInitialFilters() {
     initialFilters[key] = searchParams.get(key) || "";
   });
   return initialFilters;
+}
+
+function validateFilters(filters) {
+  const { minPercentage, maxPercentage, from, to } = filters;
+  const scores = [minPercentage, maxPercentage].filter(Boolean).map(Number);
+  if (scores.some((value) => !Number.isFinite(value) || value < 0 || value > 100)) {
+    return { range: "score", message: "Enter scores between 0 and 100." };
+  }
+  if (minPercentage && maxPercentage && Number(minPercentage) > Number(maxPercentage)) {
+    return { range: "score", message: "Minimum score must be less than or equal to maximum score." };
+  }
+  if ([from, to].some((date) => date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))))) {
+    return { range: "date", message: "Enter valid dates." };
+  }
+  if (from && to && from > to) return { range: "date", message: "The start date must be before or equal to the end date." };
+  return null;
 }
 
 function formatNumber(value) {
@@ -273,12 +290,29 @@ export default function PracticeHistory() {
   const [loading, setLoading] = useState(true);
   const [attempts, setAttempts] = useState([]);
   const [total, setTotal] = useState(0);
+  const [listError, setListError] = useState("");
+  const [statsError, setStatsError] = useState("");
+  const [listRevision, setListRevision] = useState(0);
+  const [statsRevision, setStatsRevision] = useState(0);
   const [stats, setStats] = useState(null);
   const [filters, setFilters] = useState(getInitialFilters);
   const [drawer, setDrawer] = useState({ status: "closed", attempt: null });
   const drawerRequestRef = useRef(0);
+  const filterError = useMemo(() => validateFilters(filters), [filters]);
+
+  const refreshAttempts = () => {
+    setListError("");
+    setLoading(true);
+    setListRevision((revision) => revision + 1);
+  };
+
+  const refreshStats = () => {
+    setStatsError("");
+    setStatsRevision((revision) => revision + 1);
+  };
 
   useEffect(() => {
+    if (filterError) return;
     let active = true;
 
     const loadAttempts = async () => {
@@ -294,10 +328,8 @@ export default function PracticeHistory() {
         if (!active) return;
         setAttempts(response.items || []);
         setTotal(response.total || 0);
-      } catch (error) {
-        if (!active) return;
-        console.error("[PracticeHistory] list failed:", error);
-        toast.error(error?.message || "Failed to load practice history");
+      } catch {
+        if (active) setListError("Practice attempts could not be refreshed.");
       } finally {
         if (active) setLoading(false);
       }
@@ -307,7 +339,7 @@ export default function PracticeHistory() {
     return () => {
       active = false;
     };
-  }, [filters]);
+  }, [filters, filterError, listRevision]);
 
   useEffect(() => {
     let active = true;
@@ -316,8 +348,8 @@ export default function PracticeHistory() {
       try {
         const response = await getStats();
         if (active) setStats(response);
-      } catch (error) {
-        console.warn("[PracticeHistory] stats failed:", error);
+      } catch {
+        if (active) setStatsError("Practice statistics could not be refreshed.");
       }
     };
 
@@ -325,7 +357,7 @@ export default function PracticeHistory() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [statsRevision]);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -336,35 +368,25 @@ export default function PracticeHistory() {
     window.history.replaceState(window.history.state, "", url);
   }, [filters]);
 
-  const filterOptions = useMemo(() => {
-    const subjects = new Set();
-    const papers = new Set();
-    const chapters = new Set();
-    const topics = new Set();
-
-    attempts.forEach((attempt) => {
-      (attempt.subjects || []).forEach((value) => value && subjects.add(value));
-      (attempt.papers || []).forEach((value) => value && papers.add(value));
-      (attempt.chapters || []).forEach((value) => value && chapters.add(value));
-      (attempt.topics || []).forEach((value) => value && topics.add(value));
-    });
-
-    return {
-      subjects: Array.from(subjects).sort(),
-      papers: Array.from(papers).sort(),
-      chapters: Array.from(chapters).sort(),
-      topics: Array.from(topics).sort()
-    };
-  }, [attempts]);
+  const filterOptions = useMemo(() => Object.fromEntries(
+    [["subjects", "subject"], ["papers", "paper"], ["chapters", "chapter"], ["topics", "topic"]]
+      .map(([plural, singular]) => [plural, [...new Set([
+        ...(stats?.filterOptions?.[plural] || []),
+        ...attempts.flatMap((attempt) => attempt[plural] || []),
+        filters[singular]
+      ].filter(Boolean))].sort()])
+  ), [attempts, filters, stats]);
 
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
   const handleFilterChange = (name, value) => {
+    setListError("");
     setLoading(true);
     setFilters((current) => ({ ...current, [name]: value }));
   };
 
   const clearFilters = () => {
+    setListError("");
     setLoading(true);
     setFilters({ ...EMPTY_FILTERS });
   };
@@ -404,27 +426,10 @@ export default function PracticeHistory() {
 
     closeDrawer();
     toast.success("Attempt deleted");
-    setLoading(true);
-
-    try {
-      const params = {};
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value !== "" && value !== null && value !== undefined) {
-          params[key] = value;
-        }
-      });
-      const [listResponse, statsResponse] = await Promise.all([
-        listMyAttempts({ ...params, limit: 100 }),
-        getStats()
-      ]);
-      setAttempts(listResponse.items || []);
-      setTotal(listResponse.total || 0);
-      setStats(statsResponse);
-    } catch {
-      toast.error("Record deleted, but the totals could not refresh. Reload the page.");
-    } finally {
-      setLoading(false);
-    }
+    setAttempts((records) => records.filter((attempt) => attempt._id !== id));
+    setTotal((count) => Math.max(0, count - 1));
+    refreshAttempts();
+    refreshStats();
   };
 
   return (
@@ -436,7 +441,9 @@ export default function PracticeHistory() {
         <Sidebar user={user} activeTab="practice-history" />
 
         <main id="practice-history-content" className="practice-history-main">
-          <LearningLedgerHero stats={stats} />
+          <header className="ph-hero ph-page-heading">
+            <h1>Practice History</h1>
+          </header>
 
           <div className="ph-workspace">
             <aside className="ph-control-rail" aria-label="History controls">
@@ -444,20 +451,38 @@ export default function PracticeHistory() {
                 filters={filters}
                 options={filterOptions}
                 activeCount={activeFilterCount}
+                error={filterError}
                 onChange={handleFilterChange}
                 onClear={clearFilters}
               />
-              <SubjectSignals subjects={stats?.bySubject || []} />
             </aside>
 
             <AttemptFeed
               attempts={attempts}
               total={total}
-              loading={loading}
+              loading={loading && !filterError}
+              error={listError}
+              invalidFilters={Boolean(filterError)}
+              onRetry={!filterError && listError ? refreshAttempts : undefined}
               activeFilterCount={activeFilterCount}
               onOpen={openDetail}
             />
           </div>
+          <section className="ph-statistics" aria-labelledby="ph-statistics-title">
+            <h2 id="ph-statistics-title">Practice statistics</h2>
+            {statsError && (
+              <div className="ph-inline-error">
+                <p role="alert">{statsError}</p>
+                <button type="button" className="ph-reset-button" onClick={refreshStats}>Try again</button>
+              </div>
+            )}
+            {stats ? (
+              <>
+                <LearningLedgerHero stats={stats} />
+                <SubjectSignals subjects={stats.bySubject || []} />
+              </>
+            ) : !statsError && <p role="status">Loading practice statistics…</p>}
+          </section>
         </main>
 
         {drawer.status !== "closed" ? (
@@ -493,19 +518,7 @@ function LearningLedgerHero({ stats }) {
   );
 
   return (
-    <header className="ph-hero">
-      <div className="ph-hero__intro">
-        <span className="ph-kicker">
-          <span className="ph-kicker__line" aria-hidden="true" />
-          Learning record / Practice
-        </span>
-        <h1>Practice History</h1>
-        <p>
-          Read the pattern behind every attempt, then return to the topics
-          that need one more pass.
-        </p>
-      </div>
-
+    <div className="ph-statistics__metrics">
       <div className="ph-hero__analysis">
         <div className={`ph-accuracy ph-score--${scoreBand(accuracy)}`}>
           <span className="ph-accuracy__label">Overall accuracy</span>
@@ -540,7 +553,7 @@ function LearningLedgerHero({ stats }) {
           value={formatNumber(overall.totalQuestions)}
         />
       </div>
-    </header>
+    </div>
   );
 }
 
@@ -600,21 +613,18 @@ function MomentumRail({ days }) {
   );
 }
 
-function FilterPanel({ filters, options, activeCount, onChange, onClear }) {
+function FilterPanel({ filters, options, activeCount, error, onChange, onClear }) {
+  const disclosure = useRef(null);
+  useEffect(() => {
+    if (error) disclosure.current.open = true;
+  }, [error]);
+
   return (
-    <section className="ph-index-card" aria-labelledby="ph-filter-title">
-      <div className="ph-index-card__header">
-        <span className="ph-index-card__number">01</span>
-        <div>
-          <span className="ph-section-kicker">Find a record</span>
-          <h2 id="ph-filter-title">Filter Index</h2>
-        </div>
-        {activeCount > 0 ? (
-          <span className="ph-filter-count" aria-label={`${activeCount} active filters`}>
-            {activeCount}
-          </span>
-        ) : null}
-      </div>
+    <details ref={disclosure} className="ph-index-card">
+      <summary className="ph-index-card__header">
+        <strong>Filters</strong>
+        {activeCount > 0 && <span className="ph-filter-count">{activeCount} active</span>}
+      </summary>
 
       <div className="ph-filter-group">
         <span className="ph-filter-group__label">Source</span>
@@ -657,7 +667,7 @@ function FilterPanel({ filters, options, activeCount, onChange, onClear }) {
 
       <div className="ph-filter-group">
         <span className="ph-filter-group__label">Score range</span>
-        <div className="ph-filter-split">
+        <div className="ph-filter-split" role="group" aria-label="Score range" aria-describedby={error?.range === "score" ? "ph-filter-error" : undefined}>
           <FilterInput
             label="Minimum"
             name="minPercentage"
@@ -675,11 +685,12 @@ function FilterPanel({ filters, options, activeCount, onChange, onClear }) {
             suffix="%"
           />
         </div>
+        {error?.range === "score" && <p id="ph-filter-error" className="ph-inline-error" role="alert">{error.message}</p>}
       </div>
 
       <div className="ph-filter-group">
         <span className="ph-filter-group__label">Date range</span>
-        <div className="ph-filter-split">
+        <div className="ph-filter-split" role="group" aria-label="Date range" aria-describedby={error?.range === "date" ? "ph-filter-error" : undefined}>
           <FilterInput
             label="From"
             name="from"
@@ -695,10 +706,10 @@ function FilterPanel({ filters, options, activeCount, onChange, onClear }) {
             onChange={onChange}
           />
         </div>
+        {error?.range === "date" && <p id="ph-filter-error" className="ph-inline-error" role="alert">{error.message}</p>}
       </div>
 
       <div className="ph-index-card__footer">
-        <span>Updates instantly</span>
         <button
           type="button"
           className="ph-reset-button"
@@ -709,7 +720,7 @@ function FilterPanel({ filters, options, activeCount, onChange, onClear }) {
           Reset Filters
         </button>
       </div>
-    </section>
+    </details>
   );
 }
 
@@ -721,10 +732,12 @@ function withAllOption(label, values) {
 }
 
 function FilterSelect({ label, name, value, onChange, options }) {
+  const id = 'ph-filter-' + name;
   return (
-    <label className="ph-filter-field">
-      <span>{label}</span>
+    <div className="ph-filter-field">
+      <label htmlFor={id}>{label}</label>
       <select
+        id={id}
         name={name}
         value={value}
         autoComplete="off"
@@ -736,22 +749,24 @@ function FilterSelect({ label, name, value, onChange, options }) {
           </option>
         ))}
       </select>
-    </label>
+    </div>
   );
 }
 
 function FilterInput({ label, name, type, value, onChange, suffix }) {
+  const id = 'ph-filter-' + name;
   const numberProps =
     type === "number"
       ? { min: 0, max: 100, step: 1, inputMode: "decimal" }
       : {};
 
   return (
-    <label className="ph-filter-field">
-      <span>{label}</span>
+    <div className="ph-filter-field">
+      <label htmlFor={id}>{label}</label>
       <span className="ph-filter-input-wrap">
         <input
           {...numberProps}
+          id={id}
           name={name}
           type={type}
           value={value}
@@ -760,7 +775,7 @@ function FilterInput({ label, name, type, value, onChange, suffix }) {
         />
         {suffix ? <span aria-hidden="true">{suffix}</span> : null}
       </span>
-    </label>
+    </div>
   );
 }
 
@@ -808,28 +823,28 @@ function SubjectSignals({ subjects }) {
   );
 }
 
-function AttemptFeed({ attempts, total, loading, activeFilterCount, onOpen }) {
+function AttemptFeed({ attempts, total, loading, error, invalidFilters, onRetry, activeFilterCount, onOpen }) {
   return (
     <section className="ph-ledger" aria-labelledby="ph-ledger-title">
       <div className="ph-ledger__header">
-        <div className="ph-ledger__title-wrap">
-          <span className="ph-index-card__number">03</span>
-          <div>
-            <span className="ph-section-kicker">Chronological review</span>
-            <h2 id="ph-ledger-title">Attempt Ledger</h2>
-          </div>
-        </div>
+        <h2 id="ph-ledger-title">Attempts</h2>
         <div className="ph-ledger__count" aria-live="polite">
-          {loading
-            ? "Checking records…"
+          {loading ? "Checking records…" : error || invalidFilters
+            ? (attempts.length ? "Showing last loaded attempts" : "")
             : `${formatNumber(attempts.length)} of ${formatNumber(total)} records`}
         </div>
       </div>
 
-      {loading ? (
+      {error && (
+        <div className="ph-inline-error">
+          <p role="alert">{error}</p>
+          {onRetry && <button type="button" className="ph-reset-button" onClick={onRetry}>Try again</button>}
+        </div>
+      )}
+      {attempts.length === 0 && loading ? (
         <AttemptFeedLoading />
       ) : attempts.length === 0 ? (
-        <AttemptFeedEmpty hasFilters={activeFilterCount > 0} />
+        !error && !invalidFilters && <AttemptFeedEmpty hasFilters={activeFilterCount > 0} />
       ) : (
         <div className="ph-attempt-list">
           {attempts.map((attempt, index) => (
@@ -959,62 +974,15 @@ function AttemptCard({ attempt, index, onOpen }) {
 }
 
 function DrawerShell({ title, onClose, children }) {
-  const closeButtonRef = useRef(null);
-
-  useEffect(() => {
-    const previouslyFocused = document.activeElement;
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        onClose();
-        return;
-      }
-
-      if (event.key !== "Tab") return;
-      const drawerElement = closeButtonRef.current?.closest(".ph-drawer");
-      const focusable = drawerElement?.querySelectorAll(
-        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
-      if (!focusable?.length) return;
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    closeButtonRef.current?.focus();
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      previouslyFocused?.focus?.();
-    };
-  }, [onClose]);
-
-  const handleBackdropPointerDown = (event) => {
-    if (event.target === event.currentTarget) onClose();
-  };
-
   return (
-    <div className="ph-drawer-backdrop" onMouseDown={handleBackdropPointerDown}>
-      <aside
-        className="ph-drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="ph-drawer-title"
-      >
+    <ModalDialog className="ph-drawer" onClose={onClose} aria-labelledby="ph-drawer-title">
         <div className="ph-drawer__header">
           <div>
             <span className="ph-section-kicker">Attempt review</span>
             <h2 id="ph-drawer-title">{title}</h2>
           </div>
           <button
-            ref={closeButtonRef}
+            data-initial-focus
             type="button"
             className="ph-icon-button"
             onClick={onClose}
@@ -1024,8 +992,7 @@ function DrawerShell({ title, onClose, children }) {
           </button>
         </div>
         <div className="ph-drawer__body">{children}</div>
-      </aside>
-    </div>
+    </ModalDialog>
   );
 }
 
@@ -1143,6 +1110,13 @@ function QuestionReview({ question, index }) {
       ? "correct"
       : "incorrect";
   const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+  const snapshot = question.snapshot || {};
+  const options = snapshot.options || [];
+  const selectedAnswer = Number.isInteger(question.selectedIndex) ? options[question.selectedIndex]?.text : null;
+  const correctAnswer = options[snapshot.correctIndex]?.text || options.find((option) => option.isCorrect)?.text;
+  const writtenImage = /^data:image\/(png|jpeg|webp|gif);base64,/i.test(question.writtenImageBase64 || "")
+    ? question.writtenImageBase64
+    : null;
 
   return (
     <article className={`ph-question ph-question--${status}`}>
@@ -1170,6 +1144,25 @@ function QuestionReview({ question, index }) {
         />
       ) : null}
 
+      {(selectedAnswer || question.writtenText || writtenImage) && (
+        <div className="ph-question__feedback">
+          <span className="ph-question__feedback-label">Your answer</span>
+          {(selectedAnswer || question.writtenText) && <RichText text={selectedAnswer || question.writtenText} />}
+          {writtenImage && <img className="ph-question__answer-image" src={writtenImage} alt="Your handwritten response" loading="lazy" />}
+        </div>
+      )}
+      {correctAnswer && (
+        <div className="ph-question__feedback">
+          <span className="ph-question__feedback-label">Correct answer</span>
+          <RichText text={correctAnswer} />
+        </div>
+      )}
+      {snapshot.solution && (
+        <div className="ph-question__feedback">
+          <span className="ph-question__feedback-label">Solution</span>
+          <RichText text={snapshot.solution} />
+        </div>
+      )}
       {question.aiFeedback ? (
         <div className="ph-question__feedback">
           <span className="ph-question__feedback-label">AI feedback</span>

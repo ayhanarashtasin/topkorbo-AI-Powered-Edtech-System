@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import toast from 'react-hot-toast';
 import forumApi from '../../services/forumApi';
+import ModalDialog from '../common/ModalDialog';
 
 const REASONS = [
   { value: 'spam', label: 'Spam or self-promotion' },
@@ -12,63 +13,69 @@ const REASONS = [
   { value: 'other', label: 'Something else' }
 ];
 
-export default function ReportModal({ targetType, target, open, onClose }) {
+export default function ReportModal({ targetType, target, open, onClose, returnFocusRef }) {
+  const id = useId();
   const [reason, setReason] = useState('spam');
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   if (!open) return null;
 
-  async function submit() {
+  async function submit(event) {
+    event.preventDefault();
     setSubmitting(true);
+    setError('');
     try {
       await forumApi.report({ targetType, target, reason, description });
       toast.success('Report submitted. Our moderators will review it shortly.');
-      onClose && onClose();
+      setReason('spam');
+      setDescription('');
+      onClose();
     } catch (e) {
-      toast.error(e.message || 'Could not submit report.');
+      setError(e.message || 'Could not submit report. Try again.');
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="forum-modal-backdrop" onClick={onClose}>
-      <div className="forum-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-        <h3>Report this {targetType}</h3>
+    <ModalDialog className="forum-modal" aria-labelledby={`${id}-title`} onClose={onClose} returnFocusRef={returnFocusRef}>
+      <form onSubmit={submit}>
+        <h3 id={`${id}-title`}>Report this {targetType}</h3>
         <p className="forum-muted" style={{ marginTop: -4, marginBottom: 14, fontSize: '0.88rem' }}>
           We only show reports to our moderation team.
         </p>
         <div className="forum-modal__field">
-          <label htmlFor="reason">Reason</label>
-          <select id="reason" value={reason} onChange={(e) => setReason(e.target.value)}>
+          <label htmlFor={`${id}-reason`}>Reason</label>
+          <select id={`${id}-reason`} data-initial-focus value={reason} onChange={(e) => setReason(e.target.value)}>
             {REASONS.map((r) => (
               <option key={r.value} value={r.value}>{r.label}</option>
             ))}
           </select>
         </div>
         <div className="forum-modal__field">
-          <label htmlFor="desc">Details (optional)</label>
+          <label htmlFor={`${id}-desc`}>Details (optional)</label>
           <textarea
-            id="desc"
+            id={`${id}-desc`}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Add any context that might help our moderators…"
             maxLength={1000}
           />
         </div>
+        {error ? <p className="forum-error" role="alert">{error}</p> : null}
         <div className="forum-modal__actions">
           <button type="button" className="forum-btn" onClick={onClose}>Cancel</button>
           <button
-            type="button"
+            type="submit"
             className="forum-btn forum-btn--danger"
-            onClick={submit}
             disabled={submitting}
           >
             {submitting ? 'Sending…' : 'Submit report'}
           </button>
         </div>
-      </div>
-    </div>
+      </form>
+    </ModalDialog>
   );
 }

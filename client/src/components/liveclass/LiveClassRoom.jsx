@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import {
   LiveKitRoom,
+  useAudioPlayback,
+  useConnectionState,
   useLocalParticipant,
   RoomAudioRenderer,
   StartAudio,
@@ -8,8 +10,9 @@ import {
   useParticipants,
   useRoomContext,
   useTracks,
+  useTranscriptions,
 } from '@livekit/components-react';
-import { LogLevel, RoomEvent, Track, setLogLevel } from 'livekit-client';
+import { ConnectionState, LogLevel, RoomEvent, Track, setLogLevel } from 'livekit-client';
 import {
   HiArrowsExpand,
   HiDesktopComputer,
@@ -35,19 +38,33 @@ function formatElapsedSeconds(seconds) {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
+function LiveCaptions({ connected }) {
+  const transcriptions = useTranscriptions();
+  const latestCaption = transcriptions.at(-1)?.text;
+  return (
+    <div className="live-room__captions" role="status" aria-label="Live captions">
+      {connected && latestCaption ? latestCaption : 'Captions will appear when a transcription is available.'}
+    </div>
+  );
+}
+
 function RoomLayout({ mode, onEndClass, sessionTitle }) {
   const room = useRoomContext();
   const studentAudioMountRef = useRef(null);
   const chatBottomRef = useRef(null);
   const participants = useParticipants();
+  const connectionState = useConnectionState(room);
+  const connected = connectionState === ConnectionState.Connected;
+  const { canPlayAudio, startAudio } = useAudioPlayback(room);
   const { localParticipant, isCameraEnabled, isMicrophoneEnabled, isScreenShareEnabled } = useLocalParticipant();
   const tracks = useTracks([
     { source: Track.Source.ScreenShare, withPlaceholder: false },
     { source: Track.Source.Camera, withPlaceholder: false },
+    { source: Track.Source.Microphone, withPlaceholder: false },
   ]);
 
   const [cameraEnabled, setCameraEnabled] = useState(mode === 'mentor');
-  const [micEnabled, setMicEnabled] = useState(mode === 'mentor');
+  const micEnabled = isMicrophoneEnabled;
   const [screenEnabled, setScreenEnabled] = useState(false);
   const [isStageFullscreen, setIsStageFullscreen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(true);
@@ -55,6 +72,11 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [chatMessages, setChatMessages] = useState([]);
   const [chatInput, setChatInput] = useState('');
+  const [chatError, setChatError] = useState('');
+  const [sending, setSending] = useState(false);
+  const [mediaError, setMediaError] = useState('');
+  const [micPending, setMicPending] = useState(false);
+  const [captionsEnabled, setCaptionsEnabled] = useState(false);
   const [unreadChatCount, setUnreadChatCount] = useState(0);
   const [showConfirmEnd, setShowConfirmEnd] = useState(false);
 
@@ -108,8 +130,10 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
     }
   }, [chatMessages, activeTab, drawerOpen]);
 
-  const sendChatMessage = useCallback(() => {
-    if (!chatInput.trim() || !room?.localParticipant) return;
+  const sendChatMessage = useCallback(async () => {
+    if (!chatInput.trim() || !connected || sending || !room?.localParticipant) return;
+    setChatError('');
+    setSending(true);
     const msgText = chatInput.trim();
     const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const payload = {
@@ -122,7 +146,7 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
 
     try {
       const encoded = new TextEncoder().encode(JSON.stringify(payload));
-      room.localParticipant.publishData(encoded, { reliable: true });
+      await room.localParticipant.publishData(encoded, { reliable: true });
       setChatMessages((prev) => [
         ...prev,
         {
@@ -134,16 +158,20 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
           isSelf: true,
         },
       ]);
-      setChatInput('');
-    } catch (err) {
-      console.error('Failed to send in-room chat message:', err);
+      setChatInput((current) => current.trim() === msgText ? '' : current);
+    } catch {
+      setChatError('Message could not be sent. Try again.');
+    } finally {
+      setSending(false);
     }
-  }, [chatInput, localParticipant?.identity, localParticipant?.name, mode, room]);
+  }, [chatInput, connected, localParticipant?.identity, localParticipant?.name, mode, room, sending]);
 
   const mentorTracks = tracks.filter((trackRef) => trackRef.participant.identity.startsWith('mentor:'));
   const mentorScreenShareTrack = mentorTracks.find((trackRef) => trackRef.source === Track.Source.ScreenShare) || null;
   const mentorCameraTrack = mentorTracks.find((trackRef) => trackRef.source === Track.Source.Camera) || null;
   const mainMentorTrack = mentorScreenShareTrack || mentorCameraTrack;
+  const mentorHasAudio = mentorTracks.some((trackRef) =>
+    trackRef.source === Track.Source.Microphone && trackRef.publication.isSubscribed && !trackRef.publication.isMuted);
   const showMentorCameraTile = Boolean(mentorScreenShareTrack && mentorCameraTrack);
 
   const activeSpeakerIds = new Set((room?.activeSpeakers || []).map((participant) => participant.identity));
@@ -189,7 +217,7 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
     : participants.find((participant) => participant.identity.startsWith('mentor:'))?.identity;
 
   const mainStageLabel = useMemo(() => {
-    if (!mainMentorTrack) return 'Waiting for mentor video broadcast';
+    if (!mainMentorTrack) return 'Class stage';
     return mainMentorTrack.source === Track.Source.ScreenShare ? 'Mentor Screen Presentation' : 'Mentor Video Broadcast';
   }, [mainMentorTrack]);
 
@@ -208,10 +236,16 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
   };
 
   const toggleMic = async () => {
-    if (!room?.localParticipant) return;
-    const next = !micEnabled;
-    await room.localParticipant.setMicrophoneEnabled(next);
-    setMicEnabled(next);
+    if (!connected || micPending) return;
+    setMediaError('');
+    setMicPending(true);
+    try {
+      await room.localParticipant.setMicrophoneEnabled(!micEnabled);
+    } catch {
+      setMediaError('Could not change microphone access. Check your browser permissions and try again.');
+    } finally {
+      setMicPending(false);
+    }
   };
 
   const toggleScreen = async () => {
@@ -222,7 +256,12 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
   };
 
   const enableSpeakerAudio = async () => {
-    await room?.startAudio();
+    setMediaError('');
+    try {
+      await startAudio();
+    } catch {
+      setMediaError('Speaker audio could not start. Check your browser audio settings and try again.');
+    }
   };
 
   const leaveClass = async () => {
@@ -348,6 +387,15 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
     };
   }, [mode, room]);
 
+  const audienceStatus = !connected
+    ? (connectionState === ConnectionState.Reconnecting || connectionState === ConnectionState.SignalReconnecting
+      ? 'Reconnecting to the classroom…' : 'Connecting to the classroom…')
+    : !mentorIdentity
+      ? 'Waiting for your mentor to join.'
+      : mentorHasAudio
+        ? 'Your mentor has audio on. Video and screen share are off.'
+        : 'Your mentor is here. Waiting for audio, video or screen share.';
+
   return (
     <div className="live-room">
       {/* Glassmorphic Header */}
@@ -374,6 +422,7 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
           <button
             type="button"
             className={`live-room__header-btn ${drawerOpen && activeTab === 'roster' ? 'live-room__header-btn--active' : ''}`}
+            aria-pressed={drawerOpen && activeTab === 'roster'}
             onClick={() => {
               if (drawerOpen && activeTab === 'roster') {
                 setDrawerOpen(false);
@@ -389,6 +438,7 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
           <button
             type="button"
             className={`live-room__header-btn ${drawerOpen && activeTab === 'chat' ? 'live-room__header-btn--active' : ''}`}
+            aria-pressed={drawerOpen && activeTab === 'chat'}
             onClick={() => {
               if (drawerOpen && activeTab === 'chat') {
                 setDrawerOpen(false);
@@ -419,7 +469,8 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
                 type="button"
                 className="live-room__stage-action-btn"
                 onClick={toggleStageFullscreen}
-                aria-label="Toggle Fullscreen"
+                aria-label="Fullscreen"
+                aria-pressed={isStageFullscreen}
               >
                 <HiArrowsExpand size={15} />
                 <span>{isStageFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</span>
@@ -428,7 +479,7 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
           </div>
 
           <div className="live-room__stage-video">
-            {mainMentorTrack ? (
+            {mainMentorTrack && connected ? (
               <>
                 <VideoTrack trackRef={mainMentorTrack} />
                 {showMentorCameraTile ? (
@@ -452,10 +503,10 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
                         ? 'Screen share is streaming to students.'
                         : (isCameraEnabled
                           ? 'Camera track is loading...'
-                          : 'Camera is currently muted. You are broadcasting audio and screen presentation.')}
+                          : 'Camera is off.')}
                     </p>
                   ) : (
-                    <p>Mentor camera is not published right now. Live audio and screen sharing are active.</p>
+                    <p role="status">{audienceStatus}</p>
                   )}
                 </div>
                 <div className="live-room__mic-pill">
@@ -463,21 +514,23 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
                   <span>
                     {mode === 'mentor'
                       ? (isMicrophoneEnabled ? 'Microphone Active' : 'Microphone Muted')
-                      : (isMentorSpeaking ? 'Mentor is speaking' : 'Mentor Microphone Ready')}
+                      : (isMentorSpeaking ? 'Mentor is speaking' : mentorHasAudio ? 'Mentor mic on' : 'Mentor audio unavailable')}
                   </span>
                 </div>
               </div>
             )}
+            {mode === 'student' && captionsEnabled && <LiveCaptions connected={connected} />}
           </div>
         </section>
 
         {/* In-Room Collapsible Sidebar */}
         {drawerOpen ? (
           <aside className="live-room__sidebar" aria-label="Classroom Sidebar">
-            <div className="live-room__tabs">
+            <div className="live-room__tabs" role="group" aria-label="Classroom sidebar view">
               <button
                 type="button"
                 className={`live-room__tab ${activeTab === 'roster' ? 'live-room__tab--active' : ''}`}
+                aria-pressed={activeTab === 'roster'}
                 onClick={() => setActiveTab('roster')}
               >
                 <HiUserGroup size={15} />
@@ -487,6 +540,7 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
               <button
                 type="button"
                 className={`live-room__tab ${activeTab === 'chat' ? 'live-room__tab--active' : ''}`}
+                aria-pressed={activeTab === 'chat'}
                 onClick={() => {
                   setActiveTab('chat');
                   setUnreadChatCount(0);
@@ -572,7 +626,7 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
               ) : (
                 /* Live In-Room Chat */
                 <>
-                  <div className="live-room__chat-thread">
+                  <div className="live-room__chat-thread" role="log" aria-label="Class messages">
                     {chatMessages.length === 0 ? (
                       <div className="live-room__chat-empty">
                         No in-room messages yet. Start a discussion or ask questions!
@@ -592,6 +646,7 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
                     <div ref={chatBottomRef} />
                   </div>
 
+                  {chatError && <p className="live-room__inline-error" role="alert">{chatError}</p>}
                   <form
                     className="live-room__chat-composer"
                     onSubmit={(e) => {
@@ -602,6 +657,8 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
                     <input
                       type="text"
                       className="live-room__chat-input"
+                      aria-label="Class message"
+                      maxLength={2000}
                       placeholder="Type a message or question..."
                       value={chatInput}
                       onChange={(e) => setChatInput(e.target.value)}
@@ -609,7 +666,7 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
                     <button
                       type="submit"
                       className="live-room__chat-send-btn"
-                      disabled={!chatInput.trim()}
+                      disabled={!connected || sending || !chatInput.trim()}
                       aria-label="Send message"
                     >
                       <HiPaperAirplane size={16} />
@@ -623,6 +680,7 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
       </div>
 
       {/* Floating Glassmorphic Control Dock */}
+      {mediaError && <p className="live-room__inline-error" role="alert">{mediaError}</p>}
       <nav className="live-room__dock" aria-label="Classroom Controls">
         {mode === 'mentor' ? (
           <>
@@ -684,7 +742,10 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
               type="button"
               className={`live-room__dock-btn ${micEnabled ? 'live-room__dock-btn--active' : 'live-room__dock-btn--off'}`}
               onClick={toggleMic}
-              title={micEnabled ? 'Mute Mic' : 'Speak'}
+              aria-label="Microphone"
+              aria-pressed={micEnabled}
+              disabled={!connected || micPending}
+              title={micEnabled ? 'Mute microphone' : 'Unmute microphone'}
             >
               <HiMicrophone />
               <span>{micEnabled ? 'Mic On' : 'Muted'}</span>
@@ -694,10 +755,20 @@ function RoomLayout({ mode, onEndClass, sessionTitle }) {
               type="button"
               className="live-room__dock-btn"
               onClick={enableSpeakerAudio}
-              title="Enable speaker audio"
+              disabled={canPlayAudio}
+              aria-label={canPlayAudio ? 'Speaker audio enabled' : 'Enable speaker audio'}
             >
               <HiSpeakerphone />
-              <span>Speaker</span>
+              <span>{canPlayAudio ? 'Audio on' : 'Enable audio'}</span>
+            </button>
+
+            <button
+              type="button"
+              className={`live-room__dock-btn ${captionsEnabled ? 'live-room__dock-btn--active' : ''}`}
+              aria-pressed={captionsEnabled}
+              onClick={() => setCaptionsEnabled((enabled) => !enabled)}
+            >
+              <span>Captions</span>
             </button>
 
             <button

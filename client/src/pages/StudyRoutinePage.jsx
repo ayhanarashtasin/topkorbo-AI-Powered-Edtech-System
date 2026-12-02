@@ -4,7 +4,7 @@
  * Features a dynamic sliding-card wizard for student profiling and an interactive dashboard.
  */
 
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   HiCalendar,
   HiClock,
@@ -23,30 +23,36 @@ import {
   HiBookOpen,
   HiLightningBolt,
   HiAcademicCap,
-  HiInformationCircle,
   HiCheck,
   HiArrowRight,
   HiArrowLeft
 } from 'react-icons/hi';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
-import {
-  format,
-  differenceInDays,
-  isSameDay,
-  addDays,
-  startOfMonth,
-  endOfMonth,
-  startOfWeek,
-  endOfWeek,
-  eachDayOfInterval
-} from 'date-fns';
-import { useNavigate } from 'react-router-dom';
+import { format, differenceInDays, isSameDay } from 'date-fns';
 import Sidebar from '../components/layout/Sidebar';
-import { useLanguage } from '../hooks/useLanguage';
+import ModalDialog from '../components/common/ModalDialog';
 import studyRoutineApi from '../services/studyRoutineApi';
 import { calculateDaysUntilExam, formatRemainingTimeline, todayKey } from '../utils/dateHelpers';
 import './StudyRoutinePage.css';
+
+function focusClockKey(session) {
+  return `topkorbo_focus_clock_${session._id || session.startedAt}`;
+}
+
+function elapsedFocusSeconds(clock) {
+  return Math.max(0, Math.floor((clock.elapsed + (clock.startedAt ? Date.now() - clock.startedAt : 0)) / 1000));
+}
+
+function restoreFocusClock(session) {
+  try {
+    const clock = JSON.parse(localStorage.getItem(focusClockKey(session)) || 'null');
+    if (clock && Number.isFinite(clock.elapsed) && (clock.startedAt === null || Number.isFinite(clock.startedAt))) return clock;
+  } catch {
+    // A session can continue when browser storage is unavailable.
+  }
+  return { elapsed: 0, startedAt: Date.parse(session.startedAt) || Date.now() };
+}
 
 // --------------------------------------------------------------------------
 // Constants & Subject Stream Configurations
@@ -223,8 +229,6 @@ function formatTimerDisplay(seconds = 0) {
 }
 
 export default function StudyRoutinePage() {
-  const navigate = useNavigate();
-  const { language } = useLanguage();
 
   const [user] = useState(() => ({
     name: localStorage.getItem('topkorbo_name') || 'Student',
@@ -233,16 +237,20 @@ export default function StudyRoutinePage() {
 
   // Core Data States
   const [loading, setLoading] = useState(true);
+  const [routineError, setRoutineError] = useState('');
+  const [statsError, setStatsError] = useState('');
   const [routineDoc, setRoutineDoc] = useState(null);
   const [statsData, setStatsData] = useState(null);
   const [activeView, setActiveView] = useState('day'); // 'day' | 'week' | 'month' | 'stats'
   const [selectedDayIndex, setSelectedDayIndex] = useState(0);
+  const dayHeading = useRef(null);
 
   // Focus Timer & Active Session
   const [activeSession, setActiveSession] = useState(null);
   const [timerSeconds, setTimerSeconds] = useState(0);
   const [isTimerPaused, setIsTimerPaused] = useState(false);
-  const timerIntervalRef = useRef(null);
+  const focusClock = useRef(null);
+  const stoppingSession = useRef(false);
 
   // Sliding Card Wizard States
   const [currentStep, setCurrentStep] = useState(1);
@@ -250,6 +258,7 @@ export default function StudyRoutinePage() {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formErrors, setFormErrors] = useState({});
+  const [generationError, setGenerationError] = useState('');
 
   // 28-Field Profiling Form State
   const [formData, setFormData] = useState({
@@ -308,9 +317,12 @@ export default function StudyRoutinePage() {
   ]);
   const [aiInputText, setAiInputText] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
+  const [aiProposal, setAiProposal] = useState(null);
+  const [aiError, setAiError] = useState('');
 
   // Edit Segment Modal
   const [editSegmentModal, setEditSegmentModal] = useState(null);
+  const [segmentError, setSegmentError] = useState('');
 
   // --------------------------------------------------------------------------
   // Data Fetching Functions
@@ -324,17 +336,15 @@ export default function StudyRoutinePage() {
    */
   const loadRoutineData = useCallback(async () => {
     try {
-      setLoading(true);
       const data = await studyRoutineApi.getRoutine();
+      setRoutineError('');
       if (data && data.routine) {
         setRoutineDoc(data.routine);
         if (data.activeSession) {
           setActiveSession(data.activeSession);
-          const elapsed = Math.max(
-            0,
-            Math.floor((Date.now() - new Date(data.activeSession.startedAt).getTime()) / 1000)
-          );
-          setTimerSeconds(elapsed);
+          focusClock.current = restoreFocusClock(data.activeSession);
+          setIsTimerPaused(!focusClock.current.startedAt);
+          setTimerSeconds(elapsedFocusSeconds(focusClock.current));
         }
 
         if (data.routine.studentProfile && Object.keys(data.routine.studentProfile).length > 0) {
@@ -346,8 +356,8 @@ export default function StudyRoutinePage() {
       } else {
         setRoutineDoc(null);
       }
-    } catch (err) {
-      console.warn('[StudyRoutinePage] Load error:', err);
+    } catch {
+      setRoutineError('Your study routine could not be loaded.');
     } finally {
       setLoading(false);
     }
@@ -361,22 +371,20 @@ export default function StudyRoutinePage() {
   const loadStats = useCallback(async () => {
     try {
       const stats = await studyRoutineApi.getStats();
+      setStatsError('');
       if (stats) setStatsData(stats);
-    } catch (err) {
-      console.warn('[StudyRoutinePage] Stats load error:', err);
+    } catch {
+      setStatsError('Study statistics could not be refreshed.');
     }
   }, []);
 
-  // Check auth token and fetch initial routine and stats data on component mount
   useEffect(() => {
-    const token = localStorage.getItem('topkorbo_token');
-    if (!token) {
-      navigate('/login');
-      return;
-    }
-    loadRoutineData();
-    loadStats();
-  }, [loadRoutineData, loadStats, navigate]);
+    const initial = window.setTimeout(() => {
+      loadRoutineData();
+      loadStats();
+    }, 0);
+    return () => window.clearTimeout(initial);
+  }, [loadRoutineData, loadStats]);
 
   /**
    * Focus Timer Tick Effect
@@ -384,17 +392,33 @@ export default function StudyRoutinePage() {
    * Increments `timerSeconds` locally without needing continuous server pings.
    */
   useEffect(() => {
-    if (activeSession && !isTimerPaused) {
-      timerIntervalRef.current = setInterval(() => {
-        setTimerSeconds((prev) => prev + 1);
-      }, 1000);
-    } else {
-      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
-    }
-    return () => {
-      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
-    };
+    if (!activeSession || isTimerPaused) return;
+    const interval = setInterval(() => {
+      setTimerSeconds(elapsedFocusSeconds(focusClock.current));
+    }, 1000);
+    return () => clearInterval(interval);
   }, [activeSession, isTimerPaused]);
+
+  const toggleFocusPause = () => {
+    const clock = focusClock.current;
+    if (!clock || stoppingSession.current) return;
+    const now = Date.now();
+    if (clock.startedAt) {
+      clock.elapsed += Math.max(0, now - clock.startedAt);
+      clock.startedAt = null;
+    } else {
+      clock.startedAt = now;
+    }
+    setIsTimerPaused(!clock.startedAt);
+    setTimerSeconds(elapsedFocusSeconds(clock));
+    try { localStorage.setItem(focusClockKey(activeSession), JSON.stringify(clock)); } catch { /* The timer still runs in this tab. */ }
+  };
+
+  const openCalendarDay = (index) => {
+    setSelectedDayIndex(index);
+    setActiveView('day');
+    requestAnimationFrame(() => dayHeading.current?.focus());
+  };
 
   // --------------------------------------------------------------------------
   // Sliding Wizard Handlers & Exam Date Countdown
@@ -490,10 +514,7 @@ export default function StudyRoutinePage() {
    * Blocks transition if required inputs in the current step fail validation.
    */
   const handleNextStep = () => {
-    if (!validateStep(currentStep)) {
-      toast.error('Please complete all required fields in this step');
-      return;
-    }
+    if (!validateStep(currentStep)) return;
     setSlideDirection(1);
     setCurrentStep((prev) => Math.min(6, prev + 1));
   };
@@ -503,6 +524,7 @@ export default function StudyRoutinePage() {
    * Reverts the wizard to the previous step (card slides left to right).
    */
   const handlePrevStep = () => {
+    setFormErrors({});
     setSlideDirection(-1);
     setCurrentStep((prev) => Math.max(1, prev - 1));
   };
@@ -516,6 +538,7 @@ export default function StudyRoutinePage() {
    */
   const handleJumpToStep = (targetStep) => {
     if (targetStep < currentStep || validateStep(currentStep)) {
+      if (targetStep < currentStep) setFormErrors({});
       setSlideDirection(targetStep > currentStep ? 1 : -1);
       setCurrentStep(targetStep);
     }
@@ -673,9 +696,13 @@ export default function StudyRoutinePage() {
    */
   const handleGenerateRoutineSubmit = async (e) => {
     e?.preventDefault();
-    if (!validateStep(1) || !validateStep(2) || !validateStep(3) || !validateStep(4)) {
-      toast.error('Please verify that all steps are completed');
-      return;
+    setGenerationError('');
+    for (const step of [1, 2, 3, 4]) {
+      if (!validateStep(step)) {
+        setSlideDirection(-1);
+        setCurrentStep(step);
+        return;
+      }
     }
 
     setFormSubmitting(true);
@@ -688,7 +715,7 @@ export default function StudyRoutinePage() {
         loadStats();
       }
     } catch (err) {
-      toast.error(err.message || 'Failed to generate study routine. Please try again.');
+      setGenerationError(err.message || 'Could not generate your study routine. Try again.');
     } finally {
       setFormSubmitting(false);
     }
@@ -735,6 +762,7 @@ export default function StudyRoutinePage() {
         subject: segment.subject,
         chapter: segment.chapter
       });
+      focusClock.current = { elapsed: 0, startedAt: Date.parse(session.startedAt) || Date.now() };
       setActiveSession(session);
       setIsTimerPaused(false);
       setTimerSeconds(0);
@@ -753,11 +781,15 @@ export default function StudyRoutinePage() {
    * @param {boolean} [markCompleted=true] - Whether to mark the segment completed.
    */
   const handleStopFocusTimer = async (markCompleted = true) => {
+    if (!activeSession || stoppingSession.current) return;
+    stoppingSession.current = true;
     try {
       const res = await studyRoutineApi.stopSession({
-        segmentId: activeSession?.segmentId,
+        sessionId: activeSession._id,
+        activeSeconds: elapsedFocusSeconds(focusClock.current),
         markCompleted
       });
+      try { localStorage.removeItem(focusClockKey(activeSession)); } catch { /* The session is already saved. */ }
       setActiveSession(null);
       setIsTimerPaused(false);
       setTimerSeconds(0);
@@ -768,6 +800,8 @@ export default function StudyRoutinePage() {
       loadStats();
     } catch (err) {
       toast.error(err.message || 'Error ending session');
+    } finally {
+      stoppingSession.current = false;
     }
   };
 
@@ -803,6 +837,7 @@ export default function StudyRoutinePage() {
     e.preventDefault();
     if (!editSegmentModal) return;
     const { dayIndex, segment } = editSegmentModal;
+    setSegmentError('');
     try {
       const res = await studyRoutineApi.editSegment(dayIndex, segment._id || segment.id, segment);
       if (res && res.routine) {
@@ -811,7 +846,7 @@ export default function StudyRoutinePage() {
       }
       setEditSegmentModal(null);
     } catch (err) {
-      toast.error(err.message || 'Failed to edit segment');
+      setSegmentError(err.message || 'Could not save this segment. Try again.');
     }
   };
 
@@ -854,36 +889,49 @@ export default function StudyRoutinePage() {
    */
   const handleSendAiMessage = async (textToSend) => {
     const query = textToSend || aiInputText;
-    if (!query.trim()) return;
+    if (!query.trim() || aiLoading || aiProposal) return;
 
     const userMsg = { id: Date.now(), sender: 'user', text: query };
     setAiMessages((prev) => [...prev, userMsg]);
     setAiInputText('');
     setAiLoading(true);
+    setAiError('');
 
     try {
-      const res = await studyRoutineApi.aiModify(query, routineDoc?.routine);
+      const res = await studyRoutineApi.aiModify(query);
       if (res) {
         if (res.routine) {
-          setRoutineDoc((prev) => (prev ? { ...prev, routine: res.routine } : prev));
-          loadStats();
+          setAiProposal(res);
         }
         const aiReply = {
           id: Date.now() + 1,
           sender: 'ai',
-          text: res.reply || "I've updated your schedule according to your request!"
+          text: res.reply || 'Review the proposed changes below.'
         };
         setAiMessages((prev) => [...prev, aiReply]);
       }
     } catch (err) {
-      setAiMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          sender: 'ai',
-          text: "I'm sorry, I couldn't modify the routine right now. Please try again."
-        }
-      ]);
+      setAiError(err.message || 'Could not generate a proposal. Try again.');
+      setAiInputText(query);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const applyAiProposal = async () => {
+    setAiLoading(true);
+    setAiError('');
+    try {
+      const updated = await studyRoutineApi.replaceRoutine({
+        routine: aiProposal.routine,
+        expectedUpdatedAt: aiProposal.updatedAt
+      });
+      setRoutineDoc(updated);
+      setAiProposal(null);
+      setAiMessages((prev) => [...prev, { id: Date.now(), sender: 'ai', text: 'Changes applied.' }]);
+      loadStats();
+    } catch (err) {
+      setAiError(err.message || 'Could not apply the changes. Try again.');
     } finally {
       setAiLoading(false);
     }
@@ -925,15 +973,23 @@ export default function StudyRoutinePage() {
   }, [routineDoc]);
 
   // If page is loading initially
-  if (loading) {
+  if (loading || routineError) {
     return (
       <div className="dashboard-container study-routine-page">
         <Sidebar user={user} activeTab="study-routine" />
         <main className="study-routine-main">
           <div className="sr-content-wrapper">
             <div className="sr-loading-state">
-              <div className="sr-spinner" />
-              <div className="sr-loading-text">Loading your study routine...</div>
+              {routineError ? (
+                <>
+                  <p role="alert">{routineError}</p>
+                  <button type="button" className="sr-btn sr-btn--primary" onClick={() => {
+                    setLoading(true);
+                    setRoutineError('');
+                    loadRoutineData();
+                  }}>Try again</button>
+                </>
+              ) : <p role="status">Loading your study routine…</p>}
             </div>
           </div>
         </main>
@@ -969,7 +1025,7 @@ export default function StudyRoutinePage() {
               </div>
 
             {/* Step Navigation Rail */}
-            <div className="sr-step-rail">
+            <div className="sr-step-rail" role="group" aria-label="Study routine setup steps">
               {WIZARD_STEPS.map((step) => {
                 const isActive = currentStep === step.id;
                 const isCompleted = currentStep > step.id;
@@ -980,6 +1036,8 @@ export default function StudyRoutinePage() {
                     className={`sr-step-item ${isActive ? 'sr-step-item--active' : ''} ${
                       isCompleted ? 'sr-step-item--completed' : ''
                     }`}
+                    aria-current={isActive ? 'step' : undefined}
+                    disabled={formSubmitting}
                     onClick={() => handleJumpToStep(step.id)}
                   >
                     <span className="sr-step-number">
@@ -992,13 +1050,17 @@ export default function StudyRoutinePage() {
             </div>
 
             {/* Progress Bar */}
-            <div className="sr-wizard-progress-bar-wrap">
+            <div className="sr-wizard-progress-bar-wrap" role="progressbar" aria-label="Setup step" aria-valuenow={currentStep} aria-valuemin={1} aria-valuemax={6}>
               <div
                 className="sr-wizard-progress-bar-fill"
                 style={{ width: `${(currentStep / 6) * 100}%` }}
               />
             </div>
 
+            {generationError && <p className="sr-inline-error" role="alert">{generationError}</p>}
+            {Object.keys(formErrors).length > 0 && (
+              <p className="sr-inline-error" role="alert">{Object.values(formErrors).join('. ')}</p>
+            )}
             {formSubmitting ? (
               <div className="sr-loading-state">
                 <div className="sr-spinner" />
@@ -1031,10 +1093,10 @@ export default function StudyRoutinePage() {
                         </div>
                         <div className="sr-grid-2">
                           <div className="sr-form-group">
-                            <label className="sr-label">
+                            <label className="sr-label" htmlFor="sr-academicLevel">
                               Academic Level <span className="sr-required">*</span>
                             </label>
-                            <select
+                            <select id="sr-academicLevel"
                               className="sr-select"
                               value={formData.academicLevel}
                               onChange={(e) => setFormData({ ...formData, academicLevel: e.target.value })}
@@ -1048,10 +1110,10 @@ export default function StudyRoutinePage() {
                           </div>
 
                           <div className="sr-form-group">
-                            <label className="sr-label">
+                            <label className="sr-label" htmlFor="sr-stream">
                               Stream / Group <span className="sr-required">*</span>
                             </label>
-                            <select
+                            <select id="sr-stream"
                               className="sr-select"
                               value={formData.stream}
                               onChange={(e) => handleStreamChange(e.target.value)}
@@ -1064,8 +1126,8 @@ export default function StudyRoutinePage() {
                           </div>
 
                           <div className="sr-form-group">
-                            <label className="sr-label">Medium</label>
-                            <select
+                            <label className="sr-label" htmlFor="sr-medium">Medium</label>
+                            <select id="sr-medium"
                               className="sr-select"
                               value={formData.medium}
                               onChange={(e) => setFormData({ ...formData, medium: e.target.value })}
@@ -1077,8 +1139,8 @@ export default function StudyRoutinePage() {
                           </div>
 
                           <div className="sr-form-group">
-                            <label className="sr-label">Institution Name</label>
-                            <input
+                            <label className="sr-label" htmlFor="sr-institution">Institution Name</label>
+                            <input id="sr-institution"
                               type="text"
                               className="sr-input"
                               placeholder="e.g. Notre Dame College, Dhaka College"
@@ -1098,10 +1160,10 @@ export default function StudyRoutinePage() {
                         </div>
                         <div className="sr-grid-2">
                           <div className="sr-form-group">
-                            <label className="sr-label">
+                            <label className="sr-label" htmlFor="sr-examTarget">
                               Preparing for which exam? <span className="sr-required">*</span>
                             </label>
-                            <select
+                            <select id="sr-examTarget"
                               className="sr-select"
                               value={formData.examTarget}
                               onChange={(e) => setFormData({ ...formData, examTarget: e.target.value })}
@@ -1117,10 +1179,10 @@ export default function StudyRoutinePage() {
                           </div>
 
                           <div className="sr-form-group">
-                            <label className="sr-label">
+                            <label className="sr-label" htmlFor="sr-examDate">
                               Approximate Exam Date <span className="sr-required">*</span>
                             </label>
-                            <input
+                            <input id="sr-examDate" aria-invalid={Boolean(formErrors.examDate)} aria-describedby={formErrors.examDate ? "sr-exam-error" : undefined}
                               type="date"
                               className="sr-input"
                               value={formData.examDate}
@@ -1137,15 +1199,15 @@ export default function StudyRoutinePage() {
                               </div>
                             )}
                             {formErrors.examDate && (
-                              <span style={{ color: '#CF1322', fontSize: '0.8rem' }}>{formErrors.examDate}</span>
+                              <span id="sr-exam-error" style={{ color: '#CF1322', fontSize: '0.8rem' }}>{formErrors.examDate}</span>
                             )}
                           </div>
 
                           <div className="sr-form-group">
-                            <label className="sr-label">
+                            <label className="sr-label" htmlFor="sr-targetGpa">
                               Target GPA / Score <span className="sr-required">*</span>
                             </label>
-                            <input
+                            <input id="sr-targetGpa"
                               type="text"
                               className="sr-input"
                               placeholder="e.g. GPA 5.00, BUET Top 500, Medical Merit"
@@ -1414,10 +1476,10 @@ export default function StudyRoutinePage() {
                         </div>
                         <div className="sr-grid-2">
                           <div className="sr-form-group">
-                            <label className="sr-label">
+                            <label className="sr-label" htmlFor="sr-wakeUpTime">
                               Wake-up Time <span className="sr-required">*</span>
                             </label>
-                            <input
+                            <input id="sr-wakeUpTime"
                               type="time"
                               className="sr-input"
                               value={formData.wakeUpTime}
@@ -1427,10 +1489,10 @@ export default function StudyRoutinePage() {
                           </div>
 
                           <div className="sr-form-group">
-                            <label className="sr-label">
+                            <label className="sr-label" htmlFor="sr-sleepTime">
                               Sleep Time <span className="sr-required">*</span>
                             </label>
-                            <input
+                            <input id="sr-sleepTime"
                               type="time"
                               className="sr-input"
                               value={formData.sleepTime}
@@ -1440,8 +1502,8 @@ export default function StudyRoutinePage() {
                           </div>
 
                           <div className="sr-form-group">
-                            <label className="sr-label">Study Days Per Week</label>
-                            <select
+                            <label className="sr-label" htmlFor="sr-studyDaysPerWeek">Study Days Per Week</label>
+                            <select id="sr-studyDaysPerWeek"
                               className="sr-select"
                               value={formData.studyDaysPerWeek}
                               onChange={(e) => setFormData({ ...formData, studyDaysPerWeek: e.target.value })}
@@ -1453,8 +1515,8 @@ export default function StudyRoutinePage() {
                           </div>
 
                           <div className="sr-form-group">
-                            <label className="sr-label">Daily Target Study Hours</label>
-                            <select
+                            <label className="sr-label" htmlFor="sr-dailyStudyHours">Daily Target Study Hours</label>
+                            <select id="sr-dailyStudyHours"
                               className="sr-select"
                               value={formData.dailyStudyHours}
                               onChange={(e) => setFormData({ ...formData, dailyStudyHours: e.target.value })}
@@ -1565,8 +1627,8 @@ export default function StudyRoutinePage() {
                         </div>
                         <div className="sr-grid-2">
                           <div className="sr-form-group">
-                            <label className="sr-label">Best Time to Study</label>
-                            <select
+                            <label className="sr-label" htmlFor="sr-bestStudyTime">Best Time to Study</label>
+                            <select id="sr-bestStudyTime"
                               className="sr-select"
                               value={formData.bestStudyTime}
                               onChange={(e) => setFormData({ ...formData, bestStudyTime: e.target.value })}
@@ -1580,8 +1642,8 @@ export default function StudyRoutinePage() {
                           </div>
 
                           <div className="sr-form-group">
-                            <label className="sr-label">Focus Duration per Stretch</label>
-                            <select
+                            <label className="sr-label" htmlFor="sr-focusDuration">Focus Duration per Stretch</label>
+                            <select id="sr-focusDuration"
                               className="sr-select"
                               value={formData.focusDuration}
                               onChange={(e) => setFormData({ ...formData, focusDuration: e.target.value })}
@@ -1595,8 +1657,8 @@ export default function StudyRoutinePage() {
                           </div>
 
                           <div className="sr-form-group">
-                            <label className="sr-label">Subject Mixing Style</label>
-                            <select
+                            <label className="sr-label" htmlFor="sr-subjectMixing">Subject Mixing Style</label>
+                            <select id="sr-subjectMixing"
                               className="sr-select"
                               value={formData.subjectMixing}
                               onChange={(e) => setFormData({ ...formData, subjectMixing: e.target.value })}
@@ -1608,8 +1670,8 @@ export default function StudyRoutinePage() {
                           </div>
 
                           <div className="sr-form-group">
-                            <label className="sr-label">Break Scheduling</label>
-                            <select
+                            <label className="sr-label" htmlFor="sr-breakScheduling">Break Scheduling</label>
+                            <select id="sr-breakScheduling"
                               className="sr-select"
                               value={formData.breakScheduling}
                               onChange={(e) => setFormData({ ...formData, breakScheduling: e.target.value })}
@@ -1692,8 +1754,8 @@ export default function StudyRoutinePage() {
                         </div>
 
                         <div className="sr-form-group" style={{ marginTop: '16px' }}>
-                          <label className="sr-label">Preferred Start Date</label>
-                          <input
+                          <label className="sr-label" htmlFor="sr-preferredStartDate">Preferred Start Date</label>
+                          <input id="sr-preferredStartDate"
                             type="date"
                             className="sr-input"
                             value={formData.preferredStartDate}
@@ -1702,8 +1764,8 @@ export default function StudyRoutinePage() {
                         </div>
 
                         <div className="sr-form-group" style={{ marginTop: '16px' }}>
-                          <label className="sr-label">Additional Instructions for AI (Optional)</label>
-                          <textarea
+                          <label className="sr-label" htmlFor="sr-additionalNotes">Additional Instructions for AI (Optional)</label>
+                          <textarea id="sr-additionalNotes"
                             className="sr-textarea"
                             placeholder="e.g., Please give more time to Organic Chemistry on weekends, keep Friday mornings free for prayer/family..."
                             value={formData.additionalNotes}
@@ -1856,10 +1918,11 @@ export default function StudyRoutinePage() {
           </section>
 
           {/* View Switcher Tabs */}
-          <div className="sr-view-tabs">
+          <div className="sr-view-tabs" role="group" aria-label="Routine view">
             <button
               type="button"
               className={`sr-tab-btn ${activeView === 'day' ? 'sr-tab-btn--active' : ''}`}
+              aria-pressed={activeView === 'day'}
               onClick={() => setActiveView('day')}
             >
               <HiClock />
@@ -1868,6 +1931,7 @@ export default function StudyRoutinePage() {
             <button
               type="button"
               className={`sr-tab-btn ${activeView === 'week' ? 'sr-tab-btn--active' : ''}`}
+              aria-pressed={activeView === 'week'}
               onClick={() => setActiveView('week')}
             >
               <HiCalendar />
@@ -1876,6 +1940,7 @@ export default function StudyRoutinePage() {
             <button
               type="button"
               className={`sr-tab-btn ${activeView === 'month' ? 'sr-tab-btn--active' : ''}`}
+              aria-pressed={activeView === 'month'}
               onClick={() => setActiveView('month')}
             >
               <HiBookOpen />
@@ -1884,6 +1949,7 @@ export default function StudyRoutinePage() {
             <button
               type="button"
               className={`sr-tab-btn ${activeView === 'stats' ? 'sr-tab-btn--active' : ''}`}
+              aria-pressed={activeView === 'stats'}
               onClick={() => setActiveView('stats')}
             >
               <HiChartBar />
@@ -1920,13 +1986,8 @@ export default function StudyRoutinePage() {
                 <button
                   type="button"
                   className={`sr-btn ${isTimerPaused ? 'sr-btn--primary' : 'sr-btn--secondary'}`}
-                  onClick={() => {
-                    setIsTimerPaused((prev) => !prev);
-                    toast(isTimerPaused ? 'Focus timer resumed' : 'Focus timer paused', {
-                      icon: isTimerPaused ? '▶' : '⏸'
-                    });
-                  }}
-                  title={isTimerPaused ? 'Resume focus timer' : 'Pause focus timer (does not save to database)'}
+                  onClick={toggleFocusPause}
+                  title={isTimerPaused ? 'Resume focus timer' : 'Pause focus timer'}
                 >
                   {isTimerPaused ? <HiPlay size={16} /> : <HiPause size={16} />}
                   <span>{isTimerPaused ? 'Resume' : 'Pause'}</span>
@@ -1962,7 +2023,7 @@ export default function StudyRoutinePage() {
                   <span className="sr-day-nav__btn-text">Previous Day</span>
                 </button>
 
-                <div className="sr-day-nav__current">
+                <div className="sr-day-nav__current" ref={dayHeading} tabIndex={-1} aria-live="polite">
                   <span className="sr-day-nav__title">
                     Day {selectedDay?.day || selectedDayIndex + 1}
                     {selectedDay?.isRest ? ' (Rest Day)' : ''}
@@ -2099,13 +2160,8 @@ export default function StudyRoutinePage() {
                                 type="button"
                                 className={`sr-btn ${isTimerPaused ? 'sr-btn--primary' : 'sr-btn--secondary'}`}
                                 style={{ minHeight: '34px', padding: '6px 10px', fontSize: '0.8rem' }}
-                                onClick={() => {
-                                  setIsTimerPaused((prev) => !prev);
-                                  toast(isTimerPaused ? 'Focus timer resumed' : 'Focus timer paused', {
-                                    icon: isTimerPaused ? '▶' : '⏸'
-                                  });
-                                }}
-                                title={isTimerPaused ? 'Resume timer' : 'Pause timer (does not save to database)'}
+                                onClick={toggleFocusPause}
+                                title={isTimerPaused ? 'Resume timer' : 'Pause timer'}
                               >
                                 {isTimerPaused ? <HiPlay size={14} /> : <HiPause size={14} />}
                                 <span>{isTimerPaused ? 'Resume' : 'Pause'}</span>
@@ -2138,12 +2194,13 @@ export default function StudyRoutinePage() {
                           <button
                             type="button"
                             className="sr-btn sr-btn--secondary sr-btn--icon-only"
-                            onClick={() =>
+                            onClick={() => {
+                              setSegmentError('');
                               setEditSegmentModal({
                                 dayIndex: selectedDay.day,
                                 segment: { ...seg }
-                              })
-                            }
+                              });
+                            }}
                             title="Edit segment"
                             aria-label="Edit segment"
                           >
@@ -2175,33 +2232,33 @@ export default function StudyRoutinePage() {
               const pct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
               return (
-                <div
+                <button
+                  type="button"
+                  aria-current={isToday ? 'date' : undefined}
+                  aria-label={`Open Day ${day.day}${dayDate ? `, ${format(dayDate, 'EEEE, MMMM d')}` : ''}${day.isRest ? ', rest day' : `, ${completedCount} of ${totalCount} tasks done`}`}
                   key={day.day || idx}
                   className={`sr-week-col ${isToday ? 'sr-week-col--current' : ''}`}
-                  onClick={() => {
-                    setSelectedDayIndex(idx);
-                    setActiveView('day');
-                  }}
+                  onClick={() => openCalendarDay(idx)}
                 >
-                  <div className="sr-week-col__header">
-                    <div className="sr-week-col__day-name">
+                  <span className="sr-week-col__header">
+                    <span className="sr-week-col__day-name">
                       Day {day.day} {isToday ? '· Today' : ''}
-                    </div>
-                    <div className="sr-week-col__date">
+                    </span>
+                    <span className="sr-week-col__date">
                       {dayDate ? format(dayDate, 'EEE, MMM d') : ''}
-                    </div>
-                  </div>
+                    </span>
+                  </span>
 
                   {day.isRest ? (
-                    <div style={{ textAlign: 'center', padding: '24px 0', color: '#8c7b79', fontSize: '0.85rem' }}>
+                    <span style={{ textAlign: 'center', padding: '24px 0', color: '#8c7b79', fontSize: '0.85rem' }}>
                       Rest Day
-                    </div>
+                    </span>
                   ) : (
-                    <div className="sr-week-col__segments">
+                    <span className="sr-week-col__segments">
                       {(day.segments || []).map((seg, sIdx) => {
                         const colors = getSubjectColor(seg.subject);
                         return (
-                          <div
+                          <span
                             key={sIdx}
                             className="sr-week-seg-block"
                             style={{
@@ -2218,28 +2275,28 @@ export default function StudyRoutinePage() {
                               {seg.completed ? 'Done: ' : ''}
                               {seg.chapter || seg.task}
                             </span>
-                          </div>
+                          </span>
                         );
                       })}
-                    </div>
+                    </span>
                   )}
 
-                  <div className="sr-week-col__footer">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '4px' }}>
+                  <span className="sr-week-col__footer">
+                    <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '4px' }}>
                       <span>Progress</span>
                       <span>{pct}%</span>
-                    </div>
-                    <div className="sr-subject-bar-track">
-                      <div
+                    </span>
+                    <span className="sr-subject-bar-track">
+                      <span
                         className="sr-subject-bar-fill"
                         style={{
                           width: `${pct}%`,
                           background: pct === 100 ? '#52c41a' : '#C08552'
                         }}
                       />
-                    </div>
-                  </div>
-                </div>
+                    </span>
+                  </span>
+                </button>
               );
             })}
           </div>
@@ -2286,16 +2343,16 @@ export default function StudyRoutinePage() {
                 }
 
                 return (
-                  <div
+                  <button
+                    type="button"
+                    aria-current={isSameDay(dayDate, new Date()) ? 'date' : undefined}
+                    aria-label={`Open ${format(dayDate, 'EEEE, MMMM d')}${day.isRest ? ', rest day' : `, ${completed} of ${total} tasks done`}`}
                     key={idx}
                     className="sr-month-cell"
                     style={{ background: cellBg, borderColor: cellBorder }}
-                    onClick={() => {
-                      setSelectedDayIndex(idx);
-                      setActiveView('day');
-                    }}
+                    onClick={() => openCalendarDay(idx)}
                   >
-                    <div className="sr-month-cell-header">
+                    <span className="sr-month-cell-header">
                       <span className="sr-month-cell-date">{format(dayDate, 'd')}</span>
                       <span
                         className="sr-month-cell-badge"
@@ -2306,14 +2363,14 @@ export default function StudyRoutinePage() {
                       >
                         {day.isRest ? 'Rest' : `${pct}%`}
                       </span>
-                    </div>
+                    </span>
 
                     {!day.isRest && (
-                      <div style={{ fontSize: '0.75rem', color: '#5c4d4c', marginTop: '6px' }}>
+                      <span style={{ fontSize: '0.75rem', color: '#5c4d4c', marginTop: '6px' }}>
                         {completed}/{total} tasks done
-                      </div>
+                      </span>
                     )}
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -2323,7 +2380,14 @@ export default function StudyRoutinePage() {
         {/* ------------------------------------------------------------------
             VIEW 4: Stats & Analytics Panel
            ------------------------------------------------------------------ */}
-        {activeView === 'stats' && (
+        {activeView === 'stats' && statsError && (
+          <div className="sr-inline-error">
+            <p role="alert">{statsError}</p>
+            <button type="button" className="sr-btn sr-btn--secondary" onClick={loadStats}>Try again</button>
+          </div>
+        )}
+        {activeView === 'stats' && !statsData && !statsError && <p role="status">Loading study statistics…</p>}
+        {activeView === 'stats' && statsData && (
           <div>
             <div className="sr-stats-grid">
               <div className="sr-stat-card">
@@ -2413,30 +2477,16 @@ export default function StudyRoutinePage() {
           <span>AI Study Coach</span>
         </button>
 
-        <AnimatePresence>
-          {isAiDrawerOpen && (
-            <>
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="sr-drawer-overlay"
-                onClick={() => setIsAiDrawerOpen(false)}
-              />
-              <motion.aside
-                initial={{ x: '100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '100%' }}
-                transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                className="sr-drawer"
-              >
+        {isAiDrawerOpen && (
+          <ModalDialog className="sr-drawer" aria-labelledby="sr-coach-title" onClose={() => setIsAiDrawerOpen(false)}>
                 <div className="sr-drawer__header">
-                  <h3 className="sr-drawer__title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <h3 id="sr-coach-title" className="sr-drawer__title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span>AI Routine Coach</span>
                   </h3>
                   <button
                     type="button"
                     className="sr-drawer__close-btn"
+                    aria-label="Close AI Study Coach"
                     onClick={() => setIsAiDrawerOpen(false)}
                   >
                     <HiX />
@@ -2444,6 +2494,7 @@ export default function StudyRoutinePage() {
                 </div>
 
                 <div className="sr-drawer__body">
+                  <div role="log" aria-label="Study coach conversation">
                   {aiMessages.map((msg) => (
                     <div
                       key={msg.id}
@@ -2461,6 +2512,29 @@ export default function StudyRoutinePage() {
                     </div>
                   )}
 
+                  </div>
+                  {aiError && <p className="sr-inline-error" role="alert">{aiError}</p>}
+                  {aiProposal && (
+                    <section className="sr-coach-proposal" aria-label="Proposed routine">
+                      <h4>Review proposed schedule</h4>
+                      <details>
+                        <summary>View {aiProposal.routine.length} proposed days</summary>
+                        {aiProposal.routine.map((day, index) => (
+                          <div key={day.day ?? index}>
+                            <strong>Day {day.day}</strong>
+                            {day.isRest ? <p>Rest day</p> : (
+                              <ul>{day.segments.map((segment, segmentIndex) => (
+                                <li key={segmentIndex}>{segment.time} · {segment.subject} · {segment.chapter || segment.task}</li>
+                              ))}</ul>
+                            )}
+                          </div>
+                        ))}
+                      </details>
+                      <button type="button" className="sr-btn sr-btn--primary" disabled={aiLoading} onClick={applyAiProposal}>Apply changes</button>
+                      <button type="button" className="sr-btn sr-btn--secondary" disabled={aiLoading} onClick={() => { setAiProposal(null); setAiError(''); }}>Discard</button>
+                    </section>
+                  )}
+
                   {/* Suggestion Chips */}
                   <div className="sr-chip-suggestions">
                     <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#8c7b79' }}>
@@ -2469,6 +2543,7 @@ export default function StudyRoutinePage() {
                     <button
                       type="button"
                       className="sr-chip-btn"
+                      disabled={aiLoading || Boolean(aiProposal)}
                       onClick={() => handleSendAiMessage('Swap Physics and Chemistry on Tuesday')}
                     >
                       Swap Physics and Chemistry on Tuesday
@@ -2476,6 +2551,7 @@ export default function StudyRoutinePage() {
                     <button
                       type="button"
                       className="sr-chip-btn"
+                      disabled={aiLoading || Boolean(aiProposal)}
                       onClick={() => handleSendAiMessage('Clear Thursday evening for revision')}
                     >
                       Clear Thursday evening for revision
@@ -2483,6 +2559,7 @@ export default function StudyRoutinePage() {
                     <button
                       type="button"
                       className="sr-chip-btn"
+                      disabled={aiLoading || Boolean(aiProposal)}
                       onClick={() => handleSendAiMessage('Add 1.5 hours of Biology daily')}
                     >
                       Add 1.5 hours of Biology daily
@@ -2490,6 +2567,7 @@ export default function StudyRoutinePage() {
                     <button
                       type="button"
                       className="sr-chip-btn"
+                      disabled={aiLoading || Boolean(aiProposal)}
                       onClick={() => handleSendAiMessage("Make tomorrow lighter, I'm tired")}
                     >
                       Make tomorrow lighter, I'm tired
@@ -2497,6 +2575,7 @@ export default function StudyRoutinePage() {
                     <button
                       type="button"
                       className="sr-chip-btn"
+                      disabled={aiLoading || Boolean(aiProposal)}
                       onClick={() => handleSendAiMessage('Give me study tips for memorization')}
                     >
                       Give me study tips for memorization
@@ -2508,6 +2587,9 @@ export default function StudyRoutinePage() {
                   <input
                     type="text"
                     className="sr-chat-input"
+                    aria-label="Message to Study Coach"
+                    data-initial-focus
+                    maxLength={500}
                     placeholder="Tell AI what to change in routine..."
                     value={aiInputText}
                     onChange={(e) => setAiInputText(e.target.value)}
@@ -2521,28 +2603,27 @@ export default function StudyRoutinePage() {
                   <button
                     type="button"
                     className="sr-chat-send-btn"
-                    disabled={aiLoading || !aiInputText.trim()}
+                    aria-label="Send message"
+                    disabled={aiLoading || Boolean(aiProposal) || !aiInputText.trim()}
                     onClick={() => handleSendAiMessage()}
                   >
                     <HiLightningBolt />
                   </button>
                 </div>
-              </motion.aside>
-            </>
-          )}
-        </AnimatePresence>
+          </ModalDialog>
+        )}
 
         {/* ------------------------------------------------------------------
             Edit Segment Modal
            ------------------------------------------------------------------ */}
         {editSegmentModal && (
-          <div className="sr-modal-overlay" onClick={() => setEditSegmentModal(null)}>
-            <div className="sr-modal" onClick={(e) => e.stopPropagation()}>
+          <ModalDialog className="sr-modal" aria-labelledby="sr-edit-title" onClose={() => setEditSegmentModal(null)}>
               <div className="sr-modal__header">
-                <h3 className="sr-modal__title">Edit Routine Segment</h3>
+                <h3 id="sr-edit-title" className="sr-modal__title">Edit Routine Segment</h3>
                 <button
                   type="button"
                   className="sr-drawer__close-btn"
+                  aria-label="Close edit segment"
                   onClick={() => setEditSegmentModal(null)}
                 >
                   <HiX />
@@ -2550,9 +2631,10 @@ export default function StudyRoutinePage() {
               </div>
 
               <form onSubmit={handleSaveEditSegment}>
+                {segmentError && <p className="sr-inline-error" role="alert">{segmentError}</p>}
                 <div className="sr-form-group">
-                  <label className="sr-label">Subject</label>
-                  <input
+                  <label className="sr-label" htmlFor="sr-subject">Subject</label>
+                  <input id="sr-subject" data-initial-focus
                     type="text"
                     className="sr-input"
                     value={editSegmentModal.segment.subject || ''}
@@ -2567,8 +2649,8 @@ export default function StudyRoutinePage() {
                 </div>
 
                 <div className="sr-form-group">
-                  <label className="sr-label">Chapter / Topic</label>
-                  <input
+                  <label className="sr-label" htmlFor="sr-chapter">Chapter / Topic</label>
+                  <input id="sr-chapter"
                     type="text"
                     className="sr-input"
                     value={editSegmentModal.segment.chapter || ''}
@@ -2582,8 +2664,8 @@ export default function StudyRoutinePage() {
                 </div>
 
                 <div className="sr-form-group">
-                  <label className="sr-label">Task Description</label>
-                  <textarea
+                  <label className="sr-label" htmlFor="sr-task">Task Description</label>
+                  <textarea id="sr-task"
                     className="sr-textarea"
                     value={editSegmentModal.segment.task || ''}
                     onChange={(e) =>
@@ -2598,8 +2680,8 @@ export default function StudyRoutinePage() {
 
                 <div className="sr-grid-2">
                   <div className="sr-form-group">
-                    <label className="sr-label">Time Slot</label>
-                    <input
+                    <label className="sr-label" htmlFor="sr-time">Time Slot</label>
+                    <input id="sr-time"
                       type="text"
                       className="sr-input"
                       value={editSegmentModal.segment.time || ''}
@@ -2613,8 +2695,8 @@ export default function StudyRoutinePage() {
                   </div>
 
                   <div className="sr-form-group">
-                    <label className="sr-label">Priority</label>
-                    <select
+                    <label className="sr-label" htmlFor="sr-priority">Priority</label>
+                    <select id="sr-priority"
                       className="sr-select"
                       value={editSegmentModal.segment.priority || 'medium'}
                       onChange={(e) =>
@@ -2644,8 +2726,7 @@ export default function StudyRoutinePage() {
                   </button>
                 </div>
               </form>
-            </div>
-          </div>
+          </ModalDialog>
         )}
         </div>
       </main>

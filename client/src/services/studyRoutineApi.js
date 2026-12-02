@@ -220,11 +220,11 @@ export function aiGenerate(studentProfile) {
  * @param {Array<Object>} currentRoutine - Array of current day objects.
  * @returns {Promise<{ reply: string, routine: Array<Object> }>}
  */
-export function aiModify(message, currentRoutine) {
+export function aiModify(message) {
   return request('/study-routine/ai/modify', {
     method: 'POST',
     headers: buildHeaders({ 'Content-Type': 'application/json' }),
-    body: JSON.stringify({ message, currentRoutine }),
+    body: JSON.stringify({ message, preview: true }),
     timeoutMs: 60000
   });
 }

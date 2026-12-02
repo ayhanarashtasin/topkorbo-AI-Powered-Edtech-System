@@ -12,7 +12,7 @@
  * pageWidth/pageHeight to convert to CSS px before drawing.
  */
 
-import { useEffect, useImperativeHandle, useMemo, useRef, forwardRef, useCallback } from 'react';
+import { useEffect, useLayoutEffect, useImperativeHandle, useMemo, useRef, forwardRef, useCallback } from 'react';
 import { useDrawing } from '../../hooks/useDrawing';
 import { drawTaperedStroke } from '../../hooks/usePenRenderer';
 import './AnnotationCanvas.css';
@@ -27,7 +27,6 @@ const AnnotationCanvas = forwardRef(function AnnotationCanvas(props, ref) {
     penWidth,
     pressureSimEnabled,
     eraserWidth = 16,
-    eraserType = 'stroke',
     onStrokeCommit
   } = props;
 
@@ -78,15 +77,15 @@ const AnnotationCanvas = forwardRef(function AnnotationCanvas(props, ref) {
       ctx.lineWidth = 1.5;
       ctx.setLineDash([4, 3]);
       ctx.beginPath();
-      const r = eraserType === 'standard' ? (eraserWidth / 2) : 8;
+      const r = eraserWidth / 2;
       ctx.arc(hit.x * pageWidth, hit.y * pageHeight, r, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
     }
-  }, [activeTool, pageWidth, pageHeight, eraserWidth, eraserType]);
+  }, [activeTool, pageWidth, pageHeight, eraserWidth]);
 
   // Repaint both layers whenever the strokes list changes.
-  useEffect(() => {
+  useLayoutEffect(() => {
     lastStrokesRef.current = strokes;
     repaintCommitLayer();
     repaintOverlay();
@@ -122,7 +121,14 @@ const AnnotationCanvas = forwardRef(function AnnotationCanvas(props, ref) {
     pressureSimEnabled,
     active: activeTool === 'pen',
     onCommit: (stroke) => {
-      // Clear the active canvas (stroke is now committed).
+      // Paint before clearing the live layer so release never flashes blank.
+      const committed = committedCanvasRef.current;
+      if (committed) {
+        const ctx = committed.getContext('2d');
+        const currentDpr = window.devicePixelRatio || 1;
+        ctx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
+        drawCommittedStroke(ctx, { ...stroke, strokeWidth: stroke.baseWidth }, pageWidth, pageHeight);
+      }
       const canvas = activeCanvasRef.current;
       if (canvas) {
         const ctx = canvas.getContext('2d');

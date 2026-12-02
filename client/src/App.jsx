@@ -9,12 +9,13 @@
  * sidebar navigation and context for the community feature.
  */
 
-import { Component, lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { Toaster } from 'react-hot-toast';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
+import Sidebar, { PersistentSidebarContext } from './components/layout/Sidebar';
 import BackendStatusBanner from './components/system/BackendStatusBanner';
 // The landing page is the LCP element for first-time visitors, so it stays in
 // the entry bundle. Every other route is code-split with lazyWithRetry so a given
@@ -23,37 +24,87 @@ import BackendStatusBanner from './components/system/BackendStatusBanner';
 import LandingPage from './pages/LandingPage';
 import GlobalNotificationListener from './components/notifications/GlobalNotificationListener';
 import lazyWithRetry from './utils/lazyWithRetry';
+import {
+  animateStageEnter,
+  animateStageExit,
+  getActiveTabFromPath,
+  getTransitionDirection,
+  isPersistentShellRoute,
+  isReducedMotion,
+  isStudentPanelRoute,
+  isStudentRole,
+  mountStudentSwitchers,
+  registerRoutePrefetchers
+} from './utils/studentMotion';
 
-const Dashboard = lazyWithRetry(() => import('./pages/Dashboard'));
-const Contests = lazyWithRetry(() => import('./pages/Contests'));
-const Leaderboard = lazyWithRetry(() => import('./pages/Leaderboard'));
+const loadDashboard = () => import('./pages/Dashboard');
+const loadContests = () => import('./pages/Contests');
+const loadLeaderboard = () => import('./pages/Leaderboard');
+const loadSetting = () => import('./pages/Setting');
+const loadQuestionBank = () => import('./pages/QuestionBank');
+const loadMockTest = () => import('./pages/MockTest');
+const loadBattle = () => import('./pages/Battle');
+const loadPricing = () => import('./pages/Pricing');
+const loadReadingBooks = () => import('./pages/ReadingBooks');
+const loadPracticeHistory = () => import('./pages/PracticeHistory');
+const loadStudyRoutine = () => import('./pages/StudyRoutinePage');
+const loadFindMentor = () => import('./pages/FindMentor');
+const loadMyClass = () => import('./pages/MyClass');
+const loadStudentLiveClass = () => import('./pages/StudentLiveClass');
+const loadIeltsPrep = () => import('./pages/IeltsPrep');
+const loadSupport = () => import('./pages/Support');
+const loadForumShell = () => import('./components/forum/ForumShell');
+const loadForum = () => import('./pages/Forum');
+
+registerRoutePrefetchers({
+  '/dashboard': loadDashboard,
+  '/forum': () => Promise.all([loadForumShell(), loadForum()]),
+  '/study-routine': loadStudyRoutine,
+  '/reading-books': loadReadingBooks,
+  '/qbank': loadQuestionBank,
+  '/mock-test': loadMockTest,
+  '/practice-history': loadPracticeHistory,
+  '/student/find-mentor': loadFindMentor,
+  '/my-class': loadMyClass,
+  '/student/live-class': loadStudentLiveClass,
+  '/battle': loadBattle,
+  '/contests': loadContests,
+  '/ielts-prep': loadIeltsPrep,
+  '/pricing': loadPricing,
+  '/support': loadSupport,
+  '/setting': loadSetting
+});
+
+const Dashboard = lazyWithRetry(loadDashboard);
+const Contests = lazyWithRetry(loadContests);
+const Leaderboard = lazyWithRetry(loadLeaderboard);
 const BecomeTeacher = lazyWithRetry(() => import('./pages/BecomeTeacher'));
-const Setting = lazyWithRetry(() => import('./pages/Setting'));
+const Setting = lazyWithRetry(loadSetting);
 const UploadQuestion = lazyWithRetry(() => import('./pages/UploadQuestion'));
-const QuestionBank = lazyWithRetry(() => import('./pages/QuestionBank'));
+const QuestionBank = lazyWithRetry(loadQuestionBank);
 const BoardQuestionsView = lazyWithRetry(() => import('./pages/BoardQuestionsView'));
 const VarsityWrittenView = lazyWithRetry(() => import('./pages/VarsityWrittenView'));
-const MockTest = lazyWithRetry(() => import('./pages/MockTest'));
+const MockTest = lazyWithRetry(loadMockTest);
 const MockTestExam = lazyWithRetry(() => import('./pages/MockTestExam'));
-const Battle = lazyWithRetry(() => import('./pages/Battle'));
+const Battle = lazyWithRetry(loadBattle);
 const MakeContestQuestion = lazyWithRetry(() => import('./pages/MakeContestQuestion'));
 const MakeContestQuestionNext = lazyWithRetry(() => import('./pages/MakeContestQuestionNext'));
 const MakeContestQuestionNextTwo = lazyWithRetry(() => import('./pages/MakeContestQuestionNextTwo'));
 const MakeContestQuestionChooseQBank = lazyWithRetry(() => import('./pages/MakeContestQuestionChooseQBank'));
 const MakeContestQuestionConfirm = lazyWithRetry(() => import('./pages/MakeContestQuestionConfirm'));
-const Pricing = lazyWithRetry(() => import('./pages/Pricing'));
+const Pricing = lazyWithRetry(loadPricing);
 const MentorPricing = lazyWithRetry(() => import('./pages/MentorPricing'));
 const PaymentStatus = lazyWithRetry(() => import('./pages/PaymentStatus'));
-const ReadingBooks = lazyWithRetry(() => import('./pages/ReadingBooks'));
+const ReadingBooks = lazyWithRetry(loadReadingBooks);
 const UploadBook = lazyWithRetry(() => import('./pages/UploadBook'));
 const ReadingBookView = lazyWithRetry(() => import('./pages/ReadingBookView'));
-const PracticeHistory = lazyWithRetry(() => import('./pages/PracticeHistory'));
-const StudyRoutinePage = lazyWithRetry(() => import('./pages/StudyRoutinePage'));
-const FindMentor = lazyWithRetry(() => import('./pages/FindMentor'));
-const MyClass = lazyWithRetry(() => import('./pages/MyClass'));
+const PracticeHistory = lazyWithRetry(loadPracticeHistory);
+const StudyRoutinePage = lazyWithRetry(loadStudyRoutine);
+const FindMentor = lazyWithRetry(loadFindMentor);
+const MyClass = lazyWithRetry(loadMyClass);
 const MentorLiveClass = lazyWithRetry(() => import('./pages/MentorLiveClass'));
-const StudentLiveClass = lazyWithRetry(() => import('./pages/StudentLiveClass'));
-const IeltsPrep = lazyWithRetry(() => import('./pages/IeltsPrep'));
+const StudentLiveClass = lazyWithRetry(loadStudentLiveClass);
+const IeltsPrep = lazyWithRetry(loadIeltsPrep);
 const IeltsTeacher = lazyWithRetry(() => import('./pages/IeltsTeacher'));
 const IeltsListeningUpload = lazyWithRetry(() => import('./pages/IeltsListeningUpload'));
 const IeltsReadingUpload = lazyWithRetry(() => import('./pages/IeltsReadingUpload'));
@@ -62,7 +113,7 @@ const IeltsSpeakingUpload = lazyWithRetry(() => import('./pages/IeltsSpeakingUpl
 const IeltsListening = lazyWithRetry(() => import('./pages/IeltsListening'));
 const IeltsReading = lazyWithRetry(() => import('./pages/IeltsReading'));
 const CheatingVerify = lazyWithRetry(() => import('./pages/CheatingVerify'));
-const Support = lazyWithRetry(() => import('./pages/Support'));
+const Support = lazyWithRetry(loadSupport);
 const SupportTicketDetails = lazyWithRetry(() => import('./pages/SupportTicketDetails'));
 const IeltsWriting = lazyWithRetry(() => import('./pages/IeltsWriting'));
 const IeltsSpeaking = lazyWithRetry(() => import('./pages/IeltsSpeaking'));
@@ -74,8 +125,8 @@ const IeltsSpeakingPractice = lazyWithRetry(() => import('./pages/IeltsSpeakingP
 const IeltsSpeakingDemo = lazyWithRetry(() => import('./pages/IeltsSpeakingDemo'));
 
 // === Forum / Community ===
-const ForumShell = lazyWithRetry(() => import('./components/forum/ForumShell'));
-const Forum = lazyWithRetry(() => import('./pages/Forum'));
+const ForumShell = lazyWithRetry(loadForumShell);
+const Forum = lazyWithRetry(loadForum);
 const ForumPostDetail = lazyWithRetry(() => import('./pages/ForumPostDetail'));
 const ForumCompose = lazyWithRetry(() => import('./pages/ForumCompose'));
 const ForumSearch = lazyWithRetry(() => import('./pages/ForumSearch'));
@@ -87,6 +138,8 @@ import './styles/index.css';
 import './styles/animations.css';
 import './pages/Dashboard.css';
 import './styles/forum.css';
+import PageSession from './components/common/PageSession';
+import './styles/student-nousa.css';
 
 function LandingShell({ initialAuthMode = null }) {
   return (
@@ -98,27 +151,144 @@ function LandingShell({ initialAuthMode = null }) {
   );
 }
 
+function readStoredStudentUser() {
+  if (typeof window === 'undefined') {
+    return { name: 'Student', avatar: '', role: 'student' };
+  }
+  try {
+    return {
+      name: localStorage.getItem('topkorbo_name') || 'Student',
+      avatar: localStorage.getItem('topkorbo_avatar') || '',
+      role: localStorage.getItem('topkorbo_role') || 'student'
+    };
+  } catch {
+    return { name: 'Student', avatar: '', role: 'student' };
+  }
+}
+
 function AppContent() {
-  return (
-    <>
-      <BackendStatusBanner />
-      <GlobalNotificationListener />
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          duration: 4000,
-          style: {
-            background: '#333',
-            color: '#fff',
-            fontWeight: '500',
-            borderRadius: '8px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
-          }
-        }}
-      />
-      <PaywallListener />
-      <Suspense fallback={<RouteFallback />}>
-        <Routes>
+  const location = useLocation();
+  const stageRef = useRef(null);
+  const [shellUser, setShellUser] = useState(readStoredStudentUser);
+  const [displayLocation, setDisplayLocation] = useState(location);
+  const transitionDirRef = useRef(1);
+  const pendingLocationRef = useRef(location);
+  const exitingRef = useRef(false);
+  const mountedRef = useRef(true);
+  const isFirstRenderRef = useRef(true);
+
+  pendingLocationRef.current = location;
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const isStudentAccount = useMemo(() => {
+    const role = (shellUser?.role || '').toLowerCase();
+    if (role === 'tutor' || role === 'mentor' || role === 'teacher' || role === 'admin') {
+      return false;
+    }
+    return isStudentRole();
+  }, [shellUser?.role]);
+
+  const useStudentTheme = isStudentPanelRoute(location.pathname) && isStudentAccount;
+  const usePersistentShell = isPersistentShellRoute(location.pathname) && isStudentAccount;
+  const liveActiveTab = getActiveTabFromPath(location.pathname);
+
+  const syncUser = useCallback((nextUser) => {
+    if (!nextUser) return;
+    setShellUser((prev) => {
+      const nextName = nextUser.name || prev.name;
+      const nextAvatar = nextUser.avatar !== undefined ? nextUser.avatar : prev.avatar;
+      const nextRole = nextUser.role || prev.role;
+      if (prev.name === nextName && prev.avatar === nextAvatar && prev.role === nextRole) {
+        return prev;
+      }
+      return { ...prev, name: nextName, avatar: nextAvatar, role: nextRole };
+    });
+  }, []);
+
+  const sidebarCtxValue = useMemo(() => ({ syncUser }), [syncUser]);
+
+  // Scope the Nousa student theme strictly to student routes
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (useStudentTheme) {
+      root.dataset.studentPanel = 'true';
+    } else {
+      delete root.dataset.studentPanel;
+    }
+  }, [useStudentTheme]);
+
+  useEffect(() => {
+    return () => {
+      delete document.documentElement.dataset.studentPanel;
+    };
+  }, []);
+
+  // Mount ONE centralized Nousa liquid switcher & click-spring engine across all student pages
+  useEffect(() => {
+    if (!usePersistentShell || !stageRef.current) return undefined;
+    return mountStudentSwitchers(stageRef.current);
+  }, [usePersistentShell]);
+
+  // Exact Nousa `xl()` two-phase directional transition:
+  // 1) Sidebar pill glides immediately at t=0ms via live `location`
+  // 2) Outgoing student view fades/slides out over 180ms power2.in
+  // 3) Route swaps to incoming location and enters over 700ms expo.out
+  useLayoutEffect(() => {
+    if (displayLocation.key === location.key && displayLocation.pathname === location.pathname && displayLocation.search === location.search) {
+      return;
+    }
+
+    const fromShell = isPersistentShellRoute(displayLocation.pathname);
+    const toShell = isPersistentShellRoute(location.pathname);
+    const samePathname = displayLocation.pathname === location.pathname;
+
+    // Run two-phase directional swap on any student pathname change (both cross-feature and sub-routes);
+    // query-only updates (?feed=..., ?category=...) swap instantly so in-page liquid tab pills handle them smoothly
+    if (!usePersistentShell || !fromShell || !toShell || samePathname || isReducedMotion() || !stageRef.current) {
+      exitingRef.current = false;
+      setDisplayLocation(location);
+      return;
+    }
+
+    transitionDirRef.current = getTransitionDirection(displayLocation.pathname, location.pathname);
+
+    // If an exit is already in flight (rapid multi-click), let it finish and swap straight to newest pendingLocationRef
+    if (exitingRef.current) return;
+    exitingRef.current = true;
+
+    animateStageExit(stageRef.current, transitionDirRef.current).then(() => {
+      exitingRef.current = false;
+      if (!mountedRef.current) return;
+      setDisplayLocation(pendingLocationRef.current);
+    });
+  }, [location, displayLocation, usePersistentShell]);
+
+  // Phase 2: Enter incoming student view smoothly (700ms expo.out) once swapped
+  useLayoutEffect(() => {
+    if (isFirstRenderRef.current) {
+      isFirstRenderRef.current = false;
+      return;
+    }
+    if (!usePersistentShell || !stageRef.current) return;
+
+    // Reset scrollable containers inside the new view to top
+    const scrollEl = stageRef.current.querySelector(
+      '.dashboard-workspace, .study-routine-main, .practice-history-main, .contests-content, .ielts-prep-main, .forum-main, .dashboard-settings, .live-page, .find-mentor-page'
+    );
+    if (scrollEl) scrollEl.scrollTop = 0;
+
+    animateStageEnter(stageRef.current, transitionDirRef.current);
+  }, [displayLocation.pathname, usePersistentShell]);
+
+  const routeTree = (
+    <Suspense fallback={<RouteFallback />}>
+      <Routes location={usePersistentShell ? displayLocation : location}>
           <Route
             path="/"
             element={<LandingShell />}
@@ -137,10 +307,10 @@ function AppContent() {
           <Route path="/upload-question" element={<UploadQuestion />} />
           <Route path="/mock-test" element={<MockTest />} />
           <Route path="/mock-test/exam" element={<MockTestExam />} />
-          <Route path="/study-routine" element={<StudyRoutinePage />} />
-          <Route path="/practice-history" element={<PracticeHistory />} />
+          <Route path="/study-routine" element={<PageSession title="Study Routine" activeTab="study-routine"><StudyRoutinePage /></PageSession>} />
+          <Route path="/practice-history" element={<PageSession title="Practice History" activeTab="practice-history"><PracticeHistory /></PageSession>} />
           <Route path="/student/find-mentor" element={<FindMentor />} />
-          <Route path="/my-class" element={<MyClass />} />
+          <Route path="/my-class" element={<PageSession title="My Class" activeTab="my-class"><MyClass /></PageSession>} />
           <Route path="/battle" element={<Battle />} />
           <Route path="/make-contest-question" element={<MakeContestQuestion />} />
           <Route path="/make-contest-question/next" element={<MakeContestQuestionNext />} />
@@ -151,11 +321,11 @@ function AppContent() {
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/mentor-pricing" element={<MentorPricing />} />
           <Route path="/payment-status" element={<PaymentStatus />} />
-          <Route path="/reading-books" element={<ReadingBooks />} />
-          <Route path="/reading-books/upload" element={<UploadBook />} />
-          <Route path="/reading-books/:bookId/:chapterId" element={<ReadingBookView />} />
+          <Route path="/reading-books" element={<PageSession title="Reading Books" activeTab="reading-books"><ReadingBooks /></PageSession>} />
+          <Route path="/reading-books/upload" element={<PageSession title="Upload a Book" activeTab="reading-books"><UploadBook /></PageSession>} />
+          <Route path="/reading-books/:bookId/:chapterId" element={<PageSession title="Reading Books" activeTab="reading-books"><ReadingBookView /></PageSession>} />
           <Route path="/mentor/live-class" element={<MentorLiveClass />} />
-          <Route path="/student/live-class" element={<StudentLiveClass />} />
+          <Route path="/student/live-class" element={<PageSession title="Live Class" activeTab="live-class"><StudentLiveClass /></PageSession>} />
           <Route path="/ielts-prep" element={<IeltsPrep />} />
           <Route path="/ielts-teacher" element={<IeltsTeacher />} />
           <Route path="/ielts-teacher/listening/upload" element={<IeltsListeningUpload />} />
@@ -180,7 +350,7 @@ function AppContent() {
           {/* Forum routes are nested under ForumShell, which provides the
               shared sidebar layout, forum context, and real-time socket
               connection for all community pages. */}
-          <Route element={<ForumShell />}>
+          <Route element={<PageSession title="Community Forum" activeTab="forum"><ForumShell /></PageSession>}>
             <Route path="/forum" element={<Forum />} />
             <Route path="/forum/compose" element={<ForumCompose />} />
             <Route path="/forum/post/:id" element={<ForumPostDetail />} />
@@ -188,9 +358,40 @@ function AppContent() {
             <Route path="/forum/bookmarks" element={<ForumBookmarks />} />
             <Route path="/forum/u/:id" element={<ForumUserProfile />} />
           </Route>
+      </Routes>
+    </Suspense>
+  );
 
-        </Routes>
-      </Suspense>
+  return (
+    <>
+      <BackendStatusBanner />
+      <GlobalNotificationListener />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: '#1b1a17',
+            color: '#f1efe9',
+            fontWeight: '500',
+            borderRadius: '10px',
+            boxShadow: '0 8px 24px rgba(27,26,23,0.18)'
+          }
+        }}
+      />
+      <PaywallListener />
+      {usePersistentShell ? (
+        <PersistentSidebarContext.Provider value={sidebarCtxValue}>
+          <div className="ns-persistent-shell">
+            <Sidebar isPersistentHost activeTab={liveActiveTab} user={shellUser} />
+            <div className="ns-persistent-stage" ref={stageRef}>
+              {routeTree}
+            </div>
+          </div>
+        </PersistentSidebarContext.Provider>
+      ) : (
+        routeTree
+      )}
     </>
   );
 }

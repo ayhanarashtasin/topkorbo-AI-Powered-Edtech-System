@@ -24,13 +24,12 @@ export default function CategoryPicker({ active, onChange }) {
   }, [categories, fetchedCategories]);
 
   return (
-    <div className="forum-categories" role="tablist" aria-label="Discussion topics">
+    <div className="forum-categories" role="group" aria-label="Discussion topics">
       {visibleCategories.map((category) => (
         <button
           key={category.name}
           type="button"
-          role="tab"
-          aria-selected={active === category.name}
+          aria-pressed={active === category.name}
           aria-controls="forum-feed-results"
           className={`forum-category-chip ${active === category.name ? 'forum-category-chip--active' : ''}`}
           onClick={() => onChange?.(category.name)}

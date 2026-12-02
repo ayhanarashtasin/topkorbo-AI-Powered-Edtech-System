@@ -1,0 +1,192 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import {
+  consumeRouteDirection,
+  getActiveTabFromPath,
+  getRouteOrder,
+  getTransitionDirection,
+  isPersistentShellRoute,
+  isStudentPanelRoute,
+  isStudentRole,
+  mountStudentSwitchers,
+  moveLiquidPill,
+  saveSidebarScroll,
+  getSidebarScroll
+} from './studentMotion';
+
+describe('studentMotion utilities', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('matches student panel routes while excluding landing, admin, and pricing', () => {
+    expect(isStudentPanelRoute('/dashboard')).toBe(true);
+    expect(isStudentPanelRoute('/qbank/source-questions')).toBe(true);
+    expect(isStudentPanelRoute('/forum/post/123')).toBe(true);
+    expect(isStudentPanelRoute('/ielts-prep/reading')).toBe(true);
+    expect(isStudentPanelRoute('/')).toBe(false);
+    expect(isStudentPanelRoute('/login')).toBe(false);
+    expect(isStudentPanelRoute('/admin/users')).toBe(false);
+    expect(isStudentPanelRoute('/pricing')).toBe(false);
+  });
+
+  it('identifies student vs mentor/teacher/admin roles', () => {
+    expect(isStudentRole()).toBe(true);
+    localStorage.setItem('topkorbo_role', 'student');
+    expect(isStudentRole()).toBe(true);
+    localStorage.setItem('topkorbo_role', 'tutor');
+    expect(isStudentRole()).toBe(false);
+    localStorage.setItem('topkorbo_role', 'teacher');
+    expect(isStudentRole()).toBe(false);
+    localStorage.setItem('topkorbo_role', 'admin');
+    expect(isStudentRole()).toBe(false);
+  });
+
+  it('computes forward and backward directional signs across student routes', () => {
+    expect(getRouteOrder('/dashboard')).toBeLessThan(getRouteOrder('/contests'));
+    consumeRouteDirection('/dashboard');
+    const forward = consumeRouteDirection('/contests');
+    expect(forward.changed).toBe(true);
+    expect(forward.dir).toBe(1);
+
+    const backward = consumeRouteDirection('/qbank');
+    expect(backward.changed).toBe(true);
+    expect(backward.dir).toBe(-1);
+  });
+
+  it('persists sidebar scroll offset cleanly', () => {
+    saveSidebarScroll(142);
+    expect(getSidebarScroll()).toBe(142);
+    saveSidebarScroll(-20);
+    expect(getSidebarScroll()).toBe(0);
+  });
+
+  it('hides the liquid pill when target is null and sets clip-path when measurable', () => {
+    const nav = document.createElement('nav');
+    const pill = document.createElement('span');
+    nav.appendChild(pill);
+
+    moveLiquidPill(pill, null, { animate: false });
+    expect(pill.style.opacity).toBe('0');
+
+    const btn = document.createElement('button');
+    nav.appendChild(btn);
+    Object.defineProperty(nav, 'offsetWidth', { value: 240 });
+    Object.defineProperty(nav, 'offsetHeight', { value: 600 });
+    Object.defineProperty(btn, 'offsetWidth', { value: 200 });
+    Object.defineProperty(btn, 'offsetHeight', { value: 40 });
+    nav.getBoundingClientRect = () => ({ left: 0, top: 0, width: 240, height: 600 });
+    btn.getBoundingClientRect = () => ({ left: 20, top: 80, width: 200, height: 40 });
+
+    moveLiquidPill(pill, btn, { animate: false, radius: 10 });
+    expect(pill.style.opacity).toBe('1');
+    expect(pill.style.clipPath).toContain('inset(80.0px 20.0px 480.0px 20.0px round 10px)');
+  });
+
+  it('scopes persistent shell routes cleanly while excluding reader, exam, landing, and admin', () => {
+    expect(isPersistentShellRoute('/dashboard')).toBe(true);
+    expect(isPersistentShellRoute('/forum')).toBe(true);
+    expect(isPersistentShellRoute('/study-routine')).toBe(true);
+    expect(isPersistentShellRoute('/reading-books')).toBe(true);
+    expect(isPersistentShellRoute('/reading-books/book1/ch2')).toBe(false);
+    expect(isPersistentShellRoute('/mock-test/exam')).toBe(false);
+    expect(isPersistentShellRoute('/qbank/source-questions')).toBe(false);
+    expect(isPersistentShellRoute('/')).toBe(false);
+    expect(isPersistentShellRoute('/admin/users')).toBe(false);
+  });
+
+  it('maps student paths to canonical sidebar activeTab IDs and directional transition signs', () => {
+    expect(getActiveTabFromPath('/dashboard')).toBe('dashboard');
+    expect(getActiveTabFromPath('/forum/post/99')).toBe('forum');
+    expect(getActiveTabFromPath('/study-routine')).toBe('study-routine');
+    expect(getActiveTabFromPath('/settings')).toBe('setting');
+
+    expect(getTransitionDirection('/forum', '/study-routine')).toBe(1);
+    expect(getTransitionDirection('/study-routine', '/forum')).toBe(-1);
+    expect(getTransitionDirection('/ielts-prep', '/ielts-prep/reading')).toBe(1);
+    expect(getTransitionDirection('/ielts-prep/reading', '/ielts-prep')).toBe(-1);
+    expect(getTransitionDirection('/forum', '/forum/post/123')).toBe(1);
+    expect(getTransitionDirection('/forum/post/123', '/forum')).toBe(-1);
+  });
+
+  it('auto-mounts liquid switcher pills on student tab bars and animates when active button switches', async () => {
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(88);
+    try {
+      const stage = document.createElement('div');
+      const tabs = document.createElement('div');
+      tabs.className = 'sr-view-tabs';
+      const btnDay = document.createElement('button');
+      btnDay.className = 'sr-tab-btn sr-tab-btn--active';
+      const btnWeek = document.createElement('button');
+      btnWeek.className = 'sr-tab-btn';
+      tabs.append(btnDay, btnWeek);
+      stage.appendChild(tabs);
+      document.body.appendChild(stage);
+
+      Object.defineProperty(tabs, 'offsetWidth', { value: 400 });
+      Object.defineProperty(tabs, 'offsetHeight', { value: 48 });
+      [btnDay, btnWeek].forEach((b) => {
+        Object.defineProperty(b, 'offsetWidth', { value: 180 });
+        Object.defineProperty(b, 'offsetHeight', { value: 40 });
+      });
+      tabs.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 48 });
+      btnDay.getBoundingClientRect = () => ({ left: 4, top: 4, width: 180, height: 40 });
+      btnWeek.getBoundingClientRect = () => ({ left: 196, top: 4, width: 180, height: 40 });
+
+      const unmount = mountStudentSwitchers(stage);
+      const pill = tabs.querySelector('.ns-glide-pill');
+      expect(pill).not.toBeNull();
+      expect(pill.style.opacity).toBe('1');
+      expect(pill.style.clipPath).toContain('inset(4.0px 216.0px 4.0px 4.0px round 12px)');
+
+      // Switch active class from Day -> Week (mimicking React state commit)
+      btnDay.className = 'sr-tab-btn';
+      btnWeek.className = 'sr-tab-btn sr-tab-btn--active';
+      await new Promise((r) => setTimeout(r, 10));
+
+      expect(pill.__rafId).toBe(88);
+      expect(pill.__targetRect.l).toBeCloseTo(196, 1);
+
+      unmount();
+      expect(tabs.querySelector('.ns-glide-pill')).toBeNull();
+      stage.remove();
+    } finally {
+      rafSpy.mockRestore();
+    }
+  });
+
+  it('does not cancel an in-flight liquid pill glide when ResizeObserver calls animate:false for the same target', () => {
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(77);
+    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+
+    try {
+      const nav = document.createElement('nav');
+      const pill = document.createElement('span');
+      const btnA = document.createElement('button');
+      const btnB = document.createElement('button');
+      nav.append(pill, btnA, btnB);
+
+      Object.defineProperty(nav, 'offsetWidth', { value: 240 });
+      Object.defineProperty(nav, 'offsetHeight', { value: 600 });
+      [btnA, btnB].forEach((b) => {
+        Object.defineProperty(b, 'offsetWidth', { value: 200 });
+        Object.defineProperty(b, 'offsetHeight', { value: 40 });
+      });
+
+      nav.getBoundingClientRect = () => ({ left: 0, top: 0, width: 240, height: 600 });
+      btnA.getBoundingClientRect = () => ({ left: 20, top: 40, width: 200, height: 40 });
+      btnB.getBoundingClientRect = () => ({ left: 20, top: 120, width: 200, height: 40 });
+
+      moveLiquidPill(pill, btnA, { animate: false, radius: 10 });
+      moveLiquidPill(pill, btnB, { animate: true, radius: 10 });
+      expect(pill.__rafId).toBe(77);
+
+      // Simulate ResizeObserver firing mid-flight with animate: false toward the same destination
+      moveLiquidPill(pill, btnB, { animate: false, radius: 10 });
+      expect(cancelSpy).not.toHaveBeenCalledWith(77);
+      expect(pill.__rafId).toBe(77);
+    } finally {
+      rafSpy.mockRestore();
+      cancelSpy.mockRestore();
+    }
+  });
+});
