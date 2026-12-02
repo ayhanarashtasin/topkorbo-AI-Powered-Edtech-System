@@ -9,7 +9,8 @@ const BookKnowledge = require('../models/BookKnowledge');
 const User = require('../models/User');
 const ApiResponse = require('../utils/apiResponse');
 const planService = require('../services/planService');
-const { queueBookKnowledge, getBookKnowledgeSnapshot } = require('../services/bookRagService');
+const { queueBookKnowledge, getBookKnowledgeSnapshot, deleteBookKnowledge } = require('../services/bookRagService');
+const { looksLikePdf } = require('../services/pdfService');
 const {
   MAX_ANNOTATIONS_PER_BATCH,
   MAX_POINTS_PER_BATCH,
@@ -51,6 +52,23 @@ async function cleanupUploadedFile(file) {
     if (err.code !== 'ENOENT') {
       console.error('Temporary upload cleanup error:', err);
     }
+  }
+}
+
+/** Reject files that are named .pdf but are not PDFs, before uploading them anywhere. */
+async function assertUploadedPdf(file) {
+  if (!file?.path) return;
+  const handle = await fs.promises.open(file.path, 'r');
+  try {
+    const head = Buffer.alloc(1024);
+    const { bytesRead } = await handle.read(head, 0, head.length, 0);
+    if (!looksLikePdf(head.subarray(0, bytesRead))) {
+      const err = new Error('The uploaded file is not a valid PDF');
+      err.statusCode = 400;
+      throw err;
+    }
+  } finally {
+    await handle.close();
   }
 }
 
@@ -248,6 +266,13 @@ exports.createBook = async (req, res, next) => {
     const orderVal = !isNaN(chNum) ? chNum - 1 : 0;
     const chTitle = (chapterTitle || firstChapterTitle || '').trim() || 'Chapter 1';
 
+    try {
+      await assertUploadedPdf(req.file);
+    } catch (pdfErr) {
+      await cleanupUploadedFile(req.file);
+      return ApiResponse.error(res, pdfErr.message, pdfErr.statusCode || 400);
+    }
+
     const fileUrl = await uploadFileToFirebase(req.file, user._id);
     await cleanupUploadedFile(req.file);
 
@@ -315,6 +340,13 @@ exports.addChapter = async (req, res, next) => {
     }
     if (!req.file) {
       return ApiResponse.error(res, 'PDF file is required', 400);
+    }
+
+    try {
+      await assertUploadedPdf(req.file);
+    } catch (pdfErr) {
+      await cleanupUploadedFile(req.file);
+      return ApiResponse.error(res, pdfErr.message, pdfErr.statusCode || 400);
     }
 
     const fileUrl = await uploadFileToFirebase(req.file, user._id);
@@ -495,8 +527,42 @@ exports.getKnowledge = async (req, res, next) => {
       embeddedChunks: knowledge?.embeddedChunks || 0,
       vectorIndexStatus: knowledge?.vectorIndexStatus || 'not_started',
       lastProcessingError: knowledge?.lastProcessingError || '',
+      reindexing: Boolean(knowledge?.reindexing),
+      progressMessage: knowledge?.progressMessage || '',
+      ocrPages: knowledge?.ocrPages || 0,
+      failedPages: knowledge?.failedPages || 0,
+      failedChunks: knowledge?.failedChunks || 0,
+      summaryNodes: knowledge?.summaryNodes || 0,
+      contextualizedChunks: knowledge?.contextualizedChunks || 0,
+      pipelineVersion: knowledge?.pipelineVersion || 1,
       currentBookId: book._id
     }, 'Book knowledge fetched');
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * @desc    Re-run text extraction / OCR / indexing for a book
+ * @route   POST /api/books/:id/reprocess
+ * @access  Private (book owner or admin)
+ */
+exports.reprocessBook = async (req, res, next) => {
+  try {
+    if (!isValidObjectId(req.params.id)) {
+      return ApiResponse.error(res, 'Book not found', 404);
+    }
+    const book = await Book.findById(req.params.id).select('_id uploadedBy').lean();
+    if (!book) {
+      return ApiResponse.error(res, 'Book not found', 404);
+    }
+    const isOwner = String(book.uploadedBy) === String(req.user.id);
+    const isAdmin = req.user.forumRole === 'admin' || req.user.role === 'admin';
+    if (!isOwner && !isAdmin) {
+      return ApiResponse.error(res, 'Only the book owner or an admin can re-process a book', 403);
+    }
+    await queueBookKnowledge(book._id, { force: true });
+    return ApiResponse.success(res, { bookId: book._id, status: 'pending' }, 'Book queued for re-processing', 202);
   } catch (err) {
     next(err);
   }
@@ -772,6 +838,10 @@ exports.deleteBook = async (req, res, next) => {
       await deleteFileFromFirebase(ch.fileUrl);
     }
     await Book.deleteOne({ _id: book._id });
+    // Remove the book's RAG index (pages, chunks, knowledge tree) too.
+    await deleteBookKnowledge(book._id).catch((err) => {
+      console.error('[bookController] Failed to delete book knowledge:', err.message);
+    });
     return ApiResponse.success(res, { id: req.params.id }, 'Book deleted successfully');
   } catch (err) {
     next(err);

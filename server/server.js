@@ -434,6 +434,19 @@ const server = httpServer.listen(PORT, () => {
     console.error('Initial forum trending-score refresh failed:', err.message)
   ), 7000);
   startTrendingScoreRefresh();
+
+  // Book RAG: resume interrupted indexing jobs, upgrade books built by an
+  // older pipeline, create Atlas search indexes and warm up local models.
+  // Skipped on serverless (Vercel), where background work can't run.
+  if (!process.env.VERCEL && String(process.env.RAG_BACKGROUND || 'true').toLowerCase() !== 'false') {
+    const mongoose = require('mongoose');
+    const { startRagBackgroundServices } = require('./services/bookRagService');
+    const startRag = () => startRagBackgroundServices().catch((err) =>
+      console.error('RAG background services failed to start:', err.message)
+    );
+    if (connectDB.isDbReady()) setTimeout(startRag, 3000);
+    else mongoose.connection.once('connected', () => setTimeout(startRag, 3000));
+  }
 });
 
 server.on("error", (err) => {

@@ -1,0 +1,122 @@
+{
+  "bookId": "6a452924a5a969b0d27292d6",
+  "questions": [
+    {
+      "question": "How many people were reported killed between 15 July and 5 August, and what percentage of those victims were children?",
+      "pages": [
+        2,
+        3
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "Why does the passage say Bhashani didn’t practice politics for power?",
+      "pages": [
+        5
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "What specific action did Bhashani take in his Paltan Maidan speech on 9 March 1971 that illustrated ethical leadership?",
+      "pages": [
+        1
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "What did Bhashani say he would do if the government failed to accept Sheikh Mujibur Rahman's demands by 25 March?",
+      "pages": [
+        1,
+        2
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "Why does the author claim that ethical leadership needs more courage than coercive leadership?",
+      "pages": [
+        3,
+        4
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "How can we tell if a leader’s actions are guided by the public good rather than by protecting their own power?",
+      "pages": [
+        1
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "How did Bhashani’s leadership rely on solidarity and moral clarity, whereas Hasina’s July 2024 response used coercion, surveillance, and force?",
+      "pages": [
+        3
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "Which qualities did Bhashani’s 9 March 1971 speech display that made it an ethical example of leadership?",
+      "pages": [
+        4
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "Why does the passage say Bhashani showed authenticity in his March 1971 stance?",
+      "pages": [
+        2
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "When was the internet blackout implemented during the July 2024 protests in Bangladesh?",
+      "pages": [
+        2,
+        3
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "What does the passage say about how integrity relates to a leader’s words and values?",
+      "pages": [
+        1
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "১৫ জুলাই থেকে ৫ আগস্টের মধ্যে কতজন নিহত হয়েছিল এবং তাদের কত শতাংশ শিশু?",
+      "pages": [
+        2,
+        3
+      ],
+      "scope": "book",
+      "lang": "bn"
+    },
+    {
+      "question": "৯ মার্চ ১৯৭১ পল্টন ময়দানের ভাষণে ভাসানী কী করেছিলেন?",
+      "pages": [
+        1
+      ],
+      "scope": "book",
+      "lang": "bn"
+    },
+    {
+      "question": "ভাসানী কেন ক্ষমতার জন্য রাজনীতি করেননি বলে লেখক মনে করেন?",
+      "pages": [
+        5
+      ],
+      "scope": "book",
+      "lang": "bn"
+    }
+  ]
+}

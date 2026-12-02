@@ -41,6 +41,7 @@ router.get('/:id/chapters/:cid',           auth, c.getChapterMeta);
 router.post('/',                           auth, upload.single('pdf'), c.createBook);
 // router.post('/:id/chapters',            auth, upload.single('pdf'), c.addChapter); // Disabled per request
 router.put('/:id',                         auth, c.updateBook);
+router.post('/:id/reprocess',              auth, c.reprocessBook);
 router.delete('/:id',                      auth, c.deleteBook);
 // router.delete('/:id/chapters/:cid',     auth, c.deleteChapter); // Disabled per request
 

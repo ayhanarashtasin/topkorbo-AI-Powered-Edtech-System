@@ -39,7 +39,8 @@ export default function AdminBookDetailsDrawer({
   loading,
   onClose,
   onApprove,
-  onReject
+  onReject,
+  onReprocess
 }) {
   return (
     <div className={`admin-drawer ${open ? 'admin-drawer--open' : ''}`}>
@@ -131,8 +132,22 @@ export default function AdminBookDetailsDrawer({
                 <div><strong>Source pages</strong><span>{book.rag?.sourcePages || 0}</span></div>
                 <div><strong>Chunks</strong><span>{book.rag?.totalChunks || 0}</span></div>
                 <div><strong>Embedded chunks</strong><span>{book.rag?.embeddedChunks || 0}</span></div>
+                <div><strong>OCR pages</strong><span>{book.rag?.ocrPages || 0}</span></div>
+                <div><strong>Empty / failed pages</strong><span>{book.rag?.emptyPages || 0} / {book.rag?.failedPages || 0}</span></div>
+                <div><strong>Contextualized chunks</strong><span>{book.rag?.contextualizedChunks || 0}</span></div>
+                <div><strong>Summary nodes</strong><span>{book.rag?.summaryNodes || 0}</span></div>
+                <div><strong>Failed chunks</strong><span>{book.rag?.failedChunks || 0}</span></div>
+                <div><strong>Pipeline</strong><span>v{book.rag?.pipelineVersion || 1}{book.rag?.embeddingModel ? ` · ${book.rag.embeddingModel}` : ''}</span></div>
                 <div><strong>Completed</strong><span>{formatDate(book.rag?.completedAt)}</span></div>
               </div>
+
+              {onReprocess ? (
+                <div className="admin-action-row" style={{ marginTop: 16 }}>
+                  <AdminActionButton variant="ghost" onClick={onReprocess}>
+                    Re-process book (OCR + re-index)
+                  </AdminActionButton>
+                </div>
+              ) : null}
 
               {book.rag?.message || book.rag?.lastProcessingError ? (
                 <div className="admin-detail-stack" style={{ marginTop: 16 }}>

@@ -61,6 +61,7 @@ router.get('/books', bookManagementController.listBooks);
 router.get('/books/:bookId', bookManagementController.getBookDetails);
 router.patch('/books/:bookId/approve', bookManagementController.approveBook);
 router.patch('/books/:bookId/reject', bookManagementController.rejectBook);
+router.post('/books/:bookId/reprocess', bookManagementController.reprocessBook);
 router.get('/contests', contestManagementController.listContests);
 router.post('/contests', contestManagementController.createContest);
 router.get('/contests/live/summary', contestManagementController.getLiveContestSummary);

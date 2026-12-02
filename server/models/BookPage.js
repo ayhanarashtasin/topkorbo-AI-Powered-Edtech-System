@@ -31,9 +31,14 @@ const bookPageSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
+  // 'pdf-parse' (embedded text layer) | 'ocr-tesseract' | 'ocr-vision'
   extractionMethod: {
     type: String,
     default: 'pdf-parse'
+  },
+  ocrConfidence: {
+    type: Number,
+    default: null
   },
   errorMessage: {
     type: String,

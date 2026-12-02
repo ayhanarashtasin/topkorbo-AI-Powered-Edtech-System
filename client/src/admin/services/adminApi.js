@@ -566,6 +566,10 @@ export async function approveAdminBook(bookId, payload = {}) {
   });
 }
 
+export async function reprocessAdminBook(bookId) {
+  return httpClient.request(`/admin/books/${bookId}/reprocess`, { method: 'POST' });
+}
+
 export async function rejectAdminBook(bookId, payload) {
   return httpClient.request(`/admin/books/${bookId}/reject`, {
     method: 'PATCH',

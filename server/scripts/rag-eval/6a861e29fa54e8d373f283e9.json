@@ -1,0 +1,168 @@
+{
+  "bookId": "6a861e29fa54e8d373f283e9",
+  "questions": [
+    {
+      "question": "How does the project embed the artist's name with payment on every item using a QR code and campus stores?",
+      "pages": [
+        6
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "Why does the article argue that a single physical site can't provide the same scale capabilities as a digital platform for reviving traditional handicraft communities?",
+      "pages": [
+        8
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "How many families and entrepreneurs are involved in producing Nakshi Kantha in the remote districts such as Jamalpur, Bogra, Rajshahi, and Jessore?",
+      "pages": [
+        1
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "How does market demand affect the authenticity of intangible cultural heritage when promoted through digital media?",
+      "pages": [
+        7,
+        8
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "Why does the passage say that without institutional support and fair pricing, cheap industrial alternatives attract demand?",
+      "pages": [
+        2,
+        3
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "How does the article explain that Nakshi Kantha quilts serve as a medium for self‑expression, aspiration, and identity?",
+      "pages": [
+        8,
+        9
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "What does the fish symbol signify in the craft items mentioned?",
+      "pages": [
+        4,
+        5
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "How did Muhammad describe the products in terms of being more than souvenirs, and what term did he use to convey that idea?",
+      "pages": [
+        9
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "How does using a QR code give an identity to Nakshi products instead of just displaying them on a platform?",
+      "pages": [
+        5,
+        6
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "How do institutions foster the entrepreneurial and marketing capacities of craft producers to enable sustainable livelihoods?",
+      "pages": [
+        6,
+        7
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "Which motif received the highest acceptability score in the test where traditional designs were printed on women's Kurtas?",
+      "pages": [
+        5
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "How does the proposed platform’s focus on ‘integration’ differ from the other initiatives that target preservation, adaptation, or marketing?",
+      "pages": [
+        3
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "What specific strategies have researchers proposed to help Jamalpur's Nakshi Kantha artisans keep fair income and preserve cultural value when selling their crafts?",
+      "pages": [
+        3,
+        4
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "According to Hasan (2023), which family member in Jamalpur is responsible for setting up the work on the loom?",
+      "pages": [
+        4
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "How would adding a QR code to each product help the Nakshi Kantha weavers gain visibility and income?",
+      "pages": [
+        2
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "How many families and entrepreneurs are involved in making Nakshi Kantha in the remote districts such as Jamalpur, Bogra, Rajshahi, and Jessore?",
+      "pages": [
+        1,
+        2
+      ],
+      "scope": "book",
+      "synthetic": true
+    },
+    {
+      "question": "কোন কোন জেলায় নকশি কাঁথা তৈরি হয়?",
+      "pages": [
+        1,
+        2
+      ],
+      "scope": "book",
+      "lang": "bn"
+    },
+    {
+      "question": "কিউআর কোড কীভাবে কারিগরদের পরিচিতি বাড়াতে সাহায্য করবে?",
+      "pages": [
+        6,
+        7
+      ],
+      "scope": "book",
+      "lang": "bn"
+    },
+    {
+      "question": "মধ্যস্বত্বভোগীরা কীভাবে কারিগরদের আয় কমিয়ে দেয়?",
+      "pages": [
+        1,
+        2
+      ],
+      "scope": "book",
+      "lang": "bn"
+    }
+  ]
+}

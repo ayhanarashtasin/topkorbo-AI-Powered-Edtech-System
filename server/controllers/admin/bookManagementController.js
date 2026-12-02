@@ -44,9 +44,19 @@ async function rejectBook(req, res, next) {
   }
 }
 
+async function reprocessBook(req, res, next) {
+  try {
+    const data = await adminBookService.reprocessBook({ bookId: req.params.bookId });
+    return res.status(202).json({ success: true, data, message: 'Book queued for re-processing' });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   listBooks,
   getBookDetails,
   approveBook,
-  rejectBook
+  rejectBook,
+  reprocessBook
 };

@@ -12,7 +12,8 @@ import {
   approveAdminBook,
   fetchAdminBookDetails,
   fetchAdminBooks,
-  rejectAdminBook
+  rejectAdminBook,
+  reprocessAdminBook
 } from '../services/adminApi';
 
 const STATUS_OPTIONS = ['pending', 'approved', 'rejected'];
@@ -104,6 +105,17 @@ export default function AdminBooksPage() {
     if (!bookId) return;
     const data = await fetchAdminBookDetails(bookId);
     setSelectedBook(data);
+  }
+
+  async function handleReprocess() {
+    if (!selectedBookId) return;
+    try {
+      await reprocessAdminBook(selectedBookId);
+      toast.success('Re-processing started. Students keep the current version until it finishes.');
+      await refreshSelectedBook(selectedBookId);
+    } catch (err) {
+      toast.error(err.message || 'Failed to start re-processing');
+    }
   }
 
   async function handleActionConfirm(reason) {
@@ -288,6 +300,7 @@ export default function AdminBooksPage() {
           description: 'Rejected books stay hidden from students. Add a reason so the teacher has clear feedback.',
           requireReason: true
         })}
+        onReprocess={handleReprocess}
       />
 
       <AdminConfirmModal

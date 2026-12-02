@@ -181,9 +181,23 @@ async function getBookApprovalDetails(bookId) {
       sourcePages: knowledge?.sourcePages || 0,
       startedAt: knowledge?.startedAt || null,
       completedAt: knowledge?.completedAt || null,
-      lastProcessingError: knowledge?.lastProcessingError || ''
+      lastProcessingError: knowledge?.lastProcessingError || '',
+      ocrPages: knowledge?.ocrPages || 0,
+      failedPages: knowledge?.failedPages || 0,
+      failedChunks: knowledge?.failedChunks || 0,
+      contextualizedChunks: knowledge?.contextualizedChunks || 0,
+      summaryNodes: knowledge?.summaryNodes || 0,
+      pipelineVersion: knowledge?.pipelineVersion || 1,
+      embeddingModel: knowledge?.embeddingModel || ''
     }
   };
+}
+
+async function reprocessBook({ bookId }) {
+  const book = await findBookOrThrow(bookId);
+  const { queueBookKnowledge } = require('../bookRagService');
+  await queueBookKnowledge(book._id, { force: true });
+  return { bookId: String(book._id), status: 'pending' };
 }
 
 async function approveBook({ adminUser, bookId, reason = '' }) {
@@ -260,5 +274,6 @@ module.exports = {
   listBooksForApproval,
   getBookApprovalDetails,
   approveBook,
-  rejectBook
+  rejectBook,
+  reprocessBook
 };

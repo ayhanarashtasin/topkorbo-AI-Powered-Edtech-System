@@ -1,13 +1,41 @@
-const { PDFParse } = require('pdf-parse');
+'use strict';
 
-function cleanText(text) {
-  return String(text || '')
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+const { PDFParse } = require('pdf-parse');
+const { cleanTextKeepLines, wordCount, garbleScore } = require('./rag/textUtils');
+
+const MIN_TEXT_LAYER_WORDS = 20;
+const GARBLED_THRESHOLD = 0.25;
+const OCR_RENDER_SCALE = Number(process.env.OCR_RENDER_SCALE) || 2;
+
+/** Decide whether a page's embedded text layer can be trusted. */
+function assessTextLayer(text) {
+  const words = wordCount(text);
+  const garble = garbleScore(text);
+  if (words < MIN_TEXT_LAYER_WORDS) return { usable: false, reason: words ? 'too-little-text' : 'no-text-layer', garble };
+  if (garble >= GARBLED_THRESHOLD) return { usable: false, reason: 'garbled-text-layer', garble };
+  return { usable: true, reason: '', garble };
 }
 
-async function extractPdfPages(buffer) {
+async function renderPage(parser, pageNumber) {
+  const shot = await parser.getScreenshot({
+    partial: [pageNumber],
+    scale: OCR_RENDER_SCALE,
+    imageDataUrl: false,
+    imageBuffer: true
+  });
+  const page = shot?.pages?.[0];
+  if (!page?.data?.length) throw new Error('Could not render page image');
+  return Buffer.from(page.data);
+}
+
+/**
+ * Extract text from every page of a PDF. Pages with no usable text layer are
+ * rendered and OCR'd (unless options.ocr === false).
+ *
+ * @returns {Promise<Array<{pageNumber, text, status, extractionMethod, errorMessage, ocrConfidence}>>}
+ *   text keeps line breaks so the chunker can see headings/paragraphs.
+ */
+async function extractPdfPages(buffer, { ocr = true, onPage } = {}) {
   if (!buffer || !Buffer.isBuffer(buffer)) {
     throw new Error('A PDF buffer is required');
   }
@@ -20,26 +48,60 @@ async function extractPdfPages(buffer) {
       throw new Error('Unable to determine PDF page count');
     }
 
+    // OCR is loaded lazily so IELTS/other callers that never hit a scanned page
+    // do not pay for the Tesseract worker.
+    let ocrService = null;
+    const getOcr = () => {
+      if (!ocrService) ocrService = require('./rag/ocrService');
+      return ocrService;
+    };
+
     const pages = [];
     for (let pageNumber = 1; pageNumber <= totalPages; pageNumber += 1) {
+      const page = {
+        pageNumber,
+        text: '',
+        status: 'empty',
+        extractionMethod: 'pdf-parse',
+        errorMessage: '',
+        ocrConfidence: null
+      };
+
+      let layerText = '';
       try {
         const result = await parser.getText({ partial: [pageNumber] });
-        const text = cleanText(result?.text || '');
-        pages.push({
-          pageNumber,
-          text,
-          status: text ? 'completed' : 'empty',
-          extractionMethod: 'pdf-parse',
-          errorMessage: ''
-        });
+        layerText = cleanTextKeepLines(result?.pages?.[0]?.text ?? result?.text ?? '');
       } catch (err) {
-        pages.push({
-          pageNumber,
-          text: '',
-          status: 'failed',
-          extractionMethod: 'pdf-parse',
-          errorMessage: err?.message || 'Failed to extract page text'
-        });
+        page.errorMessage = err?.message || 'Failed to extract page text';
+      }
+
+      const assessment = assessTextLayer(layerText);
+      if (assessment.usable || !ocr || !getOcr().OCR_ENABLED) {
+        page.text = assessment.reason === 'garbled-text-layer' ? '' : layerText;
+        if (!assessment.usable && assessment.reason === 'garbled-text-layer') {
+          page.errorMessage = 'Text layer looks garbled (legacy font?) and OCR is disabled';
+        }
+      } else {
+        try {
+          const image = await renderPage(parser, pageNumber);
+          const result = await getOcr().ocrPageImage(image);
+          // Keep a short-but-clean text layer if OCR found less than it.
+          const keepLayer = assessment.reason === 'too-little-text' && wordCount(layerText) >= wordCount(result.text);
+          page.text = keepLayer ? layerText : result.text;
+          page.extractionMethod = keepLayer ? 'pdf-parse' : result.method;
+          page.ocrConfidence = keepLayer ? null : result.confidence;
+          page.errorMessage = '';
+        } catch (err) {
+          page.text = assessment.reason === 'garbled-text-layer' ? '' : layerText;
+          page.errorMessage = `OCR failed: ${err?.message || 'unknown error'}`;
+        }
+      }
+
+      if (page.text) page.status = 'completed';
+      else if (page.errorMessage && !layerText) page.status = 'failed';
+      pages.push(page);
+      if (typeof onPage === 'function') {
+        try { await onPage(page, totalPages); } catch (_) { /* progress callbacks never break extraction */ }
       }
     }
 
@@ -51,52 +113,15 @@ async function extractPdfPages(buffer) {
   }
 }
 
-function chunkTextByPages(pages, { chunkSizeWords = 650, overlapWords = 100 } = {}) {
-  const chunks = [];
-  let chunkIndex = 0;
-  const words = [];
-
-  const flushChunk = (chunkWords) => {
-    const cleanWords = chunkWords.filter(Boolean);
-    if (!cleanWords.length) return;
-    const text = cleanWords.map((item) => item.word).join(' ').replace(/\s+\n/g, '\n').trim();
-    if (!text) return;
-    chunkIndex += 1;
-    const pageNumbers = Array.from(new Set(cleanWords
-      .map((item) => Number(item.pageNumber))
-      .filter((pageNumber) => Number.isFinite(pageNumber) && pageNumber > 0)))
-      .sort((a, b) => a - b);
-    chunks.push({
-      chunkIndex,
-      pageStart: pageNumbers[0] || 1,
-      pageEnd: pageNumbers[pageNumbers.length - 1] || pageNumbers[0] || 1,
-      pageNumbers,
-      text
-    });
-  };
-
-  for (const page of pages) {
-    const pageText = String(page.text || '').trim();
-    if (!pageText) continue;
-    const pageWords = pageText.split(/\s+/).filter(Boolean).map((word) => ({ word, pageNumber: page.pageNumber }));
-    words.push(...pageWords);
-  }
-
-  if (!words.length) return [];
-
-  let start = 0;
-  while (start < words.length) {
-    const end = Math.min(start + chunkSizeWords, words.length);
-    flushChunk(words.slice(start, end));
-    if (end >= words.length) break;
-    const nextStart = Math.max(end - overlapWords, start + 1);
-    start = nextStart;
-  }
-
-  return chunks;
+/** Cheap check used at upload time: is this really a PDF? */
+function looksLikePdf(headBytes) {
+  if (!headBytes || headBytes.length < 5) return false;
+  const head = Buffer.from(headBytes).subarray(0, 1024).toString('latin1');
+  return head.includes('%PDF-');
 }
 
 module.exports = {
   extractPdfPages,
-  chunkTextByPages
+  assessTextLayer,
+  looksLikePdf
 };
