@@ -10,6 +10,7 @@
  */
 
 import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { useLanguage } from './hooks/useLanguage';
@@ -28,6 +29,7 @@ import lazyWithRetry from './utils/lazyWithRetry';
 import {
   animateStageEnter,
   animateStageExit,
+  animateSubViewTransition,
   COLOR_SCHEME_STORAGE_KEY,
   applyColorScheme,
   getActiveTabFromPath,
@@ -37,7 +39,8 @@ import {
   isStudentPanelRoute,
   isStudentRole,
   mountStudentSwitchers,
-  registerRoutePrefetchers
+  registerRoutePrefetchers,
+  runViewTransition
 } from './utils/studentMotion';
 
 const loadDashboard = () => import('./pages/Dashboard');
@@ -187,6 +190,8 @@ function AppContent() {
   const [displayLocation, setDisplayLocation] = useState(location);
   const transitionDirRef = useRef(1);
   const isFirstRenderRef = useRef(true);
+  const prevSubLocRef = useRef(location);
+  const pendingStageEnterRef = useRef(false);
 
   const isStudentAccount = useMemo(() => {
     const role = (shellUser?.role || '').toLowerCase();
@@ -196,8 +201,23 @@ function AppContent() {
     return isStudentRole();
   }, [shellUser?.role]);
 
-  const useStudentTheme = isStudentPanelRoute(location.pathname) && isStudentAccount;
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const canUseViewTransition =
+    typeof document !== 'undefined' &&
+    typeof document.startViewTransition === 'function' &&
+    !prefersReducedMotion;
+  // Theme & persistent shell derive from activeLocation below once path checks resolve.
   const usePersistentShell = isPersistentShellRoute(location.pathname) && isStudentAccount;
+  const bothPersistent =
+    usePersistentShell && isPersistentShellRoute(displayLocation.pathname) && isStudentAccount;
+  const holdForTransition =
+    displayLocation.pathname !== location.pathname &&
+    ((bothPersistent && !prefersReducedMotion) || (!bothPersistent && canUseViewTransition));
+  const activeLocation = holdForTransition ? displayLocation : location;
+  const useStudentTheme = isStudentPanelRoute(activeLocation.pathname) && isStudentAccount;
+  const displayIsPersistent = isPersistentShellRoute(activeLocation.pathname) && isStudentAccount;
   const liveActiveTab = getActiveTabFromPath(location.pathname);
 
   const syncUser = useCallback((nextUser) => {
@@ -248,26 +268,56 @@ function AppContent() {
 
   // Mount ONE centralized Nousa liquid switcher & click-spring engine across all student pages
   useEffect(() => {
-    if (!usePersistentShell || !stageRef.current) return undefined;
+    if (!displayIsPersistent || !stageRef.current) return undefined;
     return mountStudentSwitchers(stageRef.current);
-  }, [usePersistentShell]);
+  }, [displayIsPersistent]);
 
-  // Keep rendering the outgoing student route until its exit finishes.
-  // Clear the exit effects on commit or interruption: nested routes can
-  // keep the same DOM, including the animated layout and header.
+  // Keep rendering the outgoing route until its exit (or View Transition) captures.
+  // Clear exit effects on commit or interruption cleanly.
   useLayoutEffect(() => {
-    if (displayLocation === location) return;
+    if (displayLocation.pathname === location.pathname) return undefined;
 
-    const shouldAnimate = usePersistentShell
-      && isPersistentShellRoute(displayLocation.pathname)
-      && displayLocation.pathname !== location.pathname;
-    const direction = getTransitionDirection(displayLocation.pathname, location.pathname);
-    const exit = shouldAnimate ? animateStageExit(stageRef.current, direction) : null;
-    if (!exit) {
-      setDisplayLocation(location);
-      return;
+    const direction = getTransitionDirection(
+      displayLocation.pathname,
+      location.pathname,
+      displayLocation.search,
+      location.search
+    );
+
+    if (!bothPersistent) {
+      pendingStageEnterRef.current = false;
+      let active = true;
+      if (!canUseViewTransition) {
+        Promise.resolve().then(() => {
+          if (active) setDisplayLocation(location);
+        });
+        return () => {
+          active = false;
+        };
+      }
+
+      runViewTransition(() => {
+        if (active) flushSync(() => setDisplayLocation(location));
+      }, direction);
+      return () => {
+        active = false;
+      };
     }
 
+    const exit = animateStageExit(stageRef.current, direction);
+    if (!exit) {
+      pendingStageEnterRef.current = !prefersReducedMotion;
+      transitionDirRef.current = direction;
+      let active = true;
+      Promise.resolve().then(() => {
+        if (active) setDisplayLocation(location);
+      });
+      return () => {
+        active = false;
+      };
+    }
+
+    pendingStageEnterRef.current = true;
     transitionDirRef.current = direction;
     let active = true;
     exit.finished.then(() => {
@@ -277,7 +327,7 @@ function AppContent() {
       active = false;
       exit.cancel();
     };
-  }, [location, displayLocation, usePersistentShell]);
+  }, [location, displayLocation, bothPersistent, canUseViewTransition, prefersReducedMotion]);
 
   // Phase 2: Enter incoming student view smoothly (700ms expo.out) once swapped
   useLayoutEffect(() => {
@@ -285,21 +335,52 @@ function AppContent() {
       isFirstRenderRef.current = false;
       return;
     }
-    if (!usePersistentShell || !stageRef.current) return;
+    if (!displayIsPersistent || !stageRef.current) return;
 
     // Reset scrollable containers inside the new view to top
     const scrollEl = stageRef.current.querySelector(
-      '.dashboard-workspace, .study-routine-main, .practice-history-main, .contests-content, .ielts-prep-main, .forum-main, .dashboard-settings, .live-page, .find-mentor-page'
+      '.dashboard-workspace, .study-routine-main, .practice-history-main, .contests-content, .ielts-prep-main, .forum-main, .dashboard-settings, .live-page, .find-mentor-page, .reading-library-page > .dashboard-main, .rb-workspace, .qbank-workspace, .mock-dashboard-main, .ba-main, .mc-workspace, .setting-shell > .setting-main'
     );
     if (scrollEl) scrollEl.scrollTop = 0;
 
-    animateStageEnter(stageRef.current, transitionDirRef.current);
-  }, [displayLocation.pathname, usePersistentShell]);
+    if (pendingStageEnterRef.current) {
+      pendingStageEnterRef.current = false;
+      animateStageEnter(stageRef.current, transitionDirRef.current);
+    }
+  }, [displayLocation.pathname, displayIsPersistent]);
+
+  // Phase 3: Directional sub-view slide for query-driven steps, sections, & drill-downs
+  useLayoutEffect(() => {
+    if (!displayIsPersistent || !stageRef.current) return undefined;
+    const prev = prevSubLocRef.current;
+    if (prev.pathname !== activeLocation.pathname || prev.search === activeLocation.search) {
+      return undefined;
+    }
+
+    const dir = getTransitionDirection(
+      prev.pathname,
+      activeLocation.pathname,
+      prev.search,
+      activeLocation.search
+    );
+    const prevStep = new URLSearchParams(prev.search).get('step');
+    const nextStep = new URLSearchParams(activeLocation.search).get('step');
+    if (prevStep !== nextStep) {
+      const wizardScroll = stageRef.current.querySelector('.mock-dashboard-main, .ba-main');
+      if (wizardScroll) wizardScroll.scrollTop = 0;
+    }
+    const anim = animateSubViewTransition(stageRef.current, dir);
+    return () => anim?.cancel?.();
+  }, [activeLocation.pathname, activeLocation.search, displayIsPersistent]);
+
+  useEffect(() => {
+    prevSubLocRef.current = activeLocation;
+  }, [activeLocation]);
 
   const routeTree = (
     <Suspense fallback={<RouteFallback />}>
       {titleKey && languageLoading ? <RouteFallback /> : (
-        <Routes location={usePersistentShell ? displayLocation : location}>
+        <Routes location={activeLocation}>
           <Route
             path="/"
             element={<LandingShell />}
@@ -400,7 +481,7 @@ function AppContent() {
         }}
       />
       <PaywallListener />
-      {usePersistentShell ? (
+      {displayIsPersistent ? (
         <PersistentSidebarContext.Provider value={sidebarCtxValue}>
           <div className="ns-persistent-shell">
             <Sidebar isPersistentHost activeTab={liveActiveTab} user={shellUser} />

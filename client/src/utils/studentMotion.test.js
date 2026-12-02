@@ -13,6 +13,7 @@ import {
   saveSidebarScroll,
   getSidebarScroll
 } from './studentMotion';
+import { runViewTransition } from './studentMotion';
 
 describe('studentMotion utilities', () => {
   beforeEach(() => {
@@ -177,6 +178,49 @@ describe('studentMotion utilities', () => {
     }
   });
 
+  it('auto-mounts solid liquid glide pill on ReadingBooks stream pills and animates transitions', async () => {
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(91);
+    try {
+      const stage = document.createElement('div');
+      const pills = document.createElement('div');
+      pills.className = 'rb-group-pills';
+      const btnAll = document.createElement('button');
+      btnAll.className = 'rb-group-pill rb-group-pill--active';
+      const btnSci = document.createElement('button');
+      btnSci.className = 'rb-group-pill';
+      pills.append(btnAll, btnSci);
+      stage.appendChild(pills);
+      document.body.appendChild(stage);
+
+      Object.defineProperty(pills, 'offsetWidth', { value: 300 });
+      Object.defineProperty(pills, 'offsetHeight', { value: 44 });
+      [btnAll, btnSci].forEach((b) => {
+        Object.defineProperty(b, 'offsetWidth', { value: 120 });
+        Object.defineProperty(b, 'offsetHeight', { value: 36 });
+      });
+      pills.getBoundingClientRect = () => ({ left: 0, top: 0, width: 300, height: 44 });
+      btnAll.getBoundingClientRect = () => ({ left: 4, top: 4, width: 120, height: 36 });
+      btnSci.getBoundingClientRect = () => ({ left: 132, top: 4, width: 120, height: 36 });
+
+      const unmount = mountStudentSwitchers(stage);
+      const pill = pills.querySelector('.ns-glide-pill--solid');
+      expect(pill).not.toBeNull();
+      expect(pill.style.opacity).toBe('1');
+
+      btnAll.className = 'rb-group-pill';
+      btnSci.className = 'rb-group-pill rb-group-pill--active';
+      await new Promise((r) => setTimeout(r, 10));
+
+      expect(pill.__rafId).toBe(91);
+      expect(pill.__targetRect.l).toBeCloseTo(132, 1);
+
+      unmount();
+      stage.remove();
+    } finally {
+      rafSpy.mockRestore();
+    }
+  });
+
   it('does not cancel an in-flight liquid pill glide when ResizeObserver calls animate:false for the same target', () => {
     const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(77);
     const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
@@ -211,5 +255,130 @@ describe('studentMotion utilities', () => {
       rafSpy.mockRestore();
       cancelSpy.mockRestore();
     }
+  });
+});
+
+describe('getTransitionDirection query and sub-route direction', () => {
+  it('computes forward and backward directions for step and settings section queries', () => {
+    expect(getTransitionDirection('/mock-test', '/mock-test', '', '?step=2')).toBe(1);
+    expect(getTransitionDirection('/mock-test', '/mock-test', '?step=2', '?step=1')).toBe(-1);
+    expect(getTransitionDirection('/battle', '/battle', '?step=1', '?step=3')).toBe(1);
+    expect(getTransitionDirection('/battle', '/battle', '?step=3', '?step=2')).toBe(-1);
+    expect(getTransitionDirection('/setting', '/setting', '?section=personal', '?section=academic')).toBe(1);
+    expect(getTransitionDirection('/setting', '/setting', '?section=subscription', '?section=linking')).toBe(-1);
+  });
+});
+
+describe('moveLiquidPill underline mode', () => {
+  it('anchors an underline inset bar across bottom edge when line is true', () => {
+    const container = document.createElement('div');
+    const pill = document.createElement('span');
+    const target = document.createElement('button');
+    container.appendChild(pill);
+    container.appendChild(target);
+    Object.defineProperties(container, {
+      clientWidth: { value: 320, configurable: true },
+      clientHeight: { value: 44, configurable: true },
+      scrollLeft: { value: 0, configurable: true },
+      scrollTop: { value: 0, configurable: true },
+    });
+    Object.defineProperties(target, {
+      offsetLeft: { value: 96, configurable: true },
+      offsetTop: { value: 0, configurable: true },
+      offsetWidth: { value: 88, configurable: true },
+      offsetHeight: { value: 44, configurable: true },
+    });
+    pill.animate = vi.fn(() => ({ cancel: vi.fn(), finished: Promise.resolve() }));
+
+    moveLiquidPill(pill, target, { animate: false, line: true });
+
+    expect(pill.style.opacity).toBe('1');
+    expect(pill.style.clipPath).toMatch(/^inset\(\d+(\.\d+)?px /);
+  });
+});
+
+describe('mountStudentSwitchers forum tabs and pricing toggle', () => {
+  it('attaches .ns-glide-pill--line for forum tabs and .ns-glide-pill for pricing toggle', () => {
+    const root = document.createElement('div');
+    root.innerHTML = `
+      <div class="forum-feed-tabs">
+        <button class="forum-feed-tab forum-feed-tab--active">Latest</button>
+        <button class="forum-feed-tab">Trending</button>
+      </div>
+      <div class="pricing-toggle-container">
+        <button type="button" class="pricing-toggle-option selected" aria-pressed="true">Yearly</button>
+        <button type="button" class="pricing-toggle-option" aria-pressed="false">Monthly</button>
+      </div>
+    `;
+    document.body.appendChild(root);
+    const cleanup = mountStudentSwitchers(root);
+
+    expect(root.querySelector('.forum-feed-tabs > .ns-glide-pill--line')).not.toBeNull();
+    expect(root.querySelector('.pricing-toggle-container > .ns-glide-pill')).not.toBeNull();
+
+    cleanup();
+    root.remove();
+  });
+
+  it('attaches .ns-glide-pill--card to Contests leaderboard segmented toggle', () => {
+    const root = document.createElement('div');
+    root.innerHTML = `
+      <div class="ct-segmented" role="group">
+        <button type="button" class="ct-segmented__btn is-active" aria-pressed="true">By points</button>
+        <button type="button" class="ct-segmented__btn" aria-pressed="false">By rating</button>
+      </div>
+    `;
+    document.body.appendChild(root);
+    const cleanup = mountStudentSwitchers(root);
+
+    expect(root.querySelector('.ct-segmented > .ns-glide-pill--card')).not.toBeNull();
+
+    cleanup();
+    root.remove();
+  });
+});
+
+describe('runViewTransition', () => {
+  beforeEach(() => {
+    delete document.documentElement.dataset.vtDir;
+  });
+
+  it('calls update synchronously as a fallback when startViewTransition is unavailable', () => {
+    const orig = document.startViewTransition;
+    document.startViewTransition = undefined;
+    const update = vi.fn();
+
+    runViewTransition(update, 1);
+
+    expect(update).toHaveBeenCalledTimes(1);
+    document.startViewTransition = orig;
+  });
+
+  it('uses startViewTransition, sets data-vt-dir during flight, and clears on finish', async () => {
+    const orig = document.startViewTransition;
+    let seenDir;
+    let resolveFinished;
+    const finished = new Promise((r) => {
+      resolveFinished = r;
+    });
+    document.startViewTransition = vi.fn((arg) => {
+      seenDir = document.documentElement.dataset.vtDir;
+      if (typeof arg === 'function') arg();
+      else arg?.update?.();
+      return { finished };
+    });
+
+    const update = vi.fn();
+    runViewTransition(update, -1);
+
+    expect(document.startViewTransition).toHaveBeenCalledTimes(1);
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(seenDir).toBe('backward');
+
+    resolveFinished();
+    await finished;
+    await Promise.resolve();
+    expect(document.documentElement.dataset.vtDir).toBeUndefined();
+    document.startViewTransition = orig;
   });
 });

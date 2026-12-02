@@ -18,6 +18,7 @@ import httpClient from '../services/httpClient';
 import {
   ContestRatingSection,
   DailyProgressSection,
+  PracticeFocusSection,
   StudentProfileSection
 } from '../components/dashboard/StudentDashboardSections';
 import MentorCommandBar from '../components/mentor/dashboard/MentorCommandBar';
@@ -416,13 +417,20 @@ export default function Dashboard() {
 
   const renderStudentWorkspace = () => (
     <div className="study-record">
+      <a href="#dashboard-heading" className="study-record__skip">
+        {t('dashboard.skip')}
+      </a>
       <StudentProfileSection
         user={user}
         practiceStats={practiceStats}
         rating={rating}
-        progressStats={studentAnalytics?.stats}
+        activity={activity}
+        analytics={studentAnalytics}
       />
-      <ContestRatingSection rating={rating} />
+      <div className="study-record__bento-row">
+        <ContestRatingSection rating={rating} />
+        <PracticeFocusSection practiceStats={practiceStats} />
+      </div>
       <DailyProgressSection analytics={studentAnalytics} activity={activity} />
     </div>
   );
@@ -524,20 +532,24 @@ export default function Dashboard() {
             {dashboardLoading
               ? (isMentor ? <MentorDashboardSkeleton /> : (
                 <div className="ns-dash-skeleton" role="status" aria-live="polite">
-                  <div className="ns-dash-skeleton__card ns-dash-skeleton__hero">
-                    <div className="ns-dash-skeleton__avatar" />
-                    <div className="ns-dash-skeleton__lines">
-                      <span className="ns-dash-skeleton__bar ns-dash-skeleton__bar--sm" />
-                      <span className="ns-dash-skeleton__bar ns-dash-skeleton__bar--lg" />
-                      <span className="ns-dash-skeleton__bar ns-dash-skeleton__bar--md" />
-                    </div>
-                    <div className="ns-dash-skeleton__kpis">
-                      <span className="ns-dash-skeleton__kpi" />
-                      <span className="ns-dash-skeleton__kpi" />
-                      <span className="ns-dash-skeleton__kpi" />
+                  <div className="ns-dash-skeleton__masthead">
+                    <span className="ns-dash-skeleton__bar ns-dash-skeleton__bar--title" />
+                    <div className="ns-dash-skeleton__actions">
+                      <span className="ns-dash-skeleton__pill" />
+                      <span className="ns-dash-skeleton__pill" />
                     </div>
                   </div>
-                  <div className="ns-dash-skeleton__card ns-dash-skeleton__chart" />
+                  <div className="ns-dash-skeleton__kpis">
+                    <span className="ns-dash-skeleton__kpi" />
+                    <span className="ns-dash-skeleton__kpi" />
+                    <span className="ns-dash-skeleton__kpi" />
+                    <span className="ns-dash-skeleton__kpi" />
+                  </div>
+                  <div className="ns-dash-skeleton__bento">
+                    <div className="ns-dash-skeleton__card ns-dash-skeleton__chart" />
+                    <div className="ns-dash-skeleton__card ns-dash-skeleton__focus" />
+                  </div>
+                  <div className="ns-dash-skeleton__card ns-dash-skeleton__heatmap" />
                   <div className="dashboard-empty ns-dash-skeleton__label">{t('dashboard.loading')}</div>
                 </div>
               ))

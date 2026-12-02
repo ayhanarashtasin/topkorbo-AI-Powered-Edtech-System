@@ -22,6 +22,36 @@ export function getHeatLevel(solved) {
   return 4;
 }
 
+/**
+ * Derives live streak (with today/yesterday grace) and active-day totals from
+ * the 53-week calendar matrix without mutating `buildStudentAnalytics` stats.
+ */
+export function computeActivitySummary(weeks = []) {
+  const days = weeks.flat().filter(Boolean);
+  if (!days.length) {
+    return { currentStreak: 0, activeDaysLastYear: 0 };
+  }
+
+  const lastYearDays = days.slice(-365);
+  let activeDaysLastYear = 0;
+  for (const day of lastYearDays) {
+    if (day.solved > 0) activeDaysLastYear += 1;
+  }
+
+  let cursor = days.length - 1;
+  if (days[cursor].solved <= 0 && cursor > 0 && days[cursor - 1].solved > 0) {
+    cursor -= 1;
+  }
+
+  let currentStreak = 0;
+  while (cursor >= 0 && days[cursor].solved > 0) {
+    currentStreak += 1;
+    cursor -= 1;
+  }
+
+  return { currentStreak, activeDaysLastYear };
+}
+
 export function buildStudentAnalytics(activityDays = [], now = new Date()) {
   const solvedByDay = new Map();
   for (const entry of activityDays) {

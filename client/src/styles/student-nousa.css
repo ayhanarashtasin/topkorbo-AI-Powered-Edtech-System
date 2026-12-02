@@ -559,7 +559,20 @@ html[data-student-panel="true"] .dashboard-empty--error {
 /* ---- Dashboard loading state ---- */
 .ns-dash-skeleton {
   display: grid;
-  gap: 16px;
+  gap: 18px;
+}
+
+.ns-dash-skeleton__masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ns-dash-skeleton__actions {
+  display: flex;
+  gap: 10px;
 }
 
 .ns-dash-skeleton__card {
@@ -569,55 +582,54 @@ html[data-student-panel="true"] .dashboard-empty--error {
   padding: 22px;
 }
 
-.ns-dash-skeleton__hero {
-  display: grid;
-  grid-template-columns: 60px minmax(140px, 1fr) minmax(0, 1.8fr);
-  align-items: center;
-  gap: 18px;
-}
-
-.ns-dash-skeleton__avatar,
 .ns-dash-skeleton__bar,
+.ns-dash-skeleton__pill,
 .ns-dash-skeleton__kpi,
-.ns-dash-skeleton__chart {
+.ns-dash-skeleton__chart,
+.ns-dash-skeleton__focus,
+.ns-dash-skeleton__heatmap {
   background: var(--ns-solid-2);
 }
 
-.ns-dash-skeleton__avatar {
-  width: 60px;
-  height: 60px;
-  border-radius: 50% 50% 16px 16px;
-}
-
-.ns-dash-skeleton__lines {
-  display: grid;
-  gap: 8px;
-}
-
-.ns-dash-skeleton__bar {
+.ns-dash-skeleton__bar--title {
   display: block;
-  height: 12px;
-  border-radius: 6px;
+  width: min(260px, 60%);
+  height: 36px;
+  border-radius: 10px;
 }
 
-.ns-dash-skeleton__bar--sm { width: 42%; height: 10px; }
-.ns-dash-skeleton__bar--lg { width: 78%; height: 20px; }
-.ns-dash-skeleton__bar--md { width: 64%; }
+.ns-dash-skeleton__pill {
+  display: block;
+  width: 132px;
+  height: 44px;
+  border-radius: var(--ns-r-md);
+}
 
 .ns-dash-skeleton__kpis {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .ns-dash-skeleton__kpi {
   display: block;
-  height: 104px;
+  height: 124px;
   border-radius: var(--ns-r-lg);
 }
 
-.ns-dash-skeleton__chart {
-  height: 220px;
+.ns-dash-skeleton__bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.ns-dash-skeleton__chart,
+.ns-dash-skeleton__focus {
+  height: 320px;
+}
+
+.ns-dash-skeleton__heatmap {
+  height: 240px;
 }
 
 .ns-dash-skeleton__label {
@@ -996,6 +1008,11 @@ html[data-student-panel="true"] .ns-glide-pill--soft {
   background: var(--ns-accent-soft);
 }
 
+html[data-student-panel="true"] .ns-glide-pill--line {
+  background: linear-gradient(90deg, var(--ns-accent-bright) 0%, var(--ns-accent) 100%);
+  filter: drop-shadow(0 2px 6px rgba(181, 106, 57, 0.25));
+}
+
 /* Vertical gliding guide-rail marker (Settings sidebar, matching main Sidebar `.ns-snav-mark`) */
 html[data-student-panel="true"] .ns-glide-mark {
   position: absolute;
@@ -1014,6 +1031,7 @@ html[data-student-panel="true"] .ns-glide-mark {
 /* When live liquid pill is active (opacity: 1), let the gliding pill own the active background */
 html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .forum-search-tab--active,
 html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .sr-tab-btn--active,
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .rb-group-pill--active,
 html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .sr-step-item--active,
 html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .qbank-tab-btn--active,
 html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .qbank-segment-btn--active,
@@ -1021,18 +1039,60 @@ html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opa
 html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .mock-preset-chip--selected,
 html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .ba-type-pill--selected,
 html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .ba-preset--selected,
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .live-page__tab-pill--active,
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .contest-table-cta--active,
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > button[aria-pressed="true"],
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > [role="tab"][aria-selected="true"] {
+html[data-student-panel="true"] [data-ns-glide] > :is(a, button, label, div, span):not(.ns-glide-pill):not(.ns-glide-mark) {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > :is(
+  .live-page__tab-pill--active,
+  .contest-table-cta--active,
+  button[aria-pressed="true"],
+  [role="tab"][aria-selected="true"],
+  .forum-feed-tab--active,
+  .forum-category-chip--active,
+  .setting-menu a[aria-current="page"],
+  .setting-appearance__option:has(> .setting-appearance__input:checked),
+  .qbank-tab-btn--active
+) {
   background: transparent !important;
   background-image: none !important;
   border-color: transparent !important;
   box-shadow: none !important;
 }
 
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill--line[style*="opacity: 1"]) > .forum-feed-tab--active {
+  color: var(--ns-ink) !important;
+}
+
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill--solid[style*="opacity: 1"]) > :is(
+  .forum-category-chip--active,
+  .setting-menu a[aria-current="page"],
+  .setting-appearance__option:has(> .setting-appearance__input:checked),
+  .qbank-tab-btn--active
+) {
+  color: #fffdf9 !important;
+}
+
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill--soft[style*="opacity: 1"]) > :is(
+  .forum-category-chip--active,
+  .setting-menu a[aria-current="page"]
+) {
+  color: var(--ns-accent) !important;
+}
+
+html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill--card[style*="opacity: 1"]) > :is(
+  .forum-category-chip--active,
+  .setting-menu a[aria-current="page"],
+  .setting-appearance__option:has(> .setting-appearance__input:checked),
+  .qbank-tab-btn--active
+) {
+  color: var(--ns-ink) !important;
+}
+
 /* Keep solid-pill switcher active labels crisp white with smooth color crossfade */
 html[data-student-panel="true"] [data-ns-glide="solid"] > .sr-tab-btn--active,
+html[data-student-panel="true"] [data-ns-glide="solid"] > .rb-group-pill--active,
 html[data-student-panel="true"] [data-ns-glide="solid"] > .qbank-segment-btn--active,
 html[data-student-panel="true"] [data-ns-glide="solid"] > .mock-type-pill--selected,
 html[data-student-panel="true"] [data-ns-glide="solid"] > .mock-preset-chip--selected,
@@ -1058,6 +1118,7 @@ html[data-student-panel="true"] [data-ns-glide="solid"] > .mc-chip:not([aria-pre
 
 /* Clean warm tracks for horizontal pill groups */
 html[data-student-panel="true"] .sr-view-tabs,
+html[data-student-panel="true"] .rb-group-pills,
 html[data-student-panel="true"] .qbank-tabs-wrapper,
 html[data-student-panel="true"] .live-page__tab-pills {
   background: var(--ns-card-2);
@@ -1157,12 +1218,12 @@ html[data-student-panel="true"] [role="dialog"] {
    5. RESPONSIVE, COARSE POINTER & ACCESSIBILITY GUARDS
    ========================================================================== */
 @media (max-width: 1120px) {
-  html[data-student-panel="true"] .ns-dash-skeleton__hero {
-    grid-template-columns: 60px minmax(0, 1fr);
+  html[data-student-panel="true"] .ns-dash-skeleton__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  html[data-student-panel="true"] .ns-dash-skeleton__kpis {
-    grid-column: 1 / -1;
+  html[data-student-panel="true"] .ns-dash-skeleton__bento {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1226,14 +1287,14 @@ html[data-student-panel="true"] :is(
 ):hover:not(:disabled) { background: var(--ns-study-action-hover, #643725); }
 
 html[data-student-panel="true"] :is(
-  .sr-view-tabs, .student-live-page .live-page__tab-pills, .mc-chips
+  .sr-view-tabs, .rb-group-pills, .student-live-page .live-page__tab-pills, .mc-chips
 ) > .ns-glide-pill--solid {
   background: var(--ns-study-selection, #ead3bf);
 }
 
 html[data-student-panel="true"] :is(
-  .sr-view-tabs, .student-live-page .live-page__tab-pills, .mc-chips
-) :is(.sr-tab-btn--active, .live-page__tab-pill--active, .mc-chip[aria-pressed="true"]),
+  .sr-view-tabs, .rb-group-pills, .student-live-page .live-page__tab-pills, .mc-chips
+) :is(.sr-tab-btn--active, .rb-group-pill--active, .live-page__tab-pill--active, .mc-chip[aria-pressed="true"]),
 html[data-student-panel="true"] .student-live-page .live-page__tab-pill--active .live-page__tab-counter {
   color: var(--ns-study-selection-ink, #43291f) !important;
 }
@@ -1563,3 +1624,464 @@ html[data-student-panel="true"] :is(.sr-view-tabs .sr-tab-btn, .mc-chips .mc-chi
   html[data-student-panel="true"] .rb-mindmap__skeleton-line {
     background: var(--ns-card-2);
   }
+
+/* ==========================================================================
+   NOUSA VIEW TRANSITIONS, TOP-LAYER MODALS, ACCORDIONS & TACTILE PHYSICS
+   ========================================================================== */
+
+@keyframes ns-vt-old-fwd {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: -18px 0; }
+}
+
+@keyframes ns-vt-new-fwd {
+  from { opacity: 0; translate: 24px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes ns-vt-old-back {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 18px 0; }
+}
+
+@keyframes ns-vt-new-back {
+  from { opacity: 0; translate: -24px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes ns-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ns-modal-rise {
+  from { opacity: 0; translate: 0 12px; scale: 0.95; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-vt-dir="forward"]::view-transition-old(root) {
+    animation: ns-vt-old-fwd 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  html[data-vt-dir="forward"]::view-transition-new(root) {
+    animation: ns-vt-new-fwd 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html[data-vt-dir="backward"]::view-transition-old(root) {
+    animation: ns-vt-old-back 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+  }
+
+  html[data-vt-dir="backward"]::view-transition-new(root) {
+    animation: ns-vt-new-back 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Native top-layer <dialog> & drawers (@starting-style + allow-discrete) */
+html[data-student-panel="true"] dialog.app-dialog:not(.ph-drawer):not(.sr-drawer) {
+  opacity: 0;
+  scale: 0.95;
+  translate: 0 12px;
+  transition:
+    opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 0.26s allow-discrete,
+    display 0.26s allow-discrete;
+}
+
+html[data-student-panel="true"] dialog.app-dialog:not(.ph-drawer):not(.sr-drawer)[open] {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+}
+
+@starting-style {
+  html[data-student-panel="true"] dialog.app-dialog:not(.ph-drawer):not(.sr-drawer)[open] {
+    opacity: 0;
+    scale: 0.95;
+    translate: 0 12px;
+  }
+}
+
+html[data-student-panel="true"] dialog.app-dialog:is(.ph-drawer, .sr-drawer) {
+  opacity: 0;
+  translate: 100% 0;
+  transition:
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 0.32s allow-discrete,
+    display 0.32s allow-discrete;
+}
+
+html[data-student-panel="true"] dialog.app-dialog:is(.ph-drawer, .sr-drawer)[open] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@starting-style {
+  html[data-student-panel="true"] dialog.app-dialog:is(.ph-drawer, .sr-drawer)[open] {
+    opacity: 0;
+    translate: 100% 0;
+  }
+}
+
+@media (max-width: 720px) {
+  html[data-student-panel="true"] dialog.app-dialog.ph-drawer {
+    translate: 0 36px;
+  }
+
+  @starting-style {
+    html[data-student-panel="true"] dialog.app-dialog.ph-drawer[open] {
+      opacity: 0;
+      translate: 0 36px;
+    }
+  }
+}
+
+html[data-student-panel="true"] dialog.app-dialog::backdrop {
+  background: rgba(20, 14, 10, 0.44);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  opacity: 0;
+  transition:
+    opacity 0.26s ease,
+    overlay 0.26s allow-discrete,
+    display 0.26s allow-discrete;
+}
+
+html[data-student-panel="true"] dialog.app-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  html[data-student-panel="true"] dialog.app-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+html[data-student-panel="true"] .find-mentor-modal {
+  animation: ns-fade-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+html[data-student-panel="true"] .find-mentor-modal__panel {
+  animation: ns-modal-rise 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Smooth <details> accordions using Modern Web Guidance intrinsic keyword sizing */
+@supports (interpolate-size: allow-keywords) {
+  html[data-student-panel="true"] details {
+    interpolate-size: allow-keywords;
+  }
+
+  html[data-student-panel="true"] details::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      block-size 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease,
+      content-visibility 0.34s allow-discrete;
+  }
+
+  html[data-student-panel="true"] details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+/* Universal tactile press & smooth state transitions on student controls */
+html[data-student-panel="true"] :is(
+  .forum-feed-tab,
+  .forum-category-chip,
+  .forum-header-actions > :is(a, button),
+  .forum-post-action,
+  .forum-composer-submit,
+  .rb-filter-chip,
+  .rb-filter-chip--button,
+  .rb-group-pill,
+  .rb-filter-toggle,
+  .rb-mine-toggle,
+  .rb-upload-btn,
+  .rb-book-card__primary-action,
+  .rb-reader__back,
+  .rb-toolbar__btn,
+  .qbank-tab-btn,
+  .qbank-filter-chip,
+  .qbank-mode-btn,
+  .qbank-btn,
+  .mock-wizard-btn,
+  .mock-stepper__step,
+  .mock-filter-btn,
+  .ph-filter-chip,
+  .ph-icon-button,
+  .ph-drawer__action,
+  .find-mentor-button,
+  .find-mentor-tag,
+  .find-mentor-filter-clear,
+  .mc-chip,
+  .mc-seg-btn,
+  .cls-chip,
+  .cls-btn,
+  .live-page__tab-pill,
+  .live-class-card__cta,
+  .ba-btn,
+  .ba-wizard-btn,
+  .ba-preset-chip,
+  .ba-step-pill,
+  .setting-menu a,
+  .setting-appearance__option,
+  .setting-primary,
+  .setting-secondary,
+  .setting-signout,
+  .setting-upload,
+  .ns-nav__item,
+  .ns-sidebar__btn,
+  .ns-icon-btn
+) {
+  transition:
+    scale 0.2s var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    translate 0.14s var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.24s var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+html[data-student-panel="true"] :is(
+  .forum-feed-tab,
+  .forum-category-chip,
+  .forum-header-actions > :is(a, button),
+  .forum-post-action,
+  .forum-composer-submit,
+  .rb-filter-chip,
+  .rb-filter-chip--button,
+  .rb-group-pill,
+  .rb-filter-toggle,
+  .rb-mine-toggle,
+  .rb-upload-btn,
+  .rb-book-card__primary-action,
+  .rb-reader__back,
+  .rb-toolbar__btn,
+  .qbank-tab-btn,
+  .qbank-filter-chip,
+  .qbank-mode-btn,
+  .qbank-btn,
+  .mock-wizard-btn,
+  .mock-stepper__step,
+  .mock-filter-btn,
+  .ph-filter-chip,
+  .ph-icon-button,
+  .ph-drawer__action,
+  .find-mentor-button,
+  .find-mentor-tag,
+  .find-mentor-filter-clear,
+  .mc-chip,
+  .mc-seg-btn,
+  .cls-chip,
+  .cls-btn,
+  .live-page__tab-pill,
+  .live-class-card__cta,
+  .ba-btn,
+  .ba-wizard-btn,
+  .ba-preset-chip,
+  .ba-step-pill,
+  .setting-menu a,
+  .setting-appearance__option,
+  .setting-primary,
+  .setting-secondary,
+  .setting-signout,
+  .setting-upload,
+  .ns-nav__item,
+  .ns-sidebar__btn,
+  .ns-icon-btn
+):active:not(:disabled) {
+  scale: 0.965;
+}
+
+html[data-student-panel="true"] :is(
+  .ph-attempt__button,
+  .rb-chapter-item,
+  .rb-book-card__toggle,
+  .qbank-option-card,
+  .qbank-source-card,
+  .qbank-english-section-card,
+  .qbank-english-unit-card,
+  .mock-subject-card,
+  .ba-mode-card,
+  .ba-standard,
+  .ba-subject,
+  .ba-chapter-row,
+  .cls-card__toggle
+) {
+  transition:
+    scale 0.22s var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    translate 0.26s var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 0.2s ease,
+    border-color 0.22s ease,
+    box-shadow 0.26s var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+html[data-student-panel="true"] :is(
+  .ph-attempt__button,
+  .rb-chapter-item,
+  .rb-book-card__toggle,
+  .qbank-option-card,
+  .qbank-source-card,
+  .qbank-english-section-card,
+  .qbank-english-unit-card,
+  .mock-subject-card,
+  .ba-mode-card,
+  .ba-standard,
+  .ba-subject,
+  .ba-chapter-row,
+  .cls-card__toggle
+):active:not(:disabled) {
+  scale: 0.985;
+}
+
+/* Gentle progress bar, stepper, & theme surface transitions */
+html[data-student-panel="true"] :is(
+  .ba-stepper__line,
+  .mock-stepper__line,
+  .ba-stepper__dot,
+  .mock-stepper__dot,
+  .plan-panel__bar-fill,
+  .mock-progress-fill
+) {
+  transition:
+    width 0.42s var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 0.42s var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 0.26s ease,
+    border-color 0.26s ease;
+}
+
+html[data-student-panel="true"] .setting-panel {
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-student-panel="true"] :is(
+    .forum-post,
+    .rb-book-card,
+    .qbank-option-card,
+    .qbank-source-card,
+    .qbank-english-section-card,
+    .qbank-english-unit-card,
+    .mock-subject-card,
+    .ph-attempt__button,
+    .cls-card,
+    .ba-mode-card,
+    .ba-standard,
+    .ba-subject,
+    .live-class-card,
+    .find-mentor-card
+  ) {
+    transition:
+      scale 0.22s var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      translate 0.28s var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color 0.2s ease,
+      border-color 0.22s ease,
+      box-shadow 0.28s var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  html[data-student-panel="true"] :is(
+    .forum-post,
+    .rb-book-card,
+    .qbank-option-card,
+    .qbank-source-card,
+    .qbank-english-section-card,
+    .qbank-english-unit-card,
+    .mock-subject-card,
+    .ph-attempt__button,
+    .cls-card,
+    .ba-mode-card,
+    .ba-standard,
+    .ba-subject,
+    .live-class-card,
+    .find-mentor-card
+  ):hover {
+    translate: 0 -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html::view-transition-old(root),
+  html::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+  }
+
+  html[data-student-panel="true"] dialog.app-dialog,
+  html[data-student-panel="true"] dialog.app-dialog::backdrop,
+  html[data-student-panel="true"] details::details-content {
+    transition-duration: 0.01ms !important;
+  }
+
+  html[data-student-panel="true"] .find-mentor-modal,
+  html[data-student-panel="true"] .find-mentor-modal__panel {
+    animation-duration: 0.01ms !important;
+  }
+
+  html[data-student-panel="true"] :is(
+    .forum-feed-tab,
+    .forum-category-chip,
+    .rb-group-pill,
+    .rb-chapter-item,
+    .qbank-option-card,
+    .qbank-source-card,
+    .mock-subject-card,
+    .ph-attempt__button,
+    .cls-card,
+    .ba-mode-card,
+    .ba-standard,
+    .ba-subject,
+    .live-class-card,
+    .find-mentor-card,
+    .rb-book-card,
+    .forum-post
+  ) {
+    transition-duration: 0.01ms !important;
+  }
+
+  html[data-student-panel="true"] :is(
+    .forum-feed-tab,
+    .forum-category-chip,
+    .rb-group-pill,
+    .rb-chapter-item,
+    .qbank-option-card,
+    .qbank-source-card,
+    .mock-subject-card,
+    .ph-attempt__button,
+    .cls-card,
+    .ba-mode-card,
+    .ba-standard,
+    .ba-subject,
+    .live-class-card,
+    .find-mentor-card,
+    .rb-book-card,
+    .forum-post
+  ):hover,
+  html[data-student-panel="true"] :is(
+    .forum-feed-tab,
+    .forum-category-chip,
+    .rb-group-pill,
+    .rb-chapter-item,
+    .qbank-option-card,
+    .qbank-source-card,
+    .mock-subject-card,
+    .ph-attempt__button,
+    .cls-card,
+    .ba-mode-card,
+    .ba-standard,
+    .ba-subject,
+    .live-class-card,
+    .find-mentor-card,
+    .ns-nav__item,
+    .ns-sidebar__btn
+  ):active {
+    scale: none !important;
+    translate: none !important;
+  }
+}

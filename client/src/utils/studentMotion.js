@@ -230,11 +230,27 @@ export function getRouteOrder(pathname = '') {
   return idx === -1 ? 0 : idx;
 }
 
-export function getTransitionDirection(fromPath = '', toPath = '') {
+export function getTransitionDirection(fromPath = '', toPath = '', fromSearch = '', toSearch = '') {
   const fromOrder = getRouteOrder(fromPath);
   const toOrder = getRouteOrder(toPath);
   if (fromOrder !== toOrder) {
     return toOrder > fromOrder ? 1 : -1;
+  }
+  if (fromPath === toPath && fromSearch !== toSearch) {
+    const a = new URLSearchParams(fromSearch);
+    const b = new URLSearchParams(toSearch);
+    const stepA = Number(a.get('step'));
+    const stepB = Number(b.get('step'));
+    if (Number.isFinite(stepA) && Number.isFinite(stepB) && stepA !== stepB) {
+      return stepB > stepA ? 1 : -1;
+    }
+    const SETTING_ORDER = ['personal', 'academic', 'linking', 'subscription'];
+    const secA = SETTING_ORDER.indexOf(a.get('section') || 'personal');
+    const secB = SETTING_ORDER.indexOf(b.get('section') || 'personal');
+    if (secA !== secB && secA !== -1 && secB !== -1) {
+      return secB > secA ? 1 : -1;
+    }
+    return [...b.keys()].length >= [...a.keys()].length ? 1 : -1;
   }
   // Same feature family sub-route (e.g. /ielts-prep -> /ielts-prep/reading or /forum -> /forum/post/1)
   const fromDepth = fromPath.split('/').filter(Boolean).length;
@@ -243,6 +259,39 @@ export function getTransitionDirection(fromPath = '', toPath = '') {
     return toDepth > fromDepth ? 1 : -1;
   }
   return toPath >= fromPath ? 1 : -1;
+}
+
+/**
+ * Progressive-enhancement View Transition wrapper matching Modern Web Guidance
+ * (`same-document-transitions` & `directional-navigation-transitions`).
+ */
+export function runViewTransition(updateDom, dir = 1) {
+  if (typeof updateDom !== 'function') return;
+  if (typeof document === 'undefined' || isReducedMotion() || typeof document.startViewTransition !== 'function') {
+    updateDom();
+    return;
+  }
+  const root = document.documentElement;
+  const typeName = dir >= 0 ? 'forward' : 'backward';
+  root.dataset.vtDir = typeName;
+  let transition;
+  try {
+    transition = document.startViewTransition({
+      update: updateDom,
+      types: [typeName]
+    });
+  } catch {
+    try {
+      transition = document.startViewTransition(updateDom);
+    } catch {
+      delete root.dataset.vtDir;
+      updateDom();
+      return;
+    }
+  }
+  transition?.finished?.finally(() => {
+    delete root.dataset.vtDir;
+  });
 }
 
 export function consumeRouteDirection(pathname = '') {
@@ -359,7 +408,7 @@ function formatInset(rect, radius) {
  *   cancel an in-flight rAF glide.
  */
 export function moveLiquidPill(pillEl, targetEl, options = {}) {
-  const { animate = true, radius = 10, persistKey = '' } = options;
+  const { animate = true, radius = 10, persistKey = '', line = false } = options;
   if (!pillEl) return;
   const container = pillEl.parentElement;
   if (!container) return;
@@ -381,13 +430,15 @@ export function moveLiquidPill(pillEl, targetEl, options = {}) {
   } else {
     pillEl.style.removeProperty('width');
   }
-  if (next.scrollH > next.baseH) {
+  if (!line && next.scrollH > next.baseH) {
     pillEl.style.height = `${next.scrollH}px`;
   } else {
     pillEl.style.removeProperty('height');
   }
 
-  const nextBox = { l: next.l, r: next.r, t: next.t, b: next.b };
+  const nextBox = line
+    ? { l: next.l, r: next.r, t: Math.max(0, next.scrollH - 2.5), b: 0 }
+    : { l: next.l, r: next.r, t: next.t, b: next.b };
 
   // Never cancel an in-flight liquid glide on ResizeObserver / layout settle (`animate: false`):
   // instead update the live destination rect in place so `tick()` homes cleanly without snapping.
@@ -517,17 +568,42 @@ const STAGE_CARD_SELECTOR = [
   '.dashboard-panel',
   '.sr-hero',
   '.sr-wizard-card',
+  '.rb-hero',
+  '.rb-discovery',
+  '.rb-book-card',
   '.qbank-card',
   '.qbank-controls',
+  '.qbank-option-card',
+  '.qbank-source-card',
+  '.qbank-english-section-card',
+  '.qbank-english-unit-card',
   '.mock-stepper',
   '.mock-card',
   '.mock-standard-card',
+  '.mock-subject-card',
+  '.mock-config-card',
+  '.mock-summary-section',
+  '.ph-page-heading',
+  '.ph-kpi-card',
+  '.ph-index-card',
+  '.ph-signal-card',
+  '.ph-statistics',
+  '.ph-momentum',
+  '.ph-ledger',
+  '.ph-attempt',
   '.ba-stepper',
   '.ba-mode-card',
   '.ba-step',
+  '.ba-standard',
+  '.ba-subject',
+  '.ba-lobby__card',
+  '.mc-metrics',
+  '.mc-section',
   '.mc-card',
   '.mc-item',
+  '.cls-card',
   '.find-mentor-hero',
+  '.find-mentor-discovery',
   '.find-mentor-card',
   '.ielts-overview-card',
   '.ielts-module-card',
@@ -536,11 +612,34 @@ const STAGE_CARD_SELECTOR = [
   '.forum-community-intro',
   '.forum-topic-desk',
   '.forum-feed-board',
+  '.forum-rail-card',
   '.forum-post',
   '.contests-filter-bar',
   '.contests-table-container',
   '.support-ticket-card',
-  '.support-header'
+  '.support-header',
+  '.setting-heading',
+  '.setting-profile',
+  '.setting-appearance',
+  '.setting-panel',
+  '.pricing-manage-subscription-top',
+  '.pricing-card',
+  '.pricing-toggle-option',
+  '.comparison-table-wrapper'
+].join(', ');
+
+const revealedStageNodes = new WeakSet();
+
+const HEADER_EXIT_SELECTOR = [
+  '.ct-page-header',
+  '.forum-header',
+  '.forum-community-intro',
+  '.ielts-prep-header',
+  '.sr-view-tabs',
+  '.qbank-tabs-wrapper',
+  '.setting-heading',
+  '.ph-page-heading',
+  '.rb-hero'
 ].join(', ');
 
 /**
@@ -579,7 +678,7 @@ export function animateStageExit(stageEl, dir = 1) {
     ));
   });
 
-  const headers = [...stageEl.querySelectorAll('.forum-header, .ielts-prep-header, .sr-view-tabs, .qbank-tabs-wrapper')].slice(0, 4);
+  const headers = [...stageEl.querySelectorAll(HEADER_EXIT_SELECTOR)].slice(0, 4);
   headers.forEach((el) => {
     if (typeof el.animate !== 'function') return;
     animations.push(el.animate(
@@ -640,20 +739,21 @@ export function animateStageEnter(stageEl, dir = 1) {
   const cards = [...stageEl.querySelectorAll(STAGE_CARD_SELECTOR)]
     .filter((el) => {
       const r = el.getBoundingClientRect();
-      return r.bottom > 0 && r.top < vh + 120;
+      return r.bottom > 0 && r.top < vh + 140;
     })
-    .slice(0, 8);
+    .slice(0, 12);
 
   cards.forEach((card, index) => {
+    revealedStageNodes.add(card);
     if (typeof card.animate !== 'function') return;
     card.animate(
       [
-        { opacity: 0, transform: 'translate3d(0, 22px, 0) scale(0.985)' },
+        { opacity: 0, transform: 'translate3d(0, 20px, 0) scale(0.985)' },
         { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
       ],
       {
-        duration: 760,
-        delay: Math.min(260, index * 55),
+        duration: 680,
+        delay: Math.min(260, index * 42),
         easing: EASE_EXPO_OUT,
         fill: 'backwards'
       }
@@ -662,6 +762,7 @@ export function animateStageEnter(stageEl, dir = 1) {
 
   const kpis = [...stageEl.querySelectorAll('[data-ns-kpi]')].slice(0, 8);
   kpis.forEach((kpi, index) => {
+    revealedStageNodes.add(kpi);
     if (typeof kpi.animate !== 'function') return;
     const tilt = index % 2 === 0 ? -1.4 : 1.4;
     kpi.animate(
@@ -677,6 +778,56 @@ export function animateStageEnter(stageEl, dir = 1) {
       }
     );
   });
+}
+
+const SUBVIEW_PANEL_SELECTOR = [
+  '.mock-card',
+  '.ba-step',
+  '.qbank-options-page',
+  '.qbank-admission-container',
+  '.qbank-grid-container',
+  '.setting-panel',
+  '#forum-feed-results',
+  '.pricing__grid'
+].join(', ');
+
+/**
+ * Smooth directional sub-view / wizard-step transition (?step=2, ?section=..., ?subject=...).
+ */
+export function animateSubViewTransition(stageEl, dir = 1) {
+  if (!stageEl || isReducedMotion() || typeof stageEl.animate !== 'function') return;
+  const panel = stageEl.querySelector(SUBVIEW_PANEL_SELECTOR);
+  if (!panel || typeof panel.animate !== 'function') return;
+  panel.animate(
+    [
+      { opacity: 0.35, transform: `translate3d(${dir * 18}px, 0, 0)` },
+      { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+    ],
+    { duration: 420, easing: EASE_EXPO_OUT }
+  );
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
+  [...panel.querySelectorAll(STAGE_CARD_SELECTOR)]
+    .filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < vh + 100;
+    })
+    .slice(0, 10)
+    .forEach((card, index) => {
+      revealedStageNodes.add(card);
+      if (typeof card.animate !== 'function') return;
+      card.animate(
+        [
+          { opacity: 0.25, transform: 'translate3d(0, 12px, 0) scale(0.988)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+        ],
+        {
+          duration: 460,
+          delay: Math.min(200, index * 28),
+          easing: EASE_EXPO_OUT,
+          fill: 'backwards'
+        }
+      );
+    });
 }
 
 /**
@@ -805,7 +956,7 @@ export function animateSvgStroke(pathEl, options = {}) {
   if (isReducedMotion() || typeof pathEl.animate !== 'function') return () => {};
   const { duration = 1050, delay = 120 } = options;
 
-  let length = 0;
+  let length;
   try {
     length = pathEl.getTotalLength();
   } catch {
@@ -895,11 +1046,61 @@ export function animateTabPanel(panelEl, dir = 1, vertical = false) {
  */
 export const STUDENT_SWITCHER_RULES = [
   {
+    selector: '.forum-feed-tabs',
+    itemSelector: '.forum-feed-tab',
+    activeSelector: '.forum-feed-tab--active, [aria-pressed="true"]',
+    radius: 2,
+    tone: 'line',
+    line: true,
+    panelSelector: '#forum-feed-results'
+  },
+  {
+    selector: '.forum-categories',
+    itemSelector: '.forum-category-chip',
+    activeSelector: '.forum-category-chip--active, [aria-pressed="true"]',
+    radius: 10,
+    tone: 'soft',
+    panelSelector: '#forum-feed-results'
+  },
+  {
     selector: '.forum-search-tabs',
     itemSelector: '.forum-search-tab',
     activeSelector: '.forum-search-tab--active, [aria-selected="true"]',
     radius: 10,
     tone: 'card'
+  },
+  {
+    selector: '.setting-menu',
+    itemSelector: 'a',
+    activeSelector: '[aria-current="page"]',
+    radius: 8,
+    tone: 'card',
+    vertical: true,
+    verticalMark: true,
+    panelSelector: '.setting-panel'
+  },
+  {
+    selector: '.setting-appearance__options',
+    itemSelector: '.setting-appearance__option',
+    activeSelector: ':has(> input:checked)',
+    radius: 10,
+    tone: 'soft'
+  },
+  {
+    selector: '.pricing-toggle-container',
+    itemSelector: '.pricing-toggle-option',
+    activeSelector: '.selected, [aria-pressed="true"]',
+    radius: 16,
+    tone: 'soft',
+    panelSelector: '.pricing__grid'
+  },
+  {
+    selector: '.qbank-tabs-wrapper',
+    itemSelector: '.qbank-tab-btn',
+    activeSelector: '.qbank-tab-btn--active, [aria-selected="true"]',
+    radius: 10,
+    tone: 'card',
+    panelSelector: '.qbank-workspace'
   },
   {
     selector: '.sr-view-tabs',
@@ -967,7 +1168,7 @@ export const STUDENT_SWITCHER_RULES = [
     activeSelector: '[aria-pressed="true"]',
     radius: 99,
     tone: 'card',
-    panelSelector: '.mc-list, .mc-stream, .mc-empty'
+    panelSelector: '.cls-list, .mc-zero, .mc-list, .mc-stream, .mc-empty'
   },
   {
     selector: '.mc-chips',
@@ -975,7 +1176,7 @@ export const STUDENT_SWITCHER_RULES = [
     activeSelector: '[aria-pressed="true"]',
     radius: 99,
     tone: 'solid',
-    panelSelector: '.mc-list'
+    panelSelector: '.cls-list, .mc-zero, .mc-list'
   },
   {
     selector: '.live-page__tab-pills',
@@ -983,7 +1184,15 @@ export const STUDENT_SWITCHER_RULES = [
     activeSelector: '.live-page__tab-pill--active',
     radius: 99,
     tone: 'solid',
-    panelSelector: '.live-page__grid, .live-page__empty'
+    panelSelector: '.live-page__cards-grid, .live-page__empty'
+  },
+  {
+    selector: '.ct-segmented',
+    itemSelector: '.ct-segmented__btn',
+    activeSelector: '.is-active, [aria-pressed="true"]',
+    radius: 7,
+    tone: 'card',
+    panelSelector: '.ct-lb-stage'
   },
   {
     selector: '.contests-lb-toggle',
@@ -992,6 +1201,22 @@ export const STUDENT_SWITCHER_RULES = [
     radius: 99,
     tone: 'solid',
     panelSibling: true
+  },
+  {
+    selector: '.ph-mode-pills',
+    itemSelector: '.ph-mode-pill',
+    activeSelector: '[aria-pressed="true"]',
+    radius: 10,
+    tone: 'card',
+    panelSelector: '.ph-attempt-list, .ph-empty-state'
+  },
+  {
+    selector: '.rb-group-pills',
+    itemSelector: '.rb-group-pill',
+    activeSelector: '.rb-group-pill--active, [aria-pressed="true"]',
+    radius: 8,
+    tone: 'solid',
+    panelSelector: '#library-catalog .rb-grid, #library-catalog .rb-state'
   },
   {
     selector: '[role="tablist"]',
@@ -1054,7 +1279,7 @@ export function mountStudentSwitchers(stageEl) {
     const activeChanged = state.initialized && activeEl !== state.lastActiveEl;
 
     if (!activeEl) {
-      moveLiquidPill(pillEl, null, { animate: false, radius: rule.radius });
+      moveLiquidPill(pillEl, null, { animate: false, radius: rule.radius, line: Boolean(rule.line) });
       if (markEl) moveRailMark(markEl, null, false);
       state.lastActiveEl = null;
       state.lastIdx = -1;
@@ -1063,7 +1288,7 @@ export function mountStudentSwitchers(stageEl) {
     }
 
     const shouldAnimate = animate && state.initialized && activeChanged;
-    moveLiquidPill(pillEl, activeEl, { animate: shouldAnimate, radius: rule.radius });
+    moveLiquidPill(pillEl, activeEl, { animate: shouldAnimate, radius: rule.radius, line: Boolean(rule.line) });
 
     if (markEl) {
       moveRailMark(markEl, activeEl, shouldAnimate);
@@ -1158,6 +1383,91 @@ export function mountStudentSwitchers(stageEl) {
 
   let syncScheduled = false;
   const dirtyContainers = new Set();
+  const pendingReveals = new Set();
+
+  const REVEAL_BATCH_SELECTOR = [
+    '.ct-kpi',
+    '.ct-spotlight',
+    '.ct-podium-card',
+    '.ct-panel',
+    '.forum-post',
+    '.rb-book-card',
+    '.rb-chapter-item',
+    '.rb-book-card__chapters',
+    '.qbank-card',
+    '.qbank-option-card',
+    '.qbank-source-card',
+    '.qbank-english-section-card',
+    '.qbank-english-unit-card',
+    '.qbank-source-preview__item',
+    '.mock-standard-card',
+    '.mock-subject-card',
+    '.mock-chapter-pill-item',
+    '.mock-topic-tag',
+    '.mock-config-card',
+    '.mock-chapter-topics-sublist',
+    '.ph-attempt',
+    '.ph-kpi-card',
+    '.ph-signal',
+    '.ph-detail-metric',
+    '.ph-outcome',
+    '.ph-question',
+    '.find-mentor-card',
+    '.cls-card',
+    '.cls-post',
+    '.cls-card__body:not([hidden])',
+    '.live-page__card',
+    '.ba-mode-card',
+    '.ba-standard',
+    '.ba-subject',
+    '.ba-chapter',
+    '.ba-topic',
+    '.ba-lobby__card',
+    '.pricing-card'
+  ].join(', ');
+
+  const animatePendingReveals = () => {
+    if (!pendingReveals.size) return;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 900;
+    const items = [...pendingReveals].filter((el) => {
+      pendingReveals.delete(el);
+      if (!el.isConnected || revealedStageNodes.has(el)) return false;
+      revealedStageNodes.add(el);
+      if (typeof el.animate !== 'function' || isReducedMotion()) return false;
+      const r = el.getBoundingClientRect();
+      return r.height > 0 && r.bottom > 0 && r.top < vh + 140;
+    });
+    items.slice(0, 14).forEach((el, idx) => {
+      if (el.matches('[data-ns-kpi]')) {
+        const tilt = idx % 2 === 0 ? -1.1 : 1.1;
+        el.animate(
+          [
+            { opacity: 0.15, transform: `translate3d(0, 22px, 0) rotate(${tilt}deg) scale(0.965)` },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) rotate(0deg) scale(1)' }
+          ],
+          {
+            duration: 680,
+            delay: Math.min(240, 40 + idx * 52),
+            easing: EASE_BACK_OUT,
+            fill: 'backwards'
+          }
+        );
+        return;
+      }
+      el.animate(
+        [
+          { opacity: 0.2, transform: 'translate3d(0, 10px, 0) scale(0.988)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+        ],
+        {
+          duration: 460,
+          delay: Math.min(220, idx * 24),
+          easing: EASE_EXPO_OUT,
+          fill: 'backwards'
+        }
+      );
+    });
+  };
 
   const flushDirty = () => {
     syncScheduled = false;
@@ -1168,6 +1478,17 @@ export function mountStudentSwitchers(stageEl) {
       }
     });
     dirtyContainers.clear();
+    animatePendingReveals();
+  };
+
+  const queueRevealFromNode = (node) => {
+    if (!node || node.nodeType !== 1 || isOwnMotionNode(node)) return;
+    if (node.matches(REVEAL_BATCH_SELECTOR) && !revealedStageNodes.has(node)) {
+      pendingReveals.add(node);
+    }
+    node.querySelectorAll?.(REVEAL_BATCH_SELECTOR).forEach((child) => {
+      if (!revealedStageNodes.has(child)) pendingReveals.add(child);
+    });
   };
 
   const mutationObserver = new MutationObserver((mutations) => {
@@ -1184,18 +1505,22 @@ export function mountStudentSwitchers(stageEl) {
           continue;
         }
         needsScan = true;
+        added.forEach(queueRevealFromNode);
         if (m.target && m.target.nodeType === 1) {
           const host = m.target.closest('[data-ns-glide]');
           if (host) dirtyContainers.add(host);
         }
       } else if (m.type === 'attributes' && m.target && m.target.nodeType === 1) {
         if (isOwnMotionNode(m.target)) continue;
+        if (m.attributeName === 'hidden' && !m.target.hasAttribute('hidden')) {
+          queueRevealFromNode(m.target);
+        }
         const host = m.target.closest('[data-ns-glide]');
         if (host) dirtyContainers.add(host);
       }
     }
 
-    if ((needsScan || dirtyContainers.size > 0) && !syncScheduled) {
+    if ((needsScan || dirtyContainers.size > 0 || pendingReveals.size > 0) && !syncScheduled) {
       syncScheduled = true;
       queueMicrotask(flushDirty);
     }
@@ -1211,14 +1536,71 @@ export function mountStudentSwitchers(stageEl) {
     }
   };
 
+  // Bounded Nousa magnetic attraction for primary CTA buttons on fine pointers
+  const MAGNETIC_SELECTOR = [
+    '.ct-btn--primary:not(:disabled)',
+    '.btn-primary:not(:disabled)',
+    '.ba-btn--primary:not(:disabled)',
+    '.mock-next-btn:not(:disabled)',
+    '.mock-start-exam-btn:not(:disabled)',
+    '.forum-compose-btn',
+    '.rb-hero__upload',
+    '.mc-btn--primary',
+    '.find-mentor-button--primary',
+    '.setting-primary:not(:disabled)',
+    '.pricing-btn:not(:disabled)'
+  ].join(', ');
+  let activeMagnet = null;
+
+  const resetMagnet = () => {
+    if (activeMagnet) {
+      activeMagnet.style.removeProperty('translate');
+      activeMagnet = null;
+    }
+  };
+
+  const onStagePointerMove = (e) => {
+    if (!isFinePointer() || isReducedMotion()) return;
+    const btn = e.target?.closest?.(MAGNETIC_SELECTOR);
+    if (!btn || !stageEl.contains(btn)) {
+      resetMagnet();
+      return;
+    }
+    if (activeMagnet && activeMagnet !== btn) {
+      activeMagnet.style.removeProperty('translate');
+    }
+    activeMagnet = btn;
+    const rect = btn.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const clamp = (val, lim) => Math.max(-lim, Math.min(lim, val));
+    const dx = clamp((e.clientX - (rect.left + rect.width / 2)) * 0.14, 4);
+    const dy = clamp((e.clientY - (rect.top + rect.height / 2)) * 0.18, 3);
+    btn.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
+  };
+
+  // Delegated input/radio change sync for controlled switchers (e.g. Setting appearance radios)
+  const onStageChange = (e) => {
+    const host = e.target?.closest?.('[data-ns-glide]');
+    if (!host || !controllers.has(host)) return;
+    dirtyContainers.add(host);
+    if (!syncScheduled) {
+      syncScheduled = true;
+      queueMicrotask(flushDirty);
+    }
+  };
+
   scan();
+  stageEl.querySelectorAll(REVEAL_BATCH_SELECTOR).forEach((el) => revealedStageNodes.add(el));
   mutationObserver.observe(stageEl, {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ['class', 'aria-selected', 'aria-pressed', 'aria-current']
+    attributeFilter: ['class', 'aria-selected', 'aria-pressed', 'aria-current', 'hidden']
   });
   stageEl.addEventListener('click', onStageClick, { passive: true });
+  stageEl.addEventListener('change', onStageChange, { passive: true });
+  stageEl.addEventListener('pointermove', onStagePointerMove, { passive: true });
+  stageEl.addEventListener('pointerleave', resetMagnet, { passive: true });
 
   if (document.fonts?.ready) {
     document.fonts.ready.then(() => {
@@ -1230,6 +1612,10 @@ export function mountStudentSwitchers(stageEl) {
     mutationObserver.disconnect();
     if (resizeObserver) resizeObserver.disconnect();
     stageEl.removeEventListener('click', onStageClick);
+    stageEl.removeEventListener('change', onStageChange);
+    stageEl.removeEventListener('pointermove', onStagePointerMove);
+    stageEl.removeEventListener('pointerleave', resetMagnet);
+    resetMagnet();
     for (const [container, state] of controllers.entries()) {
       if (state.pillEl?.__rafId) {
         cancelAnimationFrame(state.pillEl.__rafId);

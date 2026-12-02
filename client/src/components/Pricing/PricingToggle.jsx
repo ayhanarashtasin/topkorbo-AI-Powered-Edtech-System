@@ -1,4 +1,3 @@
-import React from 'react';
 import './PricingToggle.css';
 import { DURATION_OPTIONS } from './PricingData';
 
@@ -8,15 +7,17 @@ export default function PricingToggle({ selectedDuration, onSelectDuration }) {
       {DURATION_OPTIONS.map((opt) => {
         const isSelected = selectedDuration === opt.id;
         return (
-          <div
+          <button
             key={opt.id}
+            type="button"
+            aria-pressed={isSelected}
             className={`pricing-toggle-option ${isSelected ? 'selected' : ''} ${opt.highlight ? 'highlight' : ''}`}
             onClick={() => onSelectDuration(opt.id)}
           >
             {opt.badge && <span className="pricing-toggle-badge">{opt.badge}</span>}
-            <div className="pricing-toggle-title">{opt.label}</div>
-            {opt.saveText && <div className="pricing-toggle-save">{opt.saveText}</div>}
-          </div>
+            <span className="pricing-toggle-title">{opt.label}</span>
+            {opt.saveText && <span className="pricing-toggle-save">{opt.saveText}</span>}
+          </button>
         );
       })}
     </div>

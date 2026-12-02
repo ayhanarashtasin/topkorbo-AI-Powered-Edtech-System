@@ -1,21 +1,27 @@
 /**
  * PostCard - Renders a single post within the forum feed.
  *
- * Handles optimistic UI updates for reactions and bookmarks so the interface
- * feels instant, then reconciles with the server response. Subscribes to
- * live WebSocket `reaction:update` events so other users' reactions appear
- * in real time.
- *
- * Props:
- *   post             - The post data object from the API.
- *   onDelete         - Callback invoked after a successful deletion.
- *   onBookmarkChange - Callback fired when the bookmark state changes.
- *   detail           - When true, renders the full post view (no link wrapper).
+ * Handles optimistic UI updates for reactions and bookmarks, subscribes to
+ * live WebSocket `reaction:update` events, and keeps keyboard-accessible
+ * overflow actions with safe inline delete confirmation.
  */
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { HiDotsHorizontal, HiOutlineHeart, HiHeart, HiOutlineBookmark, HiBookmark, HiFlag, HiPencilAlt, HiTrash } from 'react-icons/hi';
-import { FaRegCommentDots } from 'react-icons/fa';
+import {
+  HiBookmark,
+  HiDotsHorizontal,
+  HiFlag,
+  HiHeart,
+  HiOutlineArrowRight,
+  HiOutlineBookmark,
+  HiOutlineChatAlt2,
+  HiOutlineHeart,
+  HiOutlinePencilAlt,
+  HiOutlineQuestionMarkCircle,
+  HiOutlineStar,
+  HiOutlineTrash
+} from 'react-icons/hi';
+import toast from 'react-hot-toast';
 import { UserAvatarLink } from './UserAvatar';
 import { useForum } from '../../context/ForumContext';
 import forumApi from '../../services/forumApi';
@@ -41,15 +47,18 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
   const navigate = useNavigate();
   const { user, toggleReaction, subscribeReaction, toggleBookmark } = useForum();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const menuTrigger = useRef(null);
   const menuContainer = useRef(null);
+  const menuListRef = useRef(null);
+  const cancelDeleteRef = useRef(null);
   const [busy, setBusy] = useState(false);
 
   const isOwner = user && String(user._id) === String(post.author?._id);
   const userId = user?._id ? String(user._id) : null;
 
-  /** Local reaction/bookmark state — updated optimistically for instant feedback. */
   const [counts, setCounts] = useState(post.reactionsCount || { like: 0, love: 0 });
   const [myReaction, setMyReaction] = useState(post.userReaction || null);
   const [bookmarked, setBookmarked] = useState(!!post.bookmarked);
@@ -63,11 +72,6 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
     return () => document.removeEventListener('pointerdown', closeOutside);
   }, [menuOpen]);
 
-  /**
-   * Subscribe to live reaction updates for this specific post. When another
-   * user reacts, the WebSocket payload arrives and we patch the local counts
-   * so the UI stays consistent across all open clients.
-   */
   useEffect(() => {
     if (!post?._id) return;
     const off = subscribeReaction('post', post._id, (payload) => {
@@ -79,11 +83,6 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
     return () => off && off();
   }, [post?._id, subscribeReaction, userId]);
 
-  /**
-   * Toggle a reaction (like/love). Uses optimistic updates so the counter
-   * changes instantly, then rolls back to the previous state if the API call
-   * fails. This avoids the "laggy click" feel on slow connections.
-   */
   async function react(type) {
     if (busy) return;
     setBusy(true);
@@ -114,11 +113,6 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
     }
   }
 
-  /**
-   * Toggle the bookmark state optimistically. If the API call fails, the
-   * previous state is restored. Notifies the parent (InfiniteFeed) so the
-   * bookmark can be removed from the list when viewing "Saved" posts.
-   */
   async function bookmark() {
     const prev = bookmarked;
     setBookmarked(!prev);
@@ -131,15 +125,69 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
     }
   }
 
+  function handleMenuKeyDown(event) {
+    if (!menuOpen) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setMenuOpen(true);
+        requestAnimationFrame(() => {
+          menuListRef.current?.querySelector('[role="menuitem"]')?.focus();
+        });
+      }
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setMenuOpen(false);
+      menuTrigger.current?.focus();
+      return;
+    }
+
+    const items = Array.from(menuListRef.current?.querySelectorAll('[role="menuitem"]') || []);
+    if (!items.length) return;
+    const currentIndex = items.indexOf(document.activeElement);
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      items[(currentIndex + 1 + items.length) % items.length].focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      items[(currentIndex - 1 + items.length) % items.length].focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      items[0].focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      items[items.length - 1].focus();
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (deleting) return;
+    setDeleting(true);
+    try {
+      await forumApi.deletePost(post._id);
+      toast.success('Post deleted');
+      onDelete?.(post._id);
+    } catch (error) {
+      toast.error(error?.message || 'Could not delete post');
+      setDeleting(false);
+    }
+  }
+
+  const isQuestion = post.type === 'question';
+  const categoryLabel = post.category || 'General';
+  const isTutor = post.author?.forumRole === 'tutor' || post.author?.forumRole === 'teacher' || post.author?.role === 'tutor';
+
   return (
-    <article className="forum-post">
-      {/* Author info: avatar, name, role badge, reputation, and timestamp. */}
+    <article className={`forum-post ${isQuestion ? 'forum-post--question' : ''}`}>
       <div className="forum-post__header" lang="en">
         <UserAvatarLink user={post.author} />
         <div className="forum-post__author-block">
           <span className="forum-post__author-name">
             {post.author?.name || 'Unknown'}
-            {post.author?.forumRole === 'tutor' || post.author?.forumRole === 'teacher' || post.author?.role === 'tutor' ? (
+            {isTutor ? (
               <span className="forum-role-badge forum-role-badge--tutor" title="Tutor">
                 Tutor
               </span>
@@ -149,16 +197,37 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
                 Admin
               </span>
             ) : null}
-            {post.author?.reputation > 0 && (
-              <span className="forum-rep" title="Reputation">★ {post.author.reputation}</span>
-            )}
+            {post.author?.reputation > 0 ? (
+              <span className="forum-rep" title="Reputation">
+                <HiOutlineStar size={13} aria-hidden="true" />
+                {post.author.reputation}
+              </span>
+            ) : null}
           </span>
           <span className="forum-post__author-meta">
-            <span>{post.author?.username ? `@${post.author.username}` : ''}</span>
-            <span>· {formatRelative(post.createdAt)} {post.isEdited ? '(edited)' : ''}</span>
+            {post.author?.username ? <span>@{post.author.username} ·</span> : null}
+            <span>{formatRelative(post.createdAt)} {post.isEdited ? '(edited)' : ''}</span>
           </span>
         </div>
-        <span className="forum-post__category">{post.type === 'question' ? 'Question' : post.category}</span>
+
+        <div className="forum-post__badges">
+          {isQuestion ? (
+            <span className="forum-post__type forum-post__type--question">
+              <HiOutlineQuestionMarkCircle size={14} aria-hidden="true" />
+              Question
+            </span>
+          ) : null}
+          {!detail ? (
+            <Link
+              className="forum-post__category forum-post__category--link"
+              to={`/forum?category=${encodeURIComponent(categoryLabel)}`}
+            >
+              {categoryLabel}
+            </Link>
+          ) : (
+            <span className="forum-post__category">{categoryLabel}</span>
+          )}
+        </div>
       </div>
 
       {post.title ? (
@@ -167,8 +236,6 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
         </h2>
       ) : null}
 
-      {/* Rendered HTML content — sanitized server-side and again here (defense
-          in depth) to prevent XSS from a stale or compromised payload. */}
       <div
         className="forum-post__body"
         dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.contentHtml || '') }}
@@ -176,11 +243,12 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
 
       {!detail && !post.title ? (
         <Link className="forum-post__open-link" lang="en" to={`/forum/post/${post._id}`}>
-          Open Discussion
+          <span>Open discussion</span>
+          <HiOutlineArrowRight size={15} aria-hidden="true" />
         </Link>
       ) : null}
 
-      {post.images && post.images.length > 0 && (
+      {post.images && post.images.length > 0 ? (
         <div className="forum-post__media">
           {post.images.map((img, i) => (
             <a key={i} href={img.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
@@ -195,17 +263,16 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
             </a>
           ))}
         </div>
-      )}
+      ) : null}
 
-      {post.tags && post.tags.length > 0 && (
+      {post.tags && post.tags.length > 0 ? (
         <div className="forum-post__tags">
-          {post.tags.map((t) => (
-            <span key={t} className="forum-tag">#{t}</span>
+          {post.tags.map((tag) => (
+            <span key={tag} className="forum-tag">#{tag}</span>
           ))}
         </div>
-      )}
+      ) : null}
 
-      {/* Action bar: like, love, comments, bookmark, and overflow menu. */}
       <div className="forum-post__actions" lang="en">
         <button
           type="button"
@@ -233,87 +300,110 @@ export default function PostCard({ post, onDelete, onBookmarkChange, detail = fa
           className="forum-action-btn"
           to={`/forum/post/${post._id}`}
         >
-          <FaRegCommentDots size={16} aria-hidden="true" />
+          <HiOutlineChatAlt2 size={18} aria-hidden="true" />
           <span className="forum-action-btn__count">{post.commentsCount || 0}</span>
           <span>Comments</span>
         </Link>
-        <button
-          type="button"
-          className={`forum-action-btn ${bookmarked ? 'forum-action-btn--active' : ''}`}
-          onClick={(e) => { e.stopPropagation(); bookmark(); }}
-          aria-pressed={bookmarked}
-          aria-label={bookmarked ? 'Remove from saved discussions' : 'Save discussion'}
-        >
-          {bookmarked ? <HiBookmark size={18} aria-hidden="true" /> : <HiOutlineBookmark size={18} aria-hidden="true" />}
-          <span>{bookmarked ? 'Saved' : 'Save'}</span>
-        </button>
 
-        {/* Overflow menu: edit/delete for owners, report for others. */}
-        <div
-          className="forum-post__menu"
-          ref={menuContainer}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
-          }}
-          onKeyDown={(event) => {
-            if (menuOpen && event.key === 'Escape') {
-              setMenuOpen(false);
-              menuTrigger.current?.focus();
-            }
-          }}
-        >
+        <div className="forum-post__actions-end">
           <button
             type="button"
-            ref={menuTrigger}
-            className="forum-action-btn"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-expanded={menuOpen}
-            aria-label="More discussion actions"
+            className={`forum-action-btn ${bookmarked ? 'forum-action-btn--active' : ''}`}
+            onClick={(e) => { e.stopPropagation(); bookmark(); }}
+            aria-pressed={bookmarked}
+            aria-label={bookmarked ? 'Remove from saved discussions' : 'Save discussion'}
           >
-            <HiDotsHorizontal size={18} aria-hidden="true" />
+            {bookmarked ? <HiBookmark size={18} aria-hidden="true" /> : <HiOutlineBookmark size={18} aria-hidden="true" />}
+            <span>{bookmarked ? 'Saved' : 'Save'}</span>
           </button>
-          {menuOpen && (
-            <div className="forum-menu-list" role="group" aria-label="Discussion actions">
-              {isOwner && (
-                <>
+
+          <div
+            className="forum-post__menu"
+            ref={menuContainer}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
+            }}
+            onKeyDown={handleMenuKeyDown}
+          >
+            <button
+              type="button"
+              ref={menuTrigger}
+              className="forum-action-btn forum-action-btn--icon"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-label="More discussion actions"
+            >
+              <HiDotsHorizontal size={18} aria-hidden="true" />
+            </button>
+            {menuOpen ? (
+              <div ref={menuListRef} className="forum-menu-list" role="menu" aria-label="Discussion actions">
+                {isOwner ? (
+                  <>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="forum-menu-item"
+                      onClick={() => { setMenuOpen(false); navigate(`/forum/compose?edit=${post._id}`); }}
+                    >
+                      <HiOutlinePencilAlt size={16} aria-hidden="true" />
+                      <span>Edit post</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="forum-menu-item forum-menu-item--danger"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setConfirmDelete(true);
+                        requestAnimationFrame(() => cancelDeleteRef.current?.focus());
+                      }}
+                    >
+                      <HiOutlineTrash size={16} aria-hidden="true" />
+                      <span>Delete post</span>
+                    </button>
+                  </>
+                ) : (
                   <button
                     type="button"
+                    role="menuitem"
                     className="forum-menu-item"
-                    onClick={() => { setMenuOpen(false); navigate(`/forum/compose?edit=${post._id}`); }}
+                    onClick={() => { setMenuOpen(false); setReportOpen(true); }}
                   >
-                    <HiPencilAlt size={16} aria-hidden="true" /> Edit Post
+                    <HiFlag size={16} aria-hidden="true" />
+                    <span>Report post</span>
                   </button>
-                  <button
-                    type="button"
-                    className="forum-menu-item forum-menu-item--danger"
-                    onClick={async () => {
-                      setMenuOpen(false);
-                      if (!window.confirm('Delete this post? This cannot be undone.')) return;
-                      try {
-                        await forumApi.deletePost(post._id);
-                        onDelete && onDelete(post._id);
-                      } catch (e) {
-                        alert(e.message);
-                      }
-                    }}
-                  >
-                    <HiTrash size={16} aria-hidden="true" /> Delete Post
-                  </button>
-                </>
-              )}
-              {!isOwner && (
-                <button
-                  type="button"
-                  className="forum-menu-item"
-                  onClick={() => { setMenuOpen(false); setReportOpen(true); }}
-                >
-                  <HiFlag size={16} aria-hidden="true" /> Report Post
-                </button>
-              )}
-            </div>
-          )}
+                )}
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
+
+      {confirmDelete ? (
+        <div className="forum-post__delete-confirm" role="alert" lang="en">
+          <p>Delete this post permanently?</p>
+          <div className="forum-post__delete-actions">
+            <button
+              ref={cancelDeleteRef}
+              type="button"
+              className="forum-btn"
+              onClick={() => setConfirmDelete(false)}
+              disabled={deleting}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="forum-btn forum-btn--danger"
+              onClick={handleConfirmDelete}
+              disabled={deleting}
+            >
+              {deleting ? 'Deleting…' : 'Confirm delete'}
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       <ReportModal
         targetType="post"

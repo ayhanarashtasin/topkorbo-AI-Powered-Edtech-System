@@ -1,4 +1,5 @@
 .pricing-toggle-container {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 16px;
@@ -8,15 +9,79 @@
 }
 
 .pricing-toggle-option {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  height: 100%;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   background: #FFFFFF;
   border-radius: 16px;
   padding: 20px 16px;
   border: 2px solid #EAE3D9;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    scale 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
+  z-index: 1;
   text-align: center;
   box-shadow: 0 4px 12px rgba(75, 46, 43, 0.03);
+}
+
+.pricing-toggle-option:active:not(:disabled) {
+  scale: 0.975;
+}
+
+.pricing-toggle-option:focus-visible {
+  outline: 2px solid #C08552;
+  outline-offset: 2px;
+}
+
+.pricing-toggle-container > .ns-glide-pill {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: clip-path, opacity;
+  transition: opacity 0.2s ease;
+}
+
+.pricing-toggle-container > .ns-glide-pill--solid {
+  background: linear-gradient(135deg, #d89b66 0%, #b56a39 100%);
+  filter: drop-shadow(0 6px 16px rgba(181, 106, 57, 0.24));
+}
+
+.pricing-toggle-container > .ns-glide-pill--card {
+  background: #FFFFFF;
+  filter: drop-shadow(0 4px 12px rgba(40, 30, 16, 0.12));
+}
+
+.pricing-toggle-container > .ns-glide-pill--soft {
+  background: rgba(192, 133, 82, 0.12);
+}
+
+.pricing-toggle-container[data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .pricing-toggle-option.selected {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.pricing-toggle-container[data-ns-glide]:has(> .ns-glide-pill--solid[style*="opacity: 1"]) > .pricing-toggle-option.selected .pricing-toggle-title {
+  color: #FFFFFF;
+}
+
+.pricing-toggle-container[data-ns-glide]:has(> .ns-glide-pill--solid[style*="opacity: 1"]) > .pricing-toggle-option.selected .pricing-toggle-save {
+  color: #FFF6ED;
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .pricing-toggle-option:hover {
@@ -57,6 +122,7 @@
 }
 
 .pricing-toggle-title {
+  display: block;
   font-weight: 700;
   font-size: 16px;
   color: #1F1614;
@@ -76,5 +142,15 @@
 @media (max-width: 520px) {
   .pricing-toggle-container {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pricing-toggle-option,
+  .pricing-toggle-option:hover,
+  .pricing-toggle-option:active {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+    scale: none !important;
   }
 }

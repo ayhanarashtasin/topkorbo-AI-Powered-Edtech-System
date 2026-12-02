@@ -1,17 +1,34 @@
-/* Library catalogue adapted from Unslop by Damir Sokolovsky
-   (@heydamir), licensed CC BY 4.0. */
+/*
+ * TopKorbo Reading Books Library Stylesheet
+ * Aligned with the Nousa Warm Stone Paper + Terracotta-Copper token system (--ns-*)
+ * across Light and Dark modes.
+ */
+
 .reading-library-page {
   --rb-surface: var(--ns-card, #fcfbf8);
   --rb-recess: var(--ns-card-2, #f5f3ee);
   --rb-line: var(--ns-line, #28221816);
+  --rb-line-strong: var(--ns-line-2, #28221826);
   --rb-ink: var(--ns-ink, #1b1a17);
+  --rb-ink-2: var(--ns-ink-2, #3a3833);
   --rb-muted: var(--ns-muted, #66635b);
   --rb-accent: var(--ns-study-accent, #7b472f);
-  --rb-danger: var(--ns-study-danger, #9b322c);
+  --rb-accent-text: var(--ns-accent-text, #944f23);
+  --rb-action: var(--ns-study-action, #7b472f);
+  --rb-action-hover: var(--ns-study-action-hover, #643725);
+  --rb-selection: var(--ns-study-selection, #ead3bf);
+  --rb-selection-ink: var(--ns-study-selection-ink, #43291f);
+  --rb-danger: var(--ns-bad, #b3302a);
+  --rb-danger-soft: var(--ns-bad-soft, rgba(179, 48, 42, 0.12));
+  --rb-warn: var(--ns-warn, #875400);
+  --rb-warn-soft: var(--ns-warn-soft, rgba(135, 84, 0, 0.12));
   display: flex;
   block-size: 100dvh;
   inline-size: 100%;
   overflow: hidden;
+  background: var(--ns-bg, #f1efe9);
+  color: var(--rb-ink);
+  font-family: var(--ns-font-sans, system-ui, -apple-system, sans-serif);
 }
 
 .reading-library-page > .dashboard-main {
@@ -25,7 +42,8 @@
   flex: 1;
   min-inline-size: 0;
   overflow-y: auto;
-  padding: 32px clamp(24px, 3vw, 40px) 40px;
+  scrollbar-gutter: stable;
+  padding: 1.5rem 1.5rem 3.25rem;
   background: var(--ns-bg, #f1efe9);
   color: var(--rb-ink);
 }
@@ -33,9 +51,26 @@
 .rb-page {
   container: library / inline-size;
   display: grid;
-  gap: 20px;
+  gap: 1.125rem;
   max-inline-size: 1180px;
   margin-inline: auto;
+}
+
+/* Defeat global landing-page display heading scale from styles/index.css */
+.reading-library-page .rb-page :is(h1, h2, h3, h4) {
+  margin: 0;
+  font-family: var(--ns-font-sans, system-ui, -apple-system, sans-serif);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  color: var(--rb-ink);
+}
+
+.reading-library-page .rb-page p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.52;
+  color: var(--rb-ink-2);
 }
 
 .rb-page :is(a, button, input, select, summary):focus-visible,
@@ -56,156 +91,454 @@
 .rb-skip-link:focus-visible {
   position: fixed;
   z-index: 1400;
-  inset: 8px auto auto 8px;
-  padding: 12px;
-  border-radius: 8px;
-  background: #7b472f;
-  color: white;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  background: var(--rb-action);
+  color: #fcfbf8;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--ns-shadow, 0 10px 24px rgba(24, 18, 12, 0.16));
 }
 
-.rb-hero,
-.rb-catalog__heading {
+/* -------------------------------------------------------------------------- */
+/* Editorial Masthead Hero                                                    */
+/* -------------------------------------------------------------------------- */
+
+.rb-hero {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
+  gap: 1rem 1.5rem;
+  padding: 1.15rem 1.35rem;
+  border: 1px solid var(--rb-line);
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--rb-selection) 38%, var(--rb-surface)),
+    var(--rb-surface) 62%
+  );
+  box-shadow: var(--ns-shadow, 0 2px 10px rgba(24, 18, 12, 0.04));
 }
 
-.rb-hero h1 {
-  margin: 0;
-  color: inherit;
-  font-size: clamp(1.875rem, 1.5rem + 1vw, 2.5rem);
-  font-weight: 500;
-  line-height: 1.15;
+.rb-hero__copy {
+  flex: 1 1 320px;
+  min-inline-size: 0;
+  display: grid;
+  gap: 0.3rem;
 }
 
-.rb-hero p {
-  margin: 4px 0 0;
-  color: var(--rb-muted);
-  font-size: 0.9375rem;
+.rb-hero__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rb-accent-text);
 }
+
+.reading-library-page .rb-hero h1 {
+  font-family: var(--ns-font-display, var(--ns-font-sans, inherit));
+  font-size: clamp(1.38rem, 1.9vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.reading-library-page .rb-hero p {
+  max-inline-size: 62ch;
+  color: var(--rb-ink-2);
+  font-size: 0.92rem;
+}
+
+.reading-library-page .rb-hero .rb-hero__stats {
+  margin-block-start: 0.15rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--rb-accent-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-hero__actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.rb-page .rb-hero__upload {
+  min-block-size: 44px;
+  padding: 0.55rem 1.05rem;
+  border: 1px solid var(--rb-action);
+  border-radius: 10px;
+  background: var(--rb-action);
+  color: #fcfbf8;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.rb-page .rb-hero__upload:hover {
+  background: var(--rb-action-hover);
+  border-color: var(--rb-action-hover);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Semantic Discovery & Filter Bar (Fixed Row + Expandable Filters)           */
+/* -------------------------------------------------------------------------- */
 
 .rb-discovery {
   display: grid;
-  gap: 12px;
-  padding: 12px;
+  gap: 0.75rem;
+  padding: 0.9rem 1.05rem;
   border: 1px solid var(--rb-line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--rb-surface);
 }
 
+.rb-discovery__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
 .rb-search {
+  position: relative;
+  flex: 1 1 260px;
+  min-inline-size: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-inline-size: 0;
-  padding-inline-start: 12px;
-  border: 1px solid var(--ns-study-control-line, #837e73);
-  border-radius: 8px;
+}
+
+.rb-search__icon {
+  position: absolute;
+  inset-inline-start: 0.85rem;
   color: var(--rb-muted);
-}
-
-.rb-search:focus-within {
-  outline: 2px solid var(--rb-accent);
-  outline-offset: 2px;
-}
-
-.rb-search > svg {
+  pointer-events: none;
   flex: none;
-  inline-size: 16px;
-  block-size: 16px;
 }
 
 .rb-search input {
-  flex: 1;
+  inline-size: 100%;
   min-inline-size: 0;
   min-block-size: 44px;
-  padding: 0 8px 0 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
+  padding-block: 0.45rem;
+  padding-inline-start: 2.5rem;
+  padding-inline-end: 2.5rem;
+  border: 1px solid var(--rb-line-strong);
+  border-radius: 11px;
+  background: var(--rb-recess);
   color: var(--rb-ink);
   font: inherit;
-  font-size: 1rem;
+  font-size: 0.92rem;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
-.rb-search input::placeholder { color: var(--rb-muted); }
-.rb-search input::-webkit-search-cancel-button { appearance: none; }
-.rb-search input:focus-visible { outline: none; }
+.rb-search input::placeholder {
+  color: var(--rb-muted);
+}
 
-.rb-filter-disclosure > summary {
-  width: fit-content;
-  min-block-size: 44px;
-  padding: 12px 8px;
+.rb-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.rb-search input:hover {
+  border-color: color-mix(in srgb, var(--rb-ink) 28%, transparent);
+}
+
+.rb-search input:focus {
+  outline: none;
+  background: var(--rb-surface);
+  border-color: var(--rb-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rb-accent) 18%, transparent);
+}
+
+.rb-search__clear {
+  position: absolute;
+  inset-inline-end: 0.25rem;
+  inline-size: 38px;
+  block-size: 38px;
+  border: none;
   border-radius: 8px;
-  color: var(--rb-accent);
-  font-size: 0.9375rem;
-  font-weight: 600;
+  background: transparent;
+  color: var(--rb-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
-.rb-filter-disclosure > summary:hover { background: var(--rb-recess); }
+.rb-search__clear:hover {
+  background: var(--ns-card-3, rgba(40, 34, 24, 0.08));
+  color: var(--rb-ink);
+}
 
-.rb-filter-row,
-.rb-filter-grid {
-  display: grid;
-  gap: 12px;
+.rb-group-pills {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  border: 1px solid var(--rb-line);
+  background: var(--rb-recess);
+}
+
+.rb-page .rb-group-pill {
+  position: relative;
+  z-index: 1;
+  min-block-size: 36px;
+  padding: 0.34rem 0.78rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--rb-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 200ms ease,
+    border-color 180ms ease,
+    transform 160ms var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.rb-page .rb-group-pill:hover:not(.rb-group-pill--active) {
+  color: var(--rb-ink);
+  background: var(--ns-card-3, rgba(40, 34, 24, 0.06));
+}
+
+.rb-page .rb-group-pill--active {
+  background: var(--rb-selection);
+  border-color: color-mix(in srgb, var(--rb-accent) 44%, transparent);
+  color: var(--rb-selection-ink);
+}
+
+.rb-page .rb-group-pills[data-ns-glide] > .rb-group-pill--active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.rb-discovery__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-inline-start: auto;
+}
+
+.rb-page .rb-filter-toggle,
+.rb-page .rb-mine-toggle {
+  min-block-size: 44px;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--rb-line-strong);
+  border-radius: 10px;
+  background: var(--rb-recess);
+  color: var(--rb-ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.rb-page .rb-filter-toggle:hover,
+.rb-page .rb-mine-toggle:hover {
+  background: var(--ns-solid-2, var(--rb-recess));
+  color: var(--rb-ink);
+}
+
+.rb-page .rb-filter-toggle[aria-expanded='true'],
+.rb-page .rb-mine-toggle[aria-pressed='true'] {
+  background: var(--rb-selection);
+  border-color: color-mix(in srgb, var(--rb-accent) 44%, transparent);
+  color: var(--rb-selection-ink);
+}
+
+.rb-filter-toggle__badge {
+  min-inline-size: 1.25rem;
+  block-size: 1.25rem;
+  padding-inline: 0.35rem;
+  border-radius: 999px;
+  background: var(--rb-action);
+  color: #fcfbf8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .rb-filter-row {
-  padding-block-start: 12px;
+  padding-block-start: 0.75rem;
   border-block-start: 1px solid var(--rb-line);
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 220ms ease,
+    transform 240ms var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    display 220ms allow-discrete;
+}
+
+@starting-style {
+  .rb-filter-row:not([hidden]) {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.rb-filter-row[hidden] {
+  display: none;
+  opacity: 0;
+  transform: translateY(-6px);
 }
 
 .rb-filter-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  gap: 0.75rem;
 }
 
 .rb-filter-field {
   display: grid;
-  gap: 4px;
+  gap: 0.3rem;
   min-inline-size: 0;
-  font-size: 0.875rem;
-  font-weight: 500;
+}
+
+.rb-filter-field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--rb-muted);
 }
 
 .rb-filter-field select {
   inline-size: 100%;
   min-inline-size: 0;
   min-block-size: 44px;
-  padding-inline: 8px;
-  border: 1px solid var(--ns-study-control-line, #837e73);
-  border-radius: 8px;
-  background: var(--rb-surface);
-  color: inherit;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--rb-line-strong);
+  border-radius: 10px;
+  background: var(--rb-recess);
+  color: var(--rb-ink);
   font: inherit;
-  font-size: 1rem;
+  font-size: 0.9rem;
+  cursor: pointer;
 }
 
-.rb-catalog { min-inline-size: 0; }
-.rb-catalog__heading { margin-block-end: 12px; }
-.rb-catalog__heading h2,
-.rb-delete-dialog h2 {
-  margin: 0;
-  color: inherit;
-  font-size: 1.375rem;
+.rb-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block-start: 0.65rem;
+  border-block-start: 1px solid var(--rb-line);
+}
+
+.rb-active-filters__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.rb-page .rb-active-chip {
+  min-block-size: 34px;
+  padding: 0.22rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--rb-accent) 44%, transparent);
+  border-radius: 999px;
+  background: var(--rb-selection);
+  color: var(--rb-selection-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font: inherit;
+  font-size: 0.79rem;
   font-weight: 600;
+  cursor: pointer;
 }
 
-.rb-catalog__count {
-  margin: 0;
+.rb-page .rb-active-chip:hover {
+  background: color-mix(in srgb, var(--rb-selection) 80%, var(--rb-accent) 20%);
+}
+
+.rb-page .rb-clear-filters {
+  min-block-size: 34px;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--rb-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rb-ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rb-page .rb-clear-filters:hover {
+  background: var(--rb-recess);
+  color: var(--rb-ink);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Catalogue Heading & Textbook Cards                                         */
+/* -------------------------------------------------------------------------- */
+
+.rb-catalog {
+  min-inline-size: 0;
+}
+
+.rb-catalog__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-block-end: 0.75rem;
+}
+
+.reading-library-page .rb-catalog__heading h2,
+.rb-delete-dialog h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--rb-ink);
+}
+
+.reading-library-page .rb-catalog__count {
   color: var(--rb-muted);
-  font-size: 0.875rem;
+  font-size: 0.84rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .rb-grid,
 .rb-loading {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   align-items: start;
-  gap: 16px;
+  gap: 1rem;
 }
 
 .rb-book-card,
@@ -213,9 +546,23 @@
 .rb-skeleton-card {
   min-inline-size: 0;
   border: 1px solid var(--rb-line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--rb-surface);
   overflow-wrap: anywhere;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.rb-book-card:hover {
+  border-color: var(--rb-line-strong);
+  box-shadow: var(--ns-shadow, 0 8px 20px rgba(24, 18, 12, 0.05));
+}
+
+.rb-book-card--admission {
+  border-block-start: 3px solid var(--rb-accent);
+}
+
+.rb-book-card--expanded {
+  border-color: color-mix(in srgb, var(--rb-accent) 44%, transparent);
 }
 
 .rb-book-card__index {
@@ -223,195 +570,548 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 4px 12px;
-  padding: 8px 16px;
+  gap: 0.25rem 0.75rem;
+  padding: 0.55rem 1rem;
   border-block-end: 1px solid var(--rb-line);
-  border-radius: 11px 11px 0 0;
+  border-radius: 13px 13px 0 0;
   background: var(--rb-recess);
-  color: var(--rb-accent);
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 
-.rb-book-card__index span:first-child {
+.rb-book-card--admission .rb-book-card__index {
+  border-radius: 10px 10px 0 0;
+}
+
+.rb-book-card__category {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.4rem;
+  color: var(--rb-accent-text);
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
-.rb-book-card__index svg { flex: none; }
-.rb-book-card__owner-badge { color: var(--rb-muted); font-weight: 400; }
+.rb-book-card__owner-badge {
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--rb-selection);
+  color: var(--rb-selection-ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
 
 .rb-book-card__body {
   display: grid;
-  gap: 8px;
-  padding: 16px;
+  gap: 0.65rem;
+  padding: 1rem;
 }
 
-.rb-book-card__taxonomy,
-.rb-book-card__description,
-.rb-chapters-message {
-  margin: 0;
-  color: var(--rb-muted);
-  font-size: 0.875rem;
-  line-height: 1.45;
+.rb-book-card__main {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-block-size: 5.5rem;
 }
 
-.rb-book-card__taxonomy:empty { display: none; }
-.rb-chapters-error p { margin: 0; color: var(--rb-danger); }
-.rb-book-card__title,
-.rb-state h3 {
-  margin: 0;
-  color: inherit;
-  font-size: 1.125rem;
+.reading-library-page .rb-book-card__taxonomy {
+  color: var(--rb-accent-text);
+  font-size: 0.78rem;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
-.rb-book-card__details,
-.rb-book-card__author,
-.rb-book-card__actions,
-.rb-book-card__owner-actions,
-.rb-state__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  min-inline-size: 0;
+.rb-book-card__taxonomy:empty {
+  display: none;
+}
+
+.reading-library-page .rb-book-card__title {
+  font-size: 1.06rem;
+  font-weight: 700;
+  line-height: 1.34;
+  color: var(--rb-ink);
+}
+
+.reading-library-page .rb-book-card__description {
+  color: var(--rb-muted);
+  font-size: 0.86rem;
+  line-height: 1.48;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .rb-book-card__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.7rem;
   color: var(--rb-muted);
-  font-size: 0.8125rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
 
-.rb-book-card__author { flex-wrap: nowrap; }
+.rb-book-card__stats {
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  background: var(--rb-recess);
+  border: 1px solid var(--rb-line);
+  color: var(--rb-ink-2);
+  font-weight: 600;
+}
+
+.rb-book-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  background: var(--rb-warn-soft);
+  color: var(--rb-warn);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.rb-book-card__status--failed {
+  background: var(--rb-danger-soft);
+  color: var(--rb-danger);
+}
+
+.rb-book-card__author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-inline-size: 0;
+  margin-inline-start: auto;
+}
+
 .rb-book-card__avatar,
 .rb-book-card__avatar-placeholder {
   display: grid;
   flex: none;
   place-items: center;
-  inline-size: 24px;
-  block-size: 24px;
+  inline-size: 22px;
+  block-size: 22px;
   border-radius: 50%;
-  background: var(--rb-recess);
-  color: var(--rb-ink);
+  background: var(--rb-selection);
+  color: var(--rb-selection-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
   object-fit: cover;
 }
 
-.rb-book-card__status { color: var(--ns-warn, #875400); }
-.rb-book-card__status--failed { color: var(--rb-danger); }
+.rb-book-card__author-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-inline-size: 14ch;
+}
+
 .rb-book-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  margin-block-start: 4px;
-  padding-block-start: 8px;
+  gap: 0.5rem;
+  padding-block-start: 0.65rem;
   border-block-start: 1px solid var(--rb-line);
 }
 
-.rb-page :is(button, .rb-chapter-open-btn),
-.rb-delete-dialog button {
+.rb-book-card__owner-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.rb-page .rb-book-card__primary-action {
+  min-block-size: 42px;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--rb-line-strong);
+  border-radius: 10px;
+  background: var(--rb-recess);
+  color: var(--rb-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.rb-page .rb-book-card__primary-action:hover {
+  background: var(--ns-solid-2, var(--rb-recess));
+  border-color: color-mix(in srgb, var(--rb-ink) 28%, transparent);
+}
+
+.rb-page .rb-book-card__primary-action[aria-expanded='true'] {
+  background: var(--rb-selection);
+  border-color: color-mix(in srgb, var(--rb-accent) 44%, transparent);
+  color: var(--rb-selection-ink);
+}
+
+.rb-book-card__action-icon {
+  display: grid;
+  transition: transform 160ms ease;
+}
+
+.rb-book-card__action-icon--expanded {
+  transform: rotate(180deg);
+}
+
+.rb-page .rb-book-card__icon-btn {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rb-ink-2);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-block-size: 44px;
-  min-inline-size: 44px;
-  padding: 8px 12px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: none;
-  color: var(--rb-accent);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
   cursor: pointer;
 }
 
-.rb-page :is(button, .rb-chapter-open-btn):hover,
-.rb-delete-dialog button:hover { background: var(--rb-recess); }
-.rb-page .rb-hero__upload,
-.rb-delete-dialog .rb-delete-dialog__confirm {
-  background: var(--ns-study-action, var(--rb-accent));
-  color: white;
+.rb-page .rb-book-card__icon-btn:hover {
+  background: var(--rb-recess);
+  border-color: var(--rb-line);
 }
 
-.rb-page .rb-hero__upload:hover { background: var(--ns-study-action-hover, #653925); }
-.rb-page .rb-mine-toggle[aria-pressed="true"],
-.rb-page .rb-book-card__primary-action[aria-expanded="true"] {
-  border-color: var(--rb-line);
+.rb-page .rb-book-card__icon-btn--delete {
+  color: var(--rb-danger);
+}
+
+.rb-page .rb-book-card__icon-btn--delete:hover {
+  background: var(--rb-danger-soft);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Expandable Chapter Drawer                                                  */
+/* -------------------------------------------------------------------------- */
+
+.rb-book-card__chapters {
+  padding: 0.5rem 0.75rem;
+  border-radius: 11px;
+  border: 1px solid var(--rb-line);
   background: var(--rb-recess);
 }
 
-.rb-filter-row > button { justify-self: start; }
-.rb-book-card__action-icon { display: grid; }
-.rb-book-card__action-icon--expanded { rotate: 180deg; }
-.rb-page .rb-book-card__icon-btn--delete { color: var(--rb-danger); }
+.rb-book-card__chapters[hidden] {
+  display: none;
+}
 
 .rb-chapter-list {
   margin: 0;
   padding: 0;
   list-style: none;
+  display: grid;
+  gap: 0.25rem;
 }
 
 .rb-chapter-item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  padding-block: 4px;
-  border-block-start: 1px solid var(--rb-line);
-  font-size: 0.875rem;
+  gap: 0.6rem;
+  padding: 0.45rem 0.4rem;
+  border-radius: 8px;
+  font-size: 0.86rem;
 }
 
-.rb-chapter-num { color: var(--rb-muted); font-variant-numeric: tabular-nums; }
-.rb-state { padding: 20px; }
-.rb-state__icon { margin-block-end: 8px; color: var(--rb-muted); }
-.rb-state p { margin: 8px 0 0; color: var(--rb-muted); }
-.rb-state__actions { margin-block-start: 8px; }
+.rb-chapter-item + .rb-chapter-item {
+  border-block-start: 1px solid var(--rb-line);
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
 
-.rb-skeleton-card { overflow: clip; }
-.rb-skeleton-card__cover { block-size: 40px; background: var(--rb-recess); }
-.rb-skeleton-card__body { display: grid; gap: 12px; padding: 16px; }
-.rb-skeleton-card__body span { block-size: 12px; border-radius: 4px; background: var(--rb-recess); }
-.rb-skeleton-card__body span:last-child { inline-size: 60%; }
+.rb-chapter-num {
+  min-inline-size: 1.65rem;
+  block-size: 1.65rem;
+  border-radius: 7px;
+  background: var(--rb-surface);
+  border: 1px solid var(--rb-line);
+  color: var(--rb-accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-chapter-title {
+  color: var(--rb-ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.rb-page .rb-chapter-open-btn {
+  min-block-size: 38px;
+  padding: 0.3rem 0.68rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: var(--rb-surface);
+  color: var(--rb-accent-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.rb-page .rb-chapter-open-btn:hover {
+  background: var(--rb-selection);
+  color: var(--rb-selection-ink);
+}
+
+.reading-library-page .rb-chapters-message {
+  color: var(--rb-muted);
+  font-size: 0.85rem;
+  padding: 0.25rem 0;
+}
+
+.rb-chapters-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.reading-library-page .rb-chapters-error p {
+  color: var(--rb-danger);
+}
+
+.rb-chapters-error button {
+  min-block-size: 36px;
+  padding: 0.25rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--rb-line-strong);
+  background: var(--rb-surface);
+  color: var(--rb-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* -------------------------------------------------------------------------- */
+/* States, Skeletons & Delete Dialog                                          */
+/* -------------------------------------------------------------------------- */
+
+.rb-state {
+  padding: 2.25rem 1.5rem;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  border-style: dashed;
+  border-color: var(--rb-line-strong);
+}
+
+.rb-state__icon {
+  inline-size: 50px;
+  block-size: 50px;
+  border-radius: 13px;
+  background: var(--rb-selection);
+  color: var(--rb-selection-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rb-state--error .rb-state__icon {
+  background: var(--rb-danger-soft);
+  color: var(--rb-danger);
+}
+
+.reading-library-page .rb-state h3 {
+  font-size: 1.04rem;
+  font-weight: 700;
+}
+
+.reading-library-page .rb-state p {
+  max-inline-size: 44ch;
+  color: var(--rb-muted);
+  font-size: 0.89rem;
+}
+
+.rb-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-block-start: 0.45rem;
+}
+
+.rb-page .rb-state__action {
+  min-block-size: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--rb-line-strong);
+  background: var(--rb-recess);
+  color: var(--rb-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rb-page .rb-state__action--primary {
+  background: var(--rb-action);
+  border-color: var(--rb-action);
+  color: #fcfbf8;
+}
+
+.rb-page .rb-state__action--primary:hover {
+  background: var(--rb-action-hover);
+}
+
+.rb-skeleton-card {
+  overflow: clip;
+}
+
+.rb-skeleton-card__cover {
+  block-size: 38px;
+  background: var(--rb-recess);
+  animation: rb-pulse 1.4s ease-in-out infinite;
+}
+
+.rb-skeleton-card__body {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem;
+}
+
+.rb-skeleton-line {
+  display: block;
+  block-size: 12px;
+  border-radius: 6px;
+  background: var(--rb-recess);
+  animation: rb-pulse 1.4s ease-in-out infinite;
+}
+
+.rb-skeleton-line--short {
+  inline-size: 44%;
+}
+
+.rb-skeleton-line--title {
+  inline-size: 76%;
+  block-size: 16px;
+}
+
+.rb-skeleton-line--long {
+  inline-size: 92%;
+}
+
+.rb-skeleton-line--action {
+  inline-size: 48%;
+  block-size: 36px;
+  border-radius: 9px;
+  margin-block-start: 0.35rem;
+}
+
+@keyframes rb-pulse {
+  0%,
+  100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 1;
+  }
+}
 
 .rb-delete-dialog {
   inline-size: min(28rem, calc(100% - 32px));
   max-block-size: calc(100dvh - 32px);
-  padding: 20px;
-  border: 1px solid var(--rb-line);
-  border-radius: 12px;
+  padding: 1.35rem;
+  border: 1px solid var(--rb-line-strong);
+  border-radius: 16px;
   background: var(--rb-surface);
   color: var(--rb-ink);
+  box-shadow: var(--ns-shadow, 0 20px 48px rgba(24, 18, 12, 0.24));
   overflow-wrap: anywhere;
 }
 
-.rb-delete-dialog::backdrop { background: #1b1a1766; }
-.rb-delete-dialog p { color: var(--rb-muted); }
-.rb-delete-dialog__actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-.rb-delete-dialog .rb-delete-dialog__confirm { background: var(--ns-study-danger-action, var(--rb-danger)); }
-.rb-delete-dialog .rb-delete-dialog__confirm:hover { background: #7c2723; }
-.rb-delete-dialog button:disabled { opacity: 0.7; cursor: wait; }
-
-@container library (width >= 35rem) {
-  .rb-discovery {
-    grid-template-columns: minmax(12rem, 1fr) auto;
-    align-items: start;
-  }
-
-  .rb-filter-disclosure[open] { grid-column: 1 / -1; }
-  .rb-discovery:has(.rb-filter-disclosure[open]) .rb-search { grid-column: 1 / -1; }
+.rb-delete-dialog::backdrop {
+  background: rgba(18, 15, 12, 0.56);
+  backdrop-filter: blur(4px);
 }
 
-@container library (width < 24rem) {
-  .rb-discovery { gap: 4px; }
-  .rb-chapter-item { grid-template-columns: auto minmax(0, 1fr); }
-  .rb-page .rb-chapter-open-btn { grid-column: 2; justify-self: start; }
+.rb-delete-dialog p {
+  margin: 0.55rem 0 0;
+  color: var(--rb-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.rb-delete-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  justify-content: flex-end;
+  margin-block-start: 1.2rem;
+}
+
+.rb-delete-dialog button {
+  min-block-size: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--rb-line-strong);
+  background: var(--rb-recess);
+  color: var(--rb-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rb-delete-dialog .rb-delete-dialog__confirm {
+  background: var(--rb-danger);
+  border-color: var(--rb-danger);
+  color: #fcfbf8;
+}
+
+.rb-delete-dialog .rb-delete-dialog__confirm:hover {
+  background: color-mix(in srgb, var(--rb-danger) 84%, #000);
+}
+
+.rb-delete-dialog button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Responsive, Pointer & Reduced Motion                                       */
+/* -------------------------------------------------------------------------- */
+
+@container library (width < 26rem) {
+  .rb-chapter-item {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .rb-page .rb-chapter-open-btn {
+    grid-column: 2;
+    justify-self: start;
+  }
 }
 
 @media (max-width: 768px) {
+  .reading-library-page {
+    block-size: auto;
+    min-block-size: 100dvh;
+    overflow: visible;
+  }
+
   .reading-library-page > .dashboard-main {
     block-size: auto;
     overflow: visible;
@@ -419,9 +1119,59 @@
 
   .rb-workspace {
     overflow: visible;
-    padding: 20px 16px 32px;
+    padding: 1rem 0.9rem 2.75rem;
   }
 
-  .rb-page { gap: 16px; }
-  .rb-page :is(a, button, select, summary, input, h2) { scroll-margin-block-start: 72px; }
+  .rb-page {
+    gap: 0.95rem;
+  }
+
+  .rb-hero {
+    padding: 1rem 1.05rem;
+  }
+
+  .rb-discovery__controls {
+    margin-inline-start: 0;
+  }
+
+  .rb-page :is(a, button, select, summary, input, h2) {
+    scroll-margin-block-start: 72px;
+  }
+}
+
+@media (pointer: coarse) {
+  .rb-page .rb-group-pill,
+  .rb-page .rb-active-chip,
+  .rb-page .rb-clear-filters,
+  .rb-page .rb-chapter-open-btn {
+    min-block-size: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-book-card,
+  .rb-book-card__action-icon,
+  .rb-search input,
+  .rb-filter-row,
+  .rb-page .rb-group-pill,
+  .rb-page .rb-filter-toggle,
+  .rb-page .rb-mine-toggle {
+    transition: none;
+  }
+
+  .rb-skeleton-card__cover,
+  .rb-skeleton-line {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .rb-hero,
+  .rb-discovery,
+  .rb-book-card,
+  .rb-state,
+  .rb-book-card__chapters,
+  .rb-delete-dialog {
+    border: 1px solid ButtonText;
+  }
 }

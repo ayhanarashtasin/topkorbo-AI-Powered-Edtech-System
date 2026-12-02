@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { HiArrowLeft } from 'react-icons/hi';
 import { initPayment } from '../services/paymentApi';
 import { usePlan } from '../hooks/usePlan';
 import MentorPricing from './MentorPricing';
+import { animateStageEnter, mountStudentSwitchers } from '../utils/studentMotion';
 
 // Components
 import SubscriptionBanner from '../components/Pricing/SubscriptionBanner';
@@ -20,15 +21,29 @@ export default function Pricing() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const userRole = (localStorage.getItem('topkorbo_role') || '').toLowerCase();
+  const isTutor = userRole === 'tutor';
   const token = localStorage.getItem('topkorbo_token');
-
-  if (userRole === 'tutor') {
-    return <MentorPricing />;
-  }
 
   const { plan: currentPlan, planExpiresAt, planIsTrial, loading } = usePlan();
   const [selectedDuration, setSelectedDuration] = useState('yearly');
   const [busy, setBusy] = useState(null);
+  const [mountNowMs] = useState(() => Date.now());
+  const pricingRef = useRef(null);
+  const wasLoadingRef = useRef(loading);
+
+  useEffect(() => {
+    if (isTutor || loading || !pricingRef.current) return undefined;
+    return mountStudentSwitchers(pricingRef.current);
+  }, [isTutor, loading]);
+
+  useLayoutEffect(() => {
+    if (isTutor) return;
+    const wasLoading = wasLoadingRef.current;
+    wasLoadingRef.current = loading;
+    if (wasLoading && !loading && pricingRef.current) {
+      animateStageEnter(pricingRef.current, 1);
+    }
+  }, [isTutor, loading]);
 
   const authState = token ? 'authenticated' : 'guest';
   
@@ -39,12 +54,26 @@ export default function Pricing() {
   }
 
   const trialDaysLeft = planExpiresAt
-    ? Math.max(0, Math.ceil((new Date(planExpiresAt).getTime() - Date.now()) / (24 * 60 * 60 * 1000)))
+    ? Math.max(0, Math.ceil((new Date(planExpiresAt).getTime() - mountNowMs) / (24 * 60 * 60 * 1000)))
     : 0;
 
   const activeDurationOpt = DURATION_OPTIONS.find(opt => opt.id === selectedDuration) || DURATION_OPTIONS[1];
 
+  const handleCheckout = useCallback(async (planId) => {
+    setBusy(planId);
+    try {
+      const { url } = await initPayment(planId);
+      if (url) window.location.href = url;
+      else toast.error('Could not start checkout.');
+    } catch (err) {
+      toast.error(err?.message || 'Could not start checkout.');
+    } finally {
+      setBusy(null);
+    }
+  }, []);
+
   useEffect(() => {
+    if (isTutor) return;
     const status = searchParams.get('payment');
     if (status === 'failed') toast.error('Payment failed. Please try again.');
     else if (status === 'cancelled') toast('Payment cancelled.');
@@ -55,10 +84,21 @@ export default function Pricing() {
     if (authState === 'authenticated' && intendedPlan && !loading) {
       if (subscription === 'free' && intendedPlan !== 'free') {
         const planId = intendedPlan === 'pro' ? activeDurationOpt.pro.planId : activeDurationOpt.proPlus.planId;
-        handleCheckout(planId);
+        let active = true;
+        Promise.resolve().then(() => {
+          if (active) handleCheckout(planId);
+        });
+        return () => {
+          active = false;
+        };
       }
     }
-  }, [searchParams, authState, loading, subscription, activeDurationOpt]);
+    return undefined;
+  }, [isTutor, searchParams, authState, loading, subscription, activeDurationOpt, handleCheckout]);
+
+  if (isTutor) {
+    return <MentorPricing />;
+  }
 
   const handleAction = async (tierId) => {
     if (authState === 'guest') {
@@ -75,19 +115,6 @@ export default function Pricing() {
 
     const planId = tierId === 'pro' ? activeDurationOpt.pro.planId : activeDurationOpt.proPlus.planId;
     handleCheckout(planId);
-  };
-
-  const handleCheckout = async (planId) => {
-    setBusy(planId);
-    try {
-      const { url } = await initPayment(planId);
-      if (url) window.location.href = url;
-      else toast.error('Could not start checkout.');
-    } catch (err) {
-      toast.error(err?.message || 'Could not start checkout.');
-    } finally {
-      setBusy(null);
-    }
   };
 
   const getCtaProps = (tierId, targetPlanId) => {
@@ -211,7 +238,7 @@ export default function Pricing() {
   }
 
   return (
-    <div className="pricing">
+    <div className="pricing" ref={pricingRef}>
       <div className="pricing__header-bar">
         {authState === 'authenticated' ? (
           <button type="button" className="pricing__back-btn" onClick={() => navigate('/dashboard')}>

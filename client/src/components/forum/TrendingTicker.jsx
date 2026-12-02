@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { HiOutlineChatAlt2, HiOutlineHeart } from 'react-icons/hi';
 import forumApi from '../../services/forumApi';
 
 const numberFormatter = new Intl.NumberFormat();
@@ -20,7 +21,17 @@ export default function TrendingTicker() {
   }, []);
 
   if (posts === null) {
-    return <p className="forum-trending__status" role="status">{'Finding active conversations\u2026'}</p>;
+    return (
+      <div className="forum-trending-skeleton" role="status" aria-label="Finding active conversations">
+        <span className="forum-visually-hidden">Finding active conversations</span>
+        {[0, 1, 2].map((item) => (
+          <div key={item} className="forum-trending-skeleton__row" aria-hidden="true">
+            <span />
+            <span />
+          </div>
+        ))}
+      </div>
+    );
   }
 
   if (!posts.length) {
@@ -37,14 +48,22 @@ export default function TrendingTicker() {
           <li key={post._id} className="forum-trending__item">
             <Link to={`/forum/post/${post._id}`}>
               <span className="forum-trending__rank" aria-hidden="true">
-                 {numberFormatter.format(index + 1)}
+                {String(index + 1).padStart(2, '0')}
               </span>
               <span className="forum-trending__content">
                 <strong className="forum-trending__title">{title}</strong>
                 <span className="forum-trending__meta">
-                  {numberFormatter.format(post.commentsCount || 0)} comments
-                  <span aria-hidden="true"> / </span>
-                  {numberFormatter.format(reactions)} reactions
+                  {post.category ? (
+                    <span className="forum-trending__cat">{post.category}</span>
+                  ) : null}
+                  <span>
+                    <HiOutlineChatAlt2 size={13} aria-hidden="true" />
+                    {numberFormatter.format(post.commentsCount || 0)}
+                  </span>
+                  <span>
+                    <HiOutlineHeart size={13} aria-hidden="true" />
+                    {numberFormatter.format(reactions)}
+                  </span>
                 </span>
               </span>
             </Link>

@@ -97,6 +97,7 @@
 }
 
 .setting-appearance__options {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -249,6 +250,7 @@
 }
 
 .setting-menu {
+  position: relative;
   display: grid;
   gap: 4px;
   min-inline-size: 0;
@@ -510,6 +512,10 @@ textarea.setting-control {
 
   .setting-menu {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .setting-menu > .ns-glide-mark {
+    display: none;
   }
 }
 

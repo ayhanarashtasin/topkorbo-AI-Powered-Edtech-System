@@ -9,9 +9,11 @@ import {
 } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  HiAdjustments,
   HiArrowRight,
   HiBookOpen,
   HiChevronDown,
+  HiClock,
   HiDocumentText,
   HiPencilAlt,
   HiPlus,
@@ -119,18 +121,38 @@ function getStatusLabel(status, language) {
   return localize(language, 'Queued', 'অপেক্ষমাণ');
 }
 
-function LibraryHero({ language, role, onUpload }) {
+function LibraryHero({ language, role, bookCount, subjectCount, loading, onUpload }) {
+  const numberFormatter = useMemo(
+    () => new Intl.NumberFormat(language === 'en' ? 'en-US' : 'bn-BD'),
+    [language]
+  );
+
   return (
     <header className="rb-hero">
       <div className="rb-hero__copy">
+        <span className="rb-hero__eyebrow">
+          {localize(language, 'HSC & Admission Shelf', 'এইচএসসি ও ভর্তি পরীক্ষার বই')}
+        </span>
         <h1>{localize(language, 'Reading books', 'পড়ার বই')}</h1>
-        <p>{localize(language, 'Browse HSC and admission books by subject and paper', 'বিষয় ও পত্র অনুযায়ী এইচএসসি ও ভর্তি পরীক্ষার বই খুঁজুন')}</p>
+        <p>{localize(language, 'Browse textbooks and prep guides organized by stream, subject, and paper.', 'বিভাগ, বিষয় ও পত্র অনুযায়ী পাঠ্যবই ও প্রস্তুতি সহায়িকা খুঁজুন।')}</p>
+        {!loading && bookCount > 0 ? (
+          <p className="rb-hero__stats">
+            {localize(
+              language,
+              `${numberFormatter.format(bookCount)} ${bookCount === 1 ? 'book' : 'books'} across ${numberFormatter.format(subjectCount)} ${subjectCount === 1 ? 'subject' : 'subjects'}`,
+              `${numberFormatter.format(subjectCount)}টি বিষয়ে মোট ${numberFormatter.format(bookCount)}টি বই`
+            )}
+          </p>
+        ) : null}
       </div>
+
       {role === 'teacher' ? (
-        <button className="rb-hero__upload" type="button" onClick={onUpload}>
-          <HiPlus aria-hidden="true" size={18} />
-          {localize(language, 'Upload a book', 'বই আপলোড করুন')}
-        </button>
+        <div className="rb-hero__actions">
+          <button className="rb-hero__upload" type="button" onClick={onUpload}>
+            <HiPlus aria-hidden="true" size={18} />
+            <span>{localize(language, 'Upload a book', 'বই আপলোড করুন')}</span>
+          </button>
+        </div>
       ) : null}
     </header>
   );
@@ -163,6 +185,7 @@ function LibraryFilters({
   language,
   availableSubjects,
   activeFilterCount,
+  advancedFilterCount,
   myUploadsOnly,
   isTeacher,
   onFilterChange,
@@ -170,38 +193,170 @@ function LibraryFilters({
   onClear,
   onToggleMine
 }) {
+  const [filtersOpen, setFiltersOpen] = useState(
+    () => Boolean(filters.category || filters.subject || filters.paper)
+  );
+  const searchInputRef = useRef(null);
+
+  const activeChips = useMemo(() => {
+    const chips = [];
+    if (filters.category) {
+      chips.push({
+        key: 'category',
+        label: getOptionLabel(CATEGORY_OPTIONS, filters.category, language),
+        onRemove: () => onFilterChange('category', '')
+      });
+    }
+    if (filters.group) {
+      chips.push({
+        key: 'group',
+        label: getOptionLabel(GROUP_OPTIONS, filters.group, language),
+        onRemove: () => onFilterChange('group', '')
+      });
+    }
+    if (filters.subject) {
+      chips.push({
+        key: 'subject',
+        label: getOptionLabel(availableSubjects, filters.subject, language),
+        onRemove: () => onFilterChange('subject', '')
+      });
+    }
+    if (filters.paper) {
+      chips.push({
+        key: 'paper',
+        label: getOptionLabel(PAPER_OPTIONS, filters.paper, language),
+        onRemove: () => onFilterChange('paper', '')
+      });
+    }
+    if (myUploadsOnly && isTeacher) {
+      chips.push({
+        key: 'scope',
+        label: localize(language, 'My Uploads', 'আমার আপলোড'),
+        onRemove: onToggleMine
+      });
+    }
+    if (searchQuery.trim()) {
+      chips.push({
+        key: 'q',
+        label: `“${searchQuery.trim()}”`,
+        onRemove: () => onSearchChange('')
+      });
+    }
+    return chips;
+  }, [
+    availableSubjects,
+    filters.category,
+    filters.group,
+    filters.paper,
+    filters.subject,
+    isTeacher,
+    language,
+    myUploadsOnly,
+    onFilterChange,
+    onSearchChange,
+    onToggleMine,
+    searchQuery
+  ]);
+
   return (
-    <section className="rb-discovery" aria-labelledby="rb-discovery-title">
-      <h2 id="rb-discovery-title" className="rb-sr-only">{localize(language, 'Search the Library', 'লাইব্রেরিতে খুঁজুন')}</h2>
-      <div className="rb-search">
-        <HiSearch className="rb-search__icon" aria-hidden="true" size={20} />
-        <label className="rb-sr-only" htmlFor="rb-book-search">
-          {localize(language, 'Search by title, description, or subject', 'নাম, বিবরণ বা বিষয় দিয়ে বই খুঁজুন')}
-        </label>
-        <input
-          id="rb-book-search"
-          name="book-search"
-          type="search"
-          autoComplete="off"
-          placeholder={localize(language, 'Search title, subject, or description…', 'নাম, বিষয় বা বিবরণ দিয়ে খুঁজুন…')}
-          value={searchQuery}
-          onChange={(event) => onSearchChange(event.target.value)}
-        />
-        {searchQuery ? (
+    <section className="rb-discovery" role="search" aria-labelledby="rb-discovery-title">
+      <h2 id="rb-discovery-title" className="rb-sr-only">
+        {localize(language, 'Search and filter books', 'বই খুঁজুন ও ফিল্টার করুন')}
+      </h2>
+
+      <div className="rb-discovery__bar">
+        <div className="rb-search">
+          <HiSearch className="rb-search__icon" aria-hidden="true" size={18} />
+          <label className="rb-sr-only" htmlFor="rb-book-search">
+            {localize(language, 'Search by title, description, or subject', 'নাম, বিবরণ বা বিষয় দিয়ে বই খুঁজুন')}
+          </label>
+          <input
+            ref={searchInputRef}
+            id="rb-book-search"
+            name="book-search"
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck="false"
+            placeholder={localize(language, 'Search title, subject, or description…', 'নাম, বিষয় বা বিবরণ দিয়ে খুঁজুন…')}
+            value={searchQuery}
+            onChange={(event) => onSearchChange(event.target.value)}
+          />
+          {searchQuery ? (
+            <button
+              className="rb-search__clear"
+              type="button"
+              aria-label={localize(language, 'Clear search', 'সার্চ মুছুন')}
+              onClick={() => {
+                onSearchChange('');
+                searchInputRef.current?.focus();
+              }}
+            >
+              <HiX aria-hidden="true" size={16} />
+            </button>
+          ) : null}
+        </div>
+
+        <div
+          className="rb-group-pills"
+          role="group"
+          aria-label={localize(language, 'Academic stream', 'বিভাগ')}
+        >
           <button
-            className="rb-search__clear"
             type="button"
-            aria-label={localize(language, 'Clear search', 'সার্চ মুছুন')}
-            onClick={() => onSearchChange('')}
+            className={`rb-group-pill ${!filters.group ? 'rb-group-pill--active' : ''}`}
+            aria-pressed={!filters.group}
+            onClick={() => onFilterChange('group', '')}
           >
-            <HiX aria-hidden="true" size={16} />
+            {localize(language, 'All streams', 'সব বিভাগ')}
           </button>
-        ) : null}
+          {GROUP_OPTIONS.map((option) => {
+            const active = filters.group === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                className={`rb-group-pill ${active ? 'rb-group-pill--active' : ''}`}
+                aria-pressed={active}
+                onClick={() => onFilterChange('group', active ? '' : option.id)}
+              >
+                {language === 'en' ? option.labelEn : option.labelBn}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="rb-discovery__controls">
+          {isTeacher ? (
+            <button
+              className="rb-mine-toggle"
+              type="button"
+              aria-pressed={myUploadsOnly}
+              onClick={onToggleMine}
+            >
+              <HiBookOpen aria-hidden="true" size={16} />
+              <span>{localize(language, 'My Uploads', 'আমার আপলোড')}</span>
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="rb-filter-toggle"
+            aria-expanded={filtersOpen}
+            aria-controls="rb-filter-panel"
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            <HiAdjustments aria-hidden="true" size={17} />
+            <span>{localize(language, 'Filters', 'ফিল্টার')}</span>
+            {advancedFilterCount > 0 ? (
+              <span className="rb-filter-toggle__badge">{advancedFilterCount}</span>
+            ) : null}
+          </button>
+        </div>
       </div>
 
-      <details className="rb-filter-disclosure">
-        <summary>{localize(language, 'Filters', 'ফিল্টার')}{activeFilterCount ? ` (${activeFilterCount})` : ''}</summary>
-        <div className="rb-filter-row">
+      <div id="rb-filter-panel" className="rb-filter-row" hidden={!filtersOpen}>
         <div className="rb-filter-grid">
           <FilterSelect
             id="rb-category-filter"
@@ -236,25 +391,32 @@ function LibraryFilters({
             onChange={(value) => onFilterChange('paper', value)}
           />
         </div>
-        {isTeacher ? (
-          <button
-            className="rb-mine-toggle"
-            type="button"
-            aria-pressed={myUploadsOnly}
-            onClick={onToggleMine}
-          >
-            <HiBookOpen aria-hidden="true" size={17} />
-            <span>{localize(language, 'My Uploads', 'আমার আপলোড')}</span>
-          </button>
-        ) : null}
-          {activeFilterCount > 0 ? (
+      </div>
+
+      {activeChips.length > 0 ? (
+        <div className="rb-active-filters">
+          <div className="rb-active-filters__list" role="group" aria-label={localize(language, 'Active filters', 'সক্রিয় ফিল্টার')}>
+            {activeChips.map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                className="rb-active-chip"
+                onClick={chip.onRemove}
+                aria-label={localize(language, `Remove filter ${chip.label}`, `${chip.label} ফিল্টার সরান`)}
+              >
+                <span>{chip.label}</span>
+                <HiX aria-hidden="true" size={13} />
+              </button>
+            ))}
+          </div>
+          {activeFilterCount > 1 ? (
             <button className="rb-clear-filters" type="button" onClick={onClear}>
-              <HiX aria-hidden="true" size={16} />
-              {localize(language, 'Clear filters', 'সব ফিল্টার মুছুন')}
+              <HiX aria-hidden="true" size={15} />
+              <span>{localize(language, 'Clear all', 'সব মুছুন')}</span>
             </button>
           ) : null}
         </div>
-      </details>
+      ) : null}
     </section>
   );
 }
@@ -269,9 +431,10 @@ function LibraryLoading({ language }) {
         <div className="rb-skeleton-card" aria-hidden="true" key={index}>
           <div className="rb-skeleton-card__cover" />
           <div className="rb-skeleton-card__body">
-            <span />
-            <span />
-            <span />
+            <span className="rb-skeleton-line rb-skeleton-line--short" />
+            <span className="rb-skeleton-line rb-skeleton-line--title" />
+            <span className="rb-skeleton-line rb-skeleton-line--long" />
+            <span className="rb-skeleton-line rb-skeleton-line--action" />
           </div>
         </div>
       ))}
@@ -283,7 +446,7 @@ function LibraryError({ language, onRetry }) {
   return (
     <div className="rb-state rb-state--error" role="alert">
       <div className="rb-state__icon">
-        <HiRefresh aria-hidden="true" size={28} />
+        <HiRefresh aria-hidden="true" size={26} />
       </div>
       <h3>{localize(language, 'Couldn’t load books', 'লাইব্রেরি লোড হয়নি')}</h3>
       <p>
@@ -293,10 +456,12 @@ function LibraryError({ language, onRetry }) {
           'ইন্টারনেট সংযোগ পরীক্ষা করে বইগুলো আবার লোড করুন।'
         )}
       </p>
-      <button className="rb-state__action" type="button" onClick={onRetry}>
-        <HiRefresh aria-hidden="true" size={17} />
-        <span>{localize(language, 'Try again', 'আবার চেষ্টা করুন')}</span>
-      </button>
+      <div className="rb-state__actions">
+        <button className="rb-state__action rb-state__action--primary" type="button" onClick={onRetry}>
+          <HiRefresh aria-hidden="true" size={17} />
+          <span>{localize(language, 'Try again', 'আবার চেষ্টা করুন')}</span>
+        </button>
+      </div>
     </div>
   );
 }
@@ -305,7 +470,7 @@ function LibraryEmpty({ language, hasFilters, isTeacher, onClear, onUpload }) {
   return (
     <div className="rb-state">
       <div className="rb-state__icon">
-        <HiDocumentText aria-hidden="true" size={30} />
+        <HiDocumentText aria-hidden="true" size={28} />
       </div>
       <h3>
         {hasFilters
@@ -327,13 +492,13 @@ function LibraryEmpty({ language, hasFilters, isTeacher, onClear, onUpload }) {
       </p>
       <div className="rb-state__actions">
         {hasFilters ? (
-          <button className="rb-state__action" type="button" onClick={onClear}>
+          <button className="rb-state__action rb-state__action--primary" type="button" onClick={onClear}>
             <HiX aria-hidden="true" size={17} />
             <span>{localize(language, 'Clear filters', 'ফিল্টার মুছুন')}</span>
           </button>
         ) : null}
         {!hasFilters && isTeacher ? (
-          <button className="rb-state__action" type="button" onClick={onUpload}>
+          <button className="rb-state__action rb-state__action--primary" type="button" onClick={onUpload}>
             <HiPlus aria-hidden="true" size={17} />
             <span>{localize(language, 'Upload the First Book', 'প্রথম বইটি আপলোড করুন')}</span>
           </button>
@@ -404,11 +569,14 @@ function ChapterList({ bookId, result, onRetry, language, t }) {
     <ol className="rb-chapter-list" role="list">
       {chapters.map((chapter, index) => {
         const chapterTitle = chapter.title || localize(language, 'Untitled Chapter', 'শিরোনামহীন অধ্যায়');
-        const chapterNumber = Number.isFinite(chapter.order) ? chapter.order + 1 : index + 1;
+        const rawNumber = Number.isFinite(chapter.order) ? chapter.order + 1 : index + 1;
+        const formattedNumber = rawNumber < 10 && language === 'en'
+          ? `0${numberFormatter.format(rawNumber)}`
+          : numberFormatter.format(rawNumber);
 
         return (
           <li className="rb-chapter-item" key={chapter._id}>
-            <span className="rb-chapter-num">{numberFormatter.format(chapterNumber)}</span>
+            <span className="rb-chapter-num">{formattedNumber}</span>
             <span className="rb-chapter-title">{chapterTitle}</span>
             <Link
               className="rb-chapter-open-btn"
@@ -451,11 +619,18 @@ function BookCard({
   const uploaderAvatar = typeof book.uploadedBy === 'object' ? book.uploadedBy?.avatar : '';
   const chaptersId = `rb-book-${book._id}-chapters`;
   const titleId = `rb-book-${book._id}-title`;
+  const isAdmission = book.category === 'Admission';
 
   return (
-    <article className="rb-book-card" aria-labelledby={titleId}>
+    <article
+      className={`rb-book-card ${isAdmission ? 'rb-book-card--admission' : 'rb-book-card--academic'} ${expanded ? 'rb-book-card--expanded' : ''}`}
+      aria-labelledby={titleId}
+    >
       <div className="rb-book-card__index">
-        <span><HiBookOpen size={16} aria-hidden="true" />{categoryLabel}</span>
+        <span className="rb-book-card__category">
+          <HiBookOpen size={15} aria-hidden="true" />
+          <span>{categoryLabel}</span>
+        </span>
         {owner ? (
           <span className="rb-book-card__owner-badge">
             {localize(language, 'Your upload', 'আপনার আপলোড')}
@@ -464,20 +639,25 @@ function BookCard({
       </div>
 
       <div className="rb-book-card__body">
-        <p className="rb-book-card__taxonomy">
-          {[book.subject, book.paper !== 'N/A' && paperLabel, groupLabel].filter(Boolean).join(' · ')}
-        </p>
+        <div className="rb-book-card__main">
+          <p className="rb-book-card__taxonomy">
+            {[book.subject, book.paper !== 'N/A' && paperLabel, groupLabel].filter(Boolean).join(' · ')}
+          </p>
 
-        <h3 className="rb-book-card__title" id={titleId}>{safeTitle}</h3>
-        {book.description && <p className="rb-book-card__description">{book.description}</p>}
+          <h3 className="rb-book-card__title" id={titleId}>{safeTitle}</h3>
+          {book.description ? (
+            <p className="rb-book-card__description">{book.description}</p>
+          ) : null}
+        </div>
 
         <div className="rb-book-card__details">
-          <div className="rb-book-card__stats">
-            <span>{numberFormatter.format(chapterCount)} {localize(language, chapterCount === 1 ? 'chapter' : 'chapters', 'অধ্যায়')}</span>
-          </div>
+          <span className="rb-book-card__stats">
+            {numberFormatter.format(chapterCount)} {localize(language, chapterCount === 1 ? 'chapter' : 'chapters', 'অধ্যায়')}
+          </span>
           {book.knowledgeStatus && book.knowledgeStatus !== 'completed' ? (
             <span className={`rb-book-card__status rb-book-card__status--${book.knowledgeStatus}`}>
-              {getStatusLabel(book.knowledgeStatus, language)}
+              <HiClock aria-hidden="true" size={13} />
+              <span>{getStatusLabel(book.knowledgeStatus, language)}</span>
             </span>
           ) : null}
           {uploaderName ? (
@@ -487,8 +667,8 @@ function BookCard({
                   className="rb-book-card__avatar"
                   src={uploaderAvatar}
                   alt=""
-                  width="24"
-                  height="24"
+                  width="22"
+                  height="22"
                   loading="lazy"
                   referrerPolicy="no-referrer"
                 />
@@ -848,6 +1028,13 @@ export default function ReadingBooks() {
     ));
   }, [books, deferredSearchQuery, myUploadsOnly, user.role, user.email, user.id]);
 
+  const subjectCount = useMemo(
+    () => new Set(filteredBooks.map((book) => book.subject).filter(Boolean)).size,
+    [filteredBooks]
+  );
+
+  const advancedFilterCount = ['category', 'group', 'subject', 'paper']
+    .reduce((count, key) => count + (filters[key] ? 1 : 0), 0);
   const activeFilterCount = FILTER_KEYS.reduce(
     (count, key) => count + (filters[key] ? 1 : 0),
     searchQuery ? 1 : 0
@@ -969,6 +1156,9 @@ export default function ReadingBooks() {
             <LibraryHero
               language={language}
               role={user.role}
+              bookCount={filteredBooks.length}
+              subjectCount={subjectCount}
+              loading={loading}
               onUpload={handleUploadClick}
             />
             <LibraryFilters
@@ -977,6 +1167,7 @@ export default function ReadingBooks() {
               language={language}
               availableSubjects={availableSubjects}
               activeFilterCount={activeFilterCount}
+              advancedFilterCount={advancedFilterCount}
               myUploadsOnly={myUploadsOnly}
               isTeacher={user.role === 'teacher'}
               onFilterChange={handleFilterChange}

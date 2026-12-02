@@ -20,10 +20,13 @@ const MAX_IMAGE_COUNT = 8;
 export default function ForumCompose() {
   const [search] = useSearchParams();
   const editId = search.get('edit');
-  return <Composer key={editId || 'new'} editId={editId} />;
+  const initialType = search.get('type') === 'question' ? 'question' : 'text';
+  const requestedCategory = search.get('category');
+  const initialCategory = CATEGORIES.includes(requestedCategory) ? requestedCategory : 'General';
+  return <Composer key={editId || 'new'} editId={editId} initialType={initialType} initialCategory={initialCategory} />;
 }
 
-function Composer({ editId }) {
+function Composer({ editId, initialType, initialCategory }) {
   const navigate = useNavigate();
   const { user } = useForum();
   const draftKey = `topkorbo_forum_draft:${localStorage.getItem('topkorbo_email') || 'current'}:${editId || 'new'}`;
@@ -32,8 +35,8 @@ function Composer({ editId }) {
   });
 
   const [title, setTitle] = useState(initialDraft?.title || '');
-  const [category, setCategory] = useState(initialDraft?.category || 'General');
-  const [type, setType] = useState(initialDraft?.type || 'text');
+  const [category, setCategory] = useState(initialDraft?.category || initialCategory);
+  const [type, setType] = useState(initialDraft?.type || initialType);
   const [tags, setTags] = useState(initialDraft?.tags || '');
   const [contentHtml, setContentHtml] = useState(() => sanitizeHtml(initialDraft?.contentHtml || ''));
   const [imageFiles, setImageFiles] = useState(() => pendingImages.get(draftKey) || []);
@@ -83,7 +86,7 @@ function Composer({ editId }) {
       keepImages: existingImages.map((image) => image.publicId || image.url)
     });
     const unchanged = editId ? draft === JSON.stringify(savedPost.current)
-      : !title && !tags && !contentHtml && category === 'General' && type === 'text';
+      : !title && !tags && !contentHtml && category === initialCategory && type === initialType;
     try {
       if (unchanged) sessionStorage.removeItem(draftKey);
       else sessionStorage.setItem(draftKey, draft);
@@ -91,7 +94,7 @@ function Composer({ editId }) {
     } catch {
       storageFailed.current = !unchanged;
     }
-  }, [title, category, type, tags, contentHtml, existingImages, draftKey, loaded, submitting, editId]);
+  }, [title, category, type, tags, contentHtml, existingImages, draftKey, loaded, submitting, editId, initialCategory, initialType]);
 
   useEffect(() => {
     if (imageFiles.length) pendingImages.set(draftKey, imageFiles);
