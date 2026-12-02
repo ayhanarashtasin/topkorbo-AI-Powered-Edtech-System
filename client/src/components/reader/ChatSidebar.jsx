@@ -21,15 +21,25 @@ const MODE_LABELS = {
   book: 'Full Book'
 };
 
-const QUICK_ACTIONS = [
-  { id: 'summary-page', label: 'Summarize Page', scope: 'page', requestedAction: 'summary', question: 'Summarize this page', icon: HiOutlineClipboardList },
-  { id: 'summary-book', label: 'Summarize Book', scope: 'book', requestedAction: 'summary', question: 'Summarize the whole book', icon: HiOutlineBookOpen },
-  { id: 'simple', label: 'Explain Simply', scope: 'book', requestedAction: 'simple', question: 'Explain this simply', icon: HiOutlineAcademicCap },
-  { id: 'key-points', label: 'Key Points', scope: 'book', requestedAction: 'notes', question: 'Give key points from this book', icon: HiOutlineLightBulb },
-  { id: 'quiz', label: 'Generate Quiz', scope: 'book', requestedAction: 'quiz', question: 'Generate a quiz from this book', icon: HiOutlineQuestionMarkCircle },
-  { id: 'ask-page', label: 'Ask from Current Page', scope: 'page', requestedAction: 'answer', question: 'Ask about this page', icon: HiOutlineCursorClick },
-  { id: 'ask-book', label: 'Ask from Full Book', scope: 'book', requestedAction: 'answer', question: 'Ask about the whole book', icon: HiOutlineBookOpen }
-];
+// Quick actions follow the selected scope: "Current Page" only offers page
+// actions and "Full Book" only book actions, so a click never silently
+// switches the context the student picked.
+const QUICK_ACTIONS = {
+  page: [
+    { id: 'summary-page', label: 'Summarize this page', requestedAction: 'summary', question: 'Summarize this page', icon: HiOutlineClipboardList },
+    { id: 'simple-page', label: 'Explain simply', requestedAction: 'simple', question: 'Explain this page simply', icon: HiOutlineAcademicCap },
+    { id: 'key-points-page', label: 'Key points', requestedAction: 'notes', question: 'Give the key points from this page', icon: HiOutlineLightBulb },
+    { id: 'quiz-page', label: 'Quiz me on this page', requestedAction: 'quiz', question: 'Generate a quiz from this page', icon: HiOutlineQuestionMarkCircle },
+    { id: 'ask-page', label: 'Ask about this page', focusInput: true, icon: HiOutlineCursorClick }
+  ],
+  book: [
+    { id: 'summary-book', label: 'Summarize the book', requestedAction: 'summary', question: 'Summarize the whole book', icon: HiOutlineBookOpen },
+    { id: 'simple-book', label: 'Explain simply', requestedAction: 'simple', question: 'Explain the main ideas of this book simply', icon: HiOutlineAcademicCap },
+    { id: 'key-points-book', label: 'Key points', requestedAction: 'notes', question: 'Give the key points from this book', icon: HiOutlineLightBulb },
+    { id: 'quiz-book', label: 'Quiz me on the book', requestedAction: 'quiz', question: 'Generate a quiz from this book', icon: HiOutlineQuestionMarkCircle },
+    { id: 'ask-book', label: 'Ask about the book', focusInput: true, icon: HiOutlineCursorClick }
+  ]
+};
 
 export default function ChatSidebar({
   isOpen,
@@ -102,16 +112,21 @@ export default function ChatSidebar({
 
   const handleQuickAction = async (action) => {
     if (!action) return;
+    if (action.focusInput) {
+      textareaRef.current?.focus();
+      return;
+    }
+    const scoped = { ...action, scope };
     if (onQuickAction) {
-      onQuickAction(action);
+      onQuickAction(scoped);
       return;
     }
     await onSend?.(
-      action.question,
-      action.scope === 'page' ? getPageText() : '',
+      scoped.question,
+      scope === 'page' ? getPageText() : '',
       {
-        requestedAction: action.requestedAction,
-        scopeOverride: action.scope
+        requestedAction: scoped.requestedAction,
+        scopeOverride: scope
       }
     );
   };
@@ -128,6 +143,10 @@ export default function ChatSidebar({
     const action = String(message?.action || '').toLowerCase();
     if (action === 'summary') return 'AI Summary';
     if (action === 'quiz') return 'AI Quiz';
+    if (action === 'notes') return 'Key Points';
+    if (action === 'simple') return 'Explained Simply';
+    if (action === 'compare') return 'Comparison';
+    if (action === 'definition') return 'Definition';
     return 'AI Answer';
   };
 
@@ -312,15 +331,17 @@ export default function ChatSidebar({
               </button>
               {showQuickActions && (
                 <div className="rb-chat-quick-popover">
-                  <div className="rb-chat-quick-popover-title">Quick actions</div>
+                  <div className="rb-chat-quick-popover-title">{scope === 'page' ? `Page ${pageNumber || ''}`.trim() : 'Whole book'}</div>
                   <div className="rb-chat-quick-list">
-                    {QUICK_ACTIONS.map((action) => {
+                    {(QUICK_ACTIONS[scope] || QUICK_ACTIONS.page).map((action) => {
                       const Icon = action.icon;
+                      const blocked = !action.focusInput && (sending || (scope === 'page' && !pageTextReady));
                       return (
                         <button
                           key={action.id}
                           type="button"
                           className="rb-chat-quick-item"
+                          disabled={blocked}
                           onClick={() => {
                             setShowQuickActions(false);
                             handleQuickAction(action);

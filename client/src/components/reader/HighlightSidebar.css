@@ -1,7 +1,7 @@
 .rb-highlight-sidebar-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(47, 30, 28, 0.3);
+  background: var(--ns-accent-soft);
   backdrop-filter: blur(2px);
   z-index: 49;
   border: none;
@@ -22,8 +22,8 @@
   right: 0;
   width: min(360px, 100vw);
   height: 100%;
-  background: rgba(255, 253, 249, 0.98);
-  border-left: 1px solid rgba(140, 90, 60, 0.18);
+  background: var(--ns-card);
+  border-left: 1px solid var(--ns-line);
   display: flex;
   flex-direction: column;
   z-index: 50;
@@ -38,11 +38,11 @@
 
 .rb-highlight-sidebar-header {
   padding: 16px 18px;
-  border-bottom: 1px solid rgba(140, 90, 60, 0.14);
+  border-bottom: 1px solid var(--ns-line);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(180deg, rgba(255, 250, 245, 0.98) 0%, rgba(247, 239, 231, 0.98) 100%);
+  background: var(--ns-card);
 }
 
 .rb-highlight-sidebar-title-group {
@@ -52,7 +52,7 @@
 }
 
 .rb-highlight-sidebar-icon {
-  color: #8c5a3c;
+  color: var(--ns-accent-text);
   flex-shrink: 0;
 }
 
@@ -60,13 +60,13 @@
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  color: #2f1e1c;
+  color: var(--ns-ink);
 }
 
 .rb-highlight-sidebar-title-group p {
   margin: 2px 0 0 0;
   font-size: 11px;
-  color: #8c7b79;
+  color: var(--ns-muted);
 }
 
 .rb-highlight-sidebar-close-btn {
@@ -76,17 +76,17 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  border: 1px solid rgba(140, 90, 60, 0.16);
-  background: rgba(255, 255, 255, 0.8);
-  color: #6b5d5b;
+  border: 1px solid var(--ns-line);
+  background: var(--ns-surface-glass);
+  color: var(--ns-ink-2);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .rb-highlight-sidebar-close-btn:hover {
-  background: #ffffff;
-  color: #2f1e1c;
-  border-color: rgba(140, 90, 60, 0.32);
+  background: var(--ns-card);
+  color: var(--ns-ink);
+  border-color: var(--ns-line-2);
 }
 
 .rb-highlight-sidebar-content {
@@ -105,11 +105,11 @@
   justify-content: center;
   text-align: center;
   padding: 48px 16px;
-  color: #8c7b79;
+  color: var(--ns-muted);
 }
 
 .rb-no-highlights-icon {
-  color: rgba(140, 90, 60, 0.35);
+  color: var(--ns-muted);
   margin-bottom: 12px;
 }
 
@@ -117,7 +117,7 @@
   margin: 0 0 6px 0;
   font-size: 14px;
   font-weight: 600;
-  color: #4b2e2b;
+  color: var(--ns-ink);
 }
 
 .rb-no-highlights span {
@@ -134,8 +134,8 @@
 
 .rb-highlight-text {
   flex: 1;
-  border-left: 4px solid #FFF176;
-  background: #ffffff;
+  border-left: 4px solid var(--ns-warn-soft);
+  background: var(--ns-card);
   padding: 10px 12px;
   border-radius: 0 8px 8px 0;
   box-shadow: 0 1px 3px rgba(75, 46, 43, 0.06), 0 0 0 1px rgba(140, 90, 60, 0.08);
@@ -144,7 +144,7 @@
 }
 
 .rb-highlight-text:hover {
-  background: #fdfbf7;
+  background: var(--ns-card);
   box-shadow: 0 2px 8px rgba(75, 46, 43, 0.1), 0 0 0 1px rgba(140, 90, 60, 0.16);
   transform: translateY(-1px);
 }
@@ -152,24 +152,24 @@
 .rb-highlight-quote {
   margin: 0 0 6px 0;
   font-size: 13px;
-  color: #2f1e1c;
+  color: var(--ns-ink);
   line-height: 1.45;
   font-weight: 500;
 }
 
 .rb-highlight-note-card {
-  background: rgba(244, 232, 220, 0.55);
+  background: var(--ns-surface-glass);
   border-radius: 6px;
   padding: 6px 8px;
   margin: 6px 0;
-  border-left: 2px solid #c08552;
+  border-left: 2px solid var(--ns-accent);
 }
 
 .rb-highlight-note-tag {
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  color: #8c5a3c;
+  color: var(--ns-accent-text);
   letter-spacing: 0.5px;
   display: block;
   margin-bottom: 2px;
@@ -178,7 +178,7 @@
 .rb-highlight-note {
   margin: 0 !important;
   font-size: 12px;
-  color: #4b3836;
+  color: var(--ns-ink);
   line-height: 1.35;
   font-style: italic;
 }
@@ -195,7 +195,7 @@
 .rb-highlight-meta {
   font-size: 11px;
   font-weight: 600;
-  color: #a3908e;
+  color: var(--ns-muted);
 }
 
 .rb-highlight-actions {
@@ -208,9 +208,9 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  background: rgba(192, 133, 82, 0.1);
-  border: 1px solid rgba(192, 133, 82, 0.25);
-  color: #8c5a3c;
+  background: var(--ns-card-3);
+  border: 1px solid var(--ns-line);
+  color: var(--ns-accent-text);
   border-radius: 999px;
   padding: 3px 9px;
   font-size: 11px;
@@ -220,9 +220,9 @@
 }
 
 .rb-highlight-ai-btn:hover {
-  background: rgba(192, 133, 82, 0.2);
-  color: #5c351f;
-  border-color: rgba(192, 133, 82, 0.4);
+  background: var(--ns-accent-soft);
+  color: var(--ns-ink);
+  border-color: var(--ns-line-2);
 }
 
 .rb-highlight-delete {
@@ -231,7 +231,7 @@
   justify-content: center;
   background: none;
   border: none;
-  color: #9ca3af;
+  color: var(--ns-muted);
   cursor: pointer;
   padding: 6px;
   border-radius: 6px;
@@ -240,6 +240,6 @@
 }
 
 .rb-highlight-delete:hover {
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.08);
+  color: var(--ns-bad);
+  background: var(--ns-bad-soft);
 }

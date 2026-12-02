@@ -2,21 +2,21 @@
 
 .rb-ktree {
   /* Design Tokens */
-  --mm-ink: #1a2332;
-  --mm-secondary: #64748b;
-  --mm-tertiary: #94a3b8;
-  --mm-border: #e2e8f0;
-  --mm-border-subtle: #f1f5f9;
-  --mm-surface: #ffffff;
-  --mm-canvas: #f8fafc;
-  --mm-hover: #f1f5f9;
-  --mm-accent: #4f6df5;
-  
-  --mm-book: #78592e;
-  --mm-document: #4f6df5;
-  --mm-topic: #0d9488;
-  --mm-subtopic: #d97706;
-  --mm-point: #e11d48;
+  --mm-ink: var(--ns-ink);
+  --mm-secondary: var(--ns-ink-2);
+  --mm-tertiary: var(--ns-muted);
+  --mm-border: var(--ns-line-2);
+  --mm-border-subtle: var(--ns-line);
+  --mm-surface: var(--ns-card);
+  --mm-canvas: var(--ns-bg);
+  --mm-hover: var(--ns-card-2);
+  --mm-accent: var(--ns-accent);
+  /* Node types use the Nousa category palette (warm, zero blue). */
+  --mm-book: var(--ns-c5);
+  --mm-document: var(--ns-c1);
+  --mm-topic: var(--ns-c4);
+  --mm-subtopic: var(--ns-c3);
+  --mm-point: var(--ns-c2);
 
   display: flex;
   flex: 1;
@@ -141,7 +141,7 @@
   border: 1px solid var(--mm-border);
   border-radius: 14px;
   background-color: var(--mm-canvas);
-  background-image: radial-gradient(circle, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+  background-image: transparent;
   background-size: 20px 20px;
   touch-action: none;
 }
@@ -153,7 +153,7 @@
   padding: 6px 10px;
   border-radius: 6px;
   color: var(--mm-secondary);
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--ns-card);
   border: 1px solid var(--mm-border);
   content: 'Drag to explore';
   font-size: 10px;
@@ -170,7 +170,7 @@
 
 .rb-ktree__canvas .rb-ktree__link {
   fill: none;
-  stroke: #cbd5e1;
+  stroke: var(--ns-info-soft);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -326,7 +326,7 @@
   align-items: center;
   gap: 2px;
   padding: 4px;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--ns-card);
   backdrop-filter: blur(8px);
   border: 1px solid var(--mm-border);
   border-radius: 10px;

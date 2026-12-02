@@ -22,10 +22,13 @@ import { usePlan } from '../hooks/usePlan';
 import ErrorBoundary from '../components/layout/ErrorBoundary';
 import {
   HiArrowLeft,
-  HiOutlineLightBulb
+  HiOutlineLightBulb,
+  HiOutlineSparkles
 } from 'react-icons/hi';
 import toast from 'react-hot-toast';
 import './ReadingBookView.css';
+
+import '../components/reader/reader-nousa.css';
 const MIN_SCALE = 0.5;
 const MAX_SCALE = 2.5;
 
@@ -715,10 +718,11 @@ export default function ReadingBookView() {
     }
   };
 
-  const fileUrl = chapter?.fileUrl
-    ? (chapter.fileUrl.startsWith('http')
-        ? chapter.fileUrl
-        : `${apiBase.replace(/\/api$/, '')}${chapter.fileUrl}`)
+  // Always load through the authenticated server proxy: it enforces access and
+  // plan limits, supports Range requests, and avoids direct browser requests to
+  // Firebase Storage (which fail on CORS and would leak the JWT to Google).
+  const fileUrl = chapter?.fileUrl && bookId && chapterId
+    ? `${apiBase}/books/${bookId}/chapters/${chapterId}/pdf`
     : null;
 
   const pdfRequestHeaders = useMemo(() => {
@@ -823,7 +827,7 @@ export default function ReadingBookView() {
               backLabel={t('rb.title')}
             >
               <details className="rb-reader-tools">
-                <summary>{canReadingAI ? 'AI tools' : 'AI tools (Pro+)'}</summary>
+                <summary><HiOutlineSparkles size={17} aria-hidden="true" />{canReadingAI ? 'AI tools' : 'AI tools (Pro+)'}</summary>
                 <div className="rb-reader-tools__choices">
                   {canReadingAI ? (
                     <>

@@ -1,7 +1,7 @@
 .rb-chapnav {
   width: 280px;
   flex-shrink: 0;
-  background: #FFFFFF;
+  background: var(--ns-card);
   border-right: 1px solid var(--bg-accent-warm, #F7EBE1);
   display: flex;
   flex-direction: column;
@@ -33,7 +33,7 @@
   align-items: flex-start;
   flex: 1;
   min-width: 0;
-  color: #8C5A3C;
+  color: var(--ns-accent-text);
 }
 
 .rb-chapnav__book-meta {
@@ -74,8 +74,8 @@
 }
 .rb-chapnav__status--pending,
 .rb-chapnav__status--processing {
-  background: rgba(245, 158, 11, 0.16);
-  color: #B45309;
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
 }
 
 .rb-chapnav__status--not_started,
@@ -83,16 +83,16 @@
 .rb-chapnav__status--chunking,
 .rb-chapnav__status--embedding,
 .rb-chapnav__status--indexing {
-  background: rgba(245, 158, 11, 0.16);
-  color: #B45309;
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
 }
 .rb-chapnav__status--completed {
-  background: rgba(16, 185, 129, 0.16);
-  color: #047857;
+  background: var(--ns-good-soft);
+  color: var(--ns-good);
 }
 .rb-chapnav__status--failed {
-  background: rgba(239, 68, 68, 0.16);
-  color: #B91C1C;
+  background: var(--ns-bad-soft);
+  color: var(--ns-bad);
 }
 
 .rb-chapnav__close {
@@ -101,7 +101,7 @@
   justify-content: center;
   width: 30px;
   height: 30px;
-  background: #FAF4EE;
+  background: var(--ns-card);
   border: 1px solid var(--bg-accent-warm, #F7EBE1);
   border-radius: 6px;
   color: var(--text-primary, #251817);
@@ -129,7 +129,7 @@
   padding: 14px 12px;
   border-top: 1px solid var(--bg-accent-warm, #F7EBE1);
   border-bottom: 1px solid var(--bg-accent-warm, #F7EBE1);
-  background: linear-gradient(180deg, rgba(250, 244, 238, 0.55), rgba(255, 255, 255, 0.8));
+  background: var(--ns-surface-glass);
 }
 
 .rb-chapnav__debug-grid {
@@ -144,8 +144,8 @@
   gap: 2px;
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1px solid rgba(192, 133, 82, 0.14);
-  background: #FFFDFB;
+  border: 1px solid var(--ns-line);
+  background: var(--ns-card);
 }
 
 .rb-chapnav__debug-grid span {
@@ -194,9 +194,9 @@
   justify-content: center;
   gap: 6px;
   border-radius: 999px;
-  border: 1px solid rgba(192, 133, 82, 0.35);
-  background: rgba(192, 133, 82, 0.08);
-  color: #8C5A3C;
+  border: 1px solid var(--ns-line-2);
+  background: var(--ns-card-3);
+  color: var(--ns-accent-text);
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
@@ -211,8 +211,8 @@
 .rb-chapnav__chapter-ai-btn:hover,
 .rb-chapnav__topic-ai-btn:hover,
 .rb-chapnav__topic-action-btn:hover {
-  background: rgba(192, 133, 82, 0.16);
-  border-color: rgba(192, 133, 82, 0.5);
+  background: var(--ns-accent-soft);
+  border-color: var(--ns-line-2);
 }
 
 .rb-chapnav__chapter-node {
@@ -264,19 +264,19 @@
 
 .rb-chapnav__tree-item:hover {
   background: var(--bg-accent-warm, #F7EBE1);
-  color: #8C5A3C;
+  color: var(--ns-accent-text);
 }
 
 .rb-chapnav__tree-item--active {
-  background: rgba(192, 133, 82, 0.18);
-  color: #8C5A3C;
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
 }
 
 .rb-chapnav__tree-expand-btn {
   width: 28px;
   min-width: 28px;
-  border: 1px solid rgba(192, 133, 82, 0.15);
-  background: #FFFDFB;
+  border: 1px solid var(--ns-line);
+  background: var(--ns-card);
   color: var(--text-secondary, #5c4d4c);
   border-radius: 6px;
   cursor: pointer;
@@ -342,18 +342,18 @@
 
 .rb-chapnav__item:hover {
   background: var(--bg-accent-warm, #F7EBE1);
-  color: #8C5A3C;
+  color: var(--ns-accent-text);
 }
 
 .rb-chapnav__item--active {
-  background: rgba(192, 133, 82, 0.18);
-  color: #8C5A3C;
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
   font-weight: 600;
 }
 
 .rb-chapnav__item--active .rb-chapnav__num {
-  background: #C08552;
-  color: #FFFFFF;
+  background: var(--ns-accent);
+  color: var(--ns-accent-ink);
 }
 
 .rb-chapnav__topic-toggle {
@@ -367,7 +367,7 @@
 .rb-chapnav__topic-tree {
   margin-left: 30px;
   padding: 8px 10px 10px;
-  border-left: 1px solid rgba(192, 133, 82, 0.2);
+  border-left: 1px solid var(--ns-line);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -401,25 +401,25 @@
   gap: 8px;
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid rgba(192, 133, 82, 0.15);
-  background: #FFFDFB;
+  border: 1px solid var(--ns-line);
+  background: var(--ns-card);
   color: var(--text-primary, #251817);
   cursor: pointer;
   text-align: left;
 }
 
 .rb-chapnav__topic-item:hover {
-  border-color: rgba(192, 133, 82, 0.4);
-  background: rgba(192, 133, 82, 0.07);
+  border-color: var(--ns-line-2);
+  background: var(--ns-card-3);
 }
 
 .rb-chapnav__topic-item--active {
-  border-color: rgba(192, 133, 82, 0.5);
-  background: rgba(192, 133, 82, 0.16);
+  border-color: var(--ns-line-2);
+  background: var(--ns-accent-soft);
 }
 
 .rb-chapnav__topic-icon {
-  color: #8C5A3C;
+  color: var(--ns-accent-text);
   flex-shrink: 0;
 }
 
@@ -476,7 +476,7 @@
   flex: 1;
   justify-content: center;
   padding: 7px 8px;
-  background: #FAF4EE;
+  background: var(--ns-card);
   border: 1px solid var(--bg-accent-warm, #F7EBE1);
   color: var(--text-primary, #251817);
   border-radius: 6px;
@@ -490,9 +490,9 @@
 }
 
 .rb-chapnav__nav-btn:hover:not(:disabled) {
-  background: rgba(192, 133, 82, 0.12);
-  color: #8C5A3C;
-  border-color: rgba(192, 133, 82, 0.4);
+  background: var(--ns-card-3);
+  color: var(--ns-accent-text);
+  border-color: var(--ns-line-2);
 }
 
 .rb-chapnav__nav-btn:disabled {
@@ -513,7 +513,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  background: #FAF4EE;
+  background: var(--ns-card);
   border: 1px solid var(--bg-accent-warm, #F7EBE1);
   border-radius: 6px;
   padding: 2px 4px 2px 2px;
@@ -537,8 +537,8 @@
 }
 
 .rb-chapnav__bookmark-btn:hover {
-  background: rgba(192, 133, 82, 0.12);
-  color: #8C5A3C;
+  background: var(--ns-card-3);
+  color: var(--ns-accent-text);
 }
 
 .rb-chapnav__bookmark-remove {
@@ -560,8 +560,8 @@
 }
 
 .rb-chapnav__bookmark-remove:hover {
-  background: rgba(239, 68, 68, 0.15);
-  color: #b91c1c;
+  background: var(--ns-bad-soft);
+  color: var(--ns-bad);
 }
 
 .rb-chapnav__topic-panel {
@@ -576,8 +576,8 @@
   gap: 10px;
   padding: 12px;
   border-radius: 12px;
-  border: 1px solid rgba(192, 133, 82, 0.18);
-  background: linear-gradient(180deg, rgba(250, 244, 238, 0.95), #FFFFFF);
+  border: 1px solid var(--ns-line);
+  background: var(--ns-card);
 }
 
 .rb-chapnav__topic-card-head {
@@ -615,7 +615,7 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: #8C5A3C;
+  color: var(--ns-accent-text);
 }
 
 .rb-chapnav__topic-section p,
@@ -669,16 +669,16 @@
   gap: 2px;
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid rgba(192, 133, 82, 0.18);
-  background: #FFFDFB;
+  border: 1px solid var(--ns-line);
+  background: var(--ns-card);
   color: var(--text-primary, #251817);
   cursor: pointer;
   text-align: left;
 }
 
 .rb-chapnav__subnotes-item:hover {
-  border-color: rgba(192, 133, 82, 0.4);
-  background: rgba(192, 133, 82, 0.07);
+  border-color: var(--ns-line-2);
+  background: var(--ns-card-3);
 }
 
 .rb-chapnav__subnotes-title {
@@ -747,7 +747,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.4);
+    background: var(--ns-card-3);
     backdrop-filter: blur(2px);
     opacity: 0;
     pointer-events: none;
@@ -764,8 +764,8 @@
 .rb-chapnav {
   width: 300px;
   visibility: hidden;
-  border-right: 1px solid rgba(140, 90, 60, 0.18);
-  background: #fffdf9;
+  border-right: 1px solid var(--ns-line);
+  background: var(--ns-card);
   box-shadow: 12px 0 32px rgba(75, 46, 43, 0.06);
   transition:
     margin-left 260ms cubic-bezier(0.4, 0, 0.2, 1),
@@ -789,9 +789,9 @@
   position: relative;
   gap: 14px;
   padding: 22px 18px 18px;
-  border-bottom: 1px solid rgba(192, 133, 82, 0.1);
-  color: #3d2b26;
-  background: linear-gradient(180deg, #faf6f1 0%, #f5ede4 100%);
+  border-bottom: 1px solid var(--ns-line);
+  color: var(--ns-ink);
+  background: var(--ns-card);
 }
 
 .rb-chapnav__header::after {
@@ -801,7 +801,7 @@
 .rb-chapnav__book {
   align-items: flex-start;
   gap: 12px;
-  color: #3d2b26;
+  color: var(--ns-ink);
 }
 
 .rb-chapnav__book-icon {
@@ -811,15 +811,15 @@
   flex: 0 0 40px;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(192, 133, 82, 0.15);
+  border: 1px solid var(--ns-line);
   border-radius: 10px 13px 13px 10px;
-  color: #8c5a3c;
-  background: rgba(192, 133, 82, 0.08);
+  color: var(--ns-accent-text);
+  background: var(--ns-card-3);
 }
 
 .rb-chapnav__eyebrow {
   margin-bottom: 3px;
-  color: #9a8579;
+  color: var(--ns-muted);
   font-size: 0.58rem;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -828,7 +828,7 @@
 }
 
 .rb-chapnav__book-title {
-  color: #2d1f1a;
+  color: var(--ns-ink);
   font-family: var(--font-heading);
   font-size: 0.92rem;
   font-weight: 800;
@@ -839,7 +839,7 @@
   overflow: hidden;
   max-width: 170px;
   margin-top: 3px;
-  color: #8c7b79;
+  color: var(--ns-muted);
   font-size: 0.64rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -847,18 +847,18 @@
 
 .rb-chapnav__status--ready {
   margin-top: 8px;
-  color: #6b8a6b;
-  background: rgba(107, 138, 107, 0.12);
-  border: 1px solid rgba(107, 138, 107, 0.2);
+  color: var(--ns-ink-2);
+  background: var(--ns-card-3);
+  border: 1px solid var(--ns-line);
 }
 
 .rb-chapnav__close {
   width: 36px;
   height: 36px;
-  border-color: rgba(192, 133, 82, 0.15);
+  border-color: var(--ns-line);
   border-radius: 11px;
-  color: #6b5a52;
-  background: rgba(192, 133, 82, 0.06);
+  color: var(--ns-ink-2);
+  background: var(--ns-card-3);
   transition:
     background-color 180ms ease,
     border-color 180ms ease,
@@ -866,17 +866,15 @@
 }
 
 .rb-chapnav__close:hover {
-  border-color: rgba(192, 133, 82, 0.3);
-  background: rgba(192, 133, 82, 0.12);
+  border-color: var(--ns-line);
+  background: var(--ns-card-3);
   transform: rotate(3deg);
 }
 
 .rb-chapnav__chapters {
   padding: 18px 14px 14px;
-  border-bottom-color: rgba(140, 90, 60, 0.13);
-  background:
-    linear-gradient(180deg, rgba(247, 235, 225, 0.46), transparent 52%),
-    #fffdf9;
+  border-bottom-color: var(--ns-line);
+  background: var(--ns-surface-glass);
 }
 
 .rb-chapnav__section-head {
@@ -889,7 +887,7 @@
 .rb-chapnav__section-title {
   margin: 0;
   padding: 0 4px;
-  color: #8c5a3c;
+  color: var(--ns-accent-text);
   font-size: 0.64rem;
   letter-spacing: 0.12em;
 }
@@ -903,18 +901,18 @@
 .rb-chapnav__book-ai-btn {
   min-height: 34px;
   flex: 1;
-  border-color: rgba(140, 90, 60, 0.18);
+  border-color: var(--ns-line);
   border-radius: 10px;
-  color: #70442f;
-  background: rgba(255, 255, 255, 0.82);
+  color: var(--ns-ink-2);
+  background: var(--ns-surface-glass);
   box-shadow: 0 3px 10px rgba(75, 46, 43, 0.04);
   font-size: 0.65rem;
 }
 
 .rb-chapnav__book-ai-btn:hover {
-  border-color: rgba(140, 90, 60, 0.36);
-  color: #4b2e2b;
-  background: #f6e9dd;
+  border-color: var(--ns-line-2);
+  color: var(--ns-ink);
+  background: var(--ns-card-2);
 }
 
 .rb-chapnav__list {
@@ -929,7 +927,7 @@
   padding: 9px 10px;
   border: 1px solid transparent;
   border-radius: 11px;
-  color: #4e3934;
+  color: var(--ns-ink);
   font-size: 0.75rem;
   transition:
     color 180ms ease,
@@ -939,17 +937,16 @@
 }
 
 .rb-chapnav__item:hover {
-  border-color: rgba(140, 90, 60, 0.16);
-  color: #6e422e;
-  background: #faf1e8;
+  border-color: var(--ns-line);
+  color: var(--ns-ink-2);
+  background: var(--ns-card-2);
   transform: translateX(2px);
 }
 
 .rb-chapnav__item--active {
-  border-color: rgba(140, 90, 60, 0.24);
-  color: #603925;
-  background:
-    linear-gradient(90deg, rgba(192, 133, 82, 0.2), rgba(247, 235, 225, 0.7));
+  border-color: var(--ns-line);
+  color: var(--ns-ink);
+  background: var(--ns-accent-soft);
   font-weight: 750;
 }
 
@@ -960,7 +957,7 @@
   left: 0;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: #8c5a3c;
+  background: var(--ns-accent-hi);
   content: '';
 }
 
@@ -968,14 +965,14 @@
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  color: #71462f;
-  background: #efe0d1;
+  color: var(--ns-ink-2);
+  background: var(--ns-solid-2);
   font-variant-numeric: tabular-nums;
 }
 
 .rb-chapnav__item--active .rb-chapnav__num {
-  color: #ffffff;
-  background: #8c5a3c;
+  color: var(--ns-accent-ink);
+  background: var(--ns-accent-hi);
   box-shadow: 0 4px 10px rgba(140, 90, 60, 0.18);
 }
 
@@ -983,20 +980,20 @@
   gap: 8px;
   margin-top: 14px;
   padding-top: 12px;
-  border-top-color: rgba(140, 90, 60, 0.13);
+  border-top-color: var(--ns-line);
 }
 
 .rb-chapnav__nav-btn {
   min-height: 40px;
-  border-color: rgba(140, 90, 60, 0.16);
+  border-color: var(--ns-line);
   border-radius: 10px;
-  color: #61443a;
-  background: #ffffff;
+  color: var(--ns-ink-2);
+  background: var(--ns-card);
 }
 
 .rb-chapnav__bookmarks {
   padding: 16px 14px;
-  background: #fcf7f1;
+  background: var(--ns-card);
 }
 
 .rb-chapnav__bookmark-list {
@@ -1005,9 +1002,9 @@
 }
 
 .rb-chapnav__bookmark {
-  border-color: rgba(140, 90, 60, 0.14);
+  border-color: var(--ns-line);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--ns-card);
 }
 
 .rb-chapnav__bookmark-btn {
@@ -1022,7 +1019,7 @@
 }
 
 .rb-chapnav button:focus-visible {
-  outline: 3px solid rgba(230, 204, 178, 0.74);
+  outline: 3px solid var(--ns-line-2);
   outline-offset: 2px;
 }
 
@@ -1042,7 +1039,7 @@
 
   .rb-chapnav__backdrop {
     cursor: default;
-    background: rgba(37, 24, 23, 0.52);
+    background: var(--ns-accent-soft);
     backdrop-filter: blur(4px);
   }
 }

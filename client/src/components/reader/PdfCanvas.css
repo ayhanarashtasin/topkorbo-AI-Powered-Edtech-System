@@ -78,11 +78,11 @@
   min-height: 220px;
   margin: 24px auto;
   padding: 40px;
-  border: 1px solid rgba(140, 90, 60, 0.15);
+  border: 1px solid var(--ns-line);
   border-radius: 18px;
   text-align: center;
   color: var(--text-secondary, #5c4d4c);
-  background: rgba(255, 253, 249, 0.86);
+  background: var(--ns-surface-glass);
   box-shadow: 0 12px 30px rgba(75, 46, 43, 0.08);
   font-size: 0.8rem;
   min-width: 0;

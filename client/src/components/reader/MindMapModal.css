@@ -1,18 +1,20 @@
-:root, .rb-mindmap {
-  --mm-ink: #1a2332;
-  --mm-secondary: #64748b;
-  --mm-tertiary: #94a3b8;
-  --mm-border: #e2e8f0;
-  --mm-border-subtle: #f1f5f9;
-  --mm-surface: #ffffff;
-  --mm-canvas: #f8fafc;
-  --mm-hover: #f1f5f9;
-  --mm-accent: #4f6df5;
-  --mm-book: #78592e;
-  --mm-document: #4f6df5;
-  --mm-topic: #0d9488;
-  --mm-subtopic: #d97706;
-  --mm-point: #e11d48;
+.rb-mindmap,
+.rb-mindmap__overlay {
+  --mm-ink: var(--ns-ink);
+  --mm-secondary: var(--ns-ink-2);
+  --mm-tertiary: var(--ns-muted);
+  --mm-border: var(--ns-line-2);
+  --mm-border-subtle: var(--ns-line);
+  --mm-surface: var(--ns-card);
+  --mm-canvas: var(--ns-bg);
+  --mm-hover: var(--ns-card-2);
+  --mm-accent: var(--ns-accent);
+  /* Node types use the Nousa category palette (warm, zero blue). */
+  --mm-book: var(--ns-c5);
+  --mm-document: var(--ns-c1);
+  --mm-topic: var(--ns-c4);
+  --mm-subtopic: var(--ns-c3);
+  --mm-point: var(--ns-c2);
 }
 
 .rb-mindmap__overlay {
@@ -28,7 +30,7 @@
     max(16px, env(safe-area-inset-right))
     max(16px, env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left));
-  background: rgba(15, 23, 42, 0.6);
+  background: var(--ns-accent-soft);
   backdrop-filter: blur(8px);
 }
 
@@ -81,7 +83,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--ns-accent-ink);
   background: var(--mm-ink);
 }
 
@@ -215,7 +217,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   background: #f0fdf4;
-  color: #0d9488;
+  color: var(--mm-topic);
   border: 1px solid #d1fae5;
 }
 
@@ -258,7 +260,7 @@
   padding: 0 10px;
   border: 0;
   border-radius: 7px;
-  color: #ffffff;
+  color: var(--ns-accent-ink);
   background: var(--mm-accent);
   cursor: pointer;
   font-size: 11px;
@@ -308,13 +310,13 @@
 }
 
 .rb-mindmap__section--definitions {
-  background: #f0f7ff;
-  border-color: #e0f2fe;
+  background: var(--ns-card);
+  border-color: var(--ns-line);
 }
 
 .rb-mindmap__section--examples {
-  background: #fffbeb;
-  border-color: #fef3c7;
+  background: var(--ns-card);
+  border-color: var(--ns-line);
 }
 
 .rb-mindmap__section h4 {
@@ -397,7 +399,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #fff1f2;
+  background: var(--ns-card);
   color: var(--mm-point);
 }
 
@@ -431,7 +433,7 @@
   width: 160px;
   height: 48px;
   border-radius: 10px;
-  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background: linear-gradient(90deg, var(--ns-card-2) 25%, var(--ns-solid-2) 50%, var(--ns-card-2) 75%);
   background-size: 200% 100%;
   animation: rb-mindmap-shimmer 2s infinite linear;
 }
@@ -439,7 +441,7 @@
 .rb-mindmap__skeleton-line {
   width: 2px;
   height: 24px;
-  background: linear-gradient(180deg, #e2e8f0, #f1f5f9);
+  background: var(--ns-solid-2);
 }
 
 .rb-mindmap__skeleton-node--sm {

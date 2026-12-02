@@ -1,0 +1,697 @@
+/*
+ * Reading Room — Nousa structure layer.
+ *
+ * The component stylesheets carry the reader's layout; this file brings its
+ * chrome in line with the rest of the student portal: flat surfaces with
+ * hairline borders, light-weight titles, copper used only for the active
+ * state and primary action. Loaded last by ReadingBookView, and scoped to the
+ * student panel so it also wins over the global overrides in student-nousa.css.
+ *
+ * Selectors use `.dashboard-main.rb-reader` (two classes) on purpose: the
+ * global file groups many reader selectors in one :is() list, and :is() takes
+ * the specificity of its heaviest argument (.rb-chat-sidebar .rb-chat-markdown
+ * th), so a single .rb-reader prefix would lose to it.
+ */
+
+html[data-student-panel="true"] .dashboard-main.rb-reader {
+  font-family: var(--ns-font);
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-header {
+  min-height: 0;
+  padding: 18px 24px 16px;
+  background: var(--ns-bg);
+  border-bottom: 1px solid var(--ns-line);
+  box-shadow: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-header__context h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--ns-ink);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-header__context p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ns-muted);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader :is(
+  .rb-reader-header__nav-button,
+  .rb-reader-header__back-link,
+  .rb-reader-tools > summary
+) {
+  min-height: 38px;
+  padding: 0 12px;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--ns-r-md);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ns-ink-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader :is(
+  .rb-reader-header__nav-button,
+  .rb-reader-header__back-link,
+  .rb-reader-tools > summary
+):hover {
+  background: var(--ns-card-2);
+  color: var(--ns-ink);
+  transform: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-tools[open] > summary {
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-tools__choices {
+  padding: 6px;
+  border: 1px solid var(--ns-line);
+  border-radius: var(--ns-r-lg);
+  background: var(--ns-card);
+  box-shadow: var(--ns-shadow-lg);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-tools__choices button {
+  border: 0;
+  border-radius: var(--ns-r-sm);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ns-ink);
+  font-weight: 500;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-tools__choices button:hover {
+  background: var(--ns-card-2);
+}
+
+/* progress: "Page 1 of 5 · 20% read" over a hairline track */
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-header__progress {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.rb-reader-header__progress-copy {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.rb-reader-header__page-label {
+  font-size: 13px;
+  color: var(--ns-muted, #8a7a6c);
+}
+
+.rb-reader-header__page-label strong {
+  font-weight: 600;
+  color: var(--ns-ink, #2b211a);
+}
+
+.rb-reader-header__percent {
+  font-size: 12px;
+  color: var(--ns-muted, #8a7a6c);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the progress bar stays the header's bottom edge; just calmer */
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-header__progress-track {
+  height: 2px;
+  background: var(--ns-line);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-header__progress-track > span {
+  background: var(--ns-accent);
+  box-shadow: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-header__progress-track > span::after {
+  width: 8px;
+  height: 8px;
+  right: -4px;
+  border-width: 0;
+  filter: none;
+}
+
+/* ── Chapter panel ──────────────────────────────────────── */
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chapnav {
+  background: var(--ns-bg);
+  border-color: var(--ns-line);
+  box-shadow: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chapnav__header {
+  background: transparent;
+  border-bottom: 1px solid var(--ns-line);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chapnav__book-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ns-ink);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chapnav__eyebrow,
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chapnav__section-title {
+  color: var(--ns-muted);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* the "Ready to study" pill only repeats what an open book already says */
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chapnav__status--ready {
+  display: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader :is(.rb-chapnav__close, .rb-chapnav__book-ai-btn, .rb-chapnav__nav-btn) {
+  border-color: var(--ns-line);
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chapnav__item {
+  border: 1px solid transparent;
+  border-radius: var(--ns-r-md);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ns-ink-2);
+  font-weight: 500;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chapnav__item:hover {
+  background: var(--ns-card-2);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader :is(.rb-chapnav__item--active, .rb-chapnav__item.active, .rb-chapnav__item[aria-current="true"], .rb-chapnav__item[aria-current="page"]) {
+  border-color: transparent;
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
+  box-shadow: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader :is(.rb-chapnav__item--active, .rb-chapnav__item.active, .rb-chapnav__item[aria-current="true"], .rb-chapnav__item[aria-current="page"])::before {
+  display: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chapnav__num {
+  border-radius: var(--ns-r-sm);
+  background: var(--ns-card-2);
+  color: var(--ns-ink-2);
+  box-shadow: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader :is(.rb-chapnav__item--active, .rb-chapnav__item.active, .rb-chapnav__item[aria-current="true"], .rb-chapnav__item[aria-current="page"]) .rb-chapnav__num {
+  background: var(--ns-accent);
+  color: var(--ns-accent-ink);
+}
+
+/* ── Toolbar ────────────────────────────────────────────── */
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-toolbar {
+  background: var(--ns-bg);
+  border-bottom: 1px solid var(--ns-line);
+  box-shadow: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-toolbar__group {
+  border: 1px solid var(--ns-line);
+  border-radius: var(--ns-r-md);
+  background: var(--ns-card);
+  box-shadow: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-toolbar__btn {
+  border-radius: var(--ns-r-sm);
+  box-shadow: none;
+  color: var(--ns-ink-2);
+  font-weight: 500;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader :is(.rb-toolbar__btn--active, .rb-toolbar__btn.active, .rb-toolbar__btn[aria-pressed="true"]) {
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
+  box-shadow: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-toolbar__page-input {
+  border-color: var(--ns-line);
+  border-radius: var(--ns-r-sm);
+  background: var(--ns-bg);
+  font: inherit;
+  font-weight: 600;
+}
+
+/* ── Document viewport ──────────────────────────────────── */
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader__viewport {
+  background: var(--ns-bg);
+  background-image: none;
+}
+
+/* shadow belongs on the page itself; the wrap spans the whole viewport */
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-pdf-page-container {
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader__knowledge-banner {
+  border: 1px solid var(--ns-line);
+  border-radius: var(--ns-r-md);
+  background: var(--ns-card);
+  box-shadow: none;
+  color: var(--ns-ink-2);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader__knowledge-icon {
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
+}
+
+/* ── AI tutor ───────────────────────────────────────────── */
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-sidebar {
+  padding: 0;
+  background: var(--ns-bg);
+  border-left: 1px solid var(--ns-line);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-shell {
+  border: 0;
+  border-radius: 0;
+  background: var(--ns-bg);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-header {
+  padding: 20px 20px 14px;
+  background: transparent;
+  border-bottom: 0;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-header__title h3 {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ns-ink);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-header__title p {
+  font-size: 12.5px;
+  color: var(--ns-muted);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-sidebar-actions button {
+  border: 0;
+  border-radius: var(--ns-r-sm);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ns-muted);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-sidebar-actions button:hover {
+  background: var(--ns-card-2);
+  color: var(--ns-ink);
+}
+
+/* scope switch as one segmented control */
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-mode-row {
+  gap: 2px;
+  margin: 0 20px;
+  padding: 3px;
+  border: 1px solid var(--ns-line);
+  border-radius: var(--ns-r-md);
+  background: var(--ns-card-2);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-mode-pill {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--ns-r-sm);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ns-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-mode-pill:hover {
+  color: var(--ns-ink);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-mode-pill--active,
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-mode-pill--active:hover {
+  background: var(--ns-card);
+  color: var(--ns-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-content {
+  padding: 18px 20px 20px;
+  gap: 22px;
+  background: transparent;
+}
+
+/* assistant answers: plain text on the panel, no card-in-a-card */
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-answer-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-answer-card__head {
+  padding: 0 0 8px;
+  border: 0;
+  background: transparent;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-answer-card__head-main > span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ns-accent-text);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-answer-card__head-main small,
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-answer-card__badge {
+  border: 0;
+  background: transparent;
+  color: var(--ns-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-answer-card__body {
+  padding: 0;
+  background: transparent;
+  color: var(--ns-ink);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-markdown :is(h1, h2, h3, h4) {
+  margin: 1.1em 0 0.4em;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ns-ink);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-markdown > :first-child {
+  margin-top: 0;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-markdown :is(ul, ol) {
+  padding-left: 1.2em;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-markdown li::marker {
+  color: var(--ns-accent);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-answer-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 12px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--ns-line);
+  background: transparent;
+  color: var(--ns-muted);
+  font-size: 12px;
+}
+
+/* sources read as links, not chips */
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-source-btn {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ns-accent-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--ns-line-2);
+  text-underline-offset: 3px;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-source-btn:hover {
+  background: transparent;
+  text-decoration-color: currentColor;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-message--user {
+  max-width: 85%;
+  margin-left: auto;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--ns-r-lg) var(--ns-r-lg) 4px var(--ns-r-lg);
+  background: var(--ns-accent-soft);
+  box-shadow: none;
+  color: var(--ns-ink);
+  font-size: 14px;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader :is(.rb-chat-typing, .rb-chat-quiz-card) {
+  border-color: var(--ns-line);
+  border-radius: var(--ns-r-md);
+  background: var(--ns-card);
+  box-shadow: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-footer {
+  padding: 14px 20px 18px;
+  background: transparent;
+  border-top: 1px solid var(--ns-line);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-footer textarea {
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 1px solid var(--ns-line-2);
+  border-radius: var(--ns-r-md);
+  background: var(--ns-card);
+  box-shadow: none;
+  color: var(--ns-ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-footer textarea::placeholder {
+  color: var(--ns-muted);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-footer textarea:focus {
+  border-color: var(--ns-accent);
+  box-shadow: 0 0 0 3px var(--ns-accent-soft);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-footer-context {
+  color: var(--ns-muted);
+  font-size: 12px;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-quick-trigger {
+  border: 1px solid var(--ns-line);
+  border-radius: var(--ns-r-sm);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ns-ink-2);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader :is(.rb-chat-quick-trigger:hover, .rb-chat-quick-trigger--active) {
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
+  border-color: transparent;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-quick-popover {
+  border: 1px solid var(--ns-line);
+  border-radius: var(--ns-r-lg);
+  background: var(--ns-card);
+  box-shadow: var(--ns-shadow-lg);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-quick-item {
+  border: 0;
+  border-radius: var(--ns-r-sm);
+  background: transparent;
+  color: var(--ns-ink);
+  font-weight: 500;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-quick-item:hover {
+  background: var(--ns-card-2);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-send-btn {
+  padding: 9px 16px;
+  border-radius: var(--ns-r-sm);
+  background: var(--ns-accent);
+  box-shadow: none;
+  color: var(--ns-accent-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-send-btn:hover:not(:disabled) {
+  background: var(--ns-accent-hi);
+  transform: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-send-btn:disabled {
+  background: var(--ns-card-3);
+  color: var(--ns-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* ── Mind map ───────────────────────────────────────────── */
+
+html[data-student-panel="true"] .rb-ktree__node-toggle span {
+  white-space: nowrap;
+}
+
+html[data-student-panel="true"] .rb-mindmap__header-icon {
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
+  box-shadow: none;
+}
+
+/* the outline paper plane points up and reads as a warning sign; point it forward */
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-send-btn svg {
+  transform: rotate(90deg);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-quick-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* student-nousa.css tints every .rb-chat-message; only the student's own bubble keeps a fill */
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-message--assistant {
+  max-width: 100%;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* active scope reads like the active item in the portal sidebar */
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-mode-pill--active,
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-mode-pill--active:hover {
+  background: var(--ns-card);
+  color: var(--ns-accent-text);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--ns-line-2), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-tools > summary {
+  display: inline-flex;
+  align-items: center;
+  list-style: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-tools > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* mind-map controls: pin icon sizes so the label sits beside the chevron */
+html[data-student-panel="true"] .rb-ktree__node-toggle {
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+html[data-student-panel="true"] .rb-ktree__node-toggle svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+html[data-student-panel="true"] .rb-ktree__zoom {
+  border-color: var(--ns-line);
+  border-radius: var(--ns-r-md);
+  box-shadow: var(--ns-shadow);
+}
+
+html[data-student-panel="true"] .rb-ktree__zoom button svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-tools > summary svg {
+  flex: none;
+}
+
+/* a global list reset strips markers; answers need visible bullets */
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-markdown ul {
+  list-style: disc;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-chat-markdown ol {
+  list-style: decimal;
+}
+
+/* ── Fit to the space the side panels leave ─────────────── */
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader__main {
+  container: rb-reader / inline-size;
+}
+
+/* wrap the toolbar instead of clipping it behind a hidden scrollbar */
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-toolbar {
+  flex-wrap: wrap;
+  row-gap: 8px;
+  overflow: visible;
+}
+
+html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-header__progress-copy {
+  justify-content: flex-end;
+}
+
+@container rb-reader (max-width: 980px) {
+  html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-header {
+    gap: 16px;
+    padding-inline: 16px;
+  }
+
+  html[data-student-panel="true"] .dashboard-main.rb-reader .rb-reader-header__percent {
+    display: none;
+  }
+
+  /* the toolbar may wrap here; a divider would dangle at the start of row two */
+  html[data-student-panel="true"] .dashboard-main.rb-reader .rb-toolbar__divider {
+    display: none;
+  }
+}
+
+@container rb-reader (max-width: 820px) {
+  html[data-student-panel="true"] .dashboard-main.rb-reader :is(
+    .rb-reader-header__nav-button span,
+    .rb-reader-header__back-link span
+  ) {
+    display: none;
+  }
+}

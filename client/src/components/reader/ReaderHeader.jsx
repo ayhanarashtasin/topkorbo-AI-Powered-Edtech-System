@@ -1,9 +1,7 @@
 import { Link } from 'react-router-dom';
 import {
   HiArrowLeft,
-  HiBookOpen,
-  HiMenu,
-  HiOutlineDocumentText
+  HiMenu
 } from 'react-icons/hi';
 
 function ReaderHeaderRoot({ children }) {
@@ -38,10 +36,6 @@ function ReaderHeaderNavigation({ isOpen, onToggle, backLabel, children }) {
 function ReaderHeaderContext({ bookTitle, chapterTitle, bookMeta }) {
   return (
     <div className="rb-reader-header__context">
-      <span className="rb-reader-header__eyebrow">
-        <HiBookOpen size={15} aria-hidden="true" />
-        Reading Room
-      </span>
       <h1>{chapterTitle || 'Untitled Chapter'}</h1>
       <p title={bookTitle || undefined}>
         <span>{bookTitle || 'Reading Book'}</span>
@@ -68,15 +62,10 @@ function ReaderHeaderProgress({ pageNumber, pageCount, progress }) {
       aria-valuetext={`Page ${pageLabel}, ${safeProgress}% complete`}
     >
       <div className="rb-reader-header__progress-copy">
-        <span>Reading Progress</span>
-        <strong>{safeProgress}%</strong>
-      </div>
-      <div className="rb-reader-header__page-count">
-        <HiOutlineDocumentText size={14} />
-        <div className="rb-reader-header__page-count-text">
-          <span>Page</span>
-          <strong>{pageLabel}</strong>
-        </div>
+        <span className="rb-reader-header__page-label">
+          Page <strong>{pageNumber}</strong>{hasPageCount ? <> of {pageCount}</> : null}
+        </span>
+        <span className="rb-reader-header__percent">{safeProgress}% read</span>
       </div>
       <div className="rb-reader-header__progress-track" aria-hidden="true">
         <span style={{ width: `${safeProgress}%` }} />

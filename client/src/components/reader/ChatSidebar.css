@@ -7,10 +7,8 @@
   z-index: 51;
   padding: 12px;
   box-sizing: border-box;
-  background:
-    radial-gradient(circle at top, rgba(192, 133, 82, 0.12), transparent 38%),
-    linear-gradient(180deg, rgba(255, 250, 245, 0.95), rgba(250, 244, 238, 0.98));
-  border-left: 1px solid rgba(192, 133, 82, 0.18);
+  background: var(--ns-card);
+  border-left: 1px solid var(--ns-line);
 }
 
 .rb-chat-shell {
@@ -20,8 +18,8 @@
   flex-direction: column;
   border-radius: 24px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: var(--ns-surface-glass);
+  border: 1px solid var(--ns-line);
   box-shadow: 0 18px 50px rgba(61, 34, 14, 0.12);
   backdrop-filter: blur(18px);
 }
@@ -32,8 +30,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 16px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(250, 244, 238, 0.92));
-  border-bottom: 1px solid rgba(192, 133, 82, 0.12);
+  background: var(--ns-card);
+  border-bottom: 1px solid var(--ns-line);
 }
 
 .rb-chat-header__title {
@@ -45,17 +43,17 @@
 .rb-chat-header__title h3 {
   margin: 0;
   font-size: 16px;
-  color: #251817;
+  color: var(--ns-ink);
 }
 
 .rb-chat-header__title p {
   margin: 2px 0 0;
-  color: #8c7b79;
+  color: var(--ns-muted);
   font-size: 11px;
 }
 
 .rb-chat-icon {
-  color: #b45309;
+  color: var(--ns-accent-text);
   margin-top: 2px;
 }
 
@@ -66,9 +64,9 @@
 }
 
 .rb-chat-sidebar-actions button {
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(192, 133, 82, 0.14);
-  color: #6b7280;
+  background: var(--ns-surface-glass);
+  border: 1px solid var(--ns-line);
+  color: var(--ns-ink-2);
   width: 32px;
   height: 32px;
   border-radius: 10px;
@@ -81,8 +79,8 @@
 
 .rb-chat-sidebar-actions button:hover {
   transform: translateY(-1px);
-  color: #251817;
-  background: rgba(255, 255, 255, 1);
+  color: var(--ns-ink);
+  background: var(--ns-card);
 }
 
 .rb-chat-sidebar-actions button:disabled {
@@ -98,9 +96,9 @@
 }
 
 .rb-chat-mode-pill {
-  border: 1px solid rgba(192, 133, 82, 0.18);
-  background: rgba(255, 255, 255, 0.92);
-  color: #6b7280;
+  border: 1px solid var(--ns-line);
+  background: var(--ns-card);
+  color: var(--ns-ink-2);
   border-radius: 999px;
   padding: 10px 12px;
   font-size: 11px;
@@ -110,14 +108,14 @@
 }
 
 .rb-chat-mode-pill:hover {
-  border-color: rgba(180, 83, 9, 0.35);
-  color: #8c5a3c;
+  border-color: var(--ns-line-2);
+  color: var(--ns-accent-text);
 }
 
 .rb-chat-mode-pill--active {
-  background: linear-gradient(135deg, rgba(180, 83, 9, 0.16), rgba(192, 133, 82, 0.24));
-  color: #8c5a3c;
-  border-color: rgba(180, 83, 9, 0.38);
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-text);
+  border-color: var(--ns-line-2);
 }
 
 .rb-chat-footer-actions {
@@ -128,9 +126,9 @@
 }
 
 .rb-chat-quick-trigger {
-  border: 1px solid rgba(192, 133, 82, 0.18);
-  background: rgba(255, 255, 255, 0.92);
-  color: #8c5a3c;
+  border: 1px solid var(--ns-line);
+  background: var(--ns-card);
+  color: var(--ns-accent-text);
   width: 36px;
   height: 36px;
   border-radius: 999px;
@@ -143,13 +141,13 @@
 }
 
 .rb-chat-quick-trigger:hover {
-  border-color: rgba(180, 83, 9, 0.35);
-  background: rgba(255, 248, 240, 1);
+  border-color: var(--ns-line-2);
+  background: var(--ns-card);
 }
 
 .rb-chat-quick-trigger--active {
-  background: linear-gradient(135deg, rgba(180, 83, 9, 0.16), rgba(192, 133, 82, 0.24));
-  border-color: rgba(180, 83, 9, 0.38);
+  background: var(--ns-accent-soft);
+  border-color: var(--ns-line-2);
 }
 
 .rb-chat-quick-popover {
@@ -157,7 +155,7 @@
   bottom: calc(100% + 8px);
   right: 0;
   width: 220px;
-  background: #fff;
+  background: var(--ns-card);
   border-radius: 14px;
   box-shadow: 0 8px 30px rgba(61, 34, 14, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.04);
   padding: 8px;
@@ -173,7 +171,7 @@
 .rb-chat-quick-popover-title {
   font-size: 10px;
   font-weight: 700;
-  color: #9ca3af;
+  color: var(--ns-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   padding: 4px 8px 6px;
@@ -196,24 +194,24 @@
   border-radius: 8px;
   font-size: 12px;
   font-weight: 600;
-  color: #374151;
+  color: var(--ns-ink);
   cursor: pointer;
   text-align: left;
   transition: background 0.1s ease, color 0.1s ease;
 }
 
 .rb-chat-quick-item:hover {
-  background: rgba(180, 83, 9, 0.08);
-  color: #8c5a3c;
+  background: var(--ns-card-3);
+  color: var(--ns-accent-text);
 }
 
 .rb-chat-quick-item svg {
   flex-shrink: 0;
-  color: #9ca3af;
+  color: var(--ns-muted);
 }
 
 .rb-chat-quick-item:hover svg {
-  color: #8c5a3c;
+  color: var(--ns-accent-text);
 }
 
 .rb-chat-content {
@@ -230,13 +228,13 @@
 .rb-chat-empty {
   margin: auto 0;
   text-align: center;
-  color: #6b7280;
+  color: var(--ns-ink-2);
   padding: 24px 12px;
 }
 
 .rb-chat-empty strong {
   display: block;
-  color: #251817;
+  color: var(--ns-ink);
   font-size: 14px;
   margin-bottom: 8px;
 }
@@ -252,8 +250,8 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 2px solid rgba(180, 83, 9, 0.2);
-  border-top-color: rgba(180, 83, 9, 0.85);
+  border: 2px solid var(--ns-line);
+  border-top-color: var(--ns-line-2);
   margin: 0 auto 10px;
   animation: rb-chat-spin 0.85s linear infinite;
 }
@@ -262,15 +260,15 @@
   align-self: flex-start;
   padding: 10px 14px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(192, 133, 82, 0.16);
+  background: var(--ns-surface-glass);
+  border: 1px solid var(--ns-line);
 }
 
 .rb-chat-typing span {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #9ca3af;
+  background: var(--ns-muted);
   animation: rb-chat-bounce 1.2s infinite ease-in-out;
 }
 
@@ -279,8 +277,8 @@
 
 .rb-chat-answer-card {
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(192, 133, 82, 0.18);
+  background: var(--ns-card);
+  border: 1px solid var(--ns-line);
   box-shadow: 0 12px 30px rgba(61, 34, 14, 0.08);
   overflow: visible;
 }
@@ -291,8 +289,8 @@
   gap: 10px;
   align-items: center;
   padding: 14px 16px;
-  background: linear-gradient(135deg, rgba(250, 244, 238, 0.96), rgba(255, 255, 255, 0.96));
-  border-bottom: 1px solid rgba(192, 133, 82, 0.12);
+  background: var(--ns-card);
+  border-bottom: 1px solid var(--ns-line);
 }
 
 .rb-chat-answer-card__head-main {
@@ -305,11 +303,11 @@
 .rb-chat-answer-card__head span {
   font-size: 12px;
   font-weight: 800;
-  color: #251817;
+  color: var(--ns-ink);
 }
 
 .rb-chat-answer-card__head small {
-  color: #8c7b79;
+  color: var(--ns-muted);
   font-size: 10px;
 }
 
@@ -319,8 +317,8 @@
   justify-content: center;
   padding: 5px 9px;
   border-radius: 999px;
-  background: rgba(180, 83, 9, 0.12);
-  color: #8c5a3c;
+  background: var(--ns-card-3);
+  color: var(--ns-accent-text);
   font-size: 10px;
   font-weight: 800;
   white-space: nowrap;
@@ -328,7 +326,7 @@
 
 .rb-chat-answer-card__body {
   padding: 14px 16px 8px;
-  color: #2d2622;
+  color: var(--ns-ink);
   line-height: 1.6;
   font-size: 13px;
   overflow-wrap: anywhere;
@@ -338,7 +336,7 @@
 .rb-chat-answer-card__footer {
   padding: 0 16px 14px;
   font-size: 11px;
-  color: #8c5a3c;
+  color: var(--ns-accent-text);
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -350,9 +348,9 @@
 }
 
 .rb-chat-source-btn {
-  border: 1px solid rgba(192, 133, 82, 0.18);
-  background: rgba(255, 255, 255, 0.96);
-  color: #8c5a3c;
+  border: 1px solid var(--ns-line);
+  background: var(--ns-card);
+  color: var(--ns-accent-text);
   border-radius: 999px;
   padding: 4px 8px;
   font-size: 11px;
@@ -363,8 +361,8 @@
 
 .rb-chat-source-btn:hover {
   transform: translateY(-1px);
-  border-color: rgba(180, 83, 9, 0.32);
-  background: rgba(255, 248, 240, 1);
+  border-color: var(--ns-line-2);
+  background: var(--ns-card);
 }
 
 .rb-chat-quiz {
@@ -375,27 +373,27 @@
 .rb-chat-quiz-card {
   padding: 12px;
   border-radius: 16px;
-  background: rgba(250, 244, 238, 0.9);
-  border: 1px solid rgba(192, 133, 82, 0.16);
+  background: var(--ns-card);
+  border: 1px solid var(--ns-line);
 }
 
 .rb-chat-quiz-title {
   font-size: 11px;
   font-weight: 800;
-  color: #8c5a3c;
+  color: var(--ns-accent-text);
   margin-bottom: 6px;
 }
 
 .rb-chat-quiz-body {
   font-size: 13px;
-  color: #2d2622;
+  color: var(--ns-ink);
 }
 
 .rb-chat-message {
   max-width: 92%;
   align-self: flex-end;
-  background: rgba(37, 24, 23, 0.95);
-  color: #fff;
+  background: var(--ns-accent-soft);
+  color: var(--ns-accent-ink);
   padding: 10px 12px;
   border-radius: 16px 16px 4px 16px;
   box-shadow: 0 10px 22px rgba(37, 24, 23, 0.12);
@@ -429,7 +427,7 @@
 .rb-chat-sidebar .rb-chat-markdown h4 {
   font-size: 14px;
   font-weight: 800;
-  color: #251817;
+  color: var(--ns-ink);
   margin: 12px 0 6px;
   line-height: 1.3;
 }
@@ -452,12 +450,12 @@
 
 .rb-chat-sidebar .rb-chat-markdown strong {
   font-weight: 800;
-  color: #251817;
+  color: var(--ns-ink);
 }
 
 .rb-chat-sidebar .rb-chat-markdown em {
   font-style: italic;
-  color: #4b5563;
+  color: var(--ns-ink-2);
 }
 
 .rb-chat-sidebar .rb-chat-markdown ul,
@@ -474,15 +472,15 @@
 
 .rb-chat-sidebar .rb-chat-markdown code {
   font-size: 12px;
-  background: rgba(180, 83, 9, 0.08);
+  background: var(--ns-card-3);
   padding: 1px 5px;
   border-radius: 4px;
-  color: #8c5a3c;
+  color: var(--ns-accent-text);
 }
 
 .rb-chat-sidebar .rb-chat-markdown pre {
-  background: rgba(37, 24, 23, 0.04);
-  border: 1px solid rgba(192, 133, 82, 0.12);
+  background: var(--ns-card-3);
+  border: 1px solid var(--ns-line);
   border-radius: 8px;
   padding: 10px;
   overflow-x: auto;
@@ -497,10 +495,10 @@
 }
 
 .rb-chat-sidebar .rb-chat-markdown blockquote {
-  border-left: 3px solid rgba(180, 83, 9, 0.3);
+  border-left: 3px solid var(--ns-line);
   padding-left: 10px;
   margin: 8px 0;
-  color: #6b7280;
+  color: var(--ns-ink-2);
   font-style: italic;
 }
 
@@ -513,21 +511,21 @@
 
 .rb-chat-sidebar .rb-chat-markdown th,
 .rb-chat-sidebar .rb-chat-markdown td {
-  border: 1px solid rgba(192, 133, 82, 0.15);
+  border: 1px solid var(--ns-line);
   padding: 6px 8px;
   text-align: left;
 }
 
 .rb-chat-sidebar .rb-chat-markdown th {
-  background: rgba(250, 244, 238, 0.8);
+  background: var(--ns-surface-glass);
   font-weight: 700;
-  color: #251817;
+  color: var(--ns-ink);
 }
 
 .rb-chat-footer {
   padding: 14px 16px 16px;
-  border-top: 1px solid rgba(192, 133, 82, 0.12);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(250, 244, 238, 0.96));
+  border-top: 1px solid var(--ns-line);
+  background: var(--ns-card);
 }
 
 .rb-chat-footer textarea {
@@ -535,25 +533,25 @@
   resize: none;
   min-height: 64px;
   max-height: 160px;
-  border: 1px solid rgba(192, 133, 82, 0.18);
+  border: 1px solid var(--ns-line);
   border-radius: 18px;
   padding: 12px 14px;
   font-size: 13px;
-  color: #251817;
+  color: var(--ns-ink);
   outline: none;
   box-sizing: border-box;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--ns-card);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .rb-chat-footer textarea:focus {
-  border-color: rgba(180, 83, 9, 0.35);
+  border-color: var(--ns-line-2);
   box-shadow: 0 0 0 4px rgba(180, 83, 9, 0.08);
 }
 
 .rb-chat-footer textarea:disabled {
   opacity: 0.7;
-  background: rgba(250, 244, 238, 0.95);
+  background: var(--ns-card);
 }
 
 .rb-chat-footer-row {
@@ -568,18 +566,18 @@
   flex: 1;
   min-width: 0;
   font-size: 11px;
-  color: #8c7b79;
+  color: var(--ns-muted);
 }
 
 .rb-chat-footer-context--missing {
-  color: #b45309;
+  color: var(--ns-accent-text);
 }
 
 .rb-chat-send-btn {
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, #c08552, #8c5a3c);
-  color: #fff;
+  background: var(--ns-accent);
+  color: var(--ns-accent-ink);
   padding: 10px 14px;
   font-size: 12px;
   font-weight: 800;
