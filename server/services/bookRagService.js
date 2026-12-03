@@ -29,7 +29,7 @@ const BookChunk = require('../models/BookChunk');
 const BookPage = require('../models/BookPage');
 const { extractPdfPages } = require('./pdfService');
 const { generateText } = require('./groqService');
-const { embedQuery, embedPassages, warmUpEmbeddings, EMBEDDING_MODEL } = require('./embeddingService');
+const { embedQuery, embedPassages, warmUpEmbeddings, EMBEDDING_MODEL, LOCAL_MODELS_ENABLED } = require('./embeddingService');
 const {
   detectDocumentProfile,
   refineDocumentProfile,
@@ -642,6 +642,17 @@ async function queueBookKnowledge(bookId, { force = false } = {}) {
   if (alreadyQueued) return existing;
   if (!force && existing?.status === 'completed' && (existing.pipelineVersion || 1) >= PIPELINE_VERSION) {
     return existing;
+  }
+  if (!LOCAL_MODELS_ENABLED) {
+    // Indexing needs the embedding model; refuse cleanly instead of OOM-killing a small host.
+    if (existing?.status === 'completed') return existing;
+    const message = 'AI indexing is unavailable on this server (RAG_LOCAL_MODELS=false)';
+    await BookKnowledge.updateOne(
+      { bookId: toObjectId(id) },
+      { $set: { status: 'failed', message, lastProcessingError: message, queuedAt: null }, $setOnInsert: { bookId: toObjectId(id) } },
+      { upsert: true }
+    ).catch(() => {});
+    return { ...(existing || { bookId: id }), status: 'failed', message };
   }
   // The reader polls /knowledge; don't re-run a book that just failed on every poll.
   const RETRY_COOLDOWN_MS = 30 * 60 * 1000;

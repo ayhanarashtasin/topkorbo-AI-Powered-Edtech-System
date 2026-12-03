@@ -14,7 +14,9 @@
  * Set RAG_RERANK=false to disable on very small servers.
  */
 
-const ENABLED = String(process.env.RAG_RERANK || 'true').toLowerCase() !== 'false';
+const { LOCAL_MODELS_ENABLED } = require('../embeddingService');
+
+const ENABLED = LOCAL_MODELS_ENABLED && String(process.env.RAG_RERANK || 'true').toLowerCase() !== 'false';
 const MODEL_ID = process.env.RAG_RERANK_MODEL || 'cross-encoder/mmarco-mMiniLMv2-L12-H384-v1';
 const DTYPE = process.env.RAG_RERANK_DTYPE || (/mmarco/i.test(MODEL_ID) ? 'fp32' : 'q8');
 const TIMEOUT_MS = Number(process.env.RAG_RERANK_TIMEOUT_MS) || 8000;

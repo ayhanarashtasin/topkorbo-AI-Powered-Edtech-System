@@ -18,9 +18,17 @@ const USES_E5_PREFIXES = /e5/i.test(EMBEDDING_MODEL);
 const BATCH_SIZE = 8;
 const MAX_INPUT_CHARS = 3000; // ~512 tokens; the tokenizer truncates the rest anyway
 
+// The ONNX models need ~500 MB of RAM. On small hosts (e.g. Render Free, 512 MB)
+// set RAG_LOCAL_MODELS=false: questions then use keyword search only and new
+// books are not indexed, instead of the process being OOM-killed.
+const LOCAL_MODELS_ENABLED = String(process.env.RAG_LOCAL_MODELS || 'true').toLowerCase() !== 'false';
+
 let extractorPromise = null;
 
 function getExtractor() {
+  if (!LOCAL_MODELS_ENABLED) {
+    return Promise.reject(new Error('Local embedding model disabled (RAG_LOCAL_MODELS=false)'));
+  }
   if (!extractorPromise) {
     extractorPromise = import('@huggingface/transformers')
       .then(({ pipeline }) => pipeline('feature-extraction', EMBEDDING_MODEL, { dtype: EMBEDDING_DTYPE }))
@@ -93,6 +101,7 @@ module.exports = {
   embedPassages,
   embedText,
   warmUpEmbeddings,
+  LOCAL_MODELS_ENABLED,
   EMBEDDING_MODEL,
   EMBEDDING_DIMENSIONS
 };
