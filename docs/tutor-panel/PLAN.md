@@ -1,0 +1,96 @@
+# Tutor panel — motion parity, unslop, HIG audit, redesign
+
+Branch: `feat/tutor-panel-nousa`.
+
+"Tutor panel" is the sidebar shell for non-student accounts. The primary role is `teacher`
+(the product's "Guest Tutor"): it owns upload question, the contest wizard and cheating verify,
+and those pages redirect when `role !== 'teacher'`. The `tutor` role (the product's "Guest
+Mentor") shares dashboard, live class and the teacher portal; without Mentor Pro its locked items
+route to `/pricing`, which stays outside the shell (plain View Transition, same as students).
+Admin keeps its own shell.
+
+## Pages and every in-page state
+
+| # | Page | Route | States to cover (audit + screenshots) |
+|---|------|-------|---------------------------------------|
+| 1 | Tutor dashboard | `/dashboard` | loading skeleton · error · ready (command bar, pending requests, cohort weak spots, roster) · announcement composer · dossier drawer (+ submissions) · teacher upcoming-contest rail · mentor variant without rail |
+| 2 | Upload question | `/upload-question` | MCQ · written (CQ) · tags · AI question helper · AI solution helper · AI rubric helper · math keyboard · recent questions · edit modal · solution viewer · delete confirm · toast |
+| 3 | Live class | `/mentor/live-class` | schedule form · student picker · upcoming sessions · history filter (all / completed / cancelled) · cancel dialog · error · in-call room |
+| 4 | Become a teacher | `/teacher` | loading · application form · pending · approved · rejected · inline messages |
+| 5a | Contest setup | `/make-contest-question` | my contests list · create form · contest questions modal |
+| 5b | Details saved | `/make-contest-question/next` | checkpoint |
+| 5c | Add questions | `/make-contest-question/next-two` | method chooser (new / question bank) · new-question composer · AI helpers · math keyboard · confirmed list |
+| 5d | Pick from bank | `/make-contest-question/choose-qbank` | subjects · chapters and topics · question selection |
+| 5e | Review | `/make-contest-question/confirm` | review and publish |
+| 6 | Cheating verify | `/cheating-verify` | loading · error · contest list (search, status filter) · student list (search, filter) · student evidence (snapshots, lightbox, note, decision) · batch actions · delete confirm |
+
+Motion parity covers every tutor sidebar destination: dashboard, community, question bank, mock
+test, upload question, live class, teacher portal, battle, contests (wizard), cheating verify,
+IELTS teacher, support, settings.
+
+## Guardrails
+- The student panel is a regression target. Shared surfaces: `Dashboard.css` (global import),
+  `.mc-*` classes and `--mc-*` tokens (My Class), `LiveClassPages.css` (student live class),
+  `MockTest.css` (imported by choose-qbank), `UploadQuestion.css` / `AiQuestionHelper.css`
+  (imported by next-two). Every tutor visual rule is scoped to `html[data-tutor-panel="true"]` or
+  to tutor-only class names. Student screenshots are diffed after each phase.
+- Only the motion layer of `student-nousa.css` is widened to the tutor root. Dark tokens stay
+  student-only and the tutor root is pinned to `color-scheme: light`. The Appearance selector
+  stays student-only (`App.theme.test.jsx` asserts it).
+- Keep the brand: Nousa warm stone + terracotta + Urbanist, the student panel's system. Any
+  palette from the design-system search is reconciled back to the `--ns-*` tokens.
+- CSS first. In JSX change only emoji, copy, inline style → class, wrapper structure and a11y
+  attributes. Logic stays as it is; these pages have no tests.
+
+## Phase 0 — Setup and baseline
+- [x] Branch created
+- [x] Client tests baseline: 152 pass, 6 fail (MockTest, MockTestExam, useExamSession — pre-existing)
+- [ ] Minimal Playwright harness: token + role in localStorage, mocked mount endpoints, stubbed
+      health/socket; `teacher` session for upload, wizard, cheating verify; `tutor` for the mentor
+      dashboard variant
+- [ ] "Before" screenshots: all tutor states above + student `/dashboard`, `/my-class`,
+      `/student/live-class`, `/mock-test`
+
+## Phase 1 — Motion parity with the student panel
+- [ ] `studentMotion.js`: panel role, tutor shell routes, exact active-tab mapping
+      (`/mentor/live-class`→live-class, `/teacher`→teacher, `/upload-question`, `/make-contest-question/*`,
+      `/cheating-verify`, `/ielts-teacher` + 4 children), route order mirroring the tutor sidebar,
+      wizard step order (setup → next → next-two → choose-qbank → confirm), `[data-ns-card]` /
+      `[data-ns-head]` stage hooks, tutor primary button in the magnetic CTA set
+- [ ] `App.jsx`: persistent shell + `data-tutor-panel` for tutor accounts, prefetchers, scroll reset
+      on the element that really scrolls, switchers mounted
+- [ ] `Sidebar.jsx`: active state from `activeTab` only, so the pill glides on frame 0
+- [ ] `student-nousa.css`: motion layer widened (glide pills, marks, press spring, view-transition
+      keyframes, reduced motion); tutor root pinned light
+- [ ] Remove page-level theme toggling (`Dashboard.jsx`); every tutor page fits the stage
+- [ ] Tabs and segmented controls in tutor pages get `role="tablist"`/`tab` + `aria-selected`
+      (or `aria-pressed`) so the liquid pill applies and screen readers get the state
+- [ ] Tests for tutor routes/attributes; browser check of pill glide, 180 ms exit, 700 ms enter
+
+## Phase 2 — Unslop (unslop skill, CC BY 4.0 by Damir Sokolovsky)
+- [ ] Audit every state against `signs.md` → `docs/tutor-panel/UNSLOP-AUDIT.md`
+- [ ] Direction (product, character, world, moments, signature) from the existing brand
+- [ ] Design-system input from ui-ux-pro-max (`--design-system --persist`) feeding a shared kit
+      `client/src/styles/tutor-nousa.css` (page shell, header, section, card, stepper, segmented,
+      buttons, fields, chips, states, tables), so the passes write into kit classes once
+- [ ] Nine passes across all pages in order: spacing, color, icons, copy, type, layout, details,
+      visuals, motion
+
+## Phase 3 — Apple design audit and fixes
+- [ ] Load HIG references from `.design-rules/` (always-load set + sidebars, buttons, modality,
+      sheets, alerts, entering-data, text-fields, lists-and-tables, loading, feedback, motion, charts,
+      writing) and the apple-design skill (motion, response, reduced motion, typography)
+- [ ] Five-lens audit per page → `docs/tutor-panel/HIG-AUDIT.md`
+- [ ] Fix every Critical, High and Medium finding; log each fix in the report
+
+## Phase 4 — UI/UX Pro Max redesign
+- [ ] Supplemental searches (wizard/stepper, data table, upload dropzone, video call, review queue,
+      React stack) and the pro-rules pre-delivery checklist
+- [ ] Redesign refinements per page on top of the kit
+- [ ] Consistency pass: one header pattern, content width, paddings, buttons, states, mobile
+
+## Phase 5 — Verification and delivery
+- [ ] `vite build`, `eslint` on changed files, `vitest` (no new failures)
+- [ ] Playwright "after" screenshots (tutor + student regression), transition checks, console errors
+- [ ] Code review and ponytail review
+- [ ] Commit each phase on the branch; summary with links to the reports
