@@ -7,14 +7,12 @@
 export default function CohortInsightsRadar({ weakSpots = [] }) {
   if (!weakSpots.length) return null;
 
-  const worst = weakSpots[0]?.accuracy ?? 0;
-
   return (
     <section className="mc-section" aria-labelledby="mc-weakspots-label">
       <div className="mc-section__head">
-        <h2 className="mc-section__title" id="mc-weakspots-label">Cohort weak spots</h2>
+        <h2 className="mc-section__title" id="mc-weakspots-label">Weakest chapters</h2>
         <span className="mc-section__rule" />
-        <span className="mc-section__aside">Lowest accuracy first</span>
+        <span className="mc-section__aside">Accuracy across your students, lowest first</span>
       </div>
 
       <div className="mc-bar-list">
@@ -22,9 +20,9 @@ export default function CohortInsightsRadar({ weakSpots = [] }) {
           const accuracy = Math.round(spot.accuracy);
           const tone = accuracy < 50 ? 'is-danger' : accuracy < 70 ? 'is-warn' : 'is-success';
           const topic = spot.chapter || spot.subject;
-          // Bars are scaled against the worst topic so small differences at the
-          // bottom of the range stay readable instead of all reading as "short".
-          const width = Math.max(6, Math.round((accuracy / Math.max(worst, accuracy, 1)) * 100));
+          // The bar is the accuracy itself on a 0–100 scale, so a 41% chapter
+          // reads shorter than a 52% one.
+          const width = Math.min(100, Math.max(4, accuracy));
 
           return (
             <div className="mc-bar-row" key={spot.label}>
@@ -34,10 +32,10 @@ export default function CohortInsightsRadar({ weakSpots = [] }) {
                   {spot.chapter ? `${spot.subject} · ` : ''}{spot.total} questions answered
                 </span>
               </div>
-              <div className="mc-bar">
-                <i className={tone} style={{ width: `${width}%` }} />
+              <div className="mc-bar" aria-hidden="true">
+                <i style={{ width: `${width}%` }} />
               </div>
-              <span className="mc-bar-row__value">{accuracy}%</span>
+              <span className={`mc-bar-row__value ${tone}`}>{accuracy}%</span>
             </div>
           );
         })}

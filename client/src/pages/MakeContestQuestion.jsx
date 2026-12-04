@@ -1,29 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
-import {
-  HiAcademicCap,
-  HiBeaker,
-  HiBookOpen,
-  HiBriefcase,
-  HiCalendar,
-  HiChartBar,
-  HiCheckCircle,
-  HiClock,
-  HiCog,
-  HiCollection,
-  HiDocumentText,
-  HiLibrary,
-  HiPencilAlt,
-  HiSelector,
-  HiTag,
-  HiArrowLeft,
-  HiPlus,
-  HiEye,
-  HiPencil,
-  HiOutlineClipboardList,
-  HiTrash
-} from 'react-icons/hi';
+import { LuGraduationCap, LuFlaskConical, LuBookOpen, LuBriefcase, LuCalendarDays, LuChartColumn, LuCircleCheck, LuClock, LuSettings, LuLayers, LuFileText, LuLibrary, LuSquarePen, LuChevronsUpDown, LuTag, LuArrowLeft, LuPlus, LuEye, LuPencil, LuClipboardList, LuTrash2 } from 'react-icons/lu';
 import Sidebar from '../components/layout/Sidebar';
 import toast from 'react-hot-toast';
 import katex from 'katex';
@@ -58,9 +36,9 @@ const HSC_SUBJECTS = [
 
 // ─── Admission Sub-options ───────────────────────────────────────────────────
 const ADMISSION_OPTIONS = [
-  { id: 'medical', labelEn: 'Medical', labelBn: 'মেডিকেল', icon: HiBriefcase },
-  { id: 'varsity', labelEn: 'University', labelBn: 'বিশ্ববিদ্যালয়', icon: HiLibrary },
-  { id: 'engineering', labelEn: 'Engineering', labelBn: 'ইঞ্জিনিয়ারিং', icon: HiCog },
+  { id: 'medical', labelEn: 'Medical', labelBn: 'মেডিকেল', icon: LuBriefcase },
+  { id: 'varsity', labelEn: 'University', labelBn: 'বিশ্ববিদ্যালয়', icon: LuLibrary },
+  { id: 'engineering', labelEn: 'Engineering', labelBn: 'ইঞ্জিনিয়ারিং', icon: LuSettings },
 ];
 
 const VARSITY_OPTIONS = [
@@ -68,25 +46,25 @@ const VARSITY_OPTIONS = [
     id: 'science',
     labelEn: 'Science',
     labelBn: 'বিজ্ঞান',
-    icon: HiBeaker
+    icon: LuFlaskConical
   },
   {
     id: 'commerce',
     labelEn: 'Commerce',
     labelBn: 'ব্যবসায় শিক্ষা',
-    icon: HiChartBar
+    icon: LuChartColumn
   },
   {
     id: 'arts',
     labelEn: 'Humanities',
     labelBn: 'মানবিক',
-    icon: HiPencilAlt
+    icon: LuSquarePen
   },
   {
     id: 'iba',
     labelEn: 'IBA',
     labelBn: 'IBA',
-    icon: HiBriefcase
+    icon: LuBriefcase
   }
 ];
 
@@ -547,23 +525,23 @@ export default function MakeContestQuestion() {
   let questionTypeOptions;
   if (level === 'hsc') {
     questionTypeOptions = [
-      { id: 'mcq', labelEn: 'MCQ (Multiple Choice)', labelBn: 'MCQ (বহুনির্বাচনী)', shortLabel: 'MCQ', shortLabelBn: 'MCQ', icon: HiSelector },
-      { id: 'cq', labelEn: 'CQ (Creative Question)', labelBn: 'CQ (সৃজনশীল)', shortLabel: 'CQ', shortLabelBn: 'CQ', icon: HiDocumentText },
-      { id: 'both', labelEn: 'Both MCQ and CQ', labelBn: 'MCQ এবং CQ উভয়ই', shortLabel: 'MCQ & CQ', shortLabelBn: 'MCQ & CQ', icon: HiCollection }
+      { id: 'mcq', labelEn: 'MCQ (Multiple Choice)', labelBn: 'MCQ (বহুনির্বাচনী)', shortLabel: 'MCQ', shortLabelBn: 'MCQ', icon: LuChevronsUpDown },
+      { id: 'cq', labelEn: 'CQ (Creative Question)', labelBn: 'CQ (সৃজনশীল)', shortLabel: 'CQ', shortLabelBn: 'CQ', icon: LuFileText },
+      { id: 'both', labelEn: 'Both MCQ and CQ', labelBn: 'MCQ এবং CQ উভয়ই', shortLabel: 'MCQ & CQ', shortLabelBn: 'MCQ & CQ', icon: LuLayers }
     ];
   } else if (level === 'admission' && selectedAdmission === 'medical') {
     questionTypeOptions = [
-      { id: 'mcq', labelEn: 'MCQ (Multiple Choice)', labelBn: 'MCQ (বহুনির্বাচনী)', shortLabel: 'MCQ', shortLabelBn: 'MCQ', icon: HiSelector }
+      { id: 'mcq', labelEn: 'MCQ (Multiple Choice)', labelBn: 'MCQ (বহুনির্বাচনী)', shortLabel: 'MCQ', shortLabelBn: 'MCQ', icon: LuChevronsUpDown }
     ];
   } else if (level === 'admission' && (selectedAdmission === 'varsity' || selectedAdmission === 'engineering')) {
     questionTypeOptions = [
-      { id: 'mcq', labelEn: 'MCQ (Multiple Choice)', labelBn: 'MCQ (বহুনির্বাচনী)', shortLabel: 'MCQ', shortLabelBn: 'MCQ', icon: HiSelector },
-      { id: 'written', labelEn: 'Written', labelBn: 'লিখিত', shortLabel: 'Written', shortLabelBn: 'Written', icon: HiPencilAlt },
-      { id: 'both', labelEn: 'MCQ & Written', labelBn: 'MCQ এবং লিখিত', shortLabel: 'MCQ & Written', shortLabelBn: 'MCQ & Written', icon: HiCollection }
+      { id: 'mcq', labelEn: 'MCQ (Multiple Choice)', labelBn: 'MCQ (বহুনির্বাচনী)', shortLabel: 'MCQ', shortLabelBn: 'MCQ', icon: LuChevronsUpDown },
+      { id: 'written', labelEn: 'Written', labelBn: 'লিখিত', shortLabel: 'Written', shortLabelBn: 'Written', icon: LuSquarePen },
+      { id: 'both', labelEn: 'MCQ & Written', labelBn: 'MCQ এবং লিখিত', shortLabel: 'MCQ & Written', shortLabelBn: 'MCQ & Written', icon: LuLayers }
     ];
   } else {
     questionTypeOptions = [
-      { id: 'mcq', labelEn: 'MCQ (Multiple Choice)', labelBn: 'MCQ (বহুনির্বাচনী)', shortLabel: 'MCQ', shortLabelBn: 'MCQ', icon: HiSelector }
+      { id: 'mcq', labelEn: 'MCQ (Multiple Choice)', labelBn: 'MCQ (বহুনির্বাচনী)', shortLabel: 'MCQ', shortLabelBn: 'MCQ', icon: LuChevronsUpDown }
     ];
   }
 
@@ -618,29 +596,29 @@ export default function MakeContestQuestion() {
             </div>
 
             {loadingContests ? (
-              <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-secondary)' }}>
+              <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--tp-ink-2)' }}>
                 {language === 'en' ? 'Loading contests...' : 'কনটেস্টসমূহ লোড হচ্ছে...'}
               </div>
             ) : myContests.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '80px 24px', background: 'var(--white)', border: '1.2px solid rgba(192, 133, 82, 0.15)', borderRadius: '16px', marginBottom: '2rem' }}>
+              <div style={{ textAlign: 'center', padding: '80px 24px', background: 'var(--white)', border: '1.2px solid var(--tp-line)', borderRadius: '16px', marginBottom: '2rem' }}>
                 <div style={{
                   width: '56px',
                   height: '56px',
                   borderRadius: '14px',
-                  background: 'rgba(192, 133, 82, 0.1)',
-                  color: '#C08552',
+                  background: 'var(--tp-recess)',
+                  color: 'var(--tp-accent)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   margin: '0 auto 1.25rem',
-                  border: '1.2px solid rgba(192, 133, 82, 0.2)'
+                  border: '1.2px solid var(--tp-line)'
                 }}>
-                  <HiCalendar size={28} />
+                  <LuCalendarDays size={28} />
                 </div>
-                <h3 style={{ fontWeight: '800', fontSize: '1.2rem', margin: '0 0 8px 0' }}>
+                <h3 style={{ fontWeight: '600', fontSize: '1.2rem', margin: '0 0 8px 0' }}>
                   {language === 'en' ? 'No Contests Found' : 'কোনো কনটেস্ট পাওয়া যায়নি'}
                 </h3>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: 0 }}>
+                <p style={{ color: 'var(--tp-ink-2)', fontSize: '0.9rem', margin: 0 }}>
                   {language === 'en' ? 'You have not created any contests yet.' : 'আপনি এখনও কোনো কনটেস্ট তৈরি করেননি।'}
                 </p>
               </div>
@@ -666,10 +644,10 @@ export default function MakeContestQuestion() {
                             <td className="mc-contest-name">{c.name}</td>
                             <td>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                <span style={{ textTransform: 'uppercase', fontWeight: '800', color: 'var(--text-primary)', fontSize: '0.8rem' }}>
+                                <span style={{ textTransform: 'none', fontWeight: '600', color: 'var(--tp-ink)', fontSize: '0.8rem' }}>
                                   {c.level}
                                 </span>
-                                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                                <span style={{ fontSize: '0.72rem', color: 'var(--tp-muted)' }}>
                                   {getFormatLabel(c.questionType)}
                                 </span>
                               </div>
@@ -687,7 +665,7 @@ export default function MakeContestQuestion() {
                                       onClick={() => handleViewQuestions(c._id)}
                                       disabled={fetchingQuestionsContestId === c._id}
                                     >
-                                      <HiEye size={14} />
+                                      <LuEye size={14} />
                                       <span>
                                         {fetchingQuestionsContestId === c._id
                                           ? (language === 'en' ? 'Loading...' : 'লোড হচ্ছে...')
@@ -700,7 +678,7 @@ export default function MakeContestQuestion() {
                                       onClick={() => handleDeleteContest(c._id, c.name)}
                                       disabled={fetchingQuestionsContestId === c._id}
                                     >
-                                      <HiTrash size={14} />
+                                      <LuTrash2 size={14} />
                                       <span>
                                         {language === 'en' ? 'Delete' : 'মুছে ফেলুন'}
                                       </span>
@@ -714,7 +692,7 @@ export default function MakeContestQuestion() {
                                       onClick={() => handleEditQuestions(c._id)}
                                       disabled={fetchingQuestionsContestId === c._id}
                                     >
-                                      <HiPencil size={14} />
+                                      <LuPencil size={14} />
                                       <span>
                                         {fetchingQuestionsContestId === c._id
                                           ? (language === 'en' ? 'Loading...' : 'লোড হচ্ছে...')
@@ -727,7 +705,7 @@ export default function MakeContestQuestion() {
                                       onClick={() => handleDeleteContest(c._id, c.name)}
                                       disabled={fetchingQuestionsContestId === c._id}
                                     >
-                                      <HiTrash size={14} />
+                                      <LuTrash2 size={14} />
                                       <span>
                                         {language === 'en' ? 'Delete' : 'মুছে ফেলুন'}
                                       </span>
@@ -772,13 +750,13 @@ export default function MakeContestQuestion() {
                   }}
                   style={{
                     background: 'transparent',
-                    border: '2px solid rgba(16, 185, 129, 0.4)',
-                    color: '#059669',
+                    border: '2px solid color-mix(in oklab, var(--tp-good) 30%, transparent)',
+                    color: 'var(--tp-ink)',
                     boxShadow: 'none',
                     width: 'auto'
                   }}
                 >
-                  <HiCheckCircle size={18} />
+                  <LuCircleCheck size={18} />
                   <span>{language === 'en' ? 'Resume Unsaved Draft' : 'অসম্পূর্ণ ড্রাফট পুনরায় শুরু করুন'}</span>
                 </button>
               )}
@@ -789,7 +767,7 @@ export default function MakeContestQuestion() {
                 onClick={handleCreateNewClick}
                 style={{ width: 'auto' }}
               >
-                <HiPlus size={18} />
+                <LuPlus size={18} />
                 <span>{language === 'en' ? 'Create New Contest' : 'নতুন কনটেস্ট তৈরি করুন'}</span>
               </button>
             </div>
@@ -804,7 +782,7 @@ export default function MakeContestQuestion() {
               className="cc-back-btn"
               onClick={() => setViewMode('list')}
             >
-              <HiArrowLeft size={16} />
+              <LuArrowLeft size={16} />
               <span>{language === 'en' ? 'Back to My Contests' : 'আমার কনটেস্টে ফিরে যান'}</span>
             </button>
 
@@ -827,7 +805,7 @@ export default function MakeContestQuestion() {
               {/* ──────── 1. CONTEST BASICS ──────── */}
               <section className="cc-section cc-workflow-section" aria-labelledby="contest-basics-title">
                 <div className="cc-section__header">
-                  <div className="cc-section__icon"><HiTag size={18} aria-hidden="true" /></div>
+                  <div className="cc-section__icon"><LuTag size={18} aria-hidden="true" /></div>
                   <h2 id="contest-basics-title" className="cc-section__title">
                     {language === 'en' ? '1. Contest Basics' : '১. কনটেস্টের মৌলিক তথ্য'}
                   </h2>
@@ -867,7 +845,7 @@ export default function MakeContestQuestion() {
                       />
                       {contestDate && (
                         <div className="cc-date-preview">
-                          <HiCalendar size={16} aria-hidden="true" />
+                          <LuCalendarDays size={16} aria-hidden="true" />
                           <span>{new Date(contestDate + 'T00:00:00').toLocaleDateString(language === 'en' ? 'en-US' : 'bn-BD', {
                             weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
                           })}</span>
@@ -969,7 +947,7 @@ export default function MakeContestQuestion() {
                         </select>
                       </div>
                       <div className="cc-duration-preview" aria-live="polite">
-                        <HiClock size={16} aria-hidden="true" />
+                        <LuClock size={16} aria-hidden="true" />
                         <span>{durationHours}h {String(durationMinutes).padStart(2, '0')}m</span>
                       </div>
                     </div>
@@ -997,7 +975,7 @@ export default function MakeContestQuestion() {
               {/* ──────── 2. ACADEMIC CONFIGURATION ──────── */}
               <section className="cc-section cc-workflow-section" aria-labelledby="academic-configuration-title">
                 <div className="cc-section__header">
-                  <div className="cc-section__icon"><HiAcademicCap size={18} aria-hidden="true" /></div>
+                  <div className="cc-section__icon"><LuGraduationCap size={18} aria-hidden="true" /></div>
                   <h2 id="academic-configuration-title" className="cc-section__title">
                     {language === 'en' ? '2. Academic Configuration' : '২. একাডেমিক কনফিগারেশন'}
                   </h2>
@@ -1015,7 +993,7 @@ export default function MakeContestQuestion() {
                         aria-pressed={level === 'hsc'}
                         onClick={() => handleLevelChange('hsc')}
                       >
-                        <HiAcademicCap size={16} aria-hidden="true" />
+                        <LuGraduationCap size={16} aria-hidden="true" />
                         <span>HSC</span>
                       </button>
                       <button
@@ -1024,7 +1002,7 @@ export default function MakeContestQuestion() {
                         aria-pressed={level === 'admission'}
                         onClick={() => handleLevelChange('admission')}
                       >
-                        <HiLibrary size={16} aria-hidden="true" />
+                        <LuLibrary size={16} aria-hidden="true" />
                         <span>{language === 'en' ? 'Admission' : 'এডমিশন'}</span>
                       </button>
                     </div>
@@ -1047,7 +1025,7 @@ export default function MakeContestQuestion() {
                               onClick={() => toggleSubject(sub.id)}
                             >
                               {language === 'en' ? sub.labelEn : sub.labelBn}
-                              {isSelected && <HiCheckCircle size={16} className="cc-subject-chip__check" aria-hidden="true" />}
+                              {isSelected && <LuCircleCheck size={16} className="cc-subject-chip__check" aria-hidden="true" />}
                             </button>
                           );
                         })}
@@ -1115,7 +1093,7 @@ export default function MakeContestQuestion() {
               {/* ──────── 3. QUESTION CONFIGURATION ──────── */}
               <section className="cc-section cc-workflow-section" aria-labelledby="question-configuration-title">
                 <div className="cc-section__header">
-                  <div className="cc-section__icon"><HiDocumentText size={18} aria-hidden="true" /></div>
+                  <div className="cc-section__icon"><LuFileText size={18} aria-hidden="true" /></div>
                   <h2 id="question-configuration-title" className="cc-section__title">
                     {language === 'en' ? '3. Question Configuration' : '৩. প্রশ্ন কনফিগারেশন'}
                   </h2>
@@ -1150,7 +1128,7 @@ export default function MakeContestQuestion() {
                   className="cc-submit-btn"
                   onClick={handleProceedToQuestions}
                 >
-                  <HiDocumentText size={18} aria-hidden="true" />
+                  <LuFileText size={18} aria-hidden="true" />
                   <span>{language === 'en' ? 'Make Contest Question' : 'কনটেস্টের প্রশ্ন তৈরি করুন'}</span>
                 </button>
               </div>
@@ -1175,7 +1153,7 @@ export default function MakeContestQuestion() {
 
             <div className="mc-modal-content">
               {(!selectedContestForView.questions || selectedContestForView.questions.length === 0) ? (
-                <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-secondary)' }}>
+                <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--tp-ink-2)' }}>
                   {language === 'en' ? 'No questions in this contest.' : 'এই কনটেস্টে কোনো প্রশ্ন নেই।'}
                 </div>
               ) : (

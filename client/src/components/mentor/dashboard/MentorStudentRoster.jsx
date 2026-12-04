@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { HiSearch, HiViewGrid, HiViewList, HiArrowRight } from 'react-icons/hi';
+import { LuSearch, LuLayoutGrid, LuList, LuArrowRight, LuInbox } from 'react-icons/lu';
 import Sparkline from './Sparkline';
 import StudentAvatar from './StudentAvatar';
 import {
@@ -133,7 +133,7 @@ export default function MentorStudentRoster({ students, onOpenDossier }) {
         <>
           <div className="mc-toolbar">
             <div className="mc-search">
-              <HiSearch size={15} aria-hidden="true" />
+              <LuSearch size={15} aria-hidden="true" />
               <input
                 type="search"
                 value={search}
@@ -176,7 +176,7 @@ export default function MentorStudentRoster({ students, onOpenDossier }) {
                 onClick={() => setView('grid')}
                 title="Card view"
               >
-                <HiViewGrid size={14} aria-hidden="true" />
+                <LuLayoutGrid size={14} aria-hidden="true" />
                 <span className="mc-sr">Card view</span>
               </button>
               <button
@@ -185,7 +185,7 @@ export default function MentorStudentRoster({ students, onOpenDossier }) {
                 onClick={() => setView('table')}
                 title="Table view"
               >
-                <HiViewList size={14} aria-hidden="true" />
+                <LuList size={14} aria-hidden="true" />
                 <span className="mc-sr">Table view</span>
               </button>
             </div>
@@ -228,7 +228,7 @@ function RosterGrid({ students, onOpenDossier }) {
         return (
           <article className={`mc-card${pendingCount > 0 ? ' mc-card--has-submissions' : ''}`} key={entry.connectionId}>
             <div className="mc-card__head">
-              <div style={{ position: 'relative' }}>
+              <div className="mc-card__avatar">
                 <StudentAvatar name={entry.student.name} src={entry.student.avatar} />
                 {pendingCount > 0 && (
                   <span className="mc-badge-dot" aria-hidden="true">
@@ -245,7 +245,7 @@ function RosterGrid({ students, onOpenDossier }) {
               {pendingCount > 0 && (
                 <span className="mc-submission-badge">
                   <span aria-hidden="true">
-                    📬 {pendingCount} {pendingCount === 1 ? 'submission' : 'submissions'}
+                    <LuInbox size={14} /> {pendingCount} to review
                   </span>
                   <span className="mc-sr">
                     {pendingCount} assignment{pendingCount === 1 ? '' : 's'} submitted, awaiting your review
@@ -274,7 +274,7 @@ function RosterGrid({ students, onOpenDossier }) {
                 onClick={() => onOpenDossier(entry.student._id)}
               >
                 {pendingCount > 0 ? `Review submissions (${pendingCount})` : 'Open dossier'}
-                <HiArrowRight size={14} aria-hidden="true" />
+                <LuArrowRight size={14} aria-hidden="true" />
               </button>
             </div>
           </article>
@@ -312,7 +312,7 @@ function RosterTable({ students, onOpenDossier }) {
               <tr key={entry.connectionId} className={pendingCount > 0 ? 'mc-table-row--has-submissions' : ''}>
                 <td>
                   <span className="mc-table__student">
-                    <span style={{ position: 'relative', display: 'inline-flex' }}>
+                    <span className="mc-table__avatar">
                       <StudentAvatar name={entry.student.name} src={entry.student.avatar} size="sm" />
                       {pendingCount > 0 && (
                         <span className="mc-badge-dot mc-badge-dot--sm" aria-hidden="true">{pendingCount}</span>
@@ -321,7 +321,7 @@ function RosterTable({ students, onOpenDossier }) {
                     <span className="mc-table__name" title={name}>{name}</span>
                     {pendingCount > 0 && (
                       <span className="mc-submission-badge mc-submission-badge--sm">
-                        <span aria-hidden="true">📬 {pendingCount}</span>
+                        <span aria-hidden="true"><LuInbox size={14} /> {pendingCount}</span>
                         <span className="mc-sr">
                           {pendingCount} submission{pendingCount === 1 ? '' : 's'} to review
                         </span>

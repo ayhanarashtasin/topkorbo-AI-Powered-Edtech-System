@@ -82,7 +82,7 @@ export default function MentorSubmissionsQueue() {
         return [newSubmission, ...prev];
       });
       const studentName = newSubmission.student?.name || 'A student';
-      toast(`📝 ${studentName} submitted work for review!`, {
+      toast(`${studentName} submitted work for review`, {
         duration: 6000,
         id: `submission-${newSubmission._id}`
       });

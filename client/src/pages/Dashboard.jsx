@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { useLanguage } from '../hooks/useLanguage';
 import { usePlan } from '../hooks/usePlan';
 import useSocket from '../hooks/useSocket';
-import { HiCalendar, HiAcademicCap, HiTrash, HiOutlineClock } from 'react-icons/hi';
+import { LuCalendarDays, LuTrash2 } from 'react-icons/lu';
 import Sidebar from '../components/layout/Sidebar';
 import {
   fetchMentorDashboard,
@@ -198,7 +198,7 @@ export default function Dashboard() {
     if (params.get('upgraded') === '1') {
       refreshPlan();
       if (isMentor) {
-        toast.success('🎉 Congratulations! Your Mentor Pro subscription is active! All features are unlocked.');
+        toast.success('Mentor Pro is active. Every teaching tool is now available.');
       } else {
         toast.success('🎉 Congratulations! Your TopKorbo Pro subscription is active! All features are unlocked.');
       }
@@ -490,8 +490,52 @@ export default function Dashboard() {
     [mentorDashboard.students, pendingByStudent]
   );
 
+  const formatContestStart = (contest) => {
+    const start = contest.startTime || {};
+    const time = `${start.hour}:${String(start.minute ?? 0).padStart(2, '0')} ${start.period || ''}`.trim();
+    return start.timezone && start.timezone !== 'Asia/Dhaka' ? `${time} (${start.timezone})` : time;
+  };
+
+  const renderContestRail = () => (
+    <aside className="tp-card tp-dash__rail" aria-labelledby="tp-dash-contests">
+      <div className="tp-card__head">
+        <h2 className="tp-card__title" id="tp-dash-contests">
+          {language === 'en' ? 'Your contests' : 'আপনার কনটেস্ট'}
+        </h2>
+        <span className="tp-card__meta">{upcomingContests.length}</span>
+      </div>
+      {upcomingContests.length === 0 ? (
+        <div className="tp-empty">
+          <span className="tp-empty__icon"><LuCalendarDays size={18} aria-hidden="true" /></span>
+          <p className="tp-empty__title">{language === 'en' ? 'No contests yet' : 'এখনো কোনো কনটেস্ট নেই'}</p>
+          <p>{language === 'en' ? 'Contests you create appear here' : 'আপনার তৈরি কনটেস্ট এখানে দেখাবে'}</p>
+        </div>
+      ) : (
+        <ul className="tp-dash__contests">
+          {upcomingContests.map((contest) => (
+            <li key={contest._id} className="tp-dash__contest">
+              <div className="tp-dash__contest-copy">
+                <span className="tp-dash__contest-name" title={contest.name}>{contest.name}</span>
+                <span className="tp-meta">{getRemainingTime(contest)} · {formatContestStart(contest)}</span>
+              </div>
+              <button
+                type="button"
+                className="tp-btn tp-btn--ghost tp-btn--sm tp-btn--icon"
+                aria-label={language === 'en' ? `Delete ${contest.name}` : `${contest.name} মুছুন`}
+                title={language === 'en' ? 'Delete contest' : 'কনটেস্ট মুছুন'}
+                onClick={() => handleDeleteContest(contest._id, contest.name)}
+              >
+                <LuTrash2 size={16} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </aside>
+  );
+
   const renderMentorWorkspace = () => (
-    <div className="mc-workspace">
+    <div className="mc-workspace tp-dash">
       <MentorCommandBar
         mentorName={user.name}
         overview={mentorDashboard.overview}
@@ -500,29 +544,65 @@ export default function Dashboard() {
         onLaunchLiveClass={handleLaunchLiveClass}
         onPostAnnouncement={handlePostAnnouncement}
       />
-      <MentorPendingQueue
-        requests={mentorDashboard.pendingRequests}
-        respondingRequestId={respondingRequestId}
-        onRespond={handleRequestResponse}
-      />
-      <CohortInsightsRadar weakSpots={mentorDashboard.cohortWeakSpots} />
-      <MentorStudentRoster
-        students={rosterStudents}
-        onOpenDossier={setDossierStudentId}
-      />
+      <div className={`tp-dash__grid${isTeacher ? ' tp-dash__grid--rail' : ''}`}>
+        <div className="tp-dash__main">
+          <MentorPendingQueue
+            requests={mentorDashboard.pendingRequests}
+            respondingRequestId={respondingRequestId}
+            onRespond={handleRequestResponse}
+          />
+          <CohortInsightsRadar weakSpots={mentorDashboard.cohortWeakSpots} />
+          <MentorStudentRoster
+            students={rosterStudents}
+            onOpenDossier={setDossierStudentId}
+          />
+        </div>
+        {isTeacher && renderContestRail()}
+      </div>
     </div>
   );
+
+  const dossier = (
+    <AnimatePresence>
+      {dossierStudentId && (
+        <StudentDossierDrawer
+          key={dossierStudentId}
+          studentId={dossierStudentId}
+          onClose={handleCloseDossier}
+          onAssignmentReviewed={handleAssignmentReviewed}
+        />
+      )}
+    </AnimatePresence>
+  );
+
+  if (isMentor) {
+    return (
+      <div className="dashboard-container">
+        <Sidebar activeTab={activeTab} user={user} />
+        <main className="dashboard-main dashboard-main--mentor">
+          <div className="tp-page">
+            <div className="tp-page__inner" lang="en">
+              {dashboardError ? <div role="alert" className="tp-notice tp-notice--bad">{dashboardError}</div> : null}
+              {dashboardLoading ? <MentorDashboardSkeleton /> : null}
+              {!dashboardLoading && !dashboardError && renderMentorWorkspace()}
+            </div>
+          </div>
+        </main>
+        {dossier}
+      </div>
+    );
+  }
 
   return (
     <div className="dashboard-container">
       <Sidebar activeTab={activeTab} user={user} />
 
-      <main className={`dashboard-main${isMentor ? ' dashboard-main--mentor' : ''}`}>
-        <div className={`dashboard-workspace ${isTeacher ? 'dashboard-workspace--teacher' : ''}`}>
-          <div className="dashboard-workspace__body" lang={isMentor ? 'en' : undefined}>
+      <main className="dashboard-main">
+        <div className="dashboard-workspace">
+          <div className="dashboard-workspace__body">
             {dashboardError ? <div lang="en" role="alert" className="dashboard-empty dashboard-empty--error">{dashboardError}</div> : null}
             {dashboardLoading
-              ? (isMentor ? <MentorDashboardSkeleton /> : (
+              ? (
                 <div className="ns-dash-skeleton" role="status" aria-live="polite">
                   <div className="ns-dash-skeleton__masthead">
                     <span className="ns-dash-skeleton__bar ns-dash-skeleton__bar--title" />
@@ -544,69 +624,15 @@ export default function Dashboard() {
                   <div className="ns-dash-skeleton__card ns-dash-skeleton__heatmap" />
                   <div className="dashboard-empty ns-dash-skeleton__label">{t('dashboard.loading')}</div>
                 </div>
-              ))
+              )
               : null}
-            {!dashboardLoading && !dashboardError && (isMentor ? renderMentorWorkspace() : renderStudentWorkspace())}
+            {!dashboardLoading && !dashboardError && renderStudentWorkspace()}
           </div>
 
-          {isTeacher && (
-            <div className="dashboard-upcoming-contests">
-              <div className="upcoming-contests-header">
-                <h3>{language === 'en' ? 'Upcoming contest' : 'আসন্ন কনটেস্ট'}</h3>
-              </div>
-              <div className="upcoming-contests-list">
-                {upcomingContests.length === 0 ? (
-                  <div className="upcoming-contests-empty">
-                    <span className="empty-icon"><HiCalendar size={24} /></span>
-                    <p>{language === 'en' ? 'No upcoming contests' : 'কোনো আসন্ন কনটেস্ট নেই'}</p>
-                  </div>
-                ) : (
-                  upcomingContests.map((contest) => (
-                    <div key={contest._id} className="contest-card-upcoming">
-                      <div className="contest-card-upcoming__header">
-                        <span className="contest-badge-icon"><HiAcademicCap size={16} /></span>
-                        <h4 className="contest-title" title={contest.name}>{contest.name}</h4>
-                        <button
-                          type="button"
-                          className="contest-card-upcoming__delete"
-                          title={language === 'en' ? 'Delete contest' : 'কনটেস্ট মুছুন'}
-                          aria-label="Delete contest"
-                          onClick={() => handleDeleteContest(contest._id, contest.name)}
-                        >
-                          <HiTrash size={16} />
-                        </button>
-                      </div>
-                      <div className="contest-card-upcoming__details">
-                        <div className="contest-detail-item">
-                          <span className="detail-icon"><HiOutlineClock size={15} /></span>
-                          <span className="detail-value">{getRemainingTime(contest)}</span>
-                        </div>
-                        <div className="contest-detail-item">
-                          <span className="detail-icon"><HiOutlineClock size={15} /></span>
-                          <span className="detail-value">
-                            {contest.startTime?.hour}:{String(contest.startTime?.minute).padStart(2, '0')} {contest.startTime?.period} ({contest.startTime?.timezone})
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
         </div>
       </main>
 
-      <AnimatePresence>
-        {dossierStudentId && (
-          <StudentDossierDrawer
-            key={dossierStudentId}
-            studentId={dossierStudentId}
-            onClose={handleCloseDossier}
-            onAssignmentReviewed={handleAssignmentReviewed}
-          />
-        )}
-      </AnimatePresence>
+      {dossier}
     </div>
   );
 }

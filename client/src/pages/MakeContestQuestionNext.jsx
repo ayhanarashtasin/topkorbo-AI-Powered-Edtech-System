@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
-import { HiCheckCircle, HiArrowLeft, HiPlusCircle, HiDocumentText } from 'react-icons/hi';
+import { LuCircleCheck, LuArrowLeft, LuCirclePlus, LuFileText } from 'react-icons/lu';
 import Sidebar from '../components/layout/Sidebar';
 import './MakeContestQuestion.css'; // Reuse form styles
 
@@ -50,15 +50,15 @@ export default function MakeContestQuestionNext() {
               width: '64px',
               height: '64px',
               borderRadius: '16px',
-              background: 'rgba(192, 133, 82, 0.1)',
-              color: '#C08552',
+              background: 'var(--tp-recess)',
+              color: 'var(--tp-accent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 1.5rem',
-              border: '1.2px solid rgba(192, 133, 82, 0.2)'
+              border: '1.2px solid var(--tp-line)'
             }}>
-              <HiDocumentText size={32} />
+              <LuFileText size={32} />
             </div>
             
             <h2 className="cc-section__title" style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>
@@ -78,13 +78,13 @@ export default function MakeContestQuestionNext() {
                 className="cc-submit-btn"
                 style={{
                   background: 'transparent',
-                  border: '2px solid rgba(192, 133, 82, 0.4)',
-                  color: '#8C5A3C',
+                  border: '2px solid var(--tp-line-2)',
+                  color: 'var(--tp-accent)',
                   boxShadow: 'none',
                   padding: '0.8rem 2rem'
                 }}
               >
-                <HiArrowLeft size={18} />
+                <LuArrowLeft size={18} />
                 {language === 'en' ? 'Back to Contest Setup' : 'কনটেস্ট সেটআপে ফিরে যান'}
               </button>
 
@@ -94,7 +94,7 @@ export default function MakeContestQuestionNext() {
                 className="cc-submit-btn"
                 style={{ padding: '0.8rem 2rem' }}
               >
-                <HiPlusCircle size={18} />
+                <LuCirclePlus size={18} />
                 {language === 'en' ? 'Create Question' : 'প্রশ্ন তৈরি করুন'}
               </button>
             </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
-import { HiCheckCircle, HiArrowLeft, HiCalendar, HiClock, HiAcademicCap, HiBookOpen, HiPencilAlt, HiTag, HiDocumentText } from 'react-icons/hi';
+import { LuCircleCheck, LuArrowLeft, LuCalendarDays, LuClock, LuGraduationCap, LuBookOpen, LuSquarePen, LuTag, LuFileText } from 'react-icons/lu';
 import Sidebar from '../components/layout/Sidebar';
 import toast from 'react-hot-toast';
 import './MakeContestQuestion.css';
@@ -161,7 +161,7 @@ export default function MakeContestQuestionConfirm() {
             {/* ── Left Card: Contest Details Summary ── */}
             <section className="cc-section" style={{ height: 'fit-content' }}>
               <div className="cc-section__header">
-                <div className="cc-section__icon"><HiTag size={18} /></div>
+                <div className="cc-section__icon"><LuTag size={18} /></div>
                 <div>
                   <h2 className="cc-section__title">
                     {language === 'en' ? 'Contest Details' : 'কনটেস্টের বিবরণ'}
@@ -172,60 +172,60 @@ export default function MakeContestQuestionConfirm() {
               {contestData && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', marginTop: '1rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}><HiTag size={20} style={{ color: '#C08552' }} /></span>
+                    <span style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}><LuTag size={20} style={{ color: 'var(--tp-accent)' }} /></span>
                     <div>
-                      <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--tp-muted)' }}>
                         {language === 'en' ? 'Contest Name' : 'কনটেস্টের নাম'}
                       </strong>
-                      <span style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--text-primary)' }}>
+                      <span style={{ fontSize: '1rem', fontWeight: '600', color: 'var(--tp-ink)' }}>
                         {contestData.name}
                       </span>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}><HiCalendar size={20} style={{ color: '#C08552' }} /></span>
+                    <span style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}><LuCalendarDays size={20} style={{ color: 'var(--tp-accent)' }} /></span>
                     <div>
-                      <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--tp-muted)' }}>
                         {language === 'en' ? 'Date' : 'তারিখ'}
                       </strong>
-                      <span style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--text-primary)' }}>
+                      <span style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--tp-ink)' }}>
                         {contestData.date}
                       </span>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}><HiClock size={20} style={{ color: '#C08552' }} /></span>
+                    <span style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}><LuClock size={20} style={{ color: 'var(--tp-accent)' }} /></span>
                     <div>
-                      <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--tp-muted)' }}>
                         {language === 'en' ? 'Duration' : 'সময়কাল'}
                       </strong>
-                      <span style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--text-primary)' }}>
+                      <span style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--tp-ink)' }}>
                         {contestData.duration?.hours} {language === 'en' ? 'hours' : 'ঘণ্টা'} {contestData.duration?.minutes} {language === 'en' ? 'minutes' : 'মিনিট'}
                       </span>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}><HiClock size={20} style={{ color: '#C08552' }} /></span>
+                    <span style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}><LuClock size={20} style={{ color: 'var(--tp-accent)' }} /></span>
                     <div>
-                      <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--tp-muted)' }}>
                         {language === 'en' ? 'Start Time' : 'শুরুর সময়'}
                       </strong>
-                      <span style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--text-primary)' }}>
+                      <span style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--tp-ink)' }}>
                         {contestData.startTime?.hour}:{String(contestData.startTime?.minute).padStart(2, '0')} {contestData.startTime?.period} ({contestData.startTime?.timezone})
                       </span>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}><HiAcademicCap size={20} style={{ color: '#C08552' }} /></span>
+                    <span style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}><LuGraduationCap size={20} style={{ color: 'var(--tp-accent)' }} /></span>
                     <div>
-                      <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--tp-muted)' }}>
                         {language === 'en' ? 'Standard Level' : 'স্ট্যান্ডার্ড লেভেল'}
                       </strong>
-                      <span style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--text-primary)', textTransform: 'uppercase' }}>
+                      <span style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--tp-ink)', textTransform: 'none' }}>
                         {contestData.level} {contestData.admissionType ? `(${contestData.admissionType}${contestData.admissionSubtype ? ` - ${contestData.admissionSubtype === 'arts' ? 'humanities' : contestData.admissionSubtype}` : ''})` : ''}
                       </span>
                     </div>
@@ -233,14 +233,14 @@ export default function MakeContestQuestionConfirm() {
 
                   {contestData.subjects && contestData.subjects.length > 0 && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                      <span style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}><HiBookOpen size={20} style={{ color: '#C08552' }} /></span>
+                      <span style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}><LuBookOpen size={20} style={{ color: 'var(--tp-accent)' }} /></span>
                       <div>
-                        <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                        <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--tp-muted)' }}>
                           {language === 'en' ? 'Subjects' : 'বিষয়সমূহ'}
                         </strong>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.2rem' }}>
                           {contestData.subjects.map(s => (
-                            <span key={s} style={{ background: 'rgba(192, 133, 82, 0.1)', color: '#8C5A3C', padding: '0.2rem 0.6rem', borderRadius: '20px', fontSize: '0.75rem', fontWeight: '700' }}>
+                            <span key={s} style={{ background: 'var(--tp-recess)', color: 'var(--tp-accent)', padding: '0.2rem 0.6rem', borderRadius: '20px', fontSize: '0.75rem', fontWeight: '600' }}>
                               {s}
                             </span>
                           ))}
@@ -250,12 +250,12 @@ export default function MakeContestQuestionConfirm() {
                   )}
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}><HiDocumentText size={20} style={{ color: '#C08552' }} /></span>
+                    <span style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}><LuFileText size={20} style={{ color: 'var(--tp-accent)' }} /></span>
                     <div>
-                      <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      <strong style={{ display: 'block', fontSize: '0.8rem', color: 'var(--tp-muted)' }}>
                         {language === 'en' ? 'Question Format' : 'প্রশ্নের ফরম্যাট'}
                       </strong>
-                      <span style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--text-primary)', textTransform: 'uppercase' }}>
+                      <span style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--tp-ink)', textTransform: 'none' }}>
                         {contestData.questionType}
                       </span>
                     </div>
@@ -267,7 +267,7 @@ export default function MakeContestQuestionConfirm() {
             {/* ── Right Card: Assigned Questions Summary ── */}
             <section className="cc-section" style={{ height: 'fit-content' }}>
               <div className="cc-section__header">
-                <div className="cc-section__icon"><HiBookOpen size={18} /></div>
+                <div className="cc-section__icon"><LuBookOpen size={18} /></div>
                 <div>
                   <h2 className="cc-section__title">
                     {language === 'en' ? 'Assigned Questions' : 'যুক্তকৃত প্রশ্নসমূহ'}
@@ -278,26 +278,26 @@ export default function MakeContestQuestionConfirm() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginTop: '1.25rem' }}>
                 
                 {/* Manually Created Questions Count */}
-                <div style={{ background: '#FFFBF7', border: '1.5px solid rgba(192, 133, 82, 0.15)', borderRadius: '12px', padding: '1rem 1.25rem' }}>
+                <div style={{ background: 'var(--tp-surface)', border: '1.5px solid var(--tp-line)', borderRadius: '12px', padding: '1rem 1.25rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                    <HiPencilAlt size={18} style={{ color: '#8C5A3C' }} />
-                    <strong style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                    <LuSquarePen size={18} style={{ color: 'var(--tp-accent)' }} />
+                    <strong style={{ fontSize: '0.9rem', color: 'var(--tp-ink)' }}>
                       {language === 'en' ? 'Manually Drafted Questions' : 'ম্যানুয়ালি তৈরি করা প্রশ্ন'}
                     </strong>
                   </div>
-                  <span style={{ fontSize: '1.5rem', fontWeight: '800', color: '#8C5A3C' }}>
+                  <span style={{ fontSize: '1.5rem', fontWeight: '600', color: 'var(--tp-accent)' }}>
                     {confirmedQuestions.length}
                   </span>
-                  <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginLeft: '0.5rem' }}>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--tp-muted)', marginLeft: '0.5rem' }}>
                     {language === 'en' ? 'questions drafted locally' : 'টি প্রশ্ন যোগ করা হয়েছে'}
                   </span>
                 </div>
 
                 {/* Question Bank Selections Summary */}
-                <div style={{ background: '#FFFBF7', border: '1.5px solid rgba(192, 133, 82, 0.15)', borderRadius: '12px', padding: '1rem 1.25rem' }}>
+                <div style={{ background: 'var(--tp-surface)', border: '1.5px solid var(--tp-line)', borderRadius: '12px', padding: '1rem 1.25rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                    <HiBookOpen size={18} style={{ color: '#8C5A3C' }} />
-                    <strong style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>
+                    <LuBookOpen size={18} style={{ color: 'var(--tp-accent)' }} />
+                    <strong style={{ fontSize: '0.9rem', color: 'var(--tp-ink)' }}>
                       {language === 'en' ? 'Question Bank Questions' : 'প্রশ্ন ব্যাংক অধ্যায়সমূহ'}
                     </strong>
                   </div>
@@ -305,10 +305,10 @@ export default function MakeContestQuestionConfirm() {
                   {qbankSelections && qbankSelections.length > 0 ? (
                     <>
                       <div style={{ marginBottom: '0.85rem' }}>
-                        <span style={{ fontSize: '1.5rem', fontWeight: '800', color: '#8C5A3C' }}>
+                        <span style={{ fontSize: '1.5rem', fontWeight: '600', color: 'var(--tp-accent)' }}>
                           {qbankSelections.reduce((sum, sel) => sum + (sel.questionIds?.length || 0), 0)}
                         </span>
-                        <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginLeft: '0.5rem' }}>
+                        <span style={{ fontSize: '0.82rem', color: 'var(--tp-muted)', marginLeft: '0.5rem' }}>
                           {language === 'en' ? 'questions picked from the bank' : 'টি প্রশ্ন ব্যাংক থেকে নির্বাচিত'}
                         </span>
                       </div>
@@ -316,8 +316,8 @@ export default function MakeContestQuestionConfirm() {
                         {qbankSelections.map((sel, idx) => {
                           const chapterNames = (sel.chapters || []).map(ch => ch?.name).filter(Boolean);
                           return (
-                            <div key={idx} style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                              <span style={{ fontWeight: '700', color: '#8C5A3C' }}>
+                            <div key={idx} style={{ fontSize: '0.82rem', color: 'var(--tp-ink-2)' }}>
+                              <span style={{ fontWeight: '600', color: 'var(--tp-accent)' }}>
                                 {sel.subject ? `${sel.subject}${sel.paper ? ` (${sel.paper})` : ''}` : (language === 'en' ? 'Selected questions' : 'নির্বাচিত প্রশ্ন')}
                                 {` · ${sel.questionIds?.length || 0}`}
                               </span>
@@ -332,7 +332,7 @@ export default function MakeContestQuestionConfirm() {
                       </div>
                     </>
                   ) : (
-                    <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                    <span style={{ fontSize: '0.82rem', color: 'var(--tp-muted)' }}>
                       {language === 'en' ? 'No question bank chapters selected' : 'কোনো প্রশ্ন ব্যাংক অধ্যায় নির্বাচন করা হয়নি'}
                     </span>
                   )}
@@ -351,13 +351,13 @@ export default function MakeContestQuestionConfirm() {
               disabled={isSubmitting}
               style={{
                 background: 'transparent',
-                border: '2px solid rgba(192, 133, 82, 0.4)',
-                color: '#8C5A3C',
+                border: '2px solid var(--tp-line-2)',
+                color: 'var(--tp-accent)',
                 boxShadow: 'none',
                 padding: '0.8rem 2rem'
               }}
             >
-              <HiArrowLeft size={18} />
+              <LuArrowLeft size={18} />
               {language === 'en' ? 'Back to Questions' : 'প্রশ্নাবলী এডিটে ফিরে যান'}
             </button>
 
@@ -367,20 +367,20 @@ export default function MakeContestQuestionConfirm() {
               className="cc-submit-btn cq-create-contest-btn"
               disabled={isSubmitting}
               style={{
-                background: '#8C5A3C',
+                background: 'var(--tp-action)',
                 border: 'none',
-                color: '#fff',
+                color: 'var(--tp-on-action)',
                 padding: '0.8rem 2.5rem',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.5rem',
-                fontWeight: 'bold',
+                fontWeight: '600',
                 cursor: 'pointer',
                 borderRadius: '12px',
-                boxShadow: '0 4px 12px rgba(140, 90, 60, 0.2)'
+                boxShadow: 'none'
               }}
             >
-              <HiCheckCircle size={20} />
+              <LuCircleCheck size={20} />
               {isSubmitting
                 ? (language === 'en' ? 'Saving...' : 'সংরক্ষণ করা হচ্ছে...')
                 : (isEditing 

@@ -1,27 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  HiShieldExclamation,
-  HiShieldCheck,
-  HiRefresh,
-  HiX,
-  HiCheckCircle,
-  HiPhotograph,
-  HiChevronLeft,
-  HiChevronRight,
-  HiSearch,
-  HiUserGroup,
-  HiCalendar,
-  HiClock,
-  HiAcademicCap,
-  HiArrowLeft,
-  HiArrowRight,
-  HiExclamationCircle,
-  HiEye,
-  HiBan,
-  HiFilter,
-  HiTrash
-} from 'react-icons/hi';
+import { LuShieldAlert, LuShieldCheck, LuRefreshCw, LuX, LuCircleCheck, LuImage, LuChevronLeft, LuChevronRight, LuSearch, LuUsers, LuCalendarDays, LuClock, LuGraduationCap, LuArrowLeft, LuArrowRight, LuCircleAlert, LuEye, LuBan, LuFilter, LuTrash2 } from 'react-icons/lu';
 import toast from 'react-hot-toast';
 import Sidebar from '../components/layout/Sidebar';
 import { useLanguage } from '../hooks/useLanguage';
@@ -574,7 +553,7 @@ export default function CheatingVerify() {
                   setLightboxIndex(null);
                 }}
               >
-                <HiShieldExclamation size={16} />
+                <LuShieldAlert size={16} />
                 <span>{en ? 'All Contests' : 'সকল কনটেস্ট'}</span>
               </button>
 
@@ -633,7 +612,7 @@ export default function CheatingVerify() {
                   className="pv-btn pv-btn--outline"
                   onClick={() => setSelectedStudentId(null)}
                 >
-                  <HiArrowLeft size={16} />
+                  <LuArrowLeft size={16} />
                   <span>{en ? 'Back to Candidates' : 'শিক্ষার্থী তালিকায় ফিরুন'}</span>
                 </button>
               ) : selectedContestId ? (
@@ -642,7 +621,7 @@ export default function CheatingVerify() {
                   className="pv-btn pv-btn--outline"
                   onClick={() => setSelectedContestId(null)}
                 >
-                  <HiArrowLeft size={16} />
+                  <LuArrowLeft size={16} />
                   <span>{en ? 'All Contests' : 'সকল কনটেস্ট'}</span>
                 </button>
               ) : null}
@@ -654,7 +633,7 @@ export default function CheatingVerify() {
                 disabled={loading}
                 aria-label={en ? 'Refresh proctoring records' : 'প্রক্টরিং রেকর্ড রিফ্রেশ করুন'}
               >
-                <HiRefresh size={16} className={loading ? 'pv-spin' : ''} />
+                <LuRefreshCw size={16} className={loading ? 'pv-spin' : ''} />
                 <span>{en ? 'Refresh' : 'রিফ্রেশ'}</span>
               </button>
             </div>
@@ -676,7 +655,7 @@ export default function CheatingVerify() {
                   onClick={() => setContestStatusFilter('all')}
                   aria-pressed={contestStatusFilter === 'all'}
                 >
-                  <span className="pv-metric-icon" aria-hidden="true"><HiAcademicCap size={18} /></span>
+                  <span className="pv-metric-icon" aria-hidden="true"><LuGraduationCap size={18} /></span>
                   <span className="pv-metric-copy">
                     <span className="pv-metric-value">{summary.totalContests}</span>
                     <span className="pv-metric-label">{en ? 'Managed Contests' : 'পরিচালিত কনটেস্ট'}</span>
@@ -689,7 +668,7 @@ export default function CheatingVerify() {
                   onClick={() => setContestStatusFilter('action_required')}
                   aria-pressed={contestStatusFilter === 'action_required'}
                 >
-                  <span className="pv-metric-icon" aria-hidden="true"><HiClock size={18} /></span>
+                  <span className="pv-metric-icon" aria-hidden="true"><LuClock size={18} /></span>
                   <span className="pv-metric-copy">
                     <span className="pv-metric-value">{summary.pending}</span>
                     <span className="pv-metric-label">{en ? 'Pending Reviews' : 'পর্যালোচনার অপেক্ষায়'}</span>
@@ -702,7 +681,7 @@ export default function CheatingVerify() {
                   onClick={() => setContestStatusFilter('has_flags')}
                   aria-pressed={contestStatusFilter === 'has_flags'}
                 >
-                  <span className="pv-metric-icon" aria-hidden="true"><HiUserGroup size={18} /></span>
+                  <span className="pv-metric-icon" aria-hidden="true"><LuUsers size={18} /></span>
                   <span className="pv-metric-copy">
                     <span className="pv-metric-value">{summary.flaggedStudents}</span>
                     <span className="pv-metric-label">{en ? 'Flagged Candidates' : 'চিহ্নিত শিক্ষার্থী'}</span>
@@ -715,7 +694,7 @@ export default function CheatingVerify() {
                   onClick={() => setContestStatusFilter('disqualified')}
                   aria-pressed={contestStatusFilter === 'disqualified'}
                 >
-                  <span className="pv-metric-icon" aria-hidden="true"><HiBan size={18} /></span>
+                  <span className="pv-metric-icon" aria-hidden="true"><LuBan size={18} /></span>
                   <span className="pv-metric-copy">
                     <span className="pv-metric-value">{summary.confirmed}</span>
                     <span className="pv-metric-label">{en ? 'Disqualified' : 'নিশ্চিত অসদুপায়'}</span>
@@ -734,7 +713,7 @@ export default function CheatingVerify() {
             {/* Contest Filter Toolbar */}
             <div className="pv-toolbar">
               <div className="pv-search-box">
-                <HiSearch size={18} className="pv-search-icon" />
+                <LuSearch size={18} className="pv-search-icon" />
                 <input
                   type="text"
                   name="contestSearch"
@@ -751,13 +730,13 @@ export default function CheatingVerify() {
                     onClick={() => setContestSearch('')}
                     aria-label={en ? 'Clear contest search' : 'কনটেস্ট অনুসন্ধান মুছুন'}
                   >
-                    <HiX size={14} />
+                    <LuX size={14} />
                   </button>
                 )}
               </div>
 
               <div className="pv-filter-group" role="group" aria-label={en ? 'Filter contests' : 'কনটেস্ট ফিল্টার করুন'}>
-                <HiFilter size={16} className="pv-filter-icon" />
+                <LuFilter size={16} className="pv-filter-icon" />
                 <button
                   type="button"
                   className={`pv-pill ${contestStatusFilter === 'all' ? 'is-active' : ''}`}
@@ -804,7 +783,7 @@ export default function CheatingVerify() {
               </div>
             ) : error ? (
               <div className="pv-state-box pv-state-box--error">
-                <HiExclamationCircle size={36} />
+                <LuCircleAlert size={36} />
                 <p>{error}</p>
                 <button type="button" className="pv-btn pv-btn--primary" onClick={loadData}>
                   {en ? 'Try Again' : 'আবার চেষ্টা করুন'}
@@ -812,7 +791,7 @@ export default function CheatingVerify() {
               </div>
             ) : filteredContests.length === 0 ? (
               <div className="pv-state-box">
-                <HiShieldCheck size={40} />
+                <LuShieldCheck size={40} />
                 <h3>{en ? 'No matching contests found' : 'কোনো কনটেস্ট পাওয়া যায়নি'}</h3>
                 <p>{en ? 'Try adjusting your search criteria or filter options.' : 'অনুসন্ধানের ফিল্টার পরিবর্তন করে পুনরায় চেষ্টা করুন।'}</p>
               </div>
@@ -881,13 +860,13 @@ export default function CheatingVerify() {
                       <div className="pv-contest-card__meta">
                         {c.date && (
                           <div className="pv-contest-meta-item">
-                            <HiCalendar size={15} />
+                            <LuCalendarDays size={15} />
                             <span>{formatShortDate(c.date)}</span>
                           </div>
                         )}
                         {c.duration && (
                           <div className="pv-contest-meta-item">
-                            <HiClock size={15} />
+                            <LuClock size={15} />
                             <span>{c.duration?.hours || 0}h {c.duration?.minutes || 0}m</span>
                           </div>
                         )}
@@ -904,7 +883,7 @@ export default function CheatingVerify() {
                         }`}
                       >
                         <div className="pv-contest-flag-alert__main">
-                          <HiUserGroup size={18} className="pv-flag-icon" />
+                          <LuUsers size={18} className="pv-flag-icon" />
                           <div>
                             <div className="pv-contest-flag-count">
                               {flaggedStudentsCount}{' '}
@@ -952,7 +931,7 @@ export default function CheatingVerify() {
                               ? (en ? `Inspect ${flaggedStudentsCount} Flagged ${flaggedStudentsCount === 1 ? 'Candidate' : 'Candidates'}` : `চিহ্নিত ${flaggedStudentsCount} জন শিক্ষার্থী দেখুন`)
                               : (en ? 'View Contest Roster' : 'কনটেস্ট তালিকা দেখুন')}
                           </span>
-                          <HiArrowRight size={15} />
+                          <LuArrowRight size={15} />
                         </span>
                       </div>
                     </article>
@@ -972,7 +951,7 @@ export default function CheatingVerify() {
             <div className="pv-banner">
               <div className="pv-banner__info">
                 <div className="pv-banner__eyebrow">
-                  <HiAcademicCap size={16} />
+                  <LuGraduationCap size={16} />
                   <span>{en ? 'Contest Audit Session' : 'কনটেস্ট অডিট সেশন'}</span>
                 </div>
                 <h2>{activeContest?.name || (en ? 'Contest Roster' : 'কনটেস্ট রোস্টার')}</h2>
@@ -992,7 +971,7 @@ export default function CheatingVerify() {
             {/* Student Filter Toolbar */}
             <div className="pv-toolbar">
               <div className="pv-search-box">
-                <HiSearch size={18} className="pv-search-icon" />
+                <LuSearch size={18} className="pv-search-icon" />
                 <input
                   type="text"
                   name="studentSearch"
@@ -1009,7 +988,7 @@ export default function CheatingVerify() {
                     onClick={() => setStudentSearch('')}
                     aria-label={en ? 'Clear candidate search' : 'শিক্ষার্থী অনুসন্ধান মুছুন'}
                   >
-                    <HiX size={14} />
+                    <LuX size={14} />
                   </button>
                 )}
               </div>
@@ -1049,7 +1028,7 @@ export default function CheatingVerify() {
             {/* Students Grid */}
             {filteredStudents.length === 0 ? (
               <div className="pv-state-box">
-                <HiShieldCheck size={40} />
+                <LuShieldCheck size={40} />
                 <h3>{en ? 'No flagged candidates found' : 'কোনো চিহ্নিত শিক্ষার্থী পাওয়া যায়নি'}</h3>
                 <p>
                   {en
@@ -1061,7 +1040,7 @@ export default function CheatingVerify() {
                   className="pv-btn pv-btn--outline"
                   onClick={() => setSelectedContestId(null)}
                 >
-                  <HiArrowLeft size={16} />
+                  <LuArrowLeft size={16} />
                   <span>{en ? 'Back to All Contests' : 'সকল কনটেস্টে ফিরে যান'}</span>
                 </button>
               </div>
@@ -1126,9 +1105,9 @@ export default function CheatingVerify() {
 
                       <div className="pv-student-card__footer">
                         <span className="pv-cta-link">
-                          <HiEye size={16} />
+                          <LuEye size={16} />
                           <span>{en ? 'Review Visual Evidence' : 'প্রমাণ ছবি পর্যালোচনা করুন'}</span>
-                          <HiChevronRight size={15} />
+                          <LuChevronRight size={15} />
                         </span>
                         <button
                           type="button"
@@ -1154,7 +1133,7 @@ export default function CheatingVerify() {
                             });
                           }}
                         >
-                          <HiTrash size={15} />
+                          <LuTrash2 size={15} />
                           <span>{en ? 'Delete' : 'মুছুন'}</span>
                         </button>
                       </div>
@@ -1226,7 +1205,7 @@ export default function CheatingVerify() {
                     onClick={() => handleBatchReviewStudent('dismissed_false_positive')}
                     disabled={reviewing || deleting}
                   >
-                    <HiCheckCircle size={17} />
+                    <LuCircleCheck size={17} />
                     <span>{en ? 'Dismiss All (False Alarm)' : 'সব বাতিল করুন'}</span>
                   </button>
                   <button
@@ -1235,7 +1214,7 @@ export default function CheatingVerify() {
                     onClick={() => handleBatchReviewStudent('confirmed_cheating')}
                     disabled={reviewing || deleting}
                   >
-                    <HiBan size={17} />
+                    <LuBan size={17} />
                     <span>{en ? 'Confirm Cheating (Disqualify)' : 'বহিষ্কার ও অসদুপায় নিশ্চিত'}</span>
                   </button>
                   <button
@@ -1257,7 +1236,7 @@ export default function CheatingVerify() {
                         : 'ডাটাবেজ থেকে এই শিক্ষার্থীর সব স্ক্রিনশট মুছুন'
                     }
                   >
-                    <HiTrash size={17} />
+                    <LuTrash2 size={17} />
                     <span>{en ? 'Delete Records' : 'রেকর্ড মুছুন'}</span>
                   </button>
                 </div>
@@ -1267,7 +1246,7 @@ export default function CheatingVerify() {
             {/* Evidence Gallery Grid */}
             <div className="pv-gallery-header">
               <h3>
-                <HiPhotograph size={20} />
+                <LuImage size={20} />
                 <span>
                   {en ? 'Captured Mobile Phone Snapshots' : 'ধারণকৃত মোবাইল ফোন স্ক্রিনশটসমূহ'} ({activeStudentSnapshots.length})
                 </span>
@@ -1300,7 +1279,7 @@ export default function CheatingVerify() {
                         />
                       ) : (
                         <span className="pv-snapshot-missing">
-                          <HiPhotograph size={30} />
+                          <LuImage size={30} />
                           <span>{en ? 'Preview unavailable' : 'প্রিভিউ নেই'}</span>
                         </span>
                       )}
@@ -1311,7 +1290,7 @@ export default function CheatingVerify() {
                         <span className="pv-confidence-tag">{snap.confidence}%</span>
                       )}
                       <span className="pv-zoom-overlay">
-                        <HiEye size={22} />
+                        <LuEye size={22} />
                         <span>{en ? 'Click to inspect' : 'দেখতে ক্লিক করুন'}</span>
                       </span>
                     </button>
@@ -1352,7 +1331,7 @@ export default function CheatingVerify() {
                           onClick={() => handleReviewSingle(snap._id, 'dismissed_false_positive')}
                           disabled={reviewing || deleting}
                         >
-                          <HiCheckCircle size={15} />
+                          <LuCircleCheck size={15} />
                           <span>{en ? 'Dismiss' : 'বাতিল'}</span>
                         </button>
                         <button
@@ -1361,7 +1340,7 @@ export default function CheatingVerify() {
                           onClick={() => handleReviewSingle(snap._id, 'confirmed_cheating')}
                           disabled={reviewing || deleting}
                         >
-                          <HiBan size={15} />
+                          <LuBan size={15} />
                           <span>{en ? 'Confirm' : 'নিশ্চিত'}</span>
                         </button>
                         <button
@@ -1381,7 +1360,7 @@ export default function CheatingVerify() {
                               : 'ডাটাবেজ থেকে এই স্ক্রিনশট মুছুন'
                           }
                         >
-                          <HiTrash size={15} />
+                          <LuTrash2 size={15} />
                           <span>{en ? 'Delete' : 'মুছুন'}</span>
                         </button>
                       </div>
@@ -1412,7 +1391,7 @@ export default function CheatingVerify() {
               onClick={() => setLightboxIndex(null)}
               aria-label={en ? 'Close inspector' : 'বন্ধ করুন'}
             >
-              <HiX size={20} />
+              <LuX size={20} />
             </button>
 
             {/* Left/Right Navigation Buttons */}
@@ -1425,7 +1404,7 @@ export default function CheatingVerify() {
                   onClick={() => setLightboxIndex((i) => Math.max(0, i - 1))}
                   aria-label={en ? 'Previous snapshot' : 'পূর্ববর্তী ছবি'}
                 >
-                  <HiChevronLeft size={24} />
+                  <LuChevronLeft size={24} />
                 </button>
                 <button
                   type="button"
@@ -1436,7 +1415,7 @@ export default function CheatingVerify() {
                   }
                   aria-label={en ? 'Next snapshot' : 'পরবর্তী ছবি'}
                 >
-                  <HiChevronRight size={24} />
+                  <LuChevronRight size={24} />
                 </button>
               </>
             )}
@@ -1452,7 +1431,7 @@ export default function CheatingVerify() {
                 />
               ) : (
                 <div className="pv-snapshot-missing pv-snapshot-missing--lg">
-                  <HiPhotograph size={48} />
+                  <LuImage size={48} />
                   <span>{en ? 'Image file unavailable' : 'ছবি পাওয়া যায়নি'}</span>
                 </div>
               )}
@@ -1540,7 +1519,7 @@ export default function CheatingVerify() {
                     setReviewNote('');
                   }}
                 >
-                  <HiCheckCircle size={18} />
+                  <LuCircleCheck size={18} />
                   <span>{en ? 'Dismiss (False Positive)' : 'বাতিল (ভুল শনাক্ত)'}</span>
                 </button>
                 <button
@@ -1556,7 +1535,7 @@ export default function CheatingVerify() {
                     setReviewNote('');
                   }}
                 >
-                  <HiBan size={18} />
+                  <LuBan size={18} />
                   <span>{en ? 'Confirm Cheating' : 'চিটিং নিশ্চিত করুন'}</span>
                 </button>
                 <button
@@ -1576,7 +1555,7 @@ export default function CheatingVerify() {
                       : 'ডাটাবেজ থেকে এই স্ক্রিনশট মুছুন'
                   }
                 >
-                  <HiTrash size={18} />
+                  <LuTrash2 size={18} />
                   <span>{en ? 'Delete Snapshot' : 'স্ক্রিনশট মুছুন'}</span>
                 </button>
               </div>
@@ -1602,7 +1581,7 @@ export default function CheatingVerify() {
           >
             <div className="pv-confirm-head">
               <div className="pv-confirm-icon-wrap" aria-hidden="true">
-                <HiTrash size={24} />
+                <LuTrash2 size={24} />
               </div>
               <div>
                 <h3 id="pv-delete-modal-title">
@@ -1658,7 +1637,7 @@ export default function CheatingVerify() {
             </div>
 
             <div className="pv-confirm-warning">
-              <HiExclamationCircle size={18} />
+              <LuCircleAlert size={18} />
               <span>
                 {en
                   ? 'This action cannot be undone. The screenshots will be permanently removed.'
@@ -1681,7 +1660,7 @@ export default function CheatingVerify() {
                 onClick={handleConfirmDelete}
                 disabled={deleting}
               >
-                <HiTrash size={16} />
+                <LuTrash2 size={16} />
                 <span>
                   {deleting
                     ? en

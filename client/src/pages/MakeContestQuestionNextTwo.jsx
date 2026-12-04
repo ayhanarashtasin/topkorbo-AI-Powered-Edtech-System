@@ -1,13 +1,7 @@
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
-import {
-  HiArrowLeft, HiPlusCircle, HiBookOpen, HiPencilAlt, HiPhotograph, HiX, HiSearch, HiCheckCircle,
-  HiUpload, HiPlus, HiTrash, HiDocumentText, HiClipboardList, HiLightBulb, HiTag,
-  HiOutlineDocumentText, HiOutlinePhotograph, HiOutlineClipboardCopy,
-  HiOutlineRefresh, HiOutlineCheck, HiOutlineExclamationCircle, HiOutlineUpload,
-  HiOutlineEye, HiOutlinePencilAlt, HiOutlineTrash, HiOutlineLightBulb
-} from 'react-icons/hi';
+import { LuArrowLeft, LuCirclePlus, LuBookOpen, LuSquarePen, LuImage, LuX, LuSearch, LuCircleCheck, LuUpload, LuPlus, LuTrash2, LuFileText, LuClipboardList, LuLightbulb, LuTag, LuCopy, LuRefreshCw, LuCheck, LuCircleAlert, LuEye } from 'react-icons/lu';
 import Sidebar from '../components/layout/Sidebar';
 import toast from 'react-hot-toast';
 import { aiApi } from '../services/aiApi';
@@ -375,7 +369,7 @@ function AihResultBlock({ label, latex, previewHtml, fieldKey, copiedField, onCo
           onClick={() => onCopy(latex, fieldKey)}
           title={`Copy ${label} LaTeX`}
         >
-          {copiedField === fieldKey ? <HiOutlineCheck /> : <HiOutlineClipboardCopy />}
+          {copiedField === fieldKey ? <LuCheck /> : <LuCopy />}
           <span>{copiedField === fieldKey ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
@@ -1106,7 +1100,7 @@ export default function MakeContestQuestionNextTwo() {
                 style={{ cursor: 'pointer', padding: 0 }}
               >
                 <div className="cq-add-trigger__icon">
-                  <HiPlusCircle size={32} />
+                  <LuCirclePlus size={32} />
                 </div>
                 <div className="cq-add-trigger__text">
                   <h3>{language === 'en' ? 'Add Question' : 'প্রশ্ন যোগ করুন'}</h3>
@@ -1119,7 +1113,7 @@ export default function MakeContestQuestionNextTwo() {
               {/* Collapsible Options Body */}
               {showOptions && (
                 <div className="cq-options-combined-body" style={{
-                  borderTop: '1.5px solid rgba(192, 133, 82, 0.15)',
+                  borderTop: '1.5px solid var(--tp-line)',
                   paddingTop: '1.5rem',
                   display: 'flex',
                   flexDirection: 'column',
@@ -1141,7 +1135,7 @@ export default function MakeContestQuestionNextTwo() {
                     {/* Option 1: Choose from Question Bank */}
                     <button type="button" className="cq-option-card" onClick={handleChooseQBank}>
                       <div className="cq-option-card__icon">
-                        <HiBookOpen size={28} />
+                        <LuBookOpen size={28} />
                       </div>
                       <h4 className="cq-option-card__title">
                         {language === 'en' ? 'Choose from Question Bank' : 'প্রশ্ন ব্যাংক থেকে বেছে নিন'}
@@ -1156,7 +1150,7 @@ export default function MakeContestQuestionNextTwo() {
                     {/* Option 2: Upload New Question */}
                     <button type="button" className="cq-option-card" onClick={handleAddNew}>
                       <div className="cq-option-card__icon cq-option-card__icon--new">
-                        <HiPencilAlt size={28} />
+                        <LuSquarePen size={28} />
                       </div>
                       <h4 className="cq-option-card__title">
                         {language === 'en' ? 'Upload New Question' : 'নতুন প্রশ্ন আপলোড করুন'}
@@ -1190,10 +1184,10 @@ export default function MakeContestQuestionNextTwo() {
               <div className="cq-confirmed-questions-container" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 {confirmedQuestions.map((q, idx) => (
                   <div key={q.id || idx} className="cq-confirmed-question-card" style={{
-                    background: 'rgba(255, 255, 255, 0.4)',
-                    backdropFilter: 'blur(8px)',
-                    WebkitBackdropFilter: 'blur(8px)',
-                    border: '1.2px solid rgba(192, 133, 82, 0.15)',
+                    background: 'var(--tp-surface)',
+                    backdropFilter: 'none',
+                    WebkitBackdropFilter: 'none',
+                    border: '1.2px solid var(--tp-line)',
                     borderRadius: '12px',
                     padding: '1.25rem',
                     position: 'relative'
@@ -1201,13 +1195,13 @@ export default function MakeContestQuestionNextTwo() {
                     {/* Header: Question Number & Delete Button */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                       <span style={{
-                        background: 'rgba(192, 133, 82, 0.15)',
-                        color: '#8C5A3C',
-                        fontWeight: '800',
+                        background: 'var(--tp-selection)',
+                        color: 'var(--tp-accent)',
+                        fontWeight: '600',
                         fontSize: '0.85rem',
                         padding: '0.3rem 0.8rem',
                         borderRadius: '20px',
-                        letterSpacing: '0.5px'
+                        letterSpacing: '0.01em'
                       }}>
                         {language === 'en' ? `Question ${idx + 1}` : `প্রশ্ন ${idx + 1}`}
                       </span>
@@ -1215,8 +1209,8 @@ export default function MakeContestQuestionNextTwo() {
                         type="button"
                         onClick={() => handleRemoveConfirmedQuestion(idx)}
                         style={{
-                          background: 'rgba(220, 50, 50, 0.08)',
-                          color: '#DC3232',
+                          background: 'var(--tp-bad-soft)',
+                          color: 'var(--tp-bad)',
                           border: 'none',
                           borderRadius: '8px',
                           padding: '0.4rem 0.8rem',
@@ -1231,7 +1225,7 @@ export default function MakeContestQuestionNextTwo() {
                         onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(220, 50, 50, 0.15)' }}
                         onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(220, 50, 50, 0.08)' }}
                       >
-                        <HiX size={14} />
+                        <LuX size={14} />
                         {language === 'en' ? 'Remove' : 'মুছে ফেলুন'}
                       </button>
                     </div>
@@ -1242,7 +1236,7 @@ export default function MakeContestQuestionNextTwo() {
                         style={{
                           margin: '0 0 1rem 0',
                           fontSize: '0.95rem',
-                          color: 'var(--text-primary)',
+                          color: 'var(--tp-ink)',
                           lineHeight: '1.6',
                           fontWeight: '500'
                         }}
@@ -1257,11 +1251,11 @@ export default function MakeContestQuestionNextTwo() {
                           <div key={oIdx} className={`qsel-option ${opt.isCorrect ? 'qsel-option--correct' : ''}`} style={{
                             padding: '8px 12px',
                             borderRadius: '6px',
-                            backgroundColor: '#fff',
-                            border: '1px solid rgba(75, 46, 43, 0.06)',
+                            backgroundColor: 'var(--tp-surface)',
+                            border: '1px solid var(--tp-line)',
                             fontSize: '0.85rem'
                           }}>
-                            <span className="qsel-option__letter" style={{ marginRight: '6px', fontWeight: 'bold' }}>{String.fromCharCode(65 + oIdx)}.</span>
+                            <span className="qsel-option__letter" style={{ marginRight: '6px', fontWeight: '600' }}>{String.fromCharCode(65 + oIdx)}.</span>
                             <span dangerouslySetInnerHTML={{ __html: renderLatex(opt.text) }}></span>
                           </div>
                         ))}
@@ -1284,8 +1278,8 @@ export default function MakeContestQuestionNextTwo() {
                     {q.solution && (
                       <div style={{
                         fontSize: '0.85rem',
-                        color: 'var(--text-secondary)',
-                        borderTop: '1px dashed rgba(192, 133, 82, 0.15)',
+                        color: 'var(--tp-ink-2)',
+                        borderTop: '1px dashed var(--tp-line)',
                         paddingTop: '0.75rem',
                         marginTop: '0.75rem',
                         marginBottom: '0.5rem'
@@ -1323,8 +1317,8 @@ export default function MakeContestQuestionNextTwo() {
                             height: '100px',
                             borderRadius: '10px',
                             overflow: 'hidden',
-                            border: '1.5px solid rgba(192, 133, 82, 0.15)',
-                            background: '#fff'
+                            border: '1.5px solid var(--tp-line)',
+                            background: 'var(--tp-surface)'
                           }}>
                             <img src={imgSrc} alt={`Question ${idx + 1} Image ${imgIdx + 1}`} style={{
                               width: '100%',
@@ -1352,7 +1346,7 @@ export default function MakeContestQuestionNextTwo() {
                   type="button"
                   className="cq-back-btn"
                   onClick={handleEditQBank}
-                  style={{ fontSize: '0.82rem', padding: '0.4rem 1rem', display: 'flex', alignItems: 'center', gap: '0.4rem', border: '1.5px solid rgba(192, 133, 82, 0.25)', borderRadius: '8px', background: 'rgba(255, 255, 255, 0.5)', color: '#8C5A3C' }}
+                  style={{ fontSize: '0.82rem', padding: '0.4rem 1rem', display: 'flex', alignItems: 'center', gap: '0.4rem', border: '1.5px solid var(--tp-line-2)', borderRadius: '8px', background: 'var(--tp-surface)', color: 'var(--tp-accent)' }}
                 >
                   {language === 'en' ? 'Edit Selection' : 'পরিবর্তন করুন'}
                 </button>
@@ -1372,7 +1366,7 @@ export default function MakeContestQuestionNextTwo() {
                           onClick={() => handleRemoveQbankQuestion(q._id)}
                           title={language === 'en' ? 'Remove from contest' : 'কনটেস্ট থেকে সরান'}
                         >
-                          <HiTrash size={14} />
+                          <LuTrash2 size={14} />
                           {language === 'en' ? 'Remove' : 'সরান'}
                         </button>
 
@@ -1415,7 +1409,7 @@ export default function MakeContestQuestionNextTwo() {
 
                         {q.tags && q.tags.length > 0 && (
                           <div className="qsel-tags">
-                            <HiTag size={14} className="qsel-tags__icon" />
+                            <LuTag size={14} className="qsel-tags__icon" />
                             {q.tags.map((tag, tIdx) => {
                               const abbr = getTagAbbreviation(tag);
                               if (!abbr) return null;
@@ -1439,26 +1433,26 @@ export default function MakeContestQuestionNextTwo() {
               <div className="cq-selected-chapters-grid" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 {(qbankSelections || []).map((sel, idx) => (
                   <div key={idx} style={{
-                    background: '#FFFBF7',
-                    border: '1.2px solid rgba(192, 133, 82, 0.15)',
+                    background: 'var(--tp-surface)',
+                    border: '1.2px solid var(--tp-line)',
                     borderRadius: '12px',
                     padding: '1rem 1.25rem',
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem' }}>
-                      <span style={{ fontWeight: 800, color: '#8C5A3C', fontSize: '0.95rem' }}>
+                      <span style={{ fontWeight: 600, color: 'var(--tp-accent)', fontSize: '0.95rem' }}>
                         {sel.subject} ({sel.paper === '1st' ? (language === 'en' ? '1st paper' : '১ম পত্র') : (language === 'en' ? '2nd paper' : '২য় পত্র')})
                       </span>
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                       {(sel.chapters || []).map((ch, cidx) => (
                         <span key={cidx} style={{
-                          background: 'rgba(192, 133, 82, 0.08)',
-                          border: '1px solid rgba(192, 133, 82, 0.15)',
+                          background: 'var(--tp-recess)',
+                          border: '1px solid var(--tp-line)',
                           borderRadius: '999px',
                           padding: '0.3rem 0.8rem',
                           fontSize: '0.78rem',
                           fontWeight: 600,
-                          color: '#8C5A3C',
+                          color: 'var(--tp-accent)',
                         }}>
                           {ch.name}
                         </span>
@@ -1476,17 +1470,17 @@ export default function MakeContestQuestionNextTwo() {
             <div className="uq-workspace" style={{ padding: 0, border: 'none', background: 'transparent', width: '100%', boxSizing: 'border-box' }}>
               <div className="cq-section-top-bar" style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
                 <button type="button" className="cq-back-btn" onClick={handleBackToOptions}>
-                  <HiArrowLeft size={16} />
+                  <LuArrowLeft size={16} />
                   {language === 'en' ? 'Back' : 'ফিরে যান'}
                 </button>
                 <h3 className="cc-section__title" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <HiPencilAlt size={20} style={{ color: '#C08552' }} />
+                  <LuSquarePen size={20} style={{ color: 'var(--tp-accent)' }} />
                   <span>{language === 'en' ? 'Upload New Question' : 'নতুন প্রশ্ন আপলোড করুন'}</span>
                 </h3>
               </div>
 
               {/* ── AI Question Helper ── */}
-              <div className="uq-section" style={{ borderLeft: '4px solid var(--sky-blue)' }}>
+              <div className="uq-section" style={{ borderLeft: '4px solid var(--tp-mark)' }}>
                 <div
                   className="uq-section__title"
                   style={{ cursor: 'pointer', userSelect: 'none' }}
@@ -1494,7 +1488,7 @@ export default function MakeContestQuestionNextTwo() {
                 >
                   
                   {language === 'en' ? 'AI Question Helper' : 'এআই প্রশ্ন সহকারী'}
-                  <span style={{ marginLeft: 'auto', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+                  <span style={{ marginLeft: 'auto', fontSize: '0.78rem', fontWeight: 600, color: 'var(--tp-muted)' }}>
                     {showAiHelper ? (language === 'en' ? '▲ Collapse' : '▲ সংকুচিত করুন') : (language === 'en' ? '▼ Expand' : '▼ বিস্তারিত')}
                   </span>
                 </div>
@@ -1510,7 +1504,7 @@ export default function MakeContestQuestionNextTwo() {
                     <section className="aih-card aih-card--input">
                       <div className="aih-card__header">
                         <div className="aih-card__title">
-                          <HiOutlineDocumentText />
+                          <LuFileText />
                           <h3>{language === 'en' ? 'Source Question' : 'উৎস প্রশ্ন'}</h3>
                         </div>
                         <p className="aih-card__desc">
@@ -1555,18 +1549,18 @@ export default function MakeContestQuestionNextTwo() {
                               <img src={aiImagePreviewSrc} alt="Uploaded question" />
                               <div className="aih-dropzone__meta">
                                 <span className="aih-dropzone__name">
-                                  <HiOutlinePhotograph />
+                                  <LuImage />
                                   {aiImage?.name || 'image'}
                                 </span>
                                 <button type="button" className="aih-dropzone__remove" onClick={(e) => { e.stopPropagation(); clearAiImage(); }} aria-label="Remove image">
-                                  <HiX />
+                                  <LuX />
                                   {language === 'en' ? 'Remove' : 'মুছুন'}
                                 </button>
                               </div>
                             </div>
                           ) : (
                             <div className="aih-dropzone__empty">
-                              <HiOutlineUpload size={28} />
+                              <LuUpload size={28} />
                               <p><strong>{language === 'en' ? 'Click to upload' : 'আপলোড করতে ক্লিক করুন'}</strong> {language === 'en' ? 'or drag & drop an image of the question' : 'অথবা প্রশ্নের একটি ছবি টেনে আনুন'}</p>
                               <span className="aih-dropzone__hint">{language === 'en' ? 'PNG, JPG, or handwritten photo — up to ~5 MB' : 'PNG, JPG, বা হাতে লেখা ছবি — সর্বোচ্চ ~৫ MB'}</span>
                             </div>
@@ -1574,13 +1568,13 @@ export default function MakeContestQuestionNextTwo() {
                         </div>
                         {aiErrorMsg && (
                           <div className="aih-error">
-                            <HiOutlineExclamationCircle />
+                            <LuCircleAlert />
                             <span>{aiErrorMsg}</span>
                           </div>
                         )}
                         <div className="aih-actions">
                           <button type="button" className="aih-btn aih-btn--ghost" onClick={handleAiReset} disabled={aiIsLoading || (!aiInputText && !aiImage)}>
-                            <HiOutlineRefresh />
+                            <LuRefreshCw />
                             {language === 'en' ? 'Clear' : 'মুছুন'}
                           </button>
                           <button type="button" className="aih-btn aih-btn--primary" onClick={handleAiExtract} disabled={!aiCanSubmit}>
@@ -1634,7 +1628,7 @@ export default function MakeContestQuestionNextTwo() {
                                         <div className="aih-option__body">
                                           <div className="aih-katex" dangerouslySetInnerHTML={{ __html: opt.html }} />
                                           <button type="button" className="aih-copy-mini" onClick={() => aiCopyToClipboard(`${opt.label}) ${opt.text}`, `opt-${opt.label}`)} title={`Copy option ${opt.label}`}>
-                                            {aiCopiedField === `opt-${opt.label}` ? <HiOutlineCheck /> : <HiOutlineClipboardCopy />}
+                                            {aiCopiedField === `opt-${opt.label}` ? <LuCheck /> : <LuCopy />}
                                           </button>
                                         </div>
                                       </li>
@@ -1648,7 +1642,7 @@ export default function MakeContestQuestionNextTwo() {
                             )}
                             <div className="aih-copy-all">
                               <button type="button" className="aih-btn aih-btn--secondary" onClick={() => aiCopyToClipboard(aiRendered.fullSource, 'all')}>
-                                {aiCopiedField === 'all' ? (<><HiOutlineCheck /> {language === 'en' ? 'Copied' : 'কপি হয়েছে'}</>) : (<><HiOutlineClipboardCopy /> {language === 'en' ? 'Copy full LaTeX' : 'সম্পূর্ণ LaTeX কপি করুন'}</>)}
+                                {aiCopiedField === 'all' ? (<><LuCheck /> {language === 'en' ? 'Copied' : 'কপি হয়েছে'}</>) : (<><LuCopy /> {language === 'en' ? 'Copy full LaTeX' : 'সম্পূর্ণ LaTeX কপি করুন'}</>)}
                               </button>
                               <button type="button" className="aih-btn aih-btn--primary" onClick={handleApplyToForm} style={{ marginLeft: 8 }}>
                                 {language === 'en' ? 'Apply to Form' : 'ফর্মে প্রয়োগ করুন'}
@@ -1665,7 +1659,7 @@ export default function MakeContestQuestionNextTwo() {
               {/* ── Section 1: Question Type ── */}
               <div className="uq-section">
                 <div className="uq-section__title">
-                  <span className="uq-section__title-icon"><HiClipboardList size={18} /></span>
+                  <span className="uq-section__title-icon"><LuClipboardList size={18} /></span>
                   {t('uq.section.type')}
                 </div>
                 <p className="uq-section__desc">{t('uq.section.type.desc')}</p>
@@ -1675,7 +1669,7 @@ export default function MakeContestQuestionNextTwo() {
                     className={`uq-type-btn ${questionType === 'mcq' ? 'uq-type-btn--active' : ''}`}
                     onClick={() => setQuestionType('mcq')}
                   >
-                    <HiClipboardList size={18} />
+                    <LuClipboardList size={18} />
                     {t('uq.type.mcq')}
                   </button>
                   <button
@@ -1683,7 +1677,7 @@ export default function MakeContestQuestionNextTwo() {
                     className={`uq-type-btn ${questionType === 'written' ? 'uq-type-btn--active' : ''}`}
                     onClick={() => setQuestionType('written')}
                   >
-                    <HiPencilAlt size={18} />
+                    <LuSquarePen size={18} />
                     {t('uq.type.written')}
                   </button>
                   <button
@@ -1691,7 +1685,7 @@ export default function MakeContestQuestionNextTwo() {
                     className={`uq-type-btn ${questionType === 'cq' ? 'uq-type-btn--active' : ''}`}
                     onClick={() => setQuestionType('cq')}
                   >
-                    <HiLightBulb size={18} />
+                    <LuLightbulb size={18} />
                     {t('uq.type.cq')}
                   </button>
                 </div>
@@ -1700,7 +1694,7 @@ export default function MakeContestQuestionNextTwo() {
               {/* ── Section 2: Question Text (LaTeX Editor) ── */}
               <div className="uq-section">
                 <div className="uq-section__title">
-                  <span className="uq-section__title-icon"><HiDocumentText size={18} /></span>
+                  <span className="uq-section__title-icon"><LuFileText size={18} /></span>
                   {t('uq.section.question')}
                 </div>
                 <p className="uq-section__desc">{t('uq.section.question.desc')}</p>
@@ -1727,7 +1721,7 @@ export default function MakeContestQuestionNextTwo() {
                             onClick={removeImage}
                             title={language === 'en' ? 'Remove Diagram' : 'ডায়াগ্রাম মুছুন'}
                           >
-                            <HiTrash size={16} />
+                            <LuTrash2 size={16} />
                             <span>{language === 'en' ? 'Remove' : 'মুছুন'}</span>
                           </button>
                         </div>
@@ -1740,30 +1734,12 @@ export default function MakeContestQuestionNextTwo() {
                             style={{ display: 'none' }}
                             onChange={handleImageUpload}
                           />
-                          <span className="uq-diagram-upload-icon"><HiUpload size={24} /></span>
+                          <span className="uq-diagram-upload-icon"><LuUpload size={24} /></span>
                           <span className="uq-diagram-upload-text">
-                            {language === 'en'
-                              ? (focusedInput.type === 'question'
-                                  ? 'Active Input: Question Text'
-                                  : focusedInput.type === 'solution'
-                                    ? 'Active Input: Solution'
-                                    : focusedInput.type === 'cq-part'
-                                      ? 'Active Input: CQ Sub-question'
-                                      : focusedInput.type === 'cq-solution'
-                                        ? 'Active Input: CQ Solution'
-                                        : 'Active Input: MCQ Option')
-                              : (focusedInput.type === 'question'
-                                  ? 'সক্রিয় ইনপুট: প্রশ্নের টেক্সট'
-                                  : focusedInput.type === 'solution'
-                                    ? 'সক্রিয় ইনপুট: সমাধান ব্যাখ্যা'
-                                    : focusedInput.type === 'cq-part'
-                                      ? 'সক্রিয় ইনপুট: CQ উপ-প্রশ্ন'
-                                      : focusedInput.type === 'cq-solution'
-                                        ? 'সক্রিয় ইনপুট: CQ সমাধান ব্যাখ্যা'
-                                        : 'সক্রিয় ইনপুট: MCQ অপশন')}
+                            {language === 'en' ? 'Add a diagram to the question' : 'প্রশ্নে একটি ডায়াগ্রাম যোগ করুন'}
                           </span>
                           <span className="uq-diagram-upload-subtext">
-                            {language === 'en' ? 'PNG, JPG up to 2MB' : 'সর্বোচ্চ ২ মেগাবাইট'}
+                            {language === 'en' ? 'PNG or JPG, up to 2 MB' : 'সর্বোচ্চ ২ মেগাবাইট'}
                           </span>
                         </label>
                       )}
@@ -1783,7 +1759,7 @@ export default function MakeContestQuestionNextTwo() {
                       dangerouslySetInnerHTML={{
                         __html: questionText.trim()
                           ? renderLatex(questionText)
-                          : (language === 'en' ? 'LaTeX preview will appear here…' : 'LaTeX প্রিভিউ এখানে দেখা যাবে…')
+                          : (language === 'en' ? 'The preview appears as you type' : 'LaTeX প্রিভিউ এখানে দেখা যাবে…')
                       }}
                     />
                   </div>
@@ -1794,7 +1770,7 @@ export default function MakeContestQuestionNextTwo() {
               {questionType === 'written' && (
                 <div className="uq-section">
                   <div className="uq-section__title">
-                    <span className="uq-section__title-icon"><HiClipboardList size={18} /></span>
+                    <span className="uq-section__title-icon"><LuClipboardList size={18} /></span>
                     {language === 'en' ? 'Descriptive Options' : 'বর্ণনামূলক অপশন'}
                   </div>
                   <p className="uq-section__desc">
@@ -1808,7 +1784,7 @@ export default function MakeContestQuestionNextTwo() {
                         type="checkbox"
                         checked={showWrittenOptions}
                         onChange={e => setShowWrittenOptions(e.target.checked)}
-                        style={{ width: '18px', height: '18px', accentColor: 'var(--sky-blue)', cursor: 'pointer' }}
+                        style={{ width: '18px', height: '18px', accentColor: 'var(--tp-mark)', cursor: 'pointer' }}
                       />
                       <span>
                         {language === 'en' ? 'Add multiple choice options (MCQ)' : 'বহুনির্বাচনী অপশন (MCQ) যুক্ত করুন'}
@@ -1822,7 +1798,7 @@ export default function MakeContestQuestionNextTwo() {
               {questionType === 'cq' && (
                 <div className="uq-section">
                   <div className="uq-section__title">
-                    <span className="uq-section__title-icon"><HiLightBulb size={18} /></span>
+                    <span className="uq-section__title-icon"><LuLightbulb size={18} /></span>
                     {t('uq.section.cq')}
                   </div>
                   <p className="uq-section__desc">{t('uq.section.cq.desc')}</p>
@@ -1857,7 +1833,7 @@ export default function MakeContestQuestionNextTwo() {
               {(questionType === 'mcq' || (questionType === 'written' && showWrittenOptions)) && (
                 <div className="uq-section">
                   <div className="uq-section__title">
-                    <span className="uq-section__title-icon"><HiCheckCircle size={18} /></span>
+                    <span className="uq-section__title-icon"><LuCircleCheck size={18} /></span>
                     {t('uq.section.options')}
                   </div>
                   <p className="uq-section__desc">{t('uq.section.options.desc')}</p>
@@ -1899,7 +1875,7 @@ export default function MakeContestQuestionNextTwo() {
                               onClick={() => removeOption(idx)}
                               title={t('uq.option.remove')}
                             >
-                              <HiTrash size={15} />
+                              <LuTrash2 size={15} />
                             </button>
                           )}
                         </div>
@@ -1908,7 +1884,7 @@ export default function MakeContestQuestionNextTwo() {
 
                     {options.length < 4 && (
                       <button type="button" className="uq-add-option-btn" onClick={addOption}>
-                        <HiPlus size={16} />
+                        <LuPlus size={16} />
                         {t('uq.option.add')}
                       </button>
                     )}
@@ -1919,7 +1895,7 @@ export default function MakeContestQuestionNextTwo() {
               {/* ── Section: Solution Explanation (LaTeX Editor) ── */}
               <div className="uq-section animate-fade-in">
                 <div className="uq-section__title">
-                  <span className="uq-section__title-icon"><HiLightBulb size={18} /></span>
+                  <span className="uq-section__title-icon"><LuLightbulb size={18} /></span>
                   {language === 'en' ? 'Solution Explanation' : 'সমাধান ব্যাখ্যা'}
                 </div>
                 <p className="uq-section__desc">
@@ -1930,21 +1906,21 @@ export default function MakeContestQuestionNextTwo() {
 
                 {/* ── Mini AI Solution Helper ── */}
                 {questionType !== 'cq' && (
-                  <div style={{ marginBottom: '18px', border: '1.5px dashed rgba(192,133,82,0.3)', borderRadius: 'var(--radius-md)', padding: '14px 18px', background: 'rgba(192,133,82,0.03)' }}>
+                  <div style={{ marginBottom: '18px', border: '1.5px dashed var(--tp-line-2)', borderRadius: 'var(--radius-md)', padding: '14px 18px', background: 'var(--tp-recess)' }}>
                     <div
                       style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', userSelect: 'none' }}
                       onClick={() => setShowAiSolHelper(prev => !prev)}
                     >
-                      <span style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
+                      <span style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--tp-ink)' }}>
                         {language === 'en' ? 'AI Solution Extractor' : 'এআই সমাধান এক্সট্র্যাক্টর'}
                       </span>
-                      <span style={{ marginLeft: 'auto', fontSize: '0.74rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+                      <span style={{ marginLeft: 'auto', fontSize: '0.74rem', fontWeight: 600, color: 'var(--tp-muted)' }}>
                         {showAiSolHelper ? (language === 'en' ? '▲ Collapse' : '▲ সংকুচিত') : (language === 'en' ? '▼ Expand' : '▼ বিস্তারিত')}
                       </span>
                     </div>
                     {showAiSolHelper && (
                       <div style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
+                        <p style={{ fontSize: '0.82rem', color: 'var(--tp-muted)', margin: 0 }}>
                           {language === 'en'
                             ? 'Upload an image of the worked solution or paste it as text — AI will extract the LaTeX.'
                             : 'সমাধানের ছবি আপলোড করুন বা টেক্সট হিসেবে পেস্ট করুন — AI LaTeX এক্সট্র্যাক্ট করবে।'}
@@ -1975,24 +1951,24 @@ export default function MakeContestQuestionNextTwo() {
                             <div className="aih-dropzone__preview">
                               <img src={aiSolImagePreviewSrc} alt="Solution upload" style={{ maxHeight: '180px' }} />
                               <div className="aih-dropzone__meta">
-                                <span className="aih-dropzone__name"><HiOutlinePhotograph /> {aiSolImage?.name || 'image'}</span>
-                                <button type="button" className="aih-dropzone__remove" onClick={(e) => { e.stopPropagation(); clearAiSolImage(); }}><HiX /> {language === 'en' ? 'Remove' : 'মুছুন'}</button>
+                                <span className="aih-dropzone__name"><LuImage /> {aiSolImage?.name || 'image'}</span>
+                                <button type="button" className="aih-dropzone__remove" onClick={(e) => { e.stopPropagation(); clearAiSolImage(); }}><LuX /> {language === 'en' ? 'Remove' : 'মুছুন'}</button>
                               </div>
                             </div>
                           ) : (
                             <div className="aih-dropzone__empty">
-                              <HiOutlineUpload size={24} />
+                              <LuUpload size={24} />
                               <p style={{ fontSize: '0.85rem' }}><strong>{language === 'en' ? 'Click to upload' : 'আপলোড করুন'}</strong> {language === 'en' ? 'solution image' : 'সমাধানের ছবি'}</p>
                               <span className="aih-dropzone__hint">{language === 'en' ? 'PNG, JPG — up to ~5 MB' : 'PNG, JPG — সর্বোচ্চ ~৫ MB'}</span>
                             </div>
                           )}
                         </div>
                         {aiSolErrorMsg && (
-                          <div className="aih-error"><HiOutlineExclamationCircle /><span>{aiSolErrorMsg}</span></div>
+                          <div className="aih-error"><LuCircleAlert /><span>{aiSolErrorMsg}</span></div>
                         )}
                         <div className="aih-actions">
                           <button type="button" className="aih-btn aih-btn--ghost" onClick={handleAiSolReset} disabled={aiSolIsLoading || (!aiSolInputText && !aiSolImage)}>
-                            <HiOutlineRefresh /> {language === 'en' ? 'Clear' : 'মুছুন'}
+                            <LuRefreshCw /> {language === 'en' ? 'Clear' : 'মুছুন'}
                           </button>
                           <button type="button" className="aih-btn aih-btn--primary" onClick={handleAiSolExtract} disabled={!aiSolCanSubmit}>
                             {aiSolIsLoading ? (<><span className="aih-spinner" /> {language === 'en' ? 'Extracting…' : 'এক্সট্র্যাক্ট হচ্ছে…'}</>) : (<>{language === 'en' ? 'Extract Solution' : 'সমাধান এক্সট্র্যাক্ট করুন'}</>)}
@@ -2009,7 +1985,7 @@ export default function MakeContestQuestionNextTwo() {
                             <span className="aih-result-block__label">{language === 'en' ? 'EXTRACTED SOLUTION' : 'এক্সট্র্যাক্ট করা সমাধান'}</span>
                             <div
                               className="aih-katex aih-katex--block"
-                              style={{ border: '1px solid rgba(75,46,43,0.1)', borderRadius: 'var(--radius-md)', padding: '12px 14px', background: 'var(--bg-primary)' }}
+                              style={{ border: '1px solid var(--tp-line)', borderRadius: 'var(--radius-md)', padding: '12px 14px', background: 'var(--tp-bg)' }}
                               dangerouslySetInnerHTML={{ __html: aiSolRenderedPreview }}
                             />
                             <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
@@ -2026,12 +2002,12 @@ export default function MakeContestQuestionNextTwo() {
                 {questionType === 'cq' ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
                     {cqSolutions.map((item, idx) => (
-                      <div key={item.label} className="uq-latex-editor" style={{ border: '1.5px dashed rgba(192, 133, 82, 0.25)', borderRadius: '12px', padding: '1.5rem', background: 'rgba(255, 251, 247, 0.5)' }}>
+                      <div key={item.label} className="uq-latex-editor" style={{ border: '1.5px dashed var(--tp-line-2)', borderRadius: '12px', padding: '1.5rem', background: 'var(--tp-surface)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
                           <span style={{
-                            background: '#8C5A3C',
-                            color: '#fff',
-                            fontWeight: '800',
+                            background: 'var(--tp-action)',
+                            color: 'var(--tp-on-action)',
+                            fontWeight: '600',
                             fontSize: '0.9rem',
                             width: '28px',
                             height: '28px',
@@ -2039,9 +2015,9 @@ export default function MakeContestQuestionNextTwo() {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            textTransform: 'uppercase'
+                            textTransform: 'none'
                           }}>{item.label}</span>
-                          <span style={{ fontWeight: '700', color: '#8C5A3C' }}>
+                          <span style={{ fontWeight: '600', color: 'var(--tp-accent)' }}>
                             {language === 'en' ? `Solution for Sub-question ${item.label.toUpperCase()}` : `উপ-প্রশ্ন ${item.label.toUpperCase()} এর সমাধান`}
                           </span>
                         </div>
@@ -2067,7 +2043,7 @@ export default function MakeContestQuestionNextTwo() {
                                   onClick={() => removeCqSolutionImage(idx)}
                                   title={language === 'en' ? 'Remove Image' : 'ছবি মুছুন'}
                                 >
-                                  <HiTrash size={16} />
+                                  <LuTrash2 size={16} />
                                   <span>{language === 'en' ? 'Remove' : 'মুছুন'}</span>
                                 </button>
                               </div>
@@ -2080,14 +2056,14 @@ export default function MakeContestQuestionNextTwo() {
                                   style={{ display: 'none' }}
                                   onChange={e => handleCqSolutionImageUpload(idx, e)}
                                 />
-                                <span className="uq-diagram-upload-icon"><HiUpload size={24} /></span>
+                                <span className="uq-diagram-upload-icon"><LuUpload size={24} /></span>
                                 <span className="uq-diagram-upload-text">
                                   {language === 'en'
                                     ? `Upload Solution Image (${item.label.toUpperCase()})`
                                     : `সমাধানের ছবি আপলোড করুন (${item.label.toUpperCase()})`}
                                 </span>
                                 <span className="uq-diagram-upload-subtext">
-                                  {language === 'en' ? 'PNG, JPG up to 2MB' : 'সর্বোচ্চ ২ মেগাবাইট'}
+                                  {language === 'en' ? 'PNG or JPG, up to 2 MB' : 'সর্বোচ্চ ২ মেগাবাইট'}
                                 </span>
                               </label>
                             )}
@@ -2138,7 +2114,7 @@ export default function MakeContestQuestionNextTwo() {
                               onClick={removeSolutionImage}
                               title={language === 'en' ? 'Remove Solution Image' : 'সমাধানের ছবি মুছুন'}
                             >
-                              <HiTrash size={16} />
+                              <LuTrash2 size={16} />
                               <span>{language === 'en' ? 'Remove' : 'মুছুন'}</span>
                             </button>
                           </div>
@@ -2151,14 +2127,14 @@ export default function MakeContestQuestionNextTwo() {
                               style={{ display: 'none' }}
                               onChange={handleSolutionImageUpload}
                             />
-                            <span className="uq-diagram-upload-icon"><HiUpload size={24} /></span>
+                            <span className="uq-diagram-upload-icon"><LuUpload size={24} /></span>
                             <span className="uq-diagram-upload-text">
                               {language === 'en'
                                 ? 'Upload solution image (optional)'
                                 : 'সমাধানের ছবি আপলোড করুন (ঐচ্ছিক)'}
                             </span>
                             <span className="uq-diagram-upload-subtext">
-                              {language === 'en' ? 'PNG, JPG up to 2MB' : 'সর্বোচ্চ ২ মেগাবাইট'}
+                              {language === 'en' ? 'PNG or JPG, up to 2 MB' : 'সর্বোচ্চ ২ মেগাবাইট'}
                             </span>
                           </label>
                         )}
@@ -2189,7 +2165,7 @@ export default function MakeContestQuestionNextTwo() {
               {/* ── Section 4: Subject / Paper / Chapter / Topic ── */}
               <div className="uq-section">
                 <div className="uq-section__title">
-                  <span className="uq-section__title-icon"><HiUpload size={18} /></span>
+                  <span className="uq-section__title-icon"><LuUpload size={18} /></span>
                   {t('uq.section.classification')}
                 </div>
                 <p className="uq-section__desc">{t('uq.section.classification.desc')}</p>
@@ -2256,7 +2232,7 @@ export default function MakeContestQuestionNextTwo() {
               {/* ── Section 5: Tags ── */}
               <div className="uq-section">
                 <div className="uq-section__title">
-                  <span className="uq-section__title-icon"><HiPlus size={18} /></span>
+                  <span className="uq-section__title-icon"><LuPlus size={18} /></span>
                   {t('uq.section.tags')}
                 </div>
                 <p className="uq-section__desc">{t('uq.section.tags.desc')}</p>
@@ -2326,7 +2302,7 @@ export default function MakeContestQuestionNextTwo() {
                         )}
                       </div>
                       <button type="button" className="uq-tag-remove-btn" onClick={() => removeTag(idx)} title="Remove tag">
-                        <HiX size={16} />
+                        <LuX size={16} />
                       </button>
                     </div>
                   ))}
@@ -2334,15 +2310,15 @@ export default function MakeContestQuestionNextTwo() {
                   {/* Add tag buttons */}
                   <div className="uq-add-tag-row">
                     <button type="button" className="uq-add-tag-btn uq-add-tag-btn--board" onClick={() => addTag('board')}>
-                      <HiPlus size={14} />
+                      <LuPlus size={14} />
                       {t('uq.tag.add_board')}
                     </button>
                     <button type="button" className="uq-add-tag-btn uq-add-tag-btn--college" onClick={() => addTag('college')}>
-                      <HiPlus size={14} />
+                      <LuPlus size={14} />
                       {t('uq.tag.add_college')}
                     </button>
                     <button type="button" className="uq-add-tag-btn uq-add-tag-btn--admission" onClick={() => addTag('admission')}>
-                      <HiPlus size={14} />
+                      <LuPlus size={14} />
                       {t('uq.tag.add_admission')}
                     </button>
                   </div>
@@ -2365,13 +2341,13 @@ export default function MakeContestQuestionNextTwo() {
               className="cc-submit-btn"
               style={{
                 background: 'transparent',
-                border: '2px solid rgba(192, 133, 82, 0.4)',
-                color: '#8C5A3C',
+                border: '2px solid var(--tp-line-2)',
+                color: 'var(--tp-accent)',
                 boxShadow: 'none',
                 padding: '0.8rem 2rem'
               }}
             >
-              <HiArrowLeft size={18} />
+              <LuArrowLeft size={18} />
               {language === 'en' ? 'Back' : 'ফিরে যান'}
             </button>
 
@@ -2382,20 +2358,20 @@ export default function MakeContestQuestionNextTwo() {
                 disabled={isSubmitting}
                 className="cc-submit-btn cq-confirm-btn"
                 style={{
-                  background: '#C08552',
+                  background: 'var(--tp-mark)',
                   border: 'none',
-                  color: '#fff',
+                  color: 'var(--tp-on-action)',
                   padding: '0.8rem 2.5rem',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.5rem',
-                  fontWeight: 'bold',
+                  fontWeight: '600',
                   cursor: 'pointer',
                   borderRadius: '12px',
-                  boxShadow: '0 4px 12px rgba(192, 133, 82, 0.2)'
+                  boxShadow: 'none'
                 }}
               >
-                <HiCheckCircle size={20} />
+                <LuCircleCheck size={20} />
                 {isSubmitting 
                   ? (language === 'en' ? 'Uploading...' : 'আপলোড হচ্ছে...')
                   : (language === 'en' ? 'Upload & Confirm Question' : 'আপলোড এবং প্রশ্ন নিশ্চিত করুন')}
@@ -2408,20 +2384,20 @@ export default function MakeContestQuestionNextTwo() {
                 onClick={handleConfirmContestQuestion}
                 className="cc-submit-btn cq-create-contest-btn"
                 style={{
-                  background: '#8C5A3C',
+                  background: 'var(--tp-action)',
                   border: 'none',
-                  color: '#fff',
+                  color: 'var(--tp-on-action)',
                   padding: '0.8rem 2.5rem',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.5rem',
-                  fontWeight: 'bold',
+                  fontWeight: '600',
                   cursor: 'pointer',
                   borderRadius: '12px',
-                  boxShadow: '0 4px 12px rgba(140, 90, 60, 0.2)'
+                  boxShadow: 'none'
                 }}
               >
-                <HiCheckCircle size={20} />
+                <LuCircleCheck size={20} />
                 {language === 'en' ? 'Confirm Contest Question' : 'কনটেস্টের প্রশ্ন নিশ্চিত করুন'}
               </button>
             )}
@@ -2434,27 +2410,27 @@ export default function MakeContestQuestionNextTwo() {
         <div className="uq-keyboard-dock">
           <div className="uq-keyboard-dock__header">
             <div className="uq-keyboard-dock__title">
-              <HiClipboardList size={16} />
+              <LuClipboardList size={16} />
               <span>
                 {language === 'en'
                   ? (focusedInput.type === 'question'
-                      ? 'Active Input: Question Text'
+                      ? 'Typing into: Question Text'
                       : focusedInput.type === 'solution'
-                        ? 'Active Input: Solution'
+                        ? 'Typing into: Solution'
                         : focusedInput.type === 'cq-part'
-                          ? `Active Input: CQ Sub-question ${focusedInput.index + 1}`
+                          ? `Typing into: CQ Sub-question ${focusedInput.index + 1}`
                           : focusedInput.type === 'cq-solution'
-                            ? `Active Input: CQ Solution Explanation ${String.fromCharCode(65 + focusedInput.index)}`
-                            : `Active Input: MCQ Option ${String.fromCharCode(65 + focusedInput.index)}`)
+                            ? `Typing into: CQ Solution Explanation ${String.fromCharCode(65 + focusedInput.index)}`
+                            : `Typing into: MCQ Option ${String.fromCharCode(65 + focusedInput.index)}`)
                   : (focusedInput.type === 'question'
-                      ? 'সক্রিয় ইনপুট: প্রশ্নের টেক্সট'
+                      ? 'লিখছেন: প্রশ্নের টেক্সট'
                       : focusedInput.type === 'solution'
-                        ? 'সক্রিয় ইনপুট: সমাধান ব্যাখ্যা'
+                        ? 'লিখছেন: সমাধান ব্যাখ্যা'
                         : focusedInput.type === 'cq-part'
-                          ? `সক্রিয় ইনপুট: CQ উপ-প্রশ্ন ${focusedInput.index + 1}`
+                          ? `লিখছেন: CQ উপ-প্রশ্ন ${focusedInput.index + 1}`
                           : focusedInput.type === 'cq-solution'
-                            ? `সক্রিয় ইনপুট: CQ সমাধান ব্যাখ্যা ${String.fromCharCode(65 + focusedInput.index)}`
-                            : `সক্রিয় ইনপুট: MCQ অপশন ${String.fromCharCode(65 + focusedInput.index)}`)}
+                            ? `লিখছেন: CQ সমাধান ব্যাখ্যা ${String.fromCharCode(65 + focusedInput.index)}`
+                            : `লিখছেন: MCQ অপশন ${String.fromCharCode(65 + focusedInput.index)}`)}
               </span>
             </div>
             <div className="uq-keyboard-dock__tabs">
@@ -2475,7 +2451,7 @@ export default function MakeContestQuestionNextTwo() {
               onClick={() => setIsKeyboardOpen(false)}
               title={language === 'en' ? 'Hide Keyboard' : 'কিবোর্ড লুকান'}
             >
-              <HiX size={18} />
+              <LuX size={18} />
             </button>
           </div>
 
@@ -2502,10 +2478,10 @@ export default function MakeContestQuestionNextTwo() {
           type="button"
           className="uq-keyboard-toggle-btn"
           onClick={() => setIsKeyboardOpen(true)}
-          title={language === 'en' ? 'Show Math Keyboard' : 'গণিত কিবোর্ড দেখান'}
+          title={language === 'en' ? 'Show math keyboard' : 'গণিত কিবোর্ড দেখান'}
         >
-          <HiPlus size={16} />
-          <span>{language === 'en' ? 'Math Keyboard' : 'গণিত কিবোর্ড'}</span>
+          <LuPlus size={16} />
+          <span>{language === 'en' ? 'Math keyboard' : 'গণিত কিবোর্ড'}</span>
         </button>
       )}
     </div>

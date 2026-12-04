@@ -1,69 +1,55 @@
 /* ============================================
-   Upload Question — Premium Styling
-   Matches TopKorbo warm design system
+   Upload Question — tutor panel (Nousa tokens, tp- kit)
+   Also styles the question composer on /make-contest-question/next-two.
    ============================================ */
 
-/* ---- Page Layout ---- */
+/* ---- Page layout: .tp-page scrolls; a 960 px form column sits on the kit's left edge ---- */
 .uq-workspace {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 120px; /* room above the docked math keyboard button */
+}
+
+.uq-workspace > :is(.tp-head, .uq-section) {
   width: 100%;
-  padding: 32px 32px 180px;
   max-width: 960px;
-  margin: 0 auto;
-  animation: uqFadeIn 0.5s ease-out;
+  margin-inline-start: max(0px, calc((100% - 1280px) / 2));
+  box-sizing: border-box;
 }
 
-@keyframes uqFadeIn {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* ---- Section Cards ---- */
+/* ---- Section cards (same surface as .tp-card) ---- */
 .uq-section {
-  background: var(--bg-card);
-  border: 1px solid rgba(75, 46, 43, 0.08);
-  border-radius: var(--radius-lg);
-  padding: 28px 32px;
-  margin-bottom: 24px;
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--transition-base), border-color var(--transition-base);
-}
-
-.uq-section:hover {
-  box-shadow: var(--shadow-md);
-  border-color: rgba(192, 133, 82, 0.18);
+  position: relative;
+  background: var(--tp-surface);
+  border: 0;
+  border-radius: var(--tp-r-lg);
+  padding: 20px 24px 24px;
+  box-shadow: inset 0 0 0 1px var(--tp-line), var(--tp-shadow);
 }
 
 .uq-section__title {
-  font-family: var(--font-heading);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 6px;
   display: flex;
   align-items: center;
-  gap: 10px;
-}
-
-.uq-section__title-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: rgba(192, 133, 82, 0.12);
-  color: var(--sky-blue);
-  flex-shrink: 0;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--tp-ink);
 }
 
 .uq-section__desc {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin-bottom: 18px;
+  margin: 0 0 16px;
+  font-size: 13.5px;
   line-height: 1.5;
+  color: var(--tp-muted);
+}
+
+.uq-section__desc--note {
+  margin-top: -8px;
+  font-size: 12.5px;
 }
 
 /* ---- Type Toggle ---- */
@@ -73,39 +59,43 @@
   margin-bottom: 4px;
 }
 
+/* Same geometry and states as the kit's .tp-option */
 .uq-type-btn {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 14px 20px;
-  border: 2px solid rgba(75, 46, 43, 0.1);
-  border-radius: var(--radius-md);
-  background: var(--bg-primary);
-  color: var(--text-secondary);
-  font-family: var(--font-body);
-  font-size: 0.92rem;
-  font-weight: 650;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 1px solid var(--tp-line-2);
+  border-radius: var(--tp-r-md);
+  background: var(--tp-surface);
+  color: var(--tp-ink-2);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: scale 0.2s var(--tp-ease), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.uq-type-btn:hover {
-  border-color: rgba(192, 133, 82, 0.3);
-  background: rgba(192, 133, 82, 0.06);
+.uq-type-btn:hover:not(.uq-type-btn--active) {
+  border-color: var(--tp-control-line);
+  background: var(--tp-recess);
+  color: var(--tp-ink);
 }
 
-.uq-type-btn--active {
-  border-color: var(--sky-blue);
-  background: rgba(192, 133, 82, 0.1);
-  color: var(--sky-blue);
-  box-shadow: 0 2px 12px rgba(192, 133, 82, 0.15);
+.uq-type-btn:active {
+  scale: 0.985;
 }
 
+.uq-type-btn--active,
 .uq-type-btn--active:hover {
-  border-color: var(--sky-blue);
-  background: rgba(192, 133, 82, 0.14);
+  border-color: var(--tp-accent);
+  background: var(--tp-selection);
+  color: var(--tp-selection-ink);
+  box-shadow: inset 0 0 0 1px var(--tp-accent);
 }
 
 /* ---- LaTeX Editor Area ---- */
@@ -120,19 +110,19 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: rgba(192, 133, 82, 0.04);
-  border: 1px solid rgba(192, 133, 82, 0.15);
+  background: var(--tp-recess);
+  border: 1px solid var(--tp-line);
   border-radius: var(--radius-md);
   padding: 12px 16px;
 }
 
 .uq-math-toolbar__label {
   font-size: 0.74rem;
-  font-weight: 750;
-  color: var(--sky-blue);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  border-bottom: 1px dashed rgba(192, 133, 82, 0.15);
+  font-weight: 600;
+  color: var(--tp-accent);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  border-bottom: 1px dashed var(--tp-line);
   padding-bottom: 6px;
   display: block;
 }
@@ -157,12 +147,12 @@
 }
 
 .uq-math-buttons::-webkit-scrollbar-thumb {
-  background: rgba(192, 133, 82, 0.2);
+  background: var(--tp-selection);
   border-radius: 4px;
 }
 
 .uq-math-buttons::-webkit-scrollbar-thumb:hover {
-  background: rgba(192, 133, 82, 0.35);
+  background: var(--tp-selection);
 }
 
 .uq-math-btn {
@@ -173,12 +163,12 @@
   min-height: 44px;
   padding: 0 10px;
   background: var(--white);
-  border: 1px solid rgba(75, 46, 43, 0.12);
+  border: 1px solid var(--tp-line);
   border-radius: 6px;
-  color: var(--text-primary);
+  color: var(--tp-ink);
   cursor: pointer;
-  transition: all var(--transition-fast);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
+  box-shadow: none;
 }
 
 @media (max-width: 768px) {
@@ -188,10 +178,9 @@
 }
 
 .uq-math-btn:hover {
-  border-color: var(--sky-blue);
-  background: rgba(192, 133, 82, 0.08);
-  transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(192, 133, 82, 0.12);
+  border-color: var(--tp-mark);
+  background: var(--tp-recess);
+  box-shadow: none;
 }
 
 .uq-math-btn:active {
@@ -230,22 +219,22 @@
   justify-content: center;
   text-align: center;
   padding: 20px 16px;
-  background: var(--bg-primary);
-  border: 2px dashed rgba(192, 133, 82, 0.25);
+  background: var(--tp-recess);
+  border: 2px dashed var(--tp-line-2);
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: all var(--transition-base);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
 }
 
 .uq-diagram-upload-dropzone:hover {
-  border-color: var(--sky-blue);
-  background: rgba(192, 133, 82, 0.06);
-  box-shadow: 0 4px 12px rgba(192, 133, 82, 0.05);
+  border-color: var(--tp-mark);
+  background: var(--tp-recess);
+  box-shadow: inset 0 0 0 1px var(--tp-line-2), var(--tp-shadow-hover);
 }
 
 .uq-diagram-upload-icon {
-  color: var(--sky-blue);
-  background: rgba(192, 133, 82, 0.1);
+  color: var(--tp-accent);
+  background: var(--tp-recess);
   width: 48px;
   height: 48px;
   border-radius: 50%;
@@ -257,20 +246,19 @@
 }
 
 .uq-diagram-upload-dropzone:hover .uq-diagram-upload-icon {
-  transform: translateY(-2px) scale(1.05);
 }
 
 .uq-diagram-upload-text {
   font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-weight: 600;
+  color: var(--tp-ink);
   margin-bottom: 4px;
   line-height: 1.3;
 }
 
 .uq-diagram-upload-subtext {
   font-size: 0.72rem;
-  color: var(--text-muted);
+  color: var(--tp-muted);
 }
 
 /* ---- Diagram Preview Card ---- */
@@ -282,9 +270,9 @@
   justify-content: center;
   padding: 12px;
   background: var(--white);
-  border: 1.5px solid rgba(192, 133, 82, 0.18);
+  border: 1.5px solid var(--tp-line);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--tp-shadow);
   position: relative;
   overflow: hidden;
 }
@@ -295,7 +283,7 @@
   object-fit: contain;
   border-radius: 4px;
   margin-bottom: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  box-shadow: inset 0 0 0 1px var(--tp-line), var(--tp-shadow);
 }
 
 .uq-diagram-remove-btn {
@@ -303,21 +291,21 @@
   align-items: center;
   gap: 6px;
   padding: 6px 16px;
-  background: rgba(220, 38, 38, 0.08);
-  color: #DC2626;
-  border: 1px solid rgba(220, 38, 38, 0.2);
+  background: var(--tp-bad-soft);
+  color: var(--tp-bad);
+  border: 1px solid color-mix(in oklab, var(--tp-bad) 30%, transparent);
   border-radius: var(--radius-full);
-  font-family: var(--font-body);
+  font-family: inherit;
   font-size: 0.76rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
 }
 
 .uq-diagram-remove-btn:hover {
-  background: #DC2626;
+  background: var(--tp-bad);
   color: var(--white);
-  border-color: #DC2626;
+  border-color: var(--tp-bad);
 }
 
 /* ---- Live Preview Diagram Styles ---- */
@@ -327,7 +315,7 @@
   margin-bottom: 16px;
   padding: 10px;
   background: var(--white);
-  border: 1px solid rgba(192, 133, 82, 0.12);
+  border: 1px solid var(--tp-line);
   border-radius: var(--radius-sm);
 }
 
@@ -344,7 +332,7 @@
   height: 52px;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  border: 1px solid rgba(192, 133, 82, 0.12);
+  border: 1px solid var(--tp-line);
   background: var(--white);
   display: flex;
   align-items: center;
@@ -362,46 +350,46 @@
   width: 100%;
   min-height: 140px;
   padding: 16px 18px;
-  border: 1.5px solid rgba(75, 46, 43, 0.12);
+  border: 1.5px solid var(--tp-line);
   border-radius: var(--radius-md);
   font-family: 'Courier New', 'Consolas', monospace;
   font-size: 0.92rem;
   line-height: 1.65;
-  color: var(--text-primary);
-  background: var(--bg-primary);
+  color: var(--tp-ink);
+  background: var(--tp-recess);
   resize: vertical;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
   outline: none;
 }
 
 .uq-textarea:focus {
-  border-color: var(--sky-blue);
-  box-shadow: 0 0 0 3px rgba(192, 133, 82, 0.12);
+  border-color: var(--tp-mark);
+  box-shadow: 0 0 0 3px var(--tp-accent-soft);
 }
 
 .uq-textarea::placeholder {
-  color: var(--text-muted);
-  font-style: italic;
+  color: var(--tp-muted);
+  font-style: normal;
 }
 
 /* ---- LaTeX Preview ---- */
 .uq-preview-label {
   font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--tp-muted);
+  text-transform: none;
+  letter-spacing: 0.01em;
 }
 
 .uq-preview-box {
   min-height: 56px;
   padding: 18px 20px;
-  background: rgba(255, 248, 240, 0.7);
-  border: 1px dashed rgba(192, 133, 82, 0.25);
+  background: var(--tp-surface);
+  border: 1px dashed var(--tp-line-2);
   border-radius: var(--radius-md);
   font-size: 1.05rem;
   line-height: 1.7;
-  color: var(--text-primary);
+  color: var(--tp-ink);
   word-break: break-word;
   overflow-x: auto;
 }
@@ -418,15 +406,15 @@
   flex-direction: column;
   gap: 8px;
   padding: 14px;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(192, 133, 82, 0.16);
+  background: var(--tp-surface);
+  border: 1px solid var(--tp-line);
   border-radius: var(--radius-md);
 }
 
 .uq-rubric-source__label {
-  color: var(--text-primary);
+  color: var(--tp-ink);
   font-size: 0.82rem;
-  font-weight: 750;
+  font-weight: 600;
 }
 
 .uq-rubric-source .aih-textarea {
@@ -450,20 +438,20 @@
   min-width: 0;
   padding: 9px 10px;
   border-radius: var(--radius-sm);
-  background: rgba(192, 133, 82, 0.07);
+  background: var(--tp-recess);
 }
 
 .uq-rubric-ai-summary span {
-  color: var(--text-muted);
+  color: var(--tp-muted);
   font-size: 0.68rem;
-  font-weight: 750;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 
 .uq-rubric-ai-summary strong {
   overflow: hidden;
-  color: var(--text-primary);
+  color: var(--tp-ink);
   font-size: 0.78rem;
   font-weight: 600;
   line-height: 1.45;
@@ -483,8 +471,8 @@
 }
 
 .uq-preview-box--empty {
-  color: var(--text-muted);
-  font-style: italic;
+  color: var(--tp-muted);
+  font-style: normal;
   font-size: 0.88rem;
 }
 
@@ -505,19 +493,19 @@
   align-items: flex-start;
   gap: 12px;
   padding: 14px 16px;
-  background: var(--bg-primary);
-  border: 1.5px solid rgba(75, 46, 43, 0.08);
+  background: var(--tp-recess);
+  border: 1.5px solid var(--tp-line);
   border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
 }
 
 .uq-option-row:hover {
-  border-color: rgba(192, 133, 82, 0.2);
+  border-color: var(--tp-line);
 }
 
 .uq-option-row--correct {
-  border-color: rgba(16, 185, 129, 0.4);
-  background: rgba(16, 185, 129, 0.04);
+  border-color: color-mix(in oklab, var(--tp-good) 30%, transparent);
+  background: var(--tp-good-soft);
 }
 
 .uq-option-letter {
@@ -527,17 +515,17 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(192, 133, 82, 0.1);
-  color: var(--sky-blue);
-  font-weight: 800;
+  background: var(--tp-recess);
+  color: var(--tp-accent);
+  font-weight: 600;
   font-size: 0.88rem;
   flex-shrink: 0;
   margin-top: 2px;
 }
 
 .uq-option-row--correct .uq-option-letter {
-  background: rgba(16, 185, 129, 0.15);
-  color: #059669;
+  background: var(--tp-good-soft);
+  color: var(--tp-ink);
 }
 
 .uq-option-content {
@@ -550,28 +538,28 @@
 .uq-option-input {
   width: 100%;
   padding: 10px 14px;
-  border: 1px solid rgba(75, 46, 43, 0.1);
+  border: 1px solid var(--tp-line);
   border-radius: 8px;
   font-family: 'Courier New', 'Consolas', monospace;
   font-size: 0.88rem;
-  color: var(--text-primary);
+  color: var(--tp-ink);
   background: var(--white);
   outline: none;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .uq-option-input:focus {
-  border-color: var(--sky-blue);
-  box-shadow: 0 0 0 2px rgba(192, 133, 82, 0.1);
+  border-color: var(--tp-mark);
+  box-shadow: 0 0 0 3px var(--tp-accent-soft);
 }
 
 .uq-option-preview {
   min-height: 28px;
   padding: 6px 10px;
   border-radius: 6px;
-  background: rgba(255, 248, 240, 0.6);
+  background: var(--tp-surface);
   font-size: 0.92rem;
-  color: var(--text-primary);
+  color: var(--tp-ink);
   overflow-x: auto;
 }
 
@@ -590,12 +578,12 @@
   cursor: pointer;
   font-size: 0.74rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--tp-muted);
   white-space: nowrap;
 }
 
 .uq-correct-radio input[type="radio"] {
-  accent-color: #059669;
+  accent-color: var(--tp-ink);
   width: 16px;
   height: 16px;
   cursor: pointer;
@@ -604,19 +592,19 @@
 .uq-option-remove-btn {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tp-muted);
   cursor: pointer;
   padding: 4px;
   border-radius: 4px;
-  transition: all var(--transition-fast);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .uq-option-remove-btn:hover {
-  color: #DC2626;
-  background: rgba(220, 38, 38, 0.08);
+  color: var(--tp-bad);
+  background: var(--tp-bad-soft);
 }
 
 .uq-add-option-btn {
@@ -627,18 +615,18 @@
   width: 100%;
   padding: 12px;
   background: none;
-  border: 2px dashed rgba(192, 133, 82, 0.2);
+  border: 2px dashed var(--tp-line);
   border-radius: var(--radius-md);
-  color: var(--sky-blue);
-  font-weight: 650;
+  color: var(--tp-accent);
+  font-weight: 600;
   font-size: 0.88rem;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
 }
 
 .uq-add-option-btn:hover {
-  border-color: var(--sky-blue);
-  background: rgba(192, 133, 82, 0.04);
+  border-color: var(--tp-mark);
+  background: var(--tp-recess);
 }
 
 .uq-add-option-btn:disabled {
@@ -665,8 +653,8 @@
 
 .uq-label {
   font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: var(--tp-ink-2);
   letter-spacing: 0.02em;
 }
 
@@ -674,11 +662,11 @@
 .uq-input {
   width: 100%;
   padding: 11px 14px;
-  border: 1.5px solid rgba(75, 46, 43, 0.12);
+  border: 1.5px solid var(--tp-line);
   border-radius: var(--radius-sm);
-  font-family: var(--font-body);
+  font-family: inherit;
   font-size: 0.9rem;
-  color: var(--text-primary);
+  color: var(--tp-ink);
   background: var(--white);
   outline: none;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -694,8 +682,8 @@
 
 .uq-select:focus,
 .uq-input:focus {
-  border-color: var(--sky-blue);
-  box-shadow: 0 0 0 3px rgba(192, 133, 82, 0.1);
+  border-color: var(--tp-mark);
+  box-shadow: 0 0 0 3px var(--tp-accent-soft);
 }
 
 /* ---- Tags Section ---- */
@@ -710,15 +698,15 @@
   align-items: flex-start;
   gap: 14px;
   padding: 16px 18px;
-  background: var(--bg-primary);
-  border: 1.5px solid rgba(75, 46, 43, 0.08);
+  background: var(--tp-recess);
+  border: 1.5px solid var(--tp-line);
   border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
   flex-wrap: wrap;
 }
 
 .uq-tag-card:hover {
-  border-color: rgba(192, 133, 82, 0.2);
+  border-color: var(--tp-line);
 }
 
 .uq-tag-badge {
@@ -728,25 +716,25 @@
   padding: 5px 12px;
   border-radius: var(--radius-full);
   font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.01em;
   flex-shrink: 0;
 }
 
 .uq-tag-badge--board {
-  background: rgba(59, 130, 246, 0.1);
-  color: #2563eb;
+  background: var(--tp-recess);
+  color: var(--tp-ink-2);
 }
 
 .uq-tag-badge--college {
-  background: rgba(16, 185, 129, 0.1);
-  color: #059669;
+  background: var(--tp-good-soft);
+  color: var(--tp-ink);
 }
 
 .uq-tag-badge--admission {
-  background: rgba(168, 85, 247, 0.1);
-  color: #7c3aed;
+  background: var(--tp-recess);
+  color: var(--tp-ink-2);
 }
 
 .uq-tag-fields {
@@ -768,11 +756,11 @@
 .uq-tag-remove-btn {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tp-muted);
   cursor: pointer;
   padding: 6px;
   border-radius: 6px;
-  transition: all var(--transition-fast);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -780,8 +768,8 @@
 }
 
 .uq-tag-remove-btn:hover {
-  color: #DC2626;
-  background: rgba(220, 38, 38, 0.08);
+  color: var(--tp-bad);
+  background: var(--tp-bad-soft);
 }
 
 .uq-add-tag-row {
@@ -794,30 +782,30 @@
   align-items: center;
   gap: 6px;
   padding: 10px 18px;
-  border: 2px dashed rgba(192, 133, 82, 0.2);
+  border: 2px dashed var(--tp-line);
   border-radius: var(--radius-sm);
   background: none;
   font-size: 0.82rem;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
 }
 
 .uq-add-tag-btn:hover {
   border-color: currentColor;
-  background: rgba(192, 133, 82, 0.04);
+  background: var(--tp-recess);
 }
 
 .uq-add-tag-btn--board {
-  color: #2563eb;
+  color: var(--tp-ink-2);
 }
 
 .uq-add-tag-btn--college {
-  color: #059669;
+  color: var(--tp-ink);
 }
 
 .uq-add-tag-btn--admission {
-  color: #7c3aed;
+  color: var(--tp-ink-2);
 }
 
 /* ---- Submit Bar ---- */
@@ -835,19 +823,18 @@
   gap: 10px;
   padding: 14px 40px;
   border-radius: var(--radius-full);
-  background: var(--gradient-cta);
+  background: var(--tp-action);
   color: var(--white);
-  font-family: var(--font-body);
+  font-family: inherit;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   border: none;
   cursor: pointer;
-  box-shadow: var(--shadow-md);
-  transition: all var(--transition-base);
+  box-shadow: var(--tp-shadow);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
 }
 
 .uq-submit-btn:hover {
-  transform: translateY(-2px);
   box-shadow: var(--shadow-glow);
 }
 
@@ -859,7 +846,7 @@
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--tp-shadow);
 }
 
 /* ---- Success / Error Toast ---- */
@@ -880,15 +867,15 @@
 }
 
 .uq-toast--success {
-  background: rgba(16, 185, 129, 0.1);
-  color: #059669;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+  background: var(--tp-good-soft);
+  color: var(--tp-ink);
+  border: 1px solid color-mix(in oklab, var(--tp-good) 30%, transparent);
 }
 
 .uq-toast--error {
-  background: rgba(220, 38, 38, 0.08);
-  color: #DC2626;
-  border: 1px solid rgba(220, 38, 38, 0.2);
+  background: var(--tp-bad-soft);
+  color: var(--tp-bad);
+  border: 1px solid color-mix(in oklab, var(--tp-bad) 30%, transparent);
 }
 
 /* ---- Recent Questions List ---- */
@@ -904,15 +891,15 @@
   align-items: flex-start;
   gap: 14px;
   padding: 16px 18px;
-  background: var(--bg-primary);
-  border: 1px solid rgba(75, 46, 43, 0.06);
+  background: var(--tp-recess);
+  border: 1px solid var(--tp-line);
   border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
 }
 
 .uq-recent-card:hover {
-  border-color: rgba(192, 133, 82, 0.15);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--tp-line);
+  box-shadow: var(--tp-shadow);
 }
 
 .uq-recent-card__type-badge {
@@ -920,20 +907,20 @@
   padding: 4px 10px;
   border-radius: var(--radius-full);
   font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.01em;
   flex-shrink: 0;
 }
 
 .uq-recent-card__type-badge--mcq {
-  background: rgba(59, 130, 246, 0.1);
-  color: #2563eb;
+  background: var(--tp-recess);
+  color: var(--tp-ink-2);
 }
 
 .uq-recent-card__type-badge--written {
-  background: rgba(234, 179, 8, 0.12);
-  color: #b45309;
+  background: var(--tp-warn-soft);
+  color: var(--tp-warn);
 }
 
 .uq-recent-card__body {
@@ -944,14 +931,14 @@
 .uq-recent-card__question {
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--tp-ink);
   margin-bottom: 4px;
   overflow-x: auto;
 }
 
 .uq-recent-card__meta {
   font-size: 0.76rem;
-  color: var(--text-muted);
+  color: var(--tp-muted);
 }
 
 .uq-recent-card__tags {
@@ -966,8 +953,8 @@
   border-radius: var(--radius-full);
   font-size: 0.68rem;
   font-weight: 600;
-  background: rgba(192, 133, 82, 0.08);
-  color: var(--sky-blue);
+  background: var(--tp-recess);
+  color: var(--tp-accent);
 }
 
 .uq-recent-card__cq-parts {
@@ -976,9 +963,9 @@
   gap: 6px;
   margin: 10px 0;
   padding: 10px 14px;
-  background: rgba(255, 248, 240, 0.5);
+  background: var(--tp-surface);
   border-radius: var(--radius-sm);
-  border-left: 3px solid var(--sky-blue);
+  border-left: 3px solid var(--tp-mark);
 }
 
 .uq-recent-card__cq-part {
@@ -990,13 +977,13 @@
 }
 
 .uq-recent-card__cq-part-label {
-  font-weight: 800;
-  color: var(--sky-blue);
+  font-weight: 600;
+  color: var(--tp-accent);
   flex-shrink: 0;
 }
 
 .uq-recent-card__cq-part-text {
-  color: var(--text-primary);
+  color: var(--tp-ink);
   word-break: break-word;
   overflow-x: auto;
 }
@@ -1023,43 +1010,40 @@
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
   background: transparent;
   white-space: nowrap;
   min-width: 110px;
 }
 
 .uq-recent-card__action--solution {
-  background: rgba(255, 200, 87, 0.12);
-  color: #a07407;
-  border-color: rgba(255, 200, 87, 0.35);
+  background: var(--tp-selection);
+  color: var(--tp-ink);
+  border-color: var(--tp-line-2);
 }
 .uq-recent-card__action--solution:hover {
-  background: rgba(255, 200, 87, 0.22);
-  border-color: rgba(255, 200, 87, 0.6);
-  transform: translateY(-1px);
+  background: var(--tp-selection);
+  border-color: var(--tp-accent);
 }
 
 .uq-recent-card__action--edit {
-  background: rgba(85, 139, 197, 0.1);
-  color: #2e5d8a;
-  border-color: rgba(85, 139, 197, 0.3);
+  background: var(--tp-recess);
+  color: var(--tp-ink-2);
+  border-color: var(--tp-line-2);
 }
 .uq-recent-card__action--edit:hover {
-  background: rgba(85, 139, 197, 0.18);
-  border-color: rgba(85, 139, 197, 0.55);
-  transform: translateY(-1px);
+  background: var(--tp-recess);
+  border-color: var(--tp-line-2);
 }
 
 .uq-recent-card__action--delete {
-  background: rgba(206, 76, 76, 0.08);
-  color: #b53939;
-  border-color: rgba(206, 76, 76, 0.25);
+  background: var(--tp-bad-soft);
+  color: var(--tp-bad);
+  border-color: color-mix(in oklab, var(--tp-bad) 30%, transparent);
 }
 .uq-recent-card__action--delete:hover {
-  background: rgba(206, 76, 76, 0.16);
-  border-color: rgba(206, 76, 76, 0.5);
-  transform: translateY(-1px);
+  background: var(--tp-bad-soft);
+  border-color: var(--tp-bad);
 }
 
 .uq-recent-card__action:disabled {
@@ -1072,7 +1056,7 @@
 .uq-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(33, 24, 22, 0.55);
+  background: var(--tp-ink);
   backdrop-filter: blur(4px);
   z-index: 1000;
   display: flex;
@@ -1089,9 +1073,9 @@
 
 .uq-modal {
   position: relative;
-  background: var(--bg-primary);
+  background: var(--tp-recess);
   border-radius: var(--radius-lg);
-  box-shadow: 0 24px 60px rgba(33, 24, 22, 0.28);
+  box-shadow: inset 0 0 0 1px var(--tp-line), var(--tp-shadow);
   max-width: 560px;
   width: 100%;
   max-height: calc(100vh - 48px);
@@ -1131,14 +1115,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
+  color: var(--tp-ink-2);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
 }
 
 .uq-modal__close:hover {
-  background: rgba(75, 46, 43, 0.08);
-  color: var(--text-primary);
+  background: var(--tp-recess);
+  color: var(--tp-ink);
 }
 
 .uq-modal__icon {
@@ -1152,31 +1136,31 @@
 }
 
 .uq-modal__icon--danger {
-  background: rgba(206, 76, 76, 0.12);
-  color: #b53939;
+  background: var(--tp-bad-soft);
+  color: var(--tp-bad);
 }
 
 .uq-modal__icon--solution {
-  background: rgba(255, 200, 87, 0.18);
-  color: #a07407;
+  background: var(--tp-selection);
+  color: var(--tp-ink);
 }
 
 .uq-modal__icon--edit {
-  background: rgba(85, 139, 197, 0.14);
-  color: #2e5d8a;
+  background: var(--tp-recess);
+  color: var(--tp-ink-2);
 }
 
 .uq-modal__title {
   font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-weight: 600;
+  color: var(--tp-ink);
   margin: 0 0 6px;
   text-align: center;
 }
 
 .uq-modal__desc {
   font-size: 0.92rem;
-  color: var(--text-secondary);
+  color: var(--tp-ink-2);
   line-height: 1.5;
   margin: 0 0 20px;
   text-align: center;
@@ -1184,48 +1168,48 @@
 
 .uq-modal__meta {
   font-size: 0.78rem;
-  color: var(--text-secondary);
+  color: var(--tp-ink-2);
   text-align: center;
   margin-bottom: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0.01em;
   font-weight: 600;
 }
 
 .uq-modal__question {
-  background: rgba(85, 139, 197, 0.06);
-  border: 1px solid rgba(85, 139, 197, 0.15);
+  background: var(--tp-recess);
+  border: 1px solid var(--tp-line);
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   font-size: 0.9rem;
   line-height: 1.5;
-  color: var(--text-primary);
+  color: var(--tp-ink);
   margin-bottom: 14px;
 }
 
 .uq-modal__solution {
-  background: rgba(255, 200, 87, 0.08);
-  border: 1px solid rgba(255, 200, 87, 0.25);
+  background: var(--tp-recess);
+  border: 1px solid var(--tp-line-2);
   border-radius: var(--radius-sm);
   padding: 14px 16px;
   font-size: 0.92rem;
   line-height: 1.6;
-  color: var(--text-primary);
+  color: var(--tp-ink);
 }
 
 .uq-modal__solution--empty {
-  background: rgba(75, 46, 43, 0.04);
+  background: var(--tp-recess);
   border-style: dashed;
-  color: var(--text-secondary);
+  color: var(--tp-ink-2);
   text-align: center;
-  font-style: italic;
+  font-style: normal;
 }
 
 .uq-modal__solution-image {
   margin-bottom: 14px;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  border: 1px solid rgba(75, 46, 43, 0.08);
+  border: 1px solid var(--tp-line);
 }
 .uq-modal__solution-image img {
   width: 100%;
@@ -1253,30 +1237,30 @@
   gap: 4px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  color: var(--tp-ink-2);
+  text-transform: none;
+  letter-spacing: 0.01em;
 }
 
 .uq-modal__input {
   font-family: inherit;
   font-size: 0.9rem;
   font-weight: 400;
-  color: var(--text-primary);
-  background: var(--bg-secondary);
-  border: 1px solid rgba(75, 46, 43, 0.1);
+  color: var(--tp-ink);
+  background: var(--tp-surface);
+  border: 1px solid var(--tp-line);
   border-radius: var(--radius-sm);
   padding: 8px 10px;
   text-transform: none;
   letter-spacing: normal;
-  transition: all var(--transition-fast);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
 }
 
 .uq-modal__input:focus {
   outline: none;
   border-color: var(--warm-orange);
-  box-shadow: 0 0 0 3px rgba(192, 133, 82, 0.12);
-  background: var(--bg-primary);
+  box-shadow: 0 0 0 3px var(--tp-accent-soft);
+  background: var(--tp-recess);
 }
 
 .uq-modal__input--textarea {
@@ -1305,13 +1289,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: rgba(75, 46, 43, 0.06);
-  border: 1px solid rgba(75, 46, 43, 0.08);
+  background: var(--tp-recess);
+  border: 1px solid var(--tp-line);
   border-radius: var(--radius-sm);
   padding: 6px 8px;
   font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-weight: 600;
+  color: var(--tp-ink);
   text-transform: none;
   letter-spacing: normal;
   cursor: pointer;
@@ -1350,39 +1334,37 @@
   border-radius: var(--radius-md);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
   min-width: 110px;
 }
 
 .uq-modal__btn--ghost {
   background: transparent;
-  border-color: rgba(75, 46, 43, 0.15);
-  color: var(--text-secondary);
+  border-color: var(--tp-line);
+  color: var(--tp-ink-2);
 }
 .uq-modal__btn--ghost:hover {
-  background: rgba(75, 46, 43, 0.05);
-  color: var(--text-primary);
-  border-color: rgba(75, 46, 43, 0.25);
+  background: var(--tp-recess);
+  color: var(--tp-ink);
+  border-color: var(--tp-line-2);
 }
 
 .uq-modal__btn--primary {
-  background: linear-gradient(135deg, #c08552, #a06b3d);
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(192, 133, 82, 0.25);
+  background: var(--tp-action);
+  color: var(--tp-on-action);
+  box-shadow: none;
 }
 .uq-modal__btn--primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(192, 133, 82, 0.35);
+  box-shadow: none;
 }
 
 .uq-modal__btn--danger {
-  background: linear-gradient(135deg, #d8534f, #b53939);
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(206, 76, 76, 0.25);
+  background: var(--tp-action);
+  color: var(--tp-on-action);
+  box-shadow: none;
 }
 .uq-modal__btn--danger:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(206, 76, 76, 0.35);
+  box-shadow: none;
 }
 
 .uq-modal__btn:disabled {
@@ -1477,17 +1459,17 @@
   flex-direction: column;
   gap: 8px;
   padding: 14px 14px 16px;
-  background: rgba(192, 133, 82, 0.04);
-  border: 1px solid rgba(192, 133, 82, 0.18);
+  background: var(--tp-recess);
+  border: 1px solid var(--tp-line);
   border-radius: 12px;
 }
 
 .uq-modal__section-title {
   font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--primary, #4b2e2b);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--primary, var(--tp-ink));
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1495,7 +1477,7 @@
 
 .uq-modal__section-desc {
   font-size: 0.78rem;
-  color: var(--text-muted, #8b6f5e);
+  color: var(--text-muted, var(--tp-accent));
   margin: 0 0 4px 0;
   line-height: 1.4;
 }
@@ -1510,41 +1492,41 @@
 .uq-modal__type-btn {
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1.5px solid rgba(192, 133, 82, 0.25);
-  background: var(--white, #fff);
-  color: var(--text, #4b2e2b);
+  border: 1.5px solid var(--tp-line-2);
+  background: var(--white, var(--tp-surface));
+  color: var(--text, var(--tp-ink));
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s var(--tp-ease), scale 0.15s var(--tp-ease);
   line-height: 1.25;
   text-align: center;
 }
 
 .uq-modal__type-btn:hover {
-  border-color: rgba(192, 133, 82, 0.55);
-  background: rgba(192, 133, 82, 0.06);
+  border-color: var(--tp-line-2);
+  background: var(--tp-recess);
 }
 
 .uq-modal__type-btn--active {
-  background: linear-gradient(135deg, #4b2e2b 0%, #6a3f3a 100%);
-  color: #fff;
+  background: var(--tp-action);
+  color: var(--tp-on-action);
   border-color: transparent;
-  box-shadow: 0 4px 14px rgba(75, 46, 43, 0.25);
+  box-shadow: none;
 }
 
 .uq-modal__type-btn--active:hover {
-  background: linear-gradient(135deg, #4b2e2b 0%, #6a3f3a 100%);
-  color: #fff;
+  background: var(--tp-action-hover);
+  color: var(--tp-on-action);
 }
 
 /* ── LaTeX Preview Blocks ── */
 .uq-modal__preview-label {
   font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--primary, #4b2e2b);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--primary, var(--tp-ink));
   margin-top: 6px;
   margin-bottom: 2px;
   opacity: 0.7;
@@ -1552,21 +1534,21 @@
 
 .uq-modal__preview {
   padding: 12px 14px;
-  background: #fffdf9;
-  border: 1px dashed rgba(192, 133, 82, 0.4);
+  background: var(--tp-surface);
+  border: 1px dashed var(--tp-line-2);
   border-radius: 10px;
   min-height: 48px;
   font-size: 0.95rem;
   line-height: 1.55;
-  color: var(--text, #4b2e2b);
+  color: var(--text, var(--tp-ink));
   word-break: break-word;
 }
 
 .uq-modal__preview--empty {
-  color: var(--text-muted, #8b6f5e);
-  font-style: italic;
+  color: var(--text-muted, var(--tp-accent));
+  font-style: normal;
   font-size: 0.85rem;
-  background: rgba(192, 133, 82, 0.03);
+  background: var(--tp-recess);
 }
 
 .uq-modal__preview--mini {
@@ -1585,14 +1567,14 @@
 }
 
 .uq-modal__preview-option--correct {
-  background: rgba(34, 197, 94, 0.08);
-  border-left: 3px solid #16a34a;
+  background: var(--tp-good-soft);
+  border-left: 3px solid var(--tp-good);
   padding-left: 8px;
 }
 
 .uq-modal__preview-option-id {
-  font-weight: 700;
-  color: var(--primary, #4b2e2b);
+  font-weight: 600;
+  color: var(--primary, var(--tp-ink));
   min-width: 20px;
 }
 
@@ -1614,8 +1596,8 @@
   flex-direction: column;
   gap: 6px;
   padding: 10px 12px;
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid rgba(192, 133, 82, 0.15);
+  background: var(--tp-surface);
+  border: 1px solid var(--tp-line);
   border-radius: 8px;
 }
 
@@ -1624,11 +1606,11 @@
   padding: 14px;
   text-align: center;
   font-size: 0.85rem;
-  color: var(--text-muted, #8b6f5e);
-  background: rgba(192, 133, 82, 0.04);
-  border: 1px dashed rgba(192, 133, 82, 0.3);
+  color: var(--text-muted, var(--tp-accent));
+  background: var(--tp-recess);
+  border: 1px dashed var(--tp-line-2);
   border-radius: 10px;
-  font-style: italic;
+  font-style: normal;
 }
 
 .uq-modal__tags-list {
@@ -1640,8 +1622,8 @@
 
 /* Reuse tag-card from the main form within the modal */
 .uq-modal .uq-tag-card {
-  background: var(--white, #fff);
-  border: 1px solid rgba(192, 133, 82, 0.25);
+  background: var(--white, var(--tp-surface));
+  border: 1px solid var(--tp-line-2);
   border-radius: 10px;
   padding: 10px 12px;
   display: flex;
@@ -1696,14 +1678,12 @@
   left: 280px; /* Offset for desktop sidebar width */
   right: 0;
   background: var(--white);
-  border-top: 2px solid rgba(192, 133, 82, 0.2);
-  box-shadow: 0 -10px 40px rgba(75, 46, 43, 0.15);
+  border-top: 2px solid var(--tp-line);
+  box-shadow: inset 0 0 0 1px var(--tp-line), var(--tp-shadow);
   z-index: 1000;
   display: flex;
   flex-direction: column;
   animation: uqKeyboardSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
 }
 
 @keyframes uqKeyboardSlideUp {
@@ -1716,8 +1696,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 24px;
-  background: rgba(192, 133, 82, 0.05);
-  border-bottom: 1px solid rgba(192, 133, 82, 0.12);
+  background: var(--tp-recess);
+  border-bottom: 1px solid var(--tp-line);
   gap: 16px;
 }
 
@@ -1726,10 +1706,10 @@
   align-items: center;
   gap: 8px;
   font-size: 0.8rem;
-  font-weight: 750;
-  color: var(--sky-blue);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-weight: 600;
+  color: var(--tp-accent);
+  text-transform: none;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
@@ -1746,42 +1726,42 @@
   border: none;
   padding: 6px 14px;
   border-radius: var(--radius-sm);
-  font-family: var(--font-body);
+  font-family: inherit;
   font-size: 0.78rem;
-  font-weight: 650;
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: var(--tp-ink-2);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
   white-space: nowrap;
 }
 
 .uq-keyboard-dock__tab-btn:hover {
-  background: rgba(192, 133, 82, 0.08);
-  color: var(--sky-blue);
+  background: var(--tp-recess);
+  color: var(--tp-accent);
 }
 
 .uq-keyboard-dock__tab-btn--active {
-  background: var(--sky-blue);
+  background: var(--tp-mark);
   color: var(--white) !important;
-  box-shadow: 0 2px 8px rgba(192, 133, 82, 0.25);
+  box-shadow: none;
 }
 
 .uq-keyboard-dock__close-btn {
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--tp-muted);
   cursor: pointer;
   padding: 6px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all var(--transition-fast);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
 }
 
 .uq-keyboard-dock__close-btn:hover {
-  background: rgba(220, 38, 38, 0.08);
-  color: #DC2626;
+  background: var(--tp-bad-soft);
+  color: var(--tp-bad);
 }
 
 .uq-keyboard-dock__body {
@@ -1791,7 +1771,7 @@
   padding: 16px 24px 20px;
   max-height: 150px;
   overflow-y: auto;
-  background: #FFFBF7;
+  background: var(--tp-surface);
 }
 
 .uq-keyboard-dock__key {
@@ -1802,19 +1782,19 @@
   height: 38px;
   padding: 0 12px;
   background: var(--white);
-  border: 1px solid rgba(75, 46, 43, 0.12);
+  border: 1px solid var(--tp-line);
   border-radius: var(--radius-sm);
-  color: var(--text-primary);
+  color: var(--tp-ink);
   cursor: pointer;
-  transition: all var(--transition-fast);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
+  box-shadow: inset 0 0 0 1px var(--tp-line), var(--tp-shadow);
 }
 
 .uq-keyboard-dock__key:hover {
-  border-color: var(--sky-blue);
-  background: rgba(192, 133, 82, 0.08);
+  border-color: var(--tp-mark);
+  background: var(--tp-recess);
   transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(192, 133, 82, 0.14);
+  box-shadow: inset 0 0 0 1px var(--tp-line-2), var(--tp-shadow-hover);
 }
 
 .uq-keyboard-dock__key:active {
@@ -1830,32 +1810,36 @@
   position: fixed;
   bottom: 24px;
   right: 32px;
-  background: var(--gradient-cta);
-  color: var(--white);
-  border: none;
-  border-radius: var(--radius-full);
-  padding: 12px 20px;
+  z-index: 999;
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-body);
-  font-size: 0.84rem;
-  font-weight: 700;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: var(--tp-r-md);
+  background: var(--tp-action);
+  color: var(--tp-on-action);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: var(--shadow-glow);
-  z-index: 999;
-  transition: all var(--transition-base);
-  animation: uqKeyboardBounceIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-@keyframes uqKeyboardBounceIn {
-  from { opacity: 0; transform: scale(0.8) translateY(10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+  box-shadow: var(--tp-shadow-lg);
+  transition: scale 0.2s var(--tp-ease), background-color 0.2s ease;
 }
 
 .uq-keyboard-toggle-btn:hover {
-  transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 8px 24px rgba(192, 133, 82, 0.3);
+  background: var(--tp-action-hover);
+}
+
+.uq-keyboard-toggle-btn:active {
+  scale: 0.965;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .uq-keyboard-toggle-btn {
+    animation: ns-modal-rise 0.36s var(--tp-ease);
+  }
 }
 
 /* Responsive Overrides */

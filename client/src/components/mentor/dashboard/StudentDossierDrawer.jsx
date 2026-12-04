@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { HiX, HiCheck, HiTrash } from 'react-icons/hi';
+import { LuX, LuCheck, LuTrash2, LuInbox } from 'react-icons/lu';
 import toast from 'react-hot-toast';
 import Sparkline from './Sparkline';
 import StudentAvatar from './StudentAvatar';
@@ -232,7 +232,7 @@ export default function StudentDossierDrawer({ studentId, onClose, onAssignmentR
             <header className="mc-drawer__header">
               <span className="mc-drawer__name" id={titleId}>Student dossier</span>
               <button type="button" className="mc-icon-btn mc-drawer__close" ref={closeRef} onClick={onClose} aria-label="Close dossier">
-                <HiX size={16} aria-hidden="true" />
+                <LuX size={16} aria-hidden="true" />
               </button>
             </header>
             <div className="mc-drawer__state mc-drawer__state--error">
@@ -260,7 +260,7 @@ export default function StudentDossierDrawer({ studentId, onClose, onAssignmentR
                 </div>
               </div>
               <button type="button" className="mc-icon-btn mc-drawer__close" ref={closeRef} onClick={onClose} aria-label="Close dossier">
-                <HiX size={16} aria-hidden="true" />
+                <LuX size={16} aria-hidden="true" />
               </button>
             </header>
 
@@ -336,7 +336,7 @@ function DossierSkeleton({ onClose, closeRef, titleId }) {
           <span className="mc-sk mc-sk--line" style={{ width: '38%' }} />
         </div>
         <button type="button" className="mc-icon-btn mc-drawer__close" ref={closeRef} onClick={onClose} aria-label="Close dossier">
-          <HiX size={16} aria-hidden="true" />
+          <LuX size={16} aria-hidden="true" />
         </button>
       </header>
       <div className="mc-drawer__body" aria-busy="true">
@@ -598,7 +598,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
       setDueAt('');
       setComposerAttachments([]);
       setKind('note');
-      toast.success(kind === 'homework' ? 'Homework assigned to student!' : 'Observation saved.');
+      toast.success(kind === 'homework' ? 'Homework assigned' : 'Observation saved');
     } catch (err) {
       toast.error(err.message || 'Failed to save note.');
     } finally {
@@ -616,7 +616,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
       if (onAssignmentReviewed) {
         onAssignmentReviewed(studentId, note._id);
       }
-      toast.success(action === 'return' ? 'Sent back for student revision.' : 'Assignment marked complete!');
+      toast.success(action === 'return' ? 'Sent back for revision' : 'Marked complete');
     } catch (err) {
       toast.error(err.message || 'Could not save review.');
     } finally {
@@ -651,7 +651,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
       if (note.status === 'submitted' && onAssignmentReviewed) {
         onAssignmentReviewed(studentId, note._id);
       }
-      toast.success('Removed successfully.');
+      toast.success('Removed');
     } catch (err) {
       toast.error(err.message || 'Failed to delete note.');
     } finally {
@@ -666,10 +666,10 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
         <div className="mc-review-block">
           <div className="mc-review-block__header">
             <span className="mc-review-block__badge">
-              📬 {pendingSubmissions.length} {pendingSubmissions.length === 1 ? 'Submission' : 'Submissions'} Awaiting Review
+              <LuInbox size={14} aria-hidden="true" /> {pendingSubmissions.length} {pendingSubmissions.length === 1 ? 'submission' : 'submissions'} to review
             </span>
             <span className="mc-review-block__hint">
-              Review student's answer, uploaded solution sheets, and approve or send back with feedback
+              Read the answer and any uploaded sheets, then mark it complete or send it back with feedback
             </span>
           </div>
 
@@ -874,7 +874,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                     title={note.status === 'done' ? 'Mark as open' : 'Mark as done'}
                     aria-label={note.status === 'done' ? 'Mark as open' : 'Mark as done'}
                   >
-                    <HiCheck size={14} aria-hidden="true" />
+                    <LuCheck size={14} aria-hidden="true" />
                   </button>
                 )}
                 <button
@@ -885,7 +885,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                   title="Delete note"
                   aria-label="Delete note"
                 >
-                  <HiTrash size={14} aria-hidden="true" />
+                  <LuTrash2 size={14} aria-hidden="true" />
                 </button>
               </div>
             </div>

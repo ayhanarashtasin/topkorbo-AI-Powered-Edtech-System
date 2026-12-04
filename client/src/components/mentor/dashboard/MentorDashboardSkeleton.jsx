@@ -5,23 +5,26 @@
  */
 export default function MentorDashboardSkeleton() {
   return (
-    <div className="mc-workspace" aria-busy="true" aria-live="polite">
-      <span className="mc-sr">Loading your mentor dashboard…</span>
+    <div className="mc-workspace tp-dash" aria-busy="true" aria-live="polite">
+      <span className="mc-sr">Loading your class…</span>
 
-      <header className="mc-header">
-        <span className="mc-sk mc-sk--title" />
-        <div className="mc-header__actions">
+      <header className="tp-head">
+        <div className="tp-head__copy">
+          <span className="mc-sk mc-sk--title" />
+          <span className="mc-sk mc-sk--line" style={{ width: 320 }} />
+        </div>
+        <div className="tp-head__actions">
           <span className="mc-sk mc-sk--btn" />
           <span className="mc-sk mc-sk--btn" />
         </div>
       </header>
 
-      <div className="mc-metrics">
+      <div className="tp-stats">
         {[0, 1, 2, 3].map((key) => (
-          <div className="mc-metric" key={key}>
-            <span className="mc-sk mc-sk--line" style={{ width: 56, height: 20 }} />
-            <span className="mc-sk mc-sk--line" style={{ width: '70%' }} />
-            <span className="mc-sk mc-sk--line" style={{ width: '50%' }} />
+          <div className="tp-stat" key={key}>
+            <span className="mc-sk mc-sk--line" style={{ width: '60%' }} />
+            <span className="mc-sk mc-sk--line" style={{ width: 56, height: 24 }} />
+            <span className="mc-sk mc-sk--line" style={{ width: '45%' }} />
           </div>
         ))}
       </div>

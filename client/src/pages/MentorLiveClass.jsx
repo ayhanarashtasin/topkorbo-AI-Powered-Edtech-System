@@ -11,22 +11,7 @@ import {
 } from '../services/liveClassApi';
 import { fetchMentorDashboard } from '../services/mentorApi';
 import { DisconnectReason } from 'livekit-client';
-import {
-  HiVideoCamera,
-  HiCalendar,
-  HiClock,
-  HiUserGroup,
-  HiPencil,
-  HiTrash,
-  HiSparkles,
-  HiPlay,
-  HiCheckCircle,
-  HiExclamationCircle,
-  HiSearch,
-  HiCheck,
-  HiX,
-} from 'react-icons/hi';
-import './LiveClassPages.css';
+import { LuCalendarDays, LuUsers, LuPencil, LuPlay, LuCircleAlert, LuSearch, LuCheck, LuX } from 'react-icons/lu';
 
 const emptyDashboard = {
   sessionsThisWeek: 0,
@@ -294,561 +279,494 @@ export default function MentorLiveClass() {
     <div className="dashboard-container">
       <Sidebar activeTab="live-class" user={user} />
       <main className="dashboard-main">
-        <div className="live-page">
-          {/* Hero Banner with Quota Indicator */}
-          <section className="live-page__intro">
-            <div className="live-page__intro-content">
-              <div className="live-page__intro-icon">
-                <HiVideoCamera size={26} />
-              </div>
-              <div className="live-page__intro-text">
-                <h1>Mentor Live Studio</h1>
-                <p>
-                  Conduct interactive live classes, share your screen, explain concepts in real-time,
-                  and connect with your accepted students.
+        <div className="tp-page">
+          <div className="tp-page__inner">
+            <header className="tp-head">
+              <div className="tp-head__copy">
+                <h1 className="tp-head__title">Live classes</h1>
+                <p className="tp-head__sub">
+                  Schedule a class, start it on time and teach your students with video and screen sharing
                 </p>
               </div>
-            </div>
 
-            <div className="live-page__usage-card">
-              <div className="live-page__usage-header">
-                <span>Weekly Quota</span>
-                <span className="live-page__usage-count">
-                  {dashboard.sessionsThisWeek} / {dashboard.weeklyLimit}
+              <div className="tp-stat tp-live__quota">
+                <span className="tp-stat__label">Classes this week</span>
+                <span className="tp-stat__value">
+                  {dashboard.sessionsThisWeek}<small>/{dashboard.weeklyLimit}</small>
+                </span>
+                <span className="tp-meter" aria-hidden="true">
+                  <i style={{ width: `${Math.max(2, usagePercent)}%` }} />
                 </span>
               </div>
-              <div className="live-page__usage-bar">
-                <div className="live-page__usage-fill" style={{ width: `${usagePercent}%` }} />
+            </header>
+
+            {error ? (
+              <div className="tp-notice tp-notice--bad" role="alert">
+                <LuCircleAlert size={18} aria-hidden="true" />
+                <span>{error}</span>
               </div>
-            </div>
-          </section>
+            ) : null}
 
-          {/* Error Alert */}
-          {error ? (
-            <div className="live-page__error" role="alert">
-              <HiExclamationCircle size={20} />
-              <span>{error}</span>
-            </div>
-          ) : null}
+            {/* Active live room */}
+            {connection ? (
+              <section className="tp-card tp-live__room" aria-label="Live classroom">
+                <LiveClassRoom
+                  token={connection.token}
+                  wsUrl={connection.wsUrl}
+                  mode="mentor"
+                  connect={true}
+                  sessionTitle={connection.session?.title || 'Live Class'}
+                  onConnected={() => {
+                    setError('');
+                  }}
+                  onError={(err) => {
+                    console.error('LiveKit mentor connection error:', err);
+                    const msg = err?.message || '';
+                    if (msg.toLowerCase().includes('permission denied') || msg.toLowerCase().includes('notallowederror')) {
+                      setError('The browser blocked the camera or microphone. Allow both in the address bar, then reload the page.');
+                    } else {
+                      setError(`Couldn't connect to the live room: ${msg}`);
+                    }
+                  }}
+                  onDisconnected={(reason) => {
+                    setConnection(null);
+                    loadDashboard();
+                    setError((prev) => prev || `Live class ended. ${formatDisconnectReason(reason)}`);
+                  }}
+                  onEndClass={handleEndClass}
+                />
+              </section>
+            ) : null}
 
-          {/* Active Live Room Viewport */}
-          {connection ? (
-            <section className="live-page__section" style={{ padding: '16px' }}>
-              <LiveClassRoom
-                token={connection.token}
-                wsUrl={connection.wsUrl}
-                mode="mentor"
-                connect={true}
-                sessionTitle={connection.session?.title || 'Live Class'}
-                onConnected={() => {
-                  setError('');
-                }}
-                onError={(err) => {
-                  console.error('LiveKit mentor connection error:', err);
-                  const msg = err?.message || '';
-                  if (msg.toLowerCase().includes('permission denied') || msg.toLowerCase().includes('notallowederror')) {
-                    setError('Camera or Microphone access was denied by your browser. Please allow camera and mic permissions in your URL bar and refresh.');
-                  } else {
-                    setError(`LiveKit connection error: ${msg}. Check LiveKit server connection.`);
-                  }
-                }}
-                onDisconnected={(reason) => {
-                  setConnection(null);
-                  loadDashboard();
-                  setError((prev) => prev || `Live class ended. ${formatDisconnectReason(reason)}`);
-                }}
-                onEndClass={handleEndClass}
-              />
-            </section>
-          ) : null}
-
-          {/* Broadcast Banner: If there is an active session running but not connected */}
-          {!connection && dashboard.activeSession ? (
-            <div className="live-page__active-banner">
-              <div className="live-page__active-info">
-                <span className="live-page__active-pulse-badge">
-                  <span className="live-room__live-pulse" />
-                  Live Now
-                </span>
-                <div className="live-page__active-details">
-                  <h3>{dashboard.activeSession.title || 'Live Class In Progress'}</h3>
-                  <p>
-                    Started at {formatClassTime(dashboard.activeSession.actualStart)} • {dashboard.activeSession.durationMinutes || 60} mins duration
+            {/* A class is running but this tab is not connected */}
+            {!connection && dashboard.activeSession ? (
+              <section className="tp-card tp-card--mark tp-live__active" aria-labelledby="live-active-title">
+                <div className="tp-live__active-copy">
+                  <span className="tp-badge tp-badge--bad tp-badge--plain">
+                    <span className="live-room__live-pulse" aria-hidden="true" />
+                    Live now
+                  </span>
+                  <h2 className="tp-card__title" id="live-active-title">
+                    {dashboard.activeSession.title || 'Live class'}
+                  </h2>
+                  <p className="tp-meta">
+                    Started {formatClassTime(dashboard.activeSession.actualStart)} · {dashboard.activeSession.durationMinutes || 60} min
                   </p>
                 </div>
-              </div>
-              <div className="live-page__active-actions">
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled={busy}
-                  onClick={handleEndClass}
-                >
-                  End Class
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={busy}
-                  onClick={() => handleStartClass(dashboard.activeSession)}
-                >
-                  <HiPlay size={18} />
-                  Rejoin Class
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          {!connection ? (
-            <>
-              {/* Class Scheduling Studio */}
-              <section className="live-page__section">
-                <div className="live-page__section-head">
-                  <div>
-                    <h2>
-                      <HiCalendar size={22} color="#c08552" />
-                      {scheduleForm.editingSessionId ? 'Edit Scheduled Class' : 'Schedule a Live Class'}
-                    </h2>
-                    <p>
-                      {scheduleForm.editingSessionId
-                        ? 'Update the class details or start time for your students.'
-                        : 'Plan ahead, notify your accepted students, and start with a single click.'}
-                    </p>
-                  </div>
-                  {scheduleForm.editingSessionId ? (
-                    <button type="button" className="btn btn-secondary btn-sm" onClick={resetScheduleForm}>
-                      Cancel Edit
-                    </button>
-                  ) : null}
+                <div className="tp-head__actions">
+                  <button type="button" className="tp-btn tp-btn--secondary" disabled={busy} onClick={handleEndClass}>
+                    End class
+                  </button>
+                  <button
+                    type="button"
+                    className="tp-btn tp-btn--primary"
+                    disabled={busy}
+                    onClick={() => handleStartClass(dashboard.activeSession)}
+                  >
+                    <LuPlay size={16} aria-hidden="true" />
+                    Rejoin class
+                  </button>
                 </div>
+              </section>
+            ) : null}
 
-                {/* Quick title template presets */}
-                {!scheduleForm.editingSessionId ? (
-                  <div className="live-page__template-chips">
-                    <span style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                      Quick Topics:
-                    </span>
-                    {TEMPLATE_TITLES.map((t) => (
-                      <button
-                        key={t}
-                        type="button"
-                        className="live-page__template-chip"
-                        onClick={() => updateScheduleForm('title', t)}
-                      >
-                        <HiSparkles size={13} />
-                        {t}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-
-                <div className="live-page__schedule-grid">
-                  <div className="live-page__field">
-                    <label htmlFor="class-title-input">Class Title</label>
-                    <input
-                      id="class-title-input"
-                      value={scheduleForm.title}
-                      onChange={(e) => updateScheduleForm('title', e.target.value)}
-                      maxLength={140}
-                      placeholder="e.g. Higher Math Calculus Problem Solving"
-                    />
-                  </div>
-
-                  <div className="live-page__field">
-                    <label htmlFor="class-date-input">Date & Time</label>
-                    <input
-                      id="class-date-input"
-                      type="datetime-local"
-                      value={scheduleForm.scheduledStart}
-                      onChange={(e) => updateScheduleForm('scheduledStart', e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <div className="live-page__schedule-grid">
-                  <div className="live-page__field">
-                    <label>Duration</label>
-                    <div className="live-page__duration-pills">
-                      {['30', '45', '60', '90', '120'].map((mins) => (
-                        <button
-                          key={mins}
-                          type="button"
-                          className={`live-page__duration-pill ${scheduleForm.durationMinutes === mins ? 'live-page__duration-pill--active' : ''}`}
-                          onClick={() => updateScheduleForm('durationMinutes', mins)}
-                        >
-                          {mins} mins
-                        </button>
-                      ))}
+            {!connection ? (
+              <>
+                {/* Schedule */}
+                <section className="tp-card" aria-labelledby="live-schedule-title">
+                  <div className="tp-card__head">
+                    <div>
+                      <h2 className="tp-card__title" id="live-schedule-title">
+                        {scheduleForm.editingSessionId ? 'Edit class' : 'Schedule a class'}
+                      </h2>
+                      <p className="tp-card__sub">
+                        {scheduleForm.editingSessionId
+                          ? 'Change the details or the start time. Invited students see the update.'
+                          : 'Invited students are notified as soon as you schedule'}
+                      </p>
                     </div>
+                    {scheduleForm.editingSessionId ? (
+                      <button type="button" className="tp-btn tp-btn--ghost tp-btn--sm" onClick={resetScheduleForm}>
+                        Cancel edit
+                      </button>
+                    ) : null}
                   </div>
 
-                  <div className="live-page__field">
-                    <label htmlFor="class-audience-select">Target Audience</label>
-                    <select
-                      id="class-audience-select"
-                      value={scheduleForm.audienceType}
-                      onChange={(e) => updateScheduleForm('audienceType', e.target.value)}
-                    >
-                      <option value="all_accepted">All accepted students ({acceptedStudents.length})</option>
-                      <option value="selected">Selected students only</option>
-                    </select>
-                  </div>
-                </div>
+                  <div className="tp-live__form">
+                    {!scheduleForm.editingSessionId ? (
+                      <div className="tp-field">
+                        <span className="tp-label" id="live-template-label">Suggested titles</span>
+                        <div className="tp-chips" role="group" aria-labelledby="live-template-label">
+                          {TEMPLATE_TITLES.map((title) => (
+                            <button
+                              key={title}
+                              type="button"
+                              className="tp-chip"
+                              aria-pressed={scheduleForm.title === title}
+                              onClick={() => updateScheduleForm('title', title)}
+                            >
+                              {title}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
 
-                <div className="live-page__field">
-                  <label htmlFor="class-desc-input">Topic Details & Agenda</label>
-                  <textarea
-                    id="class-desc-input"
-                    value={scheduleForm.description}
-                    onChange={(e) => updateScheduleForm('description', e.target.value)}
-                    maxLength={500}
-                    rows={3}
-                    placeholder="Provide a brief summary of what will be discussed (e.g. Chapter 4 problem set 1-15, doubt solving)."
-                  />
-                </div>
+                    <div className="tp-live__grid">
+                      <div className="tp-field">
+                        <label className="tp-label" htmlFor="class-title-input">Class title</label>
+                        <input
+                          id="class-title-input"
+                          className="tp-input"
+                          value={scheduleForm.title}
+                          onChange={(e) => updateScheduleForm('title', e.target.value)}
+                          maxLength={140}
+                          placeholder="Higher math: calculus problem solving"
+                        />
+                      </div>
 
-                {/* Interactive Multi-Select Student Chips if Audience is "Selected" */}
-                {scheduleForm.audienceType === 'selected' ? (
-                  <div className="live-page__field">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <label>Select Students ({scheduleForm.studentIds.length} selected)</label>
-                      <div style={{ display: 'flex', gap: '8px' }}>
-                        <button type="button" className="btn btn-secondary btn-sm" onClick={selectAllStudents}>
-                          Select All
-                        </button>
-                        <button type="button" className="btn btn-secondary btn-sm" onClick={clearSelectedStudents}>
-                          Clear
-                        </button>
+                      <div className="tp-field">
+                        <label className="tp-label" htmlFor="class-date-input">Date and time</label>
+                        <input
+                          id="class-date-input"
+                          className="tp-input"
+                          type="datetime-local"
+                          value={scheduleForm.scheduledStart}
+                          onChange={(e) => updateScheduleForm('scheduledStart', e.target.value)}
+                        />
                       </div>
                     </div>
 
-                    <div className="live-page__search-box" style={{ marginBottom: '10px' }}>
-                      <HiSearch size={16} color="#8c7b79" />
-                      <input
-                        type="text"
-                        placeholder="Search student by name or stream..."
-                        value={studentSearch}
-                        onChange={(e) => setStudentSearch(e.target.value)}
+                    <div className="tp-live__grid">
+                      <div className="tp-field">
+                        <span className="tp-label" id="live-duration-label">Duration</span>
+                        <div className="tp-segmented" role="group" aria-labelledby="live-duration-label">
+                          {['30', '45', '60', '90', '120'].map((mins) => (
+                            <button
+                              key={mins}
+                              type="button"
+                              aria-pressed={scheduleForm.durationMinutes === mins}
+                              onClick={() => updateScheduleForm('durationMinutes', mins)}
+                            >
+                              {mins} min
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="tp-field">
+                        <label className="tp-label" htmlFor="class-audience-select">Who can join</label>
+                        <select
+                          id="class-audience-select"
+                          className="tp-select"
+                          value={scheduleForm.audienceType}
+                          onChange={(e) => updateScheduleForm('audienceType', e.target.value)}
+                        >
+                          <option value="all_accepted">All your students ({acceptedStudents.length})</option>
+                          <option value="selected">Only the students I pick</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="tp-field">
+                      <label className="tp-label" htmlFor="class-desc-input">Agenda</label>
+                      <textarea
+                        id="class-desc-input"
+                        className="tp-textarea"
+                        value={scheduleForm.description}
+                        onChange={(e) => updateScheduleForm('description', e.target.value)}
+                        maxLength={500}
+                        rows={3}
+                        placeholder="Chapter 4, problems 1–15, then open doubts"
                       />
                     </div>
 
-                    <div className="live-page__student-chips">
-                      {filteredStudents.length ? (
-                        filteredStudents.map((entry) => {
-                          const studentId = String(entry.student?._id || '');
-                          const isSelected = scheduleForm.studentIds.includes(studentId);
-                          return (
-                            <button
-                              key={entry.connectionId}
-                              type="button"
-                              className={`live-page__student-chip ${isSelected ? 'live-page__student-chip--selected' : ''}`}
-                              onClick={() => toggleScheduleStudent(studentId)}
-                            >
-                              {isSelected ? <HiCheck size={14} /> : null}
-                              <span>{entry.student?.name || 'Student'}</span>
-                            </button>
-                          );
-                        })
-                      ) : (
-                        <div className="live-page__empty" style={{ padding: '12px' }}>
-                          No students matching your search.
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ) : null}
-
-                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '12px' }}>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    disabled={
-                      busy
-                      || !scheduleForm.scheduledStart
-                      || acceptedStudents.length === 0
-                      || (scheduleForm.audienceType === 'selected' && scheduleForm.studentIds.length === 0)
-                    }
-                    onClick={handleScheduleClass}
-                  >
-                    <HiCalendar size={18} />
-                    {busy
-                      ? (scheduleForm.editingSessionId ? 'Saving...' : 'Scheduling...')
-                      : (scheduleForm.editingSessionId ? 'Save Changes' : 'Schedule Live Class')}
-                  </button>
-                </div>
-              </section>
-
-              {/* Upcoming Scheduled Classes Grid */}
-              <section className="live-page__section">
-                <div className="live-page__section-head">
-                  <div>
-                    <h2>
-                      <HiClock size={22} color="#c08552" />
-                      Upcoming Scheduled Classes
-                    </h2>
-                    <p>Classes ready to start when the time arrives.</p>
-                  </div>
-                  <span className="live-page__section-badge">
-                    {dashboard.scheduledSessions?.length || 0} scheduled
-                  </span>
-                </div>
-
-                {dashboard.scheduledSessions?.length ? (
-                  <div className="live-page__cards-grid">
-                    {dashboard.scheduledSessions.map((session) => (
-                      <article key={session._id} className="live-page__card">
-                        <div>
-                          <div className="live-page__card-header">
-                            <span className="live-page__card-tag live-page__card-tag--upcoming">
-                              <HiClock size={12} />
-                              Scheduled
-                            </span>
-                            <span style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                              {session.durationMinutes || 60} mins
-                            </span>
-                          </div>
-
-                          <h3 className="live-page__card-title">{session.title}</h3>
-
-                          <div className="live-page__card-meta">
-                            <div className="live-page__card-meta-item">
-                              <HiCalendar size={15} color="#c08552" />
-                              <span>{formatClassTime(session.scheduledStart)}</span>
-                            </div>
-                            <div className="live-page__card-meta-item">
-                              <HiUserGroup size={15} color="#c08552" />
-                              <span>
-                                {session.audienceType === 'selected' ? 'Selected students' : 'All accepted students'}
-                              </span>
-                            </div>
-                          </div>
-
-                          {session.description ? (
-                            <p className="live-page__card-desc">{session.description}</p>
-                          ) : null}
-                        </div>
-
-                        <div className="live-page__card-actions">
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            disabled={busy}
-                            onClick={() => handleEditScheduledClass(session)}
-                            title="Edit class"
-                          >
-                            <HiPencil size={15} />
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-secondary btn-sm"
-                            disabled={busy}
-                            onClick={() => setCancelSession(session)}
-                            title="Cancel class"
-                          >
-                            <HiTrash size={15} />
-                            Cancel
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-primary btn-sm"
-                            disabled={busy || dashboard.sessionsThisWeek >= dashboard.weeklyLimit}
-                            onClick={() => handleStartClass(session)}
-                          >
-                            <HiPlay size={15} />
-                            Start Class
-                          </button>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="live-page__empty">
-                    <div className="live-page__empty-icon">
-                      <HiCalendar />
-                    </div>
-                    <h4>No scheduled classes</h4>
-                    <p>Schedule your next live class session above to invite your students.</p>
-                  </div>
-                )}
-              </section>
-
-              {/* Class History Section */}
-              <section className="live-page__section">
-                <div className="live-page__section-head">
-                  <div>
-                    <h2>
-                      <HiCheckCircle size={22} color="#c08552" />
-                      Class History
-                    </h2>
-                    <p>Completed and cancelled sessions.</p>
-                  </div>
-
-                  <div className="live-page__tab-pills">
-                    <button
-                      type="button"
-                      className={`live-page__tab-pill ${historyFilter === 'all' ? 'live-page__tab-pill--active' : ''}`}
-                      onClick={() => setHistoryFilter('all')}
-                    >
-                      All ({dashboard.classHistory?.length || 0})
-                    </button>
-                    <button
-                      type="button"
-                      className={`live-page__tab-pill ${historyFilter === 'completed' ? 'live-page__tab-pill--active' : ''}`}
-                      onClick={() => setHistoryFilter('completed')}
-                    >
-                      Completed
-                    </button>
-                    <button
-                      type="button"
-                      className={`live-page__tab-pill ${historyFilter === 'cancelled' ? 'live-page__tab-pill--active' : ''}`}
-                      onClick={() => setHistoryFilter('cancelled')}
-                    >
-                      Cancelled
-                    </button>
-                  </div>
-                </div>
-
-                {filteredHistory.length ? (
-                  <div className="live-page__cards-grid">
-                    {filteredHistory.map((session) => (
-                      <article key={session._id} className="live-page__card">
-                        <div>
-                          <div className="live-page__card-header">
-                            <span
-                              className={`live-page__card-tag ${session.status === 'cancelled' ? 'live-page__card-tag--cancelled' : 'live-page__card-tag--completed'}`}
-                            >
-                              {session.status === 'cancelled' ? 'Cancelled' : 'Completed'}
-                            </span>
-                            <span style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-secondary)' }}>
-                              {session.durationMinutes || 60} mins
-                            </span>
-                          </div>
-
-                          <h3 className="live-page__card-title">{session.title || 'Live Class'}</h3>
-
-                          <div className="live-page__card-meta">
-                            <div className="live-page__card-meta-item">
-                              <HiCalendar size={15} color="#c08552" />
-                              <span>{formatClassTime(session.actualStart || session.scheduledStart)}</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div style={{ marginTop: '10px' }}>
-                          <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                            {session.status === 'cancelled'
-                              ? 'Session was cancelled'
-                              : `Ended ${formatClassTime(session.actualEnd || session.actualStart || session.scheduledStart)}`}
+                    {scheduleForm.audienceType === 'selected' ? (
+                      <div className="tp-field">
+                        <div className="tp-live__picker-head">
+                          <span className="tp-label" id="live-students-label">
+                            Students ({scheduleForm.studentIds.length} selected)
                           </span>
+                          <div className="tp-head__actions">
+                            <button type="button" className="tp-btn tp-btn--ghost tp-btn--sm" onClick={selectAllStudents}>
+                              Select all
+                            </button>
+                            <button type="button" className="tp-btn tp-btn--ghost tp-btn--sm" onClick={clearSelectedStudents}>
+                              Clear
+                            </button>
+                          </div>
                         </div>
-                      </article>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="live-page__empty">
-                    <p>No class history found for this filter.</p>
-                  </div>
-                )}
-              </section>
 
-              {/* Accepted Students Roster Section */}
-              <section className="live-page__section">
-                <div className="live-page__section-head">
-                  <div>
-                    <h2>
-                      <HiUserGroup size={22} color="#c08552" />
-                      Accepted Students ({acceptedStudents.length})
-                    </h2>
-                    <p>Students eligible to attend your live sessions.</p>
-                  </div>
-                </div>
+                        <label className="tp-search">
+                          <LuSearch size={16} aria-hidden="true" />
+                          <input
+                            type="search"
+                            className="tp-input"
+                            placeholder="Search students"
+                            aria-label="Search students"
+                            value={studentSearch}
+                            onChange={(e) => setStudentSearch(e.target.value)}
+                          />
+                        </label>
 
-                {acceptedStudents.length === 0 ? (
-                  <div className="live-page__empty">
-                    <p>No accepted students yet. Accept student mentorship requests from your mentor dashboard.</p>
-                  </div>
-                ) : (
-                  <div className="live-page__student-roster-grid">
-                    {acceptedStudents.map((entry) => (
-                      <div key={entry.connectionId} className="live-page__student-roster-card">
-                        <div className="live-page__student-roster-avatar">
-                          {entry.student?.avatar ? (
-                            <img src={entry.student.avatar} alt={entry.student.name} referrerPolicy="no-referrer" />
+                        <div className="tp-picks" role="group" aria-labelledby="live-students-label">
+                          {filteredStudents.length ? (
+                            filteredStudents.map((entry) => {
+                              const studentId = String(entry.student?._id || '');
+                              const isSelected = scheduleForm.studentIds.includes(studentId);
+                              return (
+                                <button
+                                  key={entry.connectionId}
+                                  type="button"
+                                  className="tp-chip"
+                                  aria-pressed={isSelected}
+                                  onClick={() => toggleScheduleStudent(studentId)}
+                                >
+                                  {isSelected ? <LuCheck size={14} aria-hidden="true" /> : null}
+                                  <span>{entry.student?.name || 'Student'}</span>
+                                </button>
+                              );
+                            })
                           ) : (
-                            (entry.student?.name || 'S').charAt(0).toUpperCase()
+                            <p className="tp-meta">No students match this search</p>
                           )}
                         </div>
-                        <div className="live-page__student-roster-info">
-                          <h4>{entry.student?.name || 'Student'}</h4>
-                          <p>
-                            {entry.student?.collegeName || entry.student?.stream || entry.student?.academicStatus || 'Accepted Student'}
-                          </p>
-                        </div>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-            </>
-          ) : null}
+                    ) : null}
 
-          {/* Modal: Cancel Scheduled Class */}
-          {cancelSession ? (
+                    <div className="tp-live__submit">
+                      {acceptedStudents.length === 0 ? (
+                        <span className="tp-meta">Accept a join request on your dashboard before scheduling</span>
+                      ) : null}
+                      <button
+                        type="button"
+                        className="tp-btn tp-btn--primary"
+                        disabled={
+                          busy
+                          || !scheduleForm.scheduledStart
+                          || acceptedStudents.length === 0
+                          || (scheduleForm.audienceType === 'selected' && scheduleForm.studentIds.length === 0)
+                        }
+                        onClick={handleScheduleClass}
+                      >
+                        <LuCalendarDays size={16} aria-hidden="true" />
+                        {busy
+                          ? (scheduleForm.editingSessionId ? 'Saving…' : 'Scheduling…')
+                          : (scheduleForm.editingSessionId ? 'Save changes' : 'Schedule class')}
+                      </button>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Upcoming */}
+                <section className="tp-card" aria-labelledby="live-upcoming-title">
+                  <div className="tp-card__head">
+                    <div>
+                      <h2 className="tp-card__title" id="live-upcoming-title">Upcoming classes</h2>
+                      <p className="tp-card__sub">Start a class from here when it is time</p>
+                    </div>
+                    <span className="tp-card__meta">{dashboard.scheduledSessions?.length || 0} scheduled</span>
+                  </div>
+
+                  {dashboard.scheduledSessions?.length ? (
+                    <div className="tp-live__sessions">
+                      {dashboard.scheduledSessions.map((session) => (
+                        <article key={session._id} className="tp-live__session">
+                          <div className="tp-live__session-copy">
+                            <h3 className="tp-live__session-title">{session.title}</h3>
+                            <p className="tp-meta">
+                              {formatClassTime(session.scheduledStart)} · {session.durationMinutes || 60} min ·{' '}
+                              {session.audienceType === 'selected' ? 'Selected students' : 'All your students'}
+                            </p>
+                            {session.description ? (
+                              <p className="tp-live__session-desc">{session.description}</p>
+                            ) : null}
+                          </div>
+                          <div className="tp-live__session-actions">
+                            <button
+                              type="button"
+                              className="tp-btn tp-btn--ghost tp-btn--sm"
+                              disabled={busy}
+                              onClick={() => handleEditScheduledClass(session)}
+                            >
+                              <LuPencil size={15} aria-hidden="true" />
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              className="tp-btn tp-btn--ghost tp-btn--sm"
+                              disabled={busy}
+                              onClick={() => setCancelSession(session)}
+                            >
+                              <LuX size={15} aria-hidden="true" />
+                              Cancel
+                            </button>
+                            <button
+                              type="button"
+                              className="tp-btn tp-btn--primary tp-btn--sm"
+                              disabled={busy || dashboard.sessionsThisWeek >= dashboard.weeklyLimit}
+                              onClick={() => handleStartClass(session)}
+                            >
+                              <LuPlay size={15} aria-hidden="true" />
+                              Start
+                            </button>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="tp-empty">
+                      <span className="tp-empty__icon"><LuCalendarDays size={18} aria-hidden="true" /></span>
+                      <p className="tp-empty__title">No classes scheduled</p>
+                      <p>Classes you schedule above appear here</p>
+                    </div>
+                  )}
+                </section>
+
+                {/* History */}
+                <section className="tp-card" aria-labelledby="live-history-title">
+                  <div className="tp-card__head">
+                    <div>
+                      <h2 className="tp-card__title" id="live-history-title">Past classes</h2>
+                      <p className="tp-card__sub">Classes you taught or cancelled</p>
+                    </div>
+                    <div className="tp-segmented" role="group" aria-label="Filter past classes">
+                      <button
+                        type="button"
+                        aria-pressed={historyFilter === 'all'}
+                        aria-controls="live-history-list"
+                        onClick={() => setHistoryFilter('all')}
+                      >
+                        All {dashboard.classHistory?.length || 0}
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={historyFilter === 'completed'}
+                        aria-controls="live-history-list"
+                        onClick={() => setHistoryFilter('completed')}
+                      >
+                        Taught
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={historyFilter === 'cancelled'}
+                        aria-controls="live-history-list"
+                        onClick={() => setHistoryFilter('cancelled')}
+                      >
+                        Cancelled
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="live-history-list">
+                    {filteredHistory.length ? (
+                      <ul className="tp-live__history">
+                        {filteredHistory.map((session) => (
+                          <li key={session._id} className="tp-live__history-row">
+                            <span className="tp-live__history-title">{session.title || 'Live class'}</span>
+                            <span className="tp-meta">
+                              {session.status === 'cancelled'
+                                ? formatClassTime(session.scheduledStart)
+                                : `${formatClassTime(session.actualStart || session.scheduledStart)} · ${session.durationMinutes || 60} min`}
+                            </span>
+                            <span className={`tp-badge ${session.status === 'cancelled' ? '' : 'tp-badge--good'}`}>
+                              {session.status === 'cancelled' ? 'Cancelled' : 'Taught'}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="tp-meta tp-live__history-empty">No classes in this list yet</p>
+                    )}
+                  </div>
+                </section>
+
+                {/* Students */}
+                <section className="tp-card" aria-labelledby="live-students-title">
+                  <div className="tp-card__head">
+                    <div>
+                      <h2 className="tp-card__title" id="live-students-title">Your students</h2>
+                      <p className="tp-card__sub">Everyone here can join your classes</p>
+                    </div>
+                    <span className="tp-card__meta">{acceptedStudents.length}</span>
+                  </div>
+
+                  {acceptedStudents.length === 0 ? (
+                    <div className="tp-empty">
+                      <span className="tp-empty__icon"><LuUsers size={18} aria-hidden="true" /></span>
+                      <p className="tp-empty__title">No students yet</p>
+                      <p>Accept join requests on your dashboard and they appear here</p>
+                    </div>
+                  ) : (
+                    <ul className="tp-live__students">
+                      {acceptedStudents.map((entry) => (
+                        <li key={entry.connectionId} className="tp-live__student">
+                          <span className="tp-live__avatar" aria-hidden="true">
+                            {entry.student?.avatar ? (
+                              <img src={entry.student.avatar} alt="" referrerPolicy="no-referrer" />
+                            ) : (
+                              (entry.student?.name || 'S').charAt(0).toUpperCase()
+                            )}
+                          </span>
+                          <span className="tp-live__student-copy">
+                            <span className="tp-live__student-name">{entry.student?.name || 'Student'}</span>
+                            <span className="tp-meta">
+                              {entry.student?.collegeName || entry.student?.stream || entry.student?.academicStatus || 'Student'}
+                            </span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              </>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Cancel a scheduled class */}
+        {cancelSession ? (
+          <div
+            className="tp-modal-backdrop"
+            role="presentation"
+            onClick={() => {
+              if (!busy) setCancelSession(null);
+            }}
+          >
             <div
-              className="live-page__modal-backdrop"
-              role="presentation"
-              onClick={() => {
-                if (!busy) setCancelSession(null);
-              }}
+              className="tp-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="cancel-class-title"
+              aria-describedby="cancel-class-desc"
+              onClick={(e) => e.stopPropagation()}
             >
-              <div
-                className="live-page__modal"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="cancel-class-title"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h2 id="cancel-class-title" style={{ margin: 0 }}>Cancel Scheduled Class?</h2>
-                  <button
-                    type="button"
-                    onClick={() => setCancelSession(null)}
-                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}
-                    aria-label="Close"
-                  >
-                    <HiX size={20} />
-                  </button>
-                </div>
-                <p style={{ marginTop: '12px' }}>
-                  Are you sure you want to cancel <strong>{cancelSession.title || 'this session'}</strong>?
-                  Invited students will be notified that the class will not take place.
-                </p>
-                <div style={{ marginTop: '14px', fontSize: '0.86rem', color: 'var(--live-copper-dark)' }}>
-                  <strong>Time:</strong> {formatClassTime(cancelSession.scheduledStart)} ({cancelSession.durationMinutes || 60} mins)
-                </div>
-                <div className="live-page__modal-actions" style={{ marginTop: '20px' }}>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    disabled={busy}
-                    onClick={() => setCancelSession(null)}
-                  >
-                    Keep Class
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary live-page__danger-btn"
-                    disabled={busy}
-                    onClick={() => handleCancelScheduledClass(cancelSession)}
-                  >
-                    {busy ? 'Cancelling...' : 'Cancel Class'}
-                  </button>
-                </div>
+              <h2 className="tp-modal__title" id="cancel-class-title">Cancel this class?</h2>
+              <p className="tp-modal__body" id="cancel-class-desc">
+                <strong>{cancelSession.title || 'This class'}</strong>, {formatClassTime(cancelSession.scheduledStart)} ({cancelSession.durationMinutes || 60} min).
+                Invited students are told the class is off. This can't be undone.
+              </p>
+              <div className="tp-modal__actions">
+                <button
+                  type="button"
+                  className="tp-btn tp-btn--secondary"
+                  disabled={busy}
+                  onClick={() => setCancelSession(null)}
+                >
+                  Keep class
+                </button>
+                <button
+                  type="button"
+                  className="tp-btn tp-btn--danger-solid"
+                  disabled={busy}
+                  onClick={() => handleCancelScheduledClass(cancelSession)}
+                >
+                  {busy ? 'Cancelling…' : 'Cancel class'}
+                </button>
               </div>
             </div>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </main>
     </div>
   );

@@ -366,7 +366,7 @@ function AppContent() {
 
     // Reset scrollable containers inside the new view to top
     const scrollEl = stageRef.current.querySelector(
-      '.dashboard-workspace, .study-routine-main, .practice-history-main, .contests-content, .ielts-prep-main, .forum-main, .dashboard-settings, .live-page, .find-mentor-page, .reading-library-page > .dashboard-main, .rb-workspace, .qbank-workspace, .mock-dashboard-main, .ba-main, .mc-workspace, .setting-shell > .setting-main, .uq-workspace, .dashboard-teacher-body, .cc-page__content, .pv-workspace, .ielts-teacher-main, .ielts-upload-content, .ielts-reading-upload-content, .ielts-writing-upload-content, .ielts-speaking-upload-content'
+      '.dashboard-workspace, .study-routine-main, .practice-history-main, .contests-content, .ielts-prep-main, .forum-main, .dashboard-settings, .live-page, .find-mentor-page, .reading-library-page > .dashboard-main, .rb-workspace, .qbank-workspace, .mock-dashboard-main, .ba-main, .mc-workspace, .setting-shell > .setting-main, .tp-page, .uq-workspace, .dashboard-teacher-body, .cc-page__content, .pv-workspace, .ielts-teacher-main, .ielts-upload-content, .ielts-reading-upload-content, .ielts-writing-upload-content, .ielts-speaking-upload-content'
     );
     if (scrollEl) scrollEl.scrollTop = 0;
 

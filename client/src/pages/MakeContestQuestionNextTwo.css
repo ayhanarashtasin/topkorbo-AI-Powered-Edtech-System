@@ -24,16 +24,16 @@
    ═══════════════════════════════════════════════ */
 .cq-add-section {
   cursor: pointer;
-  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 2px dashed rgba(192, 133, 82, 0.3);
-  background: rgba(192, 133, 82, 0.02);
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease, transform 0.35s var(--tp-ease), scale 0.35s var(--tp-ease);
+  border: 2px dashed var(--tp-line-2);
+  background: var(--tp-recess);
 }
 
 .cq-add-section:hover {
-  border-color: rgba(192, 133, 82, 0.5);
-  background: rgba(192, 133, 82, 0.06);
+  border-color: var(--tp-line-2);
+  background: var(--tp-recess);
   transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(192, 133, 82, 0.08);
+  box-shadow: inset 0 0 0 1px var(--tp-line-2), var(--tp-shadow-hover);
 }
 
 .cq-add-trigger {
@@ -50,30 +50,27 @@
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: rgba(192, 133, 82, 0.08);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: #C08552;
+  background: var(--tp-recess);
+  color: var(--tp-accent);
   flex-shrink: 0;
-  transition: all 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s var(--tp-ease), scale 0.3s var(--tp-ease);
 }
 
 .cq-add-section:hover .cq-add-trigger__icon {
-  background: rgba(192, 133, 82, 0.12);
-  transform: scale(1.05);
+  background: var(--tp-selection);
 }
 
 .cq-add-trigger__text h3 {
   margin: 0 0 0.3rem 0;
   font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-weight: 600;
+  color: var(--tp-ink);
 }
 
 .cq-add-trigger__text p {
   margin: 0;
   font-size: 0.85rem;
-  color: var(--text-muted);
+  color: var(--tp-muted);
   line-height: 1.4;
 }
 
@@ -101,19 +98,17 @@
   text-align: center;
   gap: 0.9rem;
   padding: 1.5rem 1.25rem;
-  border: 1.5px solid rgba(192, 133, 82, 0.15);
+  border: 1.5px solid var(--tp-line);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--tp-surface);
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  font-family: 'Inter', sans-serif;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s var(--tp-ease), scale 0.3s var(--tp-ease);
+  font-family: inherit;
 }
 
 .cq-option-card:hover {
-  border-color: rgba(192, 133, 82, 0.35);
-  background: rgba(255, 255, 255, 0.6);
+  border-color: var(--tp-line-2);
+  background: var(--tp-surface);
   transform: translateY(-2px);
 }
 
@@ -124,36 +119,35 @@
   width: 60px;
   height: 60px;
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(192, 133, 82, 0.12) 0%, rgba(192, 133, 82, 0.06) 100%);
-  color: #C08552;
-  transition: all 0.3s ease;
+  background: var(--tp-surface);
+  color: var(--tp-accent);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s var(--tp-ease), scale 0.3s var(--tp-ease);
 }
 
 .cq-option-card:hover .cq-option-card__icon {
-  background: linear-gradient(135deg, rgba(192, 133, 82, 0.2) 0%, rgba(192, 133, 82, 0.1) 100%);
-  transform: scale(1.08);
+  background: var(--tp-surface);
 }
 
 .cq-option-card__icon--new {
-  background: linear-gradient(135deg, rgba(76, 137, 205, 0.12) 0%, rgba(76, 137, 205, 0.06) 100%);
-  color: #4C89CD;
+  background: var(--tp-surface);
+  color: var(--tp-ink-2);
 }
 
 .cq-option-card:hover .cq-option-card__icon--new {
-  background: linear-gradient(135deg, rgba(76, 137, 205, 0.2) 0%, rgba(76, 137, 205, 0.1) 100%);
+  background: var(--tp-surface);
 }
 
 .cq-option-card__title {
   margin: 0;
   font-size: 1rem;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-weight: 600;
+  color: var(--tp-ink);
 }
 
 .cq-option-card__desc {
   margin: 0;
   font-size: 0.82rem;
-  color: var(--text-muted);
+  color: var(--tp-muted);
   line-height: 1.5;
 }
 
@@ -166,7 +160,7 @@
   gap: 1rem;
   margin-bottom: 1.5rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(192, 133, 82, 0.1);
+  border-bottom: 1px solid var(--tp-line);
 }
 
 .cq-back-btn {
@@ -174,21 +168,21 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.45rem 0.9rem;
-  border: 1.5px solid rgba(192, 133, 82, 0.25);
+  border: 1.5px solid var(--tp-line-2);
   border-radius: 8px;
   background: transparent;
-  color: #8C5A3C;
-  font-family: 'Inter', sans-serif;
+  color: var(--tp-accent);
+  font-family: inherit;
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease, transform 0.25s var(--tp-ease), scale 0.25s var(--tp-ease);
   flex-shrink: 0;
 }
 
 .cq-back-btn:hover {
-  border-color: rgba(192, 133, 82, 0.45);
-  background: rgba(192, 133, 82, 0.06);
+  border-color: var(--tp-line-2);
+  background: var(--tp-recess);
 }
 
 /* ═══════════════════════════════════════════════
@@ -204,7 +198,7 @@
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-muted);
+  color: var(--tp-muted);
   pointer-events: none;
 }
 
@@ -225,20 +219,20 @@
   align-items: center;
   gap: 0.7rem;
   padding: 1rem 1.1rem;
-  border: 1.5px solid rgba(192, 133, 82, 0.15);
+  border: 1.5px solid var(--tp-line);
   border-radius: 12px;
-  background: #FDFBF8;
+  background: var(--tp-surface);
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  font-family: 'Inter', sans-serif;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s var(--tp-ease), scale 0.3s var(--tp-ease);
+  font-family: inherit;
   text-align: left;
 }
 
 .cq-qbank-card:hover {
-  border-color: rgba(192, 133, 82, 0.4);
-  background: rgba(192, 133, 82, 0.06);
+  border-color: var(--tp-line-2);
+  background: var(--tp-recess);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(192, 133, 82, 0.06);
+  box-shadow: inset 0 0 0 1px var(--tp-line-2), var(--tp-shadow-hover);
 }
 
 .cq-qbank-card__emoji {
@@ -249,7 +243,7 @@
 .cq-qbank-card__label {
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--tp-ink);
   line-height: 1.3;
 }
 
@@ -257,7 +251,7 @@
   grid-column: 1 / -1;
   text-align: center;
   padding: 2rem 1rem;
-  color: var(--text-muted);
+  color: var(--tp-muted);
   font-size: 0.9rem;
 }
 
@@ -289,39 +283,38 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 2rem 1.5rem;
-  border: 2px dashed rgba(192, 133, 82, 0.25);
+  border: 2px dashed var(--tp-line-2);
   border-radius: 14px;
-  background: rgba(192, 133, 82, 0.02);
+  background: var(--tp-recess);
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s var(--tp-ease), scale 0.3s var(--tp-ease);
 }
 
 .cq-upload-zone:hover {
-  border-color: rgba(192, 133, 82, 0.45);
-  background: rgba(192, 133, 82, 0.06);
+  border-color: var(--tp-line-2);
+  background: var(--tp-recess);
 }
 
 .cq-upload-zone__icon {
-  color: #C08552;
+  color: var(--tp-accent);
   opacity: 0.6;
-  transition: all 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s var(--tp-ease), scale 0.3s var(--tp-ease);
 }
 
 .cq-upload-zone:hover .cq-upload-zone__icon {
   opacity: 1;
-  transform: scale(1.1);
 }
 
 .cq-upload-zone__text {
   margin: 0;
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--tp-ink-2);
 }
 
 .cq-upload-zone__hint {
   font-size: 0.75rem;
-  color: var(--text-muted);
+  color: var(--tp-muted);
   font-weight: 500;
 }
 
@@ -338,15 +331,15 @@
   width: 120px;
   border-radius: 10px;
   overflow: hidden;
-  border: 1.5px solid rgba(192, 133, 82, 0.2);
+  border: 1.5px solid var(--tp-line);
   background: var(--white);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-  transition: all 0.3s ease;
+  box-shadow: inset 0 0 0 1px var(--tp-line), var(--tp-shadow);
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s var(--tp-ease), scale 0.3s var(--tp-ease);
 }
 
 .cq-upload-preview:hover {
-  border-color: rgba(192, 133, 82, 0.4);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-color: var(--tp-line-2);
+  box-shadow: inset 0 0 0 1px var(--tp-line-2), var(--tp-shadow-hover);
 }
 
 .cq-upload-preview img {
@@ -367,17 +360,16 @@
   justify-content: center;
   border: none;
   border-radius: 50%;
-  background: rgba(220, 50, 50, 0.85);
-  color: #fff;
+  background: var(--tp-bad);
+  color: var(--tp-on-action);
   cursor: pointer;
   font-size: 0.65rem;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
   padding: 0;
 }
 
 .cq-upload-preview__remove:hover {
-  background: rgba(200, 30, 30, 1);
-  transform: scale(1.15);
+  background: var(--tp-bad);
 }
 
 .cq-upload-preview__name {
@@ -385,7 +377,7 @@
   padding: 0.35rem 0.5rem;
   font-size: 0.68rem;
   font-weight: 500;
-  color: var(--text-muted);
+  color: var(--tp-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -431,13 +423,12 @@
 
 /* ── Interactive buttons micro-interactions ── */
 .cq-confirm-btn {
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s var(--tp-ease), scale 0.3s var(--tp-ease);
 }
 
 .cq-confirm-btn:hover {
-  background: #ad7443 !important;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(192, 133, 82, 0.3) !important;
+  background: var(--tp-mark) !important;
+  box-shadow: none;
 }
 
 .cq-confirm-btn:active {
@@ -445,13 +436,12 @@
 }
 
 .cq-create-contest-btn {
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s var(--tp-ease), scale 0.3s var(--tp-ease);
 }
 
 .cq-create-contest-btn:hover {
-  background: #784c31 !important;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(140, 90, 60, 0.3) !important;
+  background: var(--tp-action) !important;
+  box-shadow: none;
 }
 
 .cq-create-contest-btn:active {

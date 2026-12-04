@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { HiCheck, HiX, HiEye } from 'react-icons/hi';
+import { LuCheck, LuX, LuEye } from 'react-icons/lu';
 import StudentAvatar from './StudentAvatar';
 import { formatDisplayName, formatRelativeTime, buildStudentMeta } from './mentorDashboardUtils';
 
@@ -23,7 +23,7 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
   return (
     <section className="mc-pending" aria-labelledby="mc-pending-label">
       <div className="mc-pending__bar">
-        <span className="mc-pending__label" id="mc-pending-label">Pending applications</span>
+        <h2 className="mc-pending__label" id="mc-pending-label">Join requests</h2>
         <span className="mc-pending__count">{requests.length}</span>
         {isCollapsible && (
           <button
@@ -66,7 +66,7 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
                   onClick={() => setExpandedId(isExpanded ? '' : request._id)}
                   title={`View ${name}'s details`}
                 >
-                  <HiEye size={15} aria-hidden="true" />
+                  <LuEye size={15} aria-hidden="true" />
                   <span className="mc-sr">View {name}&apos;s details</span>
                 </button>
                 <button
@@ -75,7 +75,7 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
                   disabled={isBusy}
                   onClick={() => onRespond(request._id, 'accepted')}
                 >
-                  <HiCheck size={14} aria-hidden="true" />
+                  <LuCheck size={14} aria-hidden="true" />
                   Accept
                 </button>
                 <button
@@ -84,7 +84,7 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
                   disabled={isBusy}
                   onClick={() => onRespond(request._id, 'declined')}
                 >
-                  <HiX size={14} aria-hidden="true" />
+                  <LuX size={14} aria-hidden="true" />
                   Decline
                 </button>
               </div>

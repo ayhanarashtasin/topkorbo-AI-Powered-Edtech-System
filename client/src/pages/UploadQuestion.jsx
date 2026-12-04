@@ -1,34 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useLanguage } from '../hooks/useLanguage';
-import {
-  HiUpload,
-  HiPencilAlt,
-  HiEye,
-  HiCheckCircle,
-  HiX,
-  HiTrash,
-  HiDocumentText,
-  HiClock,
-  HiAcademicCap,
-  HiCalculator,
-  HiExclamationCircle,
-  HiLightBulb,
-  HiBookOpen,
-  HiQuestionMarkCircle,
-  HiPlus,
-  HiClipboardList,
-  HiOutlineEye,
-  HiOutlinePencilAlt,
-  HiOutlineTrash,
-  HiOutlineLightBulb,
-  HiOutlineDocumentText,
-  HiOutlinePhotograph,
-  HiOutlineClipboardCopy,
-  HiOutlineRefresh,
-  HiOutlineCheck,
-  HiOutlineExclamationCircle,
-  HiOutlineUpload,
-} from 'react-icons/hi';
+import { LuChevronDown, LuUpload, LuSquarePen, LuCircleCheck, LuX, LuTrash2, LuFileText, LuCircleAlert, LuLightbulb, LuPlus, LuClipboardList, LuImage, LuCopy, LuRefreshCw, LuCheck } from 'react-icons/lu';
 import toast from 'react-hot-toast';
 import Sidebar from '../components/layout/Sidebar';
 import { aiApi } from '../services/aiApi';
@@ -438,7 +410,7 @@ function AihResultBlock({ label, latex, previewHtml, fieldKey, copiedField, onCo
           onClick={() => onCopy(latex, fieldKey)}
           title={`Copy ${label} LaTeX`}
         >
-          {copiedField === fieldKey ? <HiOutlineCheck /> : <HiOutlineClipboardCopy />}
+          {copiedField === fieldKey ? <LuCheck /> : <LuCopy />}
           <span>{copiedField === fieldKey ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
@@ -1471,41 +1443,50 @@ export default function UploadQuestion() {
 
       <main className="dashboard-main">
 
-        <div className="uq-workspace">
+        <div className="tp-page uq-workspace">
+          <header className="tp-head">
+            <div className="tp-head__copy">
+              <h1 className="tp-head__title">{t('uq.title')}</h1>
+              <p className="tp-head__sub">{t('uq.subtitle')}</p>
+            </div>
+          </header>
+
           {/* ── Toast ── */}
           {uqToast && (
             <div className={`uq-toast uq-toast--${uqToast.type}`}>
-              {uqToast.type === 'success' ? <HiCheckCircle size={18} /> : <HiX size={18} />}
+              {uqToast.type === 'success' ? <LuCircleCheck size={18} /> : <LuX size={18} />}
               {uqToast.msg}
             </div>
           )}
 
-          {/* ── AI Question Helper ── */}
-          <div className="uq-section" style={{ borderLeft: '4px solid var(--sky-blue)' }}>
-            <div
-              className="uq-section__title"
-              style={{ cursor: 'pointer', userSelect: 'none' }}
+          {/* ── Convert a question to LaTeX ── */}
+          <div className="uq-section">
+            <button
+              type="button"
+              className="tp-disclosure"
+              aria-expanded={showAiHelper}
+              aria-controls="uq-ai-helper"
               onClick={() => setShowAiHelper(prev => !prev)}
             >
-              
-              {language === 'en' ? 'AI Question Helper' : 'এআই প্রশ্ন সহকারী'}
-              <span style={{ marginLeft: 'auto', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)' }}>
-                {showAiHelper ? (language === 'en' ? '▲ Collapse' : '▲ সংকুচিত করুন') : (language === 'en' ? '▼ Expand' : '▼ বিস্তারিত')}
+              {language === 'en' ? 'Convert a question to LaTeX' : 'প্রশ্নকে LaTeX-এ রূপান্তর করুন'}
+              <span className="tp-disclosure__hint">
+                {showAiHelper ? (language === 'en' ? 'Hide' : 'লুকান') : (language === 'en' ? 'Open' : 'খুলুন')}
+                <LuChevronDown size={16} className="tp-disclosure__chevron" aria-hidden="true" />
               </span>
-            </div>
+            </button>
             <p className="uq-section__desc">
               {language === 'en'
-                ? 'Paste a question or upload an image — get a clean LaTeX version you can apply to the form below.'
-                : 'একটি প্রশ্ন পেস্ট করুন বা একটি ছবি আপলোড করুন — নিচের ফর্মে প্রয়োগ করার জন্য একটি পরিষ্কার LaTeX সংস্করণ পান।'}
+                ? 'Paste a question or upload a photo of it. The helper returns LaTeX you can apply to the form below.'
+                : 'একটি প্রশ্ন পেস্ট করুন বা এর ছবি আপলোড করুন। সহকারী LaTeX ফেরত দেবে, যা নিচের ফর্মে বসানো যাবে।'}
             </p>
 
             {showAiHelper && (
-              <div className="aih-page" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.05fr)', maxWidth: '100%', padding: '8px 0 0' }}>
+              <div id="uq-ai-helper" className="aih-page aih-page--inline">
                 {/* ── Input Card ── */}
                 <section className="aih-card aih-card--input">
                   <div className="aih-card__header">
                     <div className="aih-card__title">
-                      <HiOutlineDocumentText />
+                      <LuFileText />
                       <h3>{language === 'en' ? 'Source Question' : 'উৎস প্রশ্ন'}</h3>
                     </div>
                     <p className="aih-card__desc">
@@ -1550,18 +1531,18 @@ export default function UploadQuestion() {
                           <img src={aiImagePreviewSrc} alt="Uploaded question" />
                           <div className="aih-dropzone__meta">
                             <span className="aih-dropzone__name">
-                              <HiOutlinePhotograph />
+                              <LuImage />
                               {aiImage?.name || 'image'}
                             </span>
                             <button type="button" className="aih-dropzone__remove" onClick={(e) => { e.stopPropagation(); clearAiImage(); }} aria-label="Remove image">
-                              <HiX />
+                              <LuX />
                               {language === 'en' ? 'Remove' : 'মুছুন'}
                             </button>
                           </div>
                         </div>
                       ) : (
                         <div className="aih-dropzone__empty">
-                          <HiOutlineUpload size={28} />
+                          <LuUpload size={28} />
                           <p><strong>{language === 'en' ? 'Click to upload' : 'আপলোড করতে ক্লিক করুন'}</strong> {language === 'en' ? 'or drag & drop an image of the question' : 'অথবা প্রশ্নের একটি ছবি টেনে আনুন'}</p>
                           <span className="aih-dropzone__hint">{language === 'en' ? 'PNG, JPG, or handwritten photo — up to ~5 MB' : 'PNG, JPG, বা হাতে লেখা ছবি — সর্বোচ্চ ~৫ MB'}</span>
                         </div>
@@ -1569,13 +1550,13 @@ export default function UploadQuestion() {
                     </div>
                     {aiErrorMsg && (
                       <div className="aih-error">
-                        <HiOutlineExclamationCircle />
+                        <LuCircleAlert />
                         <span>{aiErrorMsg}</span>
                       </div>
                     )}
                     <div className="aih-actions">
                       <button type="button" className="aih-btn aih-btn--ghost" onClick={handleAiReset} disabled={aiIsLoading || (!aiInputText && !aiImage)}>
-                        <HiOutlineRefresh />
+                        <LuRefreshCw />
                         {language === 'en' ? 'Clear' : 'মুছুন'}
                       </button>
                       <button type="button" className="aih-btn aih-btn--primary" onClick={handleAiExtract} disabled={!aiCanSubmit}>
@@ -1629,7 +1610,7 @@ export default function UploadQuestion() {
                                     <div className="aih-option__body">
                                       <div className="aih-katex" dangerouslySetInnerHTML={{ __html: opt.html }} />
                                       <button type="button" className="aih-copy-mini" onClick={() => aiCopyToClipboard(`${opt.label}) ${opt.text}`, `opt-${opt.label}`)} title={`Copy option ${opt.label}`}>
-                                        {aiCopiedField === `opt-${opt.label}` ? <HiOutlineCheck /> : <HiOutlineClipboardCopy />}
+                                        {aiCopiedField === `opt-${opt.label}` ? <LuCheck /> : <LuCopy />}
                                       </button>
                                     </div>
                                   </li>
@@ -1643,7 +1624,7 @@ export default function UploadQuestion() {
                         )}
                         <div className="aih-copy-all">
                           <button type="button" className="aih-btn aih-btn--secondary" onClick={() => aiCopyToClipboard(aiRendered.fullSource, 'all')}>
-                            {aiCopiedField === 'all' ? (<><HiOutlineCheck /> {language === 'en' ? 'Copied' : 'কপি হয়েছে'}</>) : (<><HiOutlineClipboardCopy /> {language === 'en' ? 'Copy full LaTeX' : 'সম্পূর্ণ LaTeX কপি করুন'}</>)}
+                            {aiCopiedField === 'all' ? (<><LuCheck /> {language === 'en' ? 'Copied' : 'কপি হয়েছে'}</>) : (<><LuCopy /> {language === 'en' ? 'Copy full LaTeX' : 'সম্পূর্ণ LaTeX কপি করুন'}</>)}
                           </button>
                           <button type="button" className="aih-btn aih-btn--primary" onClick={handleApplyToForm} style={{ marginLeft: 8 }}>
                             {language === 'en' ? 'Apply to Form' : 'ফর্মে প্রয়োগ করুন'}
@@ -1660,7 +1641,6 @@ export default function UploadQuestion() {
           {/* ── Section 1: Question Type ── */}
           <div className="uq-section">
             <div className="uq-section__title">
-              <span className="uq-section__title-icon"><HiClipboardList size={18} /></span>
               {t('uq.section.type')}
             </div>
             <p className="uq-section__desc">{t('uq.section.type.desc')}</p>
@@ -1670,7 +1650,7 @@ export default function UploadQuestion() {
                 className={`uq-type-btn ${questionType === 'mcq' ? 'uq-type-btn--active' : ''}`}
                 onClick={() => setQuestionType('mcq')}
               >
-                <HiClipboardList size={18} />
+                <LuClipboardList size={18} />
                 {t('uq.type.mcq')}
               </button>
               <button
@@ -1678,7 +1658,7 @@ export default function UploadQuestion() {
                 className={`uq-type-btn ${questionType === 'written' ? 'uq-type-btn--active' : ''}`}
                 onClick={() => setQuestionType('written')}
               >
-                <HiPencilAlt size={18} />
+                <LuSquarePen size={18} />
                 {t('uq.type.written')}
               </button>
               <button
@@ -1686,7 +1666,7 @@ export default function UploadQuestion() {
                 className={`uq-type-btn ${questionType === 'cq' ? 'uq-type-btn--active' : ''}`}
                 onClick={() => setQuestionType('cq')}
               >
-                <HiLightBulb size={18} />
+                <LuLightbulb size={18} />
                 {t('uq.type.cq')}
               </button>
             </div>
@@ -1695,7 +1675,6 @@ export default function UploadQuestion() {
           {/* ── Section 2: Question Text (LaTeX Editor) ── */}
           <div className="uq-section">
             <div className="uq-section__title">
-              <span className="uq-section__title-icon"><HiDocumentText size={18} /></span>
               {t('uq.section.question')}
             </div>
             <p className="uq-section__desc">{t('uq.section.question.desc')}</p>
@@ -1722,7 +1701,7 @@ export default function UploadQuestion() {
                         onClick={removeImage}
                         title={language === 'en' ? 'Remove Diagram' : 'ডায়াগ্রাম মুছুন'}
                       >
-                        <HiTrash size={16} />
+                        <LuTrash2 size={16} />
                         <span>{language === 'en' ? 'Remove' : 'মুছুন'}</span>
                       </button>
                     </div>
@@ -1735,33 +1714,11 @@ export default function UploadQuestion() {
                         style={{ display: 'none' }}
                         onChange={handleImageUpload}
                       />
-                      <span className="uq-diagram-upload-icon"><HiUpload size={24} /></span>
+                      <span className="uq-diagram-upload-icon"><LuUpload size={24} /></span>
                       <span className="uq-diagram-upload-text">
-                        {language === 'en'
-                          ? (focusedInput.type === 'question'
-                            ? 'Active Input: Question Text'
-                            : focusedInput.type === 'solution'
-                              ? 'Active Input: Solution'
-                              : focusedInput.type === 'cq-desc'
-                                ? 'Active Input: CQ Description'
-                                : focusedInput.type === 'cq-part'
-                                  ? 'Active Input: CQ Sub-question'
-                                  : focusedInput.type === 'cq-solution'
-                                    ? 'Active Input: CQ Solution'
-                                    : 'Active Input: MCQ Option')
-                          : (focusedInput.type === 'question'
-                            ? 'সক্রিয় ইনপুট: প্রশ্নের টেক্সট'
-                            : focusedInput.type === 'solution'
-                              ? 'সক্রিয় ইনপুট: সমাধান ব্যাখ্যা'
-                              : focusedInput.type === 'cq-desc'
-                                ? 'সক্রিয় ইনপুট: CQ বর্ণনা'
-                                : focusedInput.type === 'cq-part'
-                                  ? 'সক্রিয় ইনপুট: CQ উপ-প্রশ্ন'
-                                  : focusedInput.type === 'cq-solution'
-                                    ? 'সক্রিয় ইনপুট: CQ সমাধান ব্যাখ্যা'
-                                    : 'সক্রিয় ইনপুট: MCQ অপশন')}</span>
+                        {language === 'en' ? 'Add a diagram to the question' : 'প্রশ্নে একটি ডায়াগ্রাম যোগ করুন'}</span>
                       <span className="uq-diagram-upload-subtext">
-                        {language === 'en' ? 'PNG, JPG up to 2MB' : 'সর্বোচ্চ ২ মেগাবাইট'}
+                        {language === 'en' ? 'PNG or JPG, up to 2 MB' : 'সর্বোচ্চ ২ মেগাবাইট'}
                       </span>
                     </label>
                   )}
@@ -1781,7 +1738,7 @@ export default function UploadQuestion() {
                   dangerouslySetInnerHTML={{
                     __html: questionText.trim()
                       ? renderLatex(questionText)
-                      : (language === 'en' ? 'LaTeX preview will appear here…' : 'LaTeX প্রিভিউ এখানে দেখা যাবে…')
+                      : (language === 'en' ? 'The preview appears as you type' : 'LaTeX প্রিভিউ এখানে দেখা যাবে…')
                   }}
                 />
               </div>
@@ -1792,7 +1749,6 @@ export default function UploadQuestion() {
           {questionType === 'written' && (
             <div className="uq-section">
               <div className="uq-section__title">
-                <span className="uq-section__title-icon"><HiClipboardList size={18} /></span>
                 {language === 'en' ? 'Descriptive Options' : 'বর্ণনামূলক অপশন'}
               </div>
               <p className="uq-section__desc">
@@ -1806,7 +1762,7 @@ export default function UploadQuestion() {
                     type="checkbox"
                     checked={showWrittenOptions}
                     onChange={e => setShowWrittenOptions(e.target.checked)}
-                    style={{ width: '18px', height: '18px', accentColor: 'var(--sky-blue)', cursor: 'pointer' }}
+                    style={{ width: '18px', height: '18px', accentColor: 'var(--tp-mark)', cursor: 'pointer' }}
                   />
                   <span>
                     {language === 'en' ? 'Add multiple choice options (MCQ)' : 'বহুনির্বাচনী অপশন (MCQ) যুক্ত করুন'}
@@ -1820,7 +1776,6 @@ export default function UploadQuestion() {
           {questionType === 'cq' && (
             <div className="uq-section">
               <div className="uq-section__title">
-                <span className="uq-section__title-icon"><HiLightBulb size={18} /></span>
                 {t('uq.section.cq')}
               </div>
               <p className="uq-section__desc">{t('uq.section.cq.desc')}</p>
@@ -1855,7 +1810,6 @@ export default function UploadQuestion() {
           {(questionType === 'mcq' || (questionType === 'written' && showWrittenOptions)) && (
             <div className="uq-section">
               <div className="uq-section__title">
-                <span className="uq-section__title-icon"><HiCheckCircle size={18} /></span>
                 {t('uq.section.options')}
               </div>
               <p className="uq-section__desc">{t('uq.section.options.desc')}</p>
@@ -1897,7 +1851,7 @@ export default function UploadQuestion() {
                           onClick={() => removeOption(idx)}
                           title={t('uq.option.remove')}
                         >
-                          <HiTrash size={15} />
+                          <LuTrash2 size={15} />
                         </button>
                       )}
                     </div>
@@ -1906,7 +1860,7 @@ export default function UploadQuestion() {
 
                 {options.length < 4 && (
                   <button type="button" className="uq-add-option-btn" onClick={addOption}>
-                    <HiPlus size={16} />
+                    <LuPlus size={16} />
                     {t('uq.option.add')}
                   </button>
                 )}
@@ -1915,9 +1869,8 @@ export default function UploadQuestion() {
           )}
 
           {/* ── Section: Solution Explanation (LaTeX Editor) ── */}
-          <div className="uq-section animate-fade-in">
+          <div className="uq-section">
             <div className="uq-section__title">
-              <span className="uq-section__title-icon"><HiLightBulb size={18} /></span>
               {language === 'en' ? 'Solution Explanation' : 'সমাধান ব্যাখ্যা'}
             </div>
             <p className="uq-section__desc">
@@ -1928,21 +1881,23 @@ export default function UploadQuestion() {
 
             {/* ── Mini AI Solution Helper ── */}
             {questionType !== 'cq' && (
-              <div style={{ marginBottom: '18px', border: '1.5px dashed rgba(192,133,82,0.3)', borderRadius: 'var(--radius-md)', padding: '14px 18px', background: 'rgba(192,133,82,0.03)' }}>
-                <div
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', userSelect: 'none' }}
+              <div className="tp-helper">
+                <button
+                  type="button"
+                  className="tp-disclosure tp-disclosure--sm"
+                  aria-expanded={showAiSolHelper}
+                  aria-controls="uq-ai-solution-helper"
                   onClick={() => setShowAiSolHelper(prev => !prev)}
                 >
-                  <span style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
-                    {language === 'en' ? 'AI Solution Extractor' : 'এআই সমাধান এক্সট্র্যাক্টর'}
+                  {language === 'en' ? 'Convert a worked solution to LaTeX' : 'সমাধানকে LaTeX-এ রূপান্তর করুন'}
+                  <span className="tp-disclosure__hint">
+                    {showAiSolHelper ? (language === 'en' ? 'Hide' : 'লুকান') : (language === 'en' ? 'Open' : 'খুলুন')}
+                    <LuChevronDown size={16} className="tp-disclosure__chevron" aria-hidden="true" />
                   </span>
-                  <span style={{ marginLeft: 'auto', fontSize: '0.74rem', fontWeight: 600, color: 'var(--text-muted)' }}>
-                    {showAiSolHelper ? (language === 'en' ? '▲ Collapse' : '▲ সংকুচিত') : (language === 'en' ? '▼ Expand' : '▼ বিস্তারিত')}
-                  </span>
-                </div>
+                </button>
                 {showAiSolHelper && (
-                  <div style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
+                  <div id="uq-ai-solution-helper" className="tp-helper__body">
+                    <p style={{ fontSize: '0.82rem', color: 'var(--tp-muted)', margin: 0 }}>
                       {language === 'en'
                         ? 'Upload an image of the worked solution or paste it as text — AI will extract the LaTeX.'
                         : 'সমাধানের ছবি আপলোড করুন বা টেক্সট হিসেবে পেস্ট করুন — AI LaTeX এক্সট্র্যাক্ট করবে।'}
@@ -1973,24 +1928,24 @@ export default function UploadQuestion() {
                         <div className="aih-dropzone__preview">
                           <img src={aiSolImagePreviewSrc} alt="Solution upload" style={{ maxHeight: '180px' }} />
                           <div className="aih-dropzone__meta">
-                            <span className="aih-dropzone__name"><HiOutlinePhotograph /> {aiSolImage?.name || 'image'}</span>
-                            <button type="button" className="aih-dropzone__remove" onClick={(e) => { e.stopPropagation(); clearAiSolImage(); }}><HiX /> {language === 'en' ? 'Remove' : 'মুছুন'}</button>
+                            <span className="aih-dropzone__name"><LuImage /> {aiSolImage?.name || 'image'}</span>
+                            <button type="button" className="aih-dropzone__remove" onClick={(e) => { e.stopPropagation(); clearAiSolImage(); }}><LuX /> {language === 'en' ? 'Remove' : 'মুছুন'}</button>
                           </div>
                         </div>
                       ) : (
                         <div className="aih-dropzone__empty">
-                          <HiOutlineUpload size={24} />
+                          <LuUpload size={24} />
                           <p style={{ fontSize: '0.85rem' }}><strong>{language === 'en' ? 'Click to upload' : 'আপলোড করুন'}</strong> {language === 'en' ? 'solution image' : 'সমাধানের ছবি'}</p>
                           <span className="aih-dropzone__hint">{language === 'en' ? 'PNG, JPG — up to ~5 MB' : 'PNG, JPG — সর্বোচ্চ ~৫ MB'}</span>
                         </div>
                       )}
                     </div>
                     {aiSolErrorMsg && (
-                      <div className="aih-error"><HiOutlineExclamationCircle /><span>{aiSolErrorMsg}</span></div>
+                      <div className="aih-error"><LuCircleAlert /><span>{aiSolErrorMsg}</span></div>
                     )}
                     <div className="aih-actions">
                       <button type="button" className="aih-btn aih-btn--ghost" onClick={handleAiSolReset} disabled={aiSolIsLoading || (!aiSolInputText && !aiSolImage)}>
-                        <HiOutlineRefresh /> {language === 'en' ? 'Clear' : 'মুছুন'}
+                        <LuRefreshCw /> {language === 'en' ? 'Clear' : 'মুছুন'}
                       </button>
                       <button type="button" className="aih-btn aih-btn--primary" onClick={handleAiSolExtract} disabled={!aiSolCanSubmit}>
                         {aiSolIsLoading ? (<><span className="aih-spinner" /> {language === 'en' ? 'Extracting…' : 'এক্সট্র্যাক্ট হচ্ছে…'}</>) : (<>{language === 'en' ? 'Extract Solution' : 'সমাধান এক্সট্র্যাক্ট করুন'}</>)}
@@ -2007,7 +1962,7 @@ export default function UploadQuestion() {
                         <span className="aih-result-block__label">{language === 'en' ? 'EXTRACTED SOLUTION' : 'এক্সট্র্যাক্ট করা সমাধান'}</span>
                         <div
                           className="aih-katex aih-katex--block"
-                          style={{ border: '1px solid rgba(75,46,43,0.1)', borderRadius: 'var(--radius-md)', padding: '12px 14px', background: 'var(--bg-primary)' }}
+                          style={{ border: '1px solid var(--tp-line)', borderRadius: 'var(--radius-md)', padding: '12px 14px', background: 'var(--tp-bg)' }}
                           dangerouslySetInnerHTML={{ __html: aiSolRenderedPreview }}
                         />
                         <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
@@ -2025,12 +1980,12 @@ export default function UploadQuestion() {
             {questionType === 'cq' ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
                 {cqSolutions.map((item, idx) => (
-                  <div key={item.label} className="uq-latex-editor" style={{ border: '1.5px dashed rgba(192, 133, 82, 0.25)', borderRadius: '12px', padding: '1.5rem', background: 'rgba(255, 251, 247, 0.5)' }}>
+                  <div key={item.label} className="uq-latex-editor" style={{ border: '1.5px dashed var(--tp-line-2)', borderRadius: '12px', padding: '1.5rem', background: 'var(--tp-surface)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
                       <span style={{
-                        background: '#8C5A3C',
-                        color: '#fff',
-                        fontWeight: '800',
+                        background: 'var(--tp-action)',
+                        color: 'var(--tp-on-action)',
+                        fontWeight: '600',
                         fontSize: '0.9rem',
                         width: '28px',
                         height: '28px',
@@ -2038,9 +1993,9 @@ export default function UploadQuestion() {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        textTransform: 'uppercase'
+                        textTransform: 'none'
                       }}>{item.label}</span>
-                      <span style={{ fontWeight: '700', color: '#8C5A3C' }}>
+                      <span style={{ fontWeight: '600', color: 'var(--tp-accent)' }}>
                         {language === 'en' ? `Solution for Sub-question ${item.label.toUpperCase()}` : `উপ-প্রশ্ন ${item.label.toUpperCase()} এর সমাধান`}
                       </span>
                     </div>
@@ -2066,7 +2021,7 @@ export default function UploadQuestion() {
                               onClick={() => removeCqSolutionImage(idx)}
                               title={language === 'en' ? 'Remove Image' : 'ছবি মুছুন'}
                             >
-                              <HiTrash size={16} />
+                              <LuTrash2 size={16} />
                               <span>{language === 'en' ? 'Remove' : 'মুছুন'}</span>
                             </button>
                           </div>
@@ -2079,14 +2034,14 @@ export default function UploadQuestion() {
                               style={{ display: 'none' }}
                               onChange={e => handleCqSolutionImageUpload(idx, e)}
                             />
-                            <span className="uq-diagram-upload-icon"><HiUpload size={24} /></span>
+                            <span className="uq-diagram-upload-icon"><LuUpload size={24} /></span>
                             <span className="uq-diagram-upload-text">
                               {language === 'en'
                                 ? `Upload Solution Image (${item.label.toUpperCase()})`
                                 : `সমাধানের ছবি আপলোড করুন (${item.label.toUpperCase()})`}
                             </span>
                             <span className="uq-diagram-upload-subtext">
-                              {language === 'en' ? 'PNG, JPG up to 2MB' : 'সর্বোচ্চ ২ মেগাবাইট'}
+                              {language === 'en' ? 'PNG or JPG, up to 2 MB' : 'সর্বোচ্চ ২ মেগাবাইট'}
                             </span>
                           </label>
                         )}
@@ -2137,7 +2092,7 @@ export default function UploadQuestion() {
                           onClick={removeSolutionImage}
                           title={language === 'en' ? 'Remove Solution Image' : 'সমাধানের ছবি মুছুন'}
                         >
-                          <HiTrash size={16} />
+                          <LuTrash2 size={16} />
                           <span>{language === 'en' ? 'Remove' : 'মুছুন'}</span>
                         </button>
                       </div>
@@ -2150,14 +2105,14 @@ export default function UploadQuestion() {
                           style={{ display: 'none' }}
                           onChange={handleSolutionImageUpload}
                         />
-                        <span className="uq-diagram-upload-icon"><HiUpload size={24} /></span>
+                        <span className="uq-diagram-upload-icon"><LuUpload size={24} /></span>
                         <span className="uq-diagram-upload-text">
                           {language === 'en'
                             ? 'Upload solution image (optional)'
                             : 'সমাধানের ছবি আপলোড করুন (ঐচ্ছিক)'}
                         </span>
                         <span className="uq-diagram-upload-subtext">
-                          {language === 'en' ? 'PNG, JPG up to 2MB' : 'সর্বোচ্চ ২ মেগাবাইট'}
+                          {language === 'en' ? 'PNG or JPG, up to 2 MB' : 'সর্বোচ্চ ২ মেগাবাইট'}
                         </span>
                       </label>
                     )}
@@ -2187,9 +2142,8 @@ export default function UploadQuestion() {
 
           {/* ── Section: Evaluation Rubric (CQ/Written Only) ── */}
           {(questionType === 'cq' || questionType === 'written') && (
-            <div className="uq-section animate-fade-in" style={{ marginTop: '2rem' }}>
+            <div className="uq-section">
               <div className="uq-section__title">
-                <span className="uq-section__title-icon"><HiClipboardList size={18} /></span>
                 {language === 'en' ? 'Evaluation Rubric' : 'মূল্যায়ন রুব্রিক'}
               </div>
               <p className="uq-section__desc">
@@ -2199,28 +2153,30 @@ export default function UploadQuestion() {
               </p>
 
               {/* ── Mini AI Rubric Helper ── */}
-              <div style={{ marginBottom: '18px', border: '1.5px dashed rgba(192,133,82,0.3)', borderRadius: 'var(--radius-md)', padding: '14px 18px', background: 'rgba(192,133,82,0.03)' }}>
-                <div
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', userSelect: 'none' }}
+              <div className="tp-helper">
+                <button
+                  type="button"
+                  className="tp-disclosure tp-disclosure--sm"
+                  aria-expanded={showAiRubricHelper}
+                  aria-controls="uq-ai-rubric-helper"
                   onClick={() => setShowAiRubricHelper(prev => !prev)}
                 >
-                  <span style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--text-primary)' }}>
-                    {language === 'en' ? 'AI Rubric Extractor' : 'এআই রুব্রিক এক্সট্র্যাক্টর'}
+                  {language === 'en' ? 'Draft a marking rubric' : 'মূল্যায়ন রুব্রিক তৈরি করুন'}
+                  <span className="tp-disclosure__hint">
+                    {showAiRubricHelper ? (language === 'en' ? 'Hide' : 'লুকান') : (language === 'en' ? 'Open' : 'খুলুন')}
+                    <LuChevronDown size={16} className="tp-disclosure__chevron" aria-hidden="true" />
                   </span>
-                  <span style={{ marginLeft: 'auto', fontSize: '0.74rem', fontWeight: 600, color: 'var(--text-muted)' }}>
-                    {showAiRubricHelper ? (language === 'en' ? '▲ Collapse' : '▲ সংকুচিত') : (language === 'en' ? '▼ Expand' : '▼ বিস্তারিত')}
-                  </span>
-                </div>
+                </button>
                 {showAiRubricHelper && (
-                  <div style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: 0 }}>
+                  <div id="uq-ai-rubric-helper" className="tp-helper__body">
+                    <p style={{ fontSize: '0.82rem', color: 'var(--tp-muted)', margin: 0 }}>
                       {language === 'en'
                         ? 'Give AI the teacher-authored question, answer, and total marks. It will build a marking rubric from all three.'
                         : 'শিক্ষকের প্রশ্ন, উত্তর এবং মোট নম্বর দিন। AI এই তিনটি তথ্য থেকে মূল্যায়ন রুব্রিক তৈরি করবে।'}
                     </p>
                     {/* ── Marks Input ── */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                      <label htmlFor="uq-rubric-marks" style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
+                      <label htmlFor="uq-rubric-marks" style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--tp-ink)', whiteSpace: 'nowrap' }}>
                         {language === 'en' ? 'Total marks' : 'মোট নম্বর'}
                       </label>
                       <input
@@ -2236,10 +2192,10 @@ export default function UploadQuestion() {
                           width: '90px',
                           padding: '8px 12px',
                           borderRadius: 'var(--radius-sm)',
-                          border: '1.5px solid rgba(192,133,82,0.3)',
-                          background: 'var(--bg-primary)',
-                          color: 'var(--text-primary)',
-                          fontWeight: 700,
+                          border: '1.5px solid var(--tp-line-2)',
+                          background: 'var(--tp-bg)',
+                          color: 'var(--tp-ink)',
+                          fontWeight: 600,
                           fontSize: '0.95rem',
                           textAlign: 'center',
                           outline: 'none',
@@ -2248,7 +2204,7 @@ export default function UploadQuestion() {
                         onFocus={(e) => { e.target.style.borderColor = 'var(--sky-blue)'; }}
                         onBlur={(e) => { e.target.style.borderColor = 'rgba(192,133,82,0.3)'; }}
                       />
-                      <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      <span style={{ fontSize: '0.78rem', color: 'var(--tp-muted)' }}>
                         {language === 'en' ? 'Rubric criteria will sum to this' : 'রুব্রিক মানদণ্ড এই নম্বরের সমান হবে'}
                       </span>
                     </div>
@@ -2308,13 +2264,13 @@ export default function UploadQuestion() {
                               <div className="aih-dropzone__preview">
                                 <img src={source.previewSrc} alt={`${source.label} upload`} style={{ maxHeight: '150px' }} />
                                 <div className="aih-dropzone__meta">
-                                  <span className="aih-dropzone__name"><HiOutlinePhotograph /> {source.image?.name || 'image'}</span>
-                                  <button type="button" className="aih-dropzone__remove" onClick={(e) => { e.stopPropagation(); clearAiRubricImage(source.source); }}><HiX /> {language === 'en' ? 'Remove' : 'মুছুন'}</button>
+                                  <span className="aih-dropzone__name"><LuImage /> {source.image?.name || 'image'}</span>
+                                  <button type="button" className="aih-dropzone__remove" onClick={(e) => { e.stopPropagation(); clearAiRubricImage(source.source); }}><LuX /> {language === 'en' ? 'Remove' : 'মুছুন'}</button>
                                 </div>
                               </div>
                             ) : (
                               <div className="aih-dropzone__empty">
-                                <HiOutlineUpload size={22} />
+                                <LuUpload size={22} />
                                 <p style={{ fontSize: '0.8rem' }}><strong>{language === 'en' ? 'Click to upload' : 'আপলোড করুন'}</strong> {source.imageLabel}</p>
                                 <span className="aih-dropzone__hint">{language === 'en' ? 'PNG, JPG — up to ~4 MB' : 'PNG, JPG — সর্বোচ্চ ~৪ MB'}</span>
                               </div>
@@ -2324,7 +2280,7 @@ export default function UploadQuestion() {
                       ))}
                     </div>
                     {aiRubricErrorMsg && (
-                      <div className="aih-error"><HiOutlineExclamationCircle /><span>{aiRubricErrorMsg}</span></div>
+                      <div className="aih-error"><LuCircleAlert /><span>{aiRubricErrorMsg}</span></div>
                     )}
                     <div className="aih-actions">
                       <button
@@ -2333,7 +2289,7 @@ export default function UploadQuestion() {
                         onClick={handleAiRubricReset}
                         disabled={aiRubricIsLoading || (!aiRubricQuestionText && !aiRubricAnswerText && !aiRubricMarks && !aiRubricQuestionImage && !aiRubricAnswerImage)}
                       >
-                        <HiOutlineRefresh /> {language === 'en' ? 'Clear' : 'মুছুন'}
+                        <LuRefreshCw /> {language === 'en' ? 'Clear' : 'মুছুন'}
                       </button>
                       <button type="button" className="aih-btn aih-btn--primary" onClick={handleAiRubricExtract} disabled={!aiRubricCanSubmit}>
                         {aiRubricIsLoading ? (<><span className="aih-spinner" /> {language === 'en' ? 'Building rubric…' : 'রুব্রিক তৈরি হচ্ছে…'}</>) : (<>{language === 'en' ? 'Build rubric' : 'রুব্রিক তৈরি করুন'}</>)}
@@ -2356,10 +2312,10 @@ export default function UploadQuestion() {
                         <div
                           className="aih-katex aih-katex--block"
                           style={{
-                            border: '1px solid rgba(75,46,43,0.1)',
+                            border: '1px solid var(--tp-line)',
                             borderRadius: 'var(--radius-md)',
                             padding: '12px 14px',
-                            background: 'var(--bg-primary)',
+                            background: 'var(--tp-bg)',
                             whiteSpace: 'pre-wrap',
                             lineHeight: '1.6'
                           }}
@@ -2410,7 +2366,6 @@ export default function UploadQuestion() {
           {/* ── Section 4: Subject / Paper / Chapter / Topic ── */}
           <div className="uq-section">
             <div className="uq-section__title">
-              <span className="uq-section__title-icon"><HiUpload size={18} /></span>
               {t('uq.section.classification')}
             </div>
             <p className="uq-section__desc">{t('uq.section.classification.desc')}</p>
@@ -2490,11 +2445,10 @@ export default function UploadQuestion() {
           {/* ── Section 5: Tags ── */}
           <div className="uq-section">
             <div className="uq-section__title">
-              <span className="uq-section__title-icon"><HiPlus size={18} /></span>
               {t('uq.section.tags')}
             </div>
             <p className="uq-section__desc">{t('uq.section.tags.desc')}</p>
-            <p className="uq-section__desc" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+            <p className="uq-section__desc uq-section__desc--note">
               {language === 'en'
                 ? 'Add at least one tag so the question can be matched when students select a standard, board, or college in mock tests and the question bank.'
                 : 'মক টেস্ট ও প্রশ্ন ব্যাঙ্কে শিক্ষার্থীরা স্ট্যান্ডার্ড, বোর্ড বা কলেজ নির্বাচন করলে প্রশ্নটি মিলে যাওয়ার জন্য অন্তত একটি ট্যাগ যোগ করুন।'}
@@ -2565,7 +2519,7 @@ export default function UploadQuestion() {
                     )}
                   </div>
                   <button type="button" className="uq-tag-remove-btn" onClick={() => removeTag(idx)} title="Remove tag">
-                    <HiX size={16} />
+                    <LuX size={16} />
                   </button>
                 </div>
               ))}
@@ -2573,15 +2527,15 @@ export default function UploadQuestion() {
               {/* Add tag buttons */}
               <div className="uq-add-tag-row">
                 <button type="button" className="uq-add-tag-btn uq-add-tag-btn--board" onClick={() => addTag('board')}>
-                  <HiPlus size={14} />
+                  <LuPlus size={14} />
                   {t('uq.tag.add_board')}
                 </button>
                 <button type="button" className="uq-add-tag-btn uq-add-tag-btn--college" onClick={() => addTag('college')}>
-                  <HiPlus size={14} />
+                  <LuPlus size={14} />
                   {t('uq.tag.add_college')}
                 </button>
                 <button type="button" className="uq-add-tag-btn uq-add-tag-btn--admission" onClick={() => addTag('admission')}>
-                  <HiPlus size={14} />
+                  <LuPlus size={14} />
                   {t('uq.tag.add_admission')}
                 </button>
               </div>
@@ -2597,7 +2551,7 @@ export default function UploadQuestion() {
                 onClick={handleSubmit}
                 disabled={isSubmitting}
               >
-                <HiUpload size={18} />
+                <LuUpload size={18} />
                 {isSubmitting ? t('uq.submitting') : t('uq.submit')}
               </button>
             </div>
@@ -2607,7 +2561,6 @@ export default function UploadQuestion() {
           {recentQuestions.length > 0 && (
             <div className="uq-section">
               <div className="uq-section__title">
-                <span className="uq-section__title-icon"><HiDocumentText size={18} /></span>
                 {t('uq.recent.title')}
               </div>
               <p className="uq-section__desc">{t('uq.recent.desc')}</p>
@@ -2664,7 +2617,7 @@ export default function UploadQuestion() {
                         onClick={() => setViewingSolutionFor(q)}
                         title={t('uq.recent.view_solution')}
                       >
-                        <HiOutlineLightBulb size={15} />
+                        <LuLightbulb size={15} />
                         <span>{t('uq.recent.view_solution')}</span>
                       </button>
                       <button
@@ -2673,7 +2626,7 @@ export default function UploadQuestion() {
                         onClick={() => openEditModal(q)}
                         title={t('uq.recent.edit')}
                       >
-                        <HiOutlinePencilAlt size={15} />
+                        <LuSquarePen size={15} />
                         <span>{t('uq.recent.edit')}</span>
                       </button>
                       <button
@@ -2682,7 +2635,7 @@ export default function UploadQuestion() {
                         onClick={() => setConfirmDeleteId(q._id)}
                         title={t('uq.recent.delete')}
                       >
-                        <HiOutlineTrash size={15} />
+                        <LuTrash2 size={15} />
                         <span>{t('uq.recent.delete')}</span>
                       </button>
                     </div>
@@ -2697,7 +2650,7 @@ export default function UploadQuestion() {
             <div className="uq-modal-backdrop" onClick={() => setConfirmDeleteId(null)}>
               <div className="uq-modal uq-modal--confirm" onClick={(e) => e.stopPropagation()}>
                 <div className="uq-modal__icon uq-modal__icon--danger">
-                  <HiOutlineTrash size={28} />
+                  <LuTrash2 size={28} />
                 </div>
                 <h3 className="uq-modal__title">{t('uq.recent.delete_confirm_title')}</h3>
                 <p className="uq-modal__desc">{t('uq.recent.delete_confirm')}</p>
@@ -2733,10 +2686,10 @@ export default function UploadQuestion() {
                   onClick={() => setViewingSolutionFor(null)}
                   aria-label="Close"
                 >
-                  <HiX size={18} />
+                  <LuX size={18} />
                 </button>
                 <div className="uq-modal__icon uq-modal__icon--solution">
-                  <HiOutlineLightBulb size={28} />
+                  <LuLightbulb size={28} />
                 </div>
                 <h3 className="uq-modal__title">{t('uq.recent.solution_title')}</h3>
                 <div className="uq-modal__meta">
@@ -2782,10 +2735,10 @@ export default function UploadQuestion() {
                     onClick={closeEditModal}
                     aria-label="Close"
                   >
-                    <HiX size={18} />
+                    <LuX size={18} />
                   </button>
                   <div className="uq-modal__icon uq-modal__icon--edit">
-                    <HiOutlinePencilAlt size={28} />
+                    <LuSquarePen size={28} />
                   </div>
                   <h3 className="uq-modal__title">{t('uq.recent.edit_modal_title')}</h3>
 
@@ -3137,20 +3090,20 @@ export default function UploadQuestion() {
                               onClick={() => removeEditTag(idx)}
                               title={t('uq.recent.tag.remove')}
                             >
-                              <HiX size={16} />
+                              <LuX size={16} />
                             </button>
                           </div>
                         ))}
                       </div>
                       <div className="uq-add-tag-row">
                         <button type="button" className="uq-add-tag-btn uq-add-tag-btn--board" onClick={() => addEditTag('board')}>
-                          <HiPlus size={14} /> {t('uq.tag.add_board')}
+                          <LuPlus size={14} /> {t('uq.tag.add_board')}
                         </button>
                         <button type="button" className="uq-add-tag-btn uq-add-tag-btn--college" onClick={() => addEditTag('college')}>
-                          <HiPlus size={14} /> {t('uq.tag.add_college')}
+                          <LuPlus size={14} /> {t('uq.tag.add_college')}
                         </button>
                         <button type="button" className="uq-add-tag-btn uq-add-tag-btn--admission" onClick={() => addEditTag('admission')}>
-                          <HiPlus size={14} /> {t('uq.tag.add_admission')}
+                          <LuPlus size={14} /> {t('uq.tag.add_admission')}
                         </button>
                       </div>
                     </div>
@@ -3186,27 +3139,27 @@ export default function UploadQuestion() {
         <div className="uq-keyboard-dock">
           <div className="uq-keyboard-dock__header">
             <div className="uq-keyboard-dock__title">
-              <HiClipboardList size={16} />
+              <LuClipboardList size={16} />
               <span>
                 {language === 'en'
                   ? (focusedInput.type === 'question'
-                    ? 'Active Input: Question Text'
+                    ? 'Typing into: Question Text'
                     : focusedInput.type === 'cq-desc'
-                      ? 'Active Input: CQ Description'
+                      ? 'Typing into: CQ Description'
                       : focusedInput.type === 'cq-part'
-                        ? `Active Input: CQ Sub-question ${focusedInput.index + 1}`
+                        ? `Typing into: CQ Sub-question ${focusedInput.index + 1}`
                         : focusedInput.type === 'cq-solution'
-                          ? `Active Input: CQ Solution Explanation ${String.fromCharCode(65 + focusedInput.index)}`
-                          : `Active Input: MCQ Option ${String.fromCharCode(65 + focusedInput.index)}`)
+                          ? `Typing into: CQ Solution Explanation ${String.fromCharCode(65 + focusedInput.index)}`
+                          : `Typing into: MCQ Option ${String.fromCharCode(65 + focusedInput.index)}`)
                   : (focusedInput.type === 'question'
-                    ? 'সক্রিয় ইনপুট: প্রশ্নের টেক্সট'
+                    ? 'লিখছেন: প্রশ্নের টেক্সট'
                     : focusedInput.type === 'cq-desc'
-                      ? 'সক্রিয় ইনপুট: CQ বর্ণনা'
+                      ? 'লিখছেন: CQ বর্ণনা'
                       : focusedInput.type === 'cq-part'
-                        ? `সক্রিয় ইনপুট: CQ উপ-প্রশ্ন ${focusedInput.index + 1}`
+                        ? `লিখছেন: CQ উপ-প্রশ্ন ${focusedInput.index + 1}`
                         : focusedInput.type === 'cq-solution'
-                          ? `সক্রিয় ইনপুট: CQ সমাধান ব্যাখ্যা ${String.fromCharCode(65 + focusedInput.index)}`
-                          : `সক্রিয় ইনপুট: MCQ অপশন ${String.fromCharCode(65 + focusedInput.index)}`)}
+                          ? `লিখছেন: CQ সমাধান ব্যাখ্যা ${String.fromCharCode(65 + focusedInput.index)}`
+                          : `লিখছেন: MCQ অপশন ${String.fromCharCode(65 + focusedInput.index)}`)}
               </span>
             </div>
             <div className="uq-keyboard-dock__tabs">
@@ -3227,7 +3180,7 @@ export default function UploadQuestion() {
               onClick={() => setIsKeyboardOpen(false)}
               title={language === 'en' ? 'Hide Keyboard' : 'কিবোর্ড লুকান'}
             >
-              <HiX size={18} />
+              <LuX size={18} />
             </button>
           </div>
 
@@ -3254,10 +3207,10 @@ export default function UploadQuestion() {
           type="button"
           className="uq-keyboard-toggle-btn"
           onClick={() => setIsKeyboardOpen(true)}
-          title={language === 'en' ? 'Show Math Keyboard' : 'গণিত কিবোর্ড দেখান'}
+          title={language === 'en' ? 'Show math keyboard' : 'গণিত কিবোর্ড দেখান'}
         >
-          <HiPlus size={16} />
-          <span>{language === 'en' ? 'Math Keyboard' : 'গণিত কিবোর্ড'}</span>
+          <LuPlus size={16} />
+          <span>{language === 'en' ? 'Math keyboard' : 'গণিত কিবোর্ড'}</span>
         </button>
       )}
     </div>

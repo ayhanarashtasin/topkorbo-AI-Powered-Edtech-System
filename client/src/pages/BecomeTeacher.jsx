@@ -1,73 +1,9 @@
 ﻿import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { LuArrowRight, LuCircleAlert, LuClock, LuShieldCheck, LuTrophy, LuUpload } from 'react-icons/lu';
 import { useLanguage } from '../hooks/useLanguage';
 import Sidebar from '../components/layout/Sidebar';
 import './BecomeTeacher.css';
-
-function LivePartyPopper() {
-  const particles = [
-    { id: 1, dx: '40px', dy: '-70px', rot: '120deg', color: '#FBBF24', delay: '0s' },
-    { id: 2, dx: '-30px', dy: '-80px', rot: '-90deg', color: '#EF4444', delay: '0.1s' },
-    { id: 3, dx: '60px', dy: '-50px', rot: '240deg', color: '#3B82F6', delay: '0.2s' },
-    { id: 4, dx: '-60px', dy: '-60px', rot: '-180deg', color: '#10B981', delay: '0.05s' },
-    { id: 5, dx: '15px', dy: '-110px', rot: '45deg', color: '#EC4899', delay: '0.15s' },
-    { id: 6, dx: '80px', dy: '-80px', rot: '360deg', color: '#8B5CF6', delay: '0.25s' },
-    { id: 7, dx: '-80px', dy: '-70px', rot: '-360deg', color: '#06B6D4', delay: '0s' },
-    { id: 8, dx: '25px', dy: '-130px', rot: '90deg', color: '#F59E0B', delay: '0.3s' },
-    { id: 9, dx: '-25px', dy: '-120px', rot: '-90deg', color: '#14B8A6', delay: '0.12s' },
-    { id: 10, dx: '50px', dy: '-100px', rot: '150deg', color: '#EC4899', delay: '0.08s' },
-    { id: 11, dx: '-50px', dy: '-90px', rot: '-150deg', color: '#3B82F6', delay: '0.22s' },
-    { id: 12, dx: '0px', dy: '-150px', rot: '30deg', color: '#10B981', delay: '0.18s' },
-  ];
-
-  return (
-    <span className="party-popper-wrapper">
-      <svg viewBox="0 0 100 100" className="popper-cone-svg">
-        <defs>
-          <linearGradient id="coneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FCD34D" />
-            <stop offset="50%" stopColor="#F59E0B" />
-            <stop offset="100%" stopColor="#B45309" />
-          </linearGradient>
-          <linearGradient id="stripeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#EF4444" />
-            <stop offset="100%" stopColor="#991B1B" />
-          </linearGradient>
-          <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#06B6D4" />
-            <stop offset="100%" stopColor="#0891B2" />
-          </linearGradient>
-        </defs>
-        <path d="M 20,80 L 35,50 L 55,65 Z" fill="url(#coneGrad)" />
-        <path d="M 25,70 L 31,58 L 41,65 Z" fill="url(#stripeGrad)" />
-        <path d="M 18,80 L 22,72 L 29,77 Z" fill="url(#accentGrad)" />
-        <ellipse cx="45" cy="57.5" rx="12" ry="7" transform="rotate(-36 45 57.5)" fill="#EF4444" />
-        <circle cx="58" cy="42" r="3" fill="#FBBF24" />
-        <circle cx="68" cy="32" r="2" fill="#3B82F6" />
-        <circle cx="50" cy="30" r="2.5" fill="#10B981" />
-        <circle cx="62" cy="22" r="1.5" fill="#EC4899" />
-        <path d="M 47,51 Q 54,43 56,33" stroke="#F59E0B" strokeWidth="1.5" strokeDasharray="2 2" fill="none" />
-        <path d="M 39,55 Q 43,45 40,36" stroke="#EC4899" strokeWidth="1.2" stroke-dasharray="2 2" fill="none" />
-      </svg>
-      <span className="confetti-container">
-        {particles.map(p => (
-          <span 
-            key={p.id} 
-            className="confetti-particle"
-            style={{
-              backgroundColor: p.color,
-              left: '50%',
-              top: '50%',
-              '--dx': p.dx,
-              '--dy': p.dy,
-              '--rot': p.rot,
-              animationDelay: p.delay
-            }}
-          />
-        ))}
-      </span>
-    </span>
-  );
-}
 
 export default function BecomeTeacher() {
   const { t, language } = useLanguage();
@@ -325,24 +261,14 @@ export default function BecomeTeacher() {
     type: 'toggle',
     titleEn: 'Can you grade or check student scripts?',
     titleBn: 'আপনি কি শিক্ষার্থীদের পরীক্ষার স্ক্রিপ্ট বা খাতা মূল্যায়ন করতে পারবেন?',
-    descEn: 'Evaluating exams, writing helpful corrections, and giving suggestions.',
+    descEn: 'Marking exam scripts and writing feedback students can act on',
     descBn: 'পরীক্ষার খাতা মূল্যায়ন করা, প্রয়োজনীয় সমাধান ও মতামত প্রদান।',
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-        <polyline points="14 2 14 8 20 8"></polyline>
-        <line x1="16" y1="13" x2="8" y2="13"></line>
-        <line x1="16" y1="17" x2="8" y2="17"></line>
-        <polyline points="10 9 9 9 8 9"></polyline>
-      </svg>
-    ),
-    colorClass: 'card-section-icon-wrapper--peach',
     checked: teacherApp.checkScript,
     onChange: (val) => setTeacherApp(prev => ({ ...prev, checkScript: val })),
     body: (
       <textarea
         className="teacher-field-textarea"
-        placeholder={language === 'en' ? 'Describe your script checking/grading experience...' : 'আপনার স্ক্রিপ্ট দেখার অভিজ্ঞতা বর্ণনা করুন...'}
+        placeholder={language === 'en' ? 'Boards, subjects and years you have graded' : 'আপনার স্ক্রিপ্ট দেখার অভিজ্ঞতা বর্ণনা করুন...'}
         value={teacherApp.checkScriptDetails}
         onChange={(e) => setTeacherApp(prev => ({ ...prev, checkScriptDetails: e.target.value }))}
         rows={3}
@@ -355,23 +281,16 @@ export default function BecomeTeacher() {
     cardSections.push({
       id: 'createQuestionBank',
       type: 'toggle',
-      titleEn: 'Can you create a Question bank?',
+      titleEn: 'Can you write questions for the question bank?',
       titleBn: 'আপনি কি প্রশ্ন ব্যাংক তৈরি করতে পারবেন?',
-      descEn: 'Drafting standardized mock questions, subject-wise quizzes, and detailed feedback.',
+      descEn: 'Mock-test questions by subject, with worked solutions',
       descBn: 'মানসম্মত মক পরীক্ষার প্রশ্ন তৈরি করা, বিষয়ভিত্তিক কুইজ এবং বিস্তারিত ফিডব্যাক প্রদান।',
-      icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-        </svg>
-      ),
-      colorClass: 'card-section-icon-wrapper--ice-blue',
       checked: teacherApp.createQuestionBank,
       onChange: (val) => setTeacherApp(prev => ({ ...prev, createQuestionBank: val })),
       body: (
         <>
           <label className="teacher-field-label">
-            {language === 'en' ? 'Select Specialized Subjects:' : 'বিশেষজ্ঞ বিষয়গুলো নির্বাচন করুন:'}
+            {language === 'en' ? 'Subjects you teach' : 'বিশেষজ্ঞ বিষয়গুলো নির্বাচন করুন'}
           </label>
           <div className="subjects-grid">
             {['Physics', 'Chemistry', 'Mathematics', 'Biology', 'English', 'ICT'].map(subj => (
@@ -380,7 +299,7 @@ export default function BecomeTeacher() {
                   type="checkbox"
                   checked={teacherApp.createQuestionBankSubjects.includes(subj)}
                   onChange={() => handleSubjectCheckbox(subj)}
-                  style={{ display: 'none' }}
+                  className="tp-sr-only"
                 />
                 <span>{subj}</span>
               </label>
@@ -396,23 +315,16 @@ export default function BecomeTeacher() {
     cardSections.push({
       id: 'manageContest',
       type: 'toggle',
-      titleEn: 'Can you organize and manage academic contests?',
+      titleEn: 'Can you run contests?',
       titleBn: 'আপনি কি অ্যাকাডেমিক প্রতিযোগিতা বা কন্টেস্ট আয়োজন করতে পারবেন?',
-      descEn: 'Creating rules, curating problem sets, setting time-to-solve pacing, and monitoring live Elo leaderboards.',
+      descEn: 'Setting the paper and the timing, then following the live rankings',
       descBn: 'নিয়ম তৈরি করা, সমস্যা নির্বাচন, সময় নির্ধারণ এবং লাইভ লিডারবোর্ড মনিটর করা।',
-      icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <polyline points="12 6 12 12 16 14"></polyline>
-        </svg>
-      ),
-      colorClass: 'card-section-icon-wrapper--gold',
       checked: teacherApp.manageContest,
       onChange: (val) => setTeacherApp(prev => ({ ...prev, manageContest: val })),
       body: (
         <textarea
           className="teacher-field-textarea"
-          placeholder={language === 'en' ? 'Describe your contest management/quiz experience...' : 'আপনার কন্টেস্ট বা কুইজ পরিচালনার অভিজ্ঞতা বর্ণনা করুন...'}
+          placeholder={language === 'en' ? 'Mock exams or quizzes you have organised' : 'আপনার কন্টেস্ট বা কুইজ পরিচালনার অভিজ্ঞতা বর্ণনা করুন...'}
           value={teacherApp.manageContestDetails}
           onChange={(e) => setTeacherApp(prev => ({ ...prev, manageContestDetails: e.target.value }))}
           rows={3}
@@ -426,25 +338,16 @@ export default function BecomeTeacher() {
     cardSections.push({
       id: 'takeIeltsSpeaking',
       type: 'toggle',
-      titleEn: 'Can you take IELTS speaking test?',
+      titleEn: 'Can you take IELTS speaking tests?',
       titleBn: 'আপনি কি আইইএলটিএস স্পিকিং পরীক্ষা নিতে পারবেন?',
-      descEn: 'Conducting online speaking mock tests, evaluation, and providing detailed band score feedback.',
+      descEn: 'Online speaking mocks with band-score feedback',
       descBn: 'অনলাইনে স্পিকিং মক টেস্ট নেওয়া, মূল্যায়ন করা এবং ব্যান্ড স্কোরের ফিডব্যাক দেওয়া।',
-      icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-          <line x1="12" y1="19" x2="12" y2="23"></line>
-          <line x1="8" y1="23" x2="16" y2="23"></line>
-        </svg>
-      ),
-      colorClass: 'card-section-icon-wrapper--gold',
       checked: teacherApp.takeIeltsSpeaking,
       onChange: (val) => setTeacherApp(prev => ({ ...prev, takeIeltsSpeaking: val })),
       body: (
         <textarea
           className="teacher-field-textarea"
-          placeholder={language === 'en' ? 'Describe your experience conducting IELTS speaking mock tests or interviews...' : 'আইইএলটিএস স্পিকিং মক টেস্ট বা ইন্টারভিউ নেওয়ার অভিজ্ঞতা বিস্তারিত লিখুন...'}
+          placeholder={language === 'en' ? 'Speaking tests you have taken or examined' : 'আইইএলটিএস স্পিকিং মক টেস্ট বা ইন্টারভিউ নেওয়ার অভিজ্ঞতা বিস্তারিত লিখুন...'}
           value={teacherApp.takeIeltsSpeakingDetails}
           onChange={(e) => setTeacherApp(prev => ({ ...prev, takeIeltsSpeakingDetails: e.target.value }))}
           rows={3}
@@ -458,26 +361,16 @@ export default function BecomeTeacher() {
     cardSections.push({
       id: 'createIeltsQSet',
       type: 'toggle',
-      titleEn: 'Can you create a IELTS Question set and detailed solutions?',
+      titleEn: 'Can you write IELTS question sets?',
       titleBn: 'আপনি কি আইইএলটিএস প্রশ্ন সেট এবং বিস্তারিত সমাধান তৈরি করতে পারবেন?',
-      descEn: 'Formulating IELTS Reading, Listening, Writing, or Speaking sets with model answers.',
+      descEn: 'Reading, listening, writing or speaking sets with model answers',
       descBn: 'মডেল উত্তর সহ আইইএলটিএস রিডিং, লিসেনিং, রাইটিং বা স্পিকিং সেট তৈরি করা।',
-      icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <line x1="16" y1="13" x2="8" y2="13"></line>
-          <line x1="16" y1="17" x2="8" y2="17"></line>
-          <polyline points="10 9 9 9 8 9"></polyline>
-        </svg>
-      ),
-      colorClass: 'card-section-icon-wrapper--purple',
       checked: teacherApp.createIeltsQSet,
       onChange: (val) => setTeacherApp(prev => ({ ...prev, createIeltsQSet: val })),
       body: (
         <textarea
           className="teacher-field-textarea"
-          placeholder={language === 'en' ? 'Describe your experience in creating IELTS question sets (Reading, Listening, Writing, Speaking) and drafting model answers...' : 'আইইএলটিএস প্রশ্ন সেট তৈরি এবং মডেল উত্তর লেখার অভিজ্ঞতা বিস্তারিত লিখুন...'}
+          placeholder={language === 'en' ? 'Sets you have written, and for which modules' : 'আইইএলটিএস প্রশ্ন সেট তৈরি এবং মডেল উত্তর লেখার অভিজ্ঞতা বিস্তারিত লিখুন...'}
           value={teacherApp.createIeltsQSetDetails}
           onChange={(e) => setTeacherApp(prev => ({ ...prev, createIeltsQSetDetails: e.target.value }))}
           rows={3}
@@ -490,335 +383,208 @@ export default function BecomeTeacher() {
   cardSections.push({
     id: 'aboutYou',
     type: 'direct',
-    titleEn: 'About You (Educator BIO)',
+    titleEn: 'About you',
     titleBn: 'আপনার সম্পর্কে (শিক্ষক পরিচিতি)',
-    descEn: 'Tell our administrators about your teaching style, achievements, student guide experience, or anything that makes you the best candidate.',
+    descEn: 'Your teaching background, results and the students you have guided. An admin reads this.',
     descBn: 'আপনার শিক্ষাদান পদ্ধতি, অর্জন, শিক্ষার্থীদের গাইড করার অভিজ্ঞতা বা এমন কিছু যা আপনাকে সেরা প্রার্থী করে তোলে তা লিখুন।',
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v-2"></path>
-        <circle cx="12" cy="7" r="4"></circle>
-      </svg>
-    ),
-    colorClass: 'card-section-icon-wrapper--purple',
     body: (
       <>
         <textarea
           className="teacher-field-textarea"
-          placeholder={language === 'en' ? 'Write a compelling bio (minimum 20 characters) showcasing why we should select you...' : 'কমপক্ষে ২০টি অক্ষরে শিক্ষক হিসেবে আপনার যোগ্যতা উপস্থাপন করে একটি পরিচিতি লিখুন...'}
+          placeholder={language === 'en' ? 'At least 20 characters' : 'কমপক্ষে ২০টি অক্ষরে শিক্ষক হিসেবে আপনার যোগ্যতা উপস্থাপন করে একটি পরিচিতি লিখুন...'}
           value={teacherApp.aboutYou}
           onChange={(e) => setTeacherApp(prev => ({ ...prev, aboutYou: e.target.value }))}
           rows={4}
-          style={{ minHeight: '100px', flex: 1 }}
         />
         <div className="char-counter">
-          <span>{teacherApp.aboutYou.length}</span> / 500 characters
+          <span>{teacherApp.aboutYou.length}</span>/500
         </div>
       </>
     )
   });
+
+  const en = language === 'en';
+  const summaryItems = [
+    { id: 'checkScript', label: en ? 'Grading scripts' : 'খাতা মূল্যায়ন', on: teacherApp.checkScript, details: teacherApp.checkScriptDetails },
+    ...(!onlyIelts ? [
+      { id: 'createQuestionBank', label: en ? 'Writing questions' : 'প্রশ্ন ব্যাংক তৈরি', on: teacherApp.createQuestionBank, subjects: teacherApp.createQuestionBankSubjects },
+      { id: 'manageContest', label: en ? 'Running contests' : 'প্রতিযোগিতা পরিচালনা', on: teacherApp.manageContest, details: teacherApp.manageContestDetails },
+    ] : []),
+    ...(guidesIelts ? [
+      { id: 'takeIeltsSpeaking', label: en ? 'IELTS speaking tests' : 'আইইএলটিএস স্পিকিং পরীক্ষা', on: teacherApp.takeIeltsSpeaking, details: teacherApp.takeIeltsSpeakingDetails },
+      { id: 'createIeltsQSet', label: en ? 'IELTS question sets' : 'আইইএলটিএস প্রশ্ন ও সমাধান', on: teacherApp.createIeltsQSet, details: teacherApp.createIeltsQSetDetails },
+    ] : []),
+  ];
+
+  const nextSteps = [
+    { to: '/upload-question', icon: LuUpload, title: en ? 'Upload a question' : 'প্রশ্ন আপলোড করুন', desc: en ? 'Add MCQ, written and creative questions to the bank' : 'প্রশ্ন ব্যাংকে MCQ, লিখিত ও সৃজনশীল প্রশ্ন যোগ করুন' },
+    { to: '/make-contest-question', icon: LuTrophy, title: en ? 'Create a contest' : 'কনটেস্ট তৈরি করুন', desc: en ? 'Schedule a timed contest for your students' : 'শিক্ষার্থীদের জন্য সময়ভিত্তিক কনটেস্ট দিন' },
+    { to: '/cheating-verify', icon: LuShieldCheck, title: en ? 'Review proctoring flags' : 'প্রক্টরিং ফ্ল্যাগ দেখুন', desc: en ? 'Confirm or dismiss what the proctor flagged' : 'প্রক্টর যা চিহ্নিত করেছে তা যাচাই করুন' },
+  ];
+
+  const statusBadge = teacherAppFetchLoading ? null
+    : teacherAppStatus === 'pending' ? <span className="tp-badge tp-badge--warn">{en ? 'Under review' : 'পর্যালোচনাধীন'}</span>
+      : teacherAppStatus === 'approved' ? <span className="tp-badge tp-badge--good">{en ? 'Verified teacher' : 'ভেরিফাইড শিক্ষক'}</span>
+        : teacherAppStatus === 'rejected' ? <span className="tp-badge tp-badge--bad">{en ? 'Not approved' : 'অনুমোদিত হয়নি'}</span>
+          : null;
 
   return (
     <div className="dashboard-container">
       <Sidebar activeTab="teacher" user={user} />
 
       <main className="dashboard-main">
-        {/* Scrollable Page Body */}
-        <div className="dashboard-teacher-body">
-          <div className="teacher-content-container animate-fade-in">
-            {/* Content Loading State */}
+        <div className="tp-page">
+          <div className="tp-page__inner">
+            <header className="tp-head">
+              <div className="tp-head__copy">
+                <h1 className="tp-head__title">{t('teacher.title')}</h1>
+                <p className="tp-head__sub">{t('teacher.subtitle')}</p>
+              </div>
+              {statusBadge}
+            </header>
+
             {teacherAppFetchLoading ? (
-              <div className="teacher-app-form">
-                <div className="teacher-form-grid">
-                  {[1, 2, 3, 4].map(idx => (
-                    <div key={idx} className="teacher-card-section skeleton-card">
-                      <div className="card-section-header">
-                        <div className="skeleton-shimmer skeleton-circle" />
-                        <div className="card-section-title-group" style={{ flex: 1 }}>
-                          <div className="skeleton-shimmer skeleton-title-bar" />
-                          <div className="skeleton-shimmer skeleton-text-bar" />
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="teacher-submit-container">
-                  <div className="skeleton-shimmer skeleton-button-bar" />
-                </div>
+              <div className="tp-teach__grid" aria-busy="true" aria-label={en ? 'Loading your application' : 'আবেদন লোড হচ্ছে'}>
+                {[1, 2, 3, 4].map((idx) => (
+                  <div key={idx} className="tp-card tp-teach__skeleton">
+                    <span className="tp-skeleton tp-teach__sk-title" />
+                    <span className="tp-skeleton tp-teach__sk-line" />
+                  </div>
+                ))}
               </div>
             ) : teacherAppStatus === 'pending' ? (
-              /* Status Card: Pending Review */
-              <div className="teacher-status-card teacher-status-card--pending animate-fade-in">
-                <div className="status-graphic-wrapper status-graphic-wrapper--pending">
-                  <svg className="clock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14" className="clock-hands"></polyline>
-                  </svg>
-                </div>
-                <h3>{t('teacher.status.pending')}</h3>
-                <p>{t('teacher.status.pending.desc')}</p>
-
-                <div className="teacher-app-preview">
-                  <div className="preview-header">
-                    <h4>{language === 'en' ? 'Submitted Application Summary' : 'জমা দেওয়া আবেদনের বিবরণ'}</h4>
+              <section className="tp-card tp-card--mark tp-teach__status" aria-labelledby="teach-status-title">
+                <div className="tp-teach__status-head">
+                  <span className="tp-empty__icon"><LuClock size={18} aria-hidden="true" /></span>
+                  <div>
+                    <h2 className="tp-card__title" id="teach-status-title">{t('teacher.status.pending')}</h2>
+                    <p className="tp-card__sub">{t('teacher.status.pending.desc')}</p>
                   </div>
-                  
-                  {(() => {
-                    let previewIdx = 1;
-                    const rows = [];
-
-                    // 1. Script check
-                    rows.push(
-                      <div key="checkScript" className="preview-group" style={{ marginBottom: '16px' }}>
-                        <div className="preview-row" style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(0,0,0,0.05)', paddingBottom: '6px' }}>
-                          <span className="preview-label" style={{ fontWeight: '600' }}>
-                            {language === 'en' ? `${previewIdx}. Grading Scripts` : `${toBnNum(previewIdx)}. খাতা মূল্যায়ন`}
-                          </span>
-                          <span className={`preview-value ${teacherApp.checkScript ? 'yes' : 'no'}`}>
-                            {teacherApp.checkScript ? (language === 'en' ? 'Enabled' : 'হ্যাঁ') : (language === 'en' ? 'Disabled' : 'না')}
-                          </span>
-                        </div>
-                        {teacherApp.checkScript && teacherApp.checkScriptDetails && (
-                          <div className="preview-details" style={{ marginTop: '6px', fontSize: '14px', color: '#666', background: '#fcf8f5', padding: '8px 12px', borderRadius: '8px' }}>{teacherApp.checkScriptDetails}</div>
-                        )}
-                      </div>
-                    );
-                    previewIdx++;
-
-                    // 2. Question Bank (Only if not only IELTS)
-                    if (!onlyIelts) {
-                      rows.push(
-                        <div key="createQuestionBank" className="preview-group" style={{ marginBottom: '16px' }}>
-                          <div className="preview-row" style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(0,0,0,0.05)', paddingBottom: '6px' }}>
-                            <span className="preview-label" style={{ fontWeight: '600' }}>
-                              {language === 'en' ? `${previewIdx}. Question Bank Creation` : `${toBnNum(previewIdx)}. প্রশ্ন ব্যাংক তৈরি`}
-                            </span>
-                            <span className={`preview-value ${teacherApp.createQuestionBank ? 'yes' : 'no'}`}>
-                              {teacherApp.createQuestionBank ? (language === 'en' ? 'Enabled' : 'হ্যাঁ') : (language === 'en' ? 'Disabled' : 'না')}
-                            </span>
-                          </div>
-                          {teacherApp.createQuestionBank && teacherApp.createQuestionBankSubjects.length > 0 && (
-                            <div className="preview-subjects" style={{ marginTop: '6px', display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                              {teacherApp.createQuestionBankSubjects.map(s => <span key={s} className="subj-badge" style={{ fontSize: '12px', padding: '2px 8px', borderRadius: '12px', background: '#e0f2fe', color: '#0369a1' }}>{s}</span>)}
-                            </div>
-                          )}
-                        </div>
-                      );
-                      previewIdx++;
-                    }
-
-                    // 3. Manage Contest (Only if not only IELTS)
-                    if (!onlyIelts) {
-                      rows.push(
-                        <div key="manageContest" className="preview-group" style={{ marginBottom: '16px' }}>
-                          <div className="preview-row" style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(0,0,0,0.05)', paddingBottom: '6px' }}>
-                            <span className="preview-label" style={{ fontWeight: '600' }}>
-                              {language === 'en' ? `${previewIdx}. Contest Organizing` : `${toBnNum(previewIdx)}. প্রতিযোগিতা পরিচালনা`}
-                            </span>
-                            <span className={`preview-value ${teacherApp.manageContest ? 'yes' : 'no'}`}>
-                              {teacherApp.manageContest ? (language === 'en' ? 'Enabled' : 'হ্যাঁ') : (language === 'en' ? 'Disabled' : 'না')}
-                            </span>
-                          </div>
-                          {teacherApp.manageContest && teacherApp.manageContestDetails && (
-                            <div className="preview-details" style={{ marginTop: '6px', fontSize: '14px', color: '#666', background: '#fcf8f5', padding: '8px 12px', borderRadius: '8px' }}>{teacherApp.manageContestDetails}</div>
-                          )}
-                        </div>
-                      );
-                      previewIdx++;
-                    }
-
-                    // 4. IELTS Speaking (If IELTS is chosen)
-                    if (guidesIelts) {
-                      rows.push(
-                        <div key="takeIeltsSpeaking" className="preview-group" style={{ marginBottom: '16px' }}>
-                          <div className="preview-row" style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(0,0,0,0.05)', paddingBottom: '6px' }}>
-                            <span className="preview-label" style={{ fontWeight: '600' }}>
-                              {language === 'en' ? `${previewIdx}. IELTS Speaking Test` : `${toBnNum(previewIdx)}. আইইএলটিএস স্পিকিং পরীক্ষা`}
-                            </span>
-                            <span className={`preview-value ${teacherApp.takeIeltsSpeaking ? 'yes' : 'no'}`}>
-                              {teacherApp.takeIeltsSpeaking ? (language === 'en' ? 'Enabled' : 'হ্যাঁ') : (language === 'en' ? 'Disabled' : 'না')}
-                            </span>
-                          </div>
-                          {teacherApp.takeIeltsSpeaking && teacherApp.takeIeltsSpeakingDetails && (
-                            <div className="preview-details" style={{ marginTop: '6px', fontSize: '14px', color: '#666', background: '#fcf8f5', padding: '8px 12px', borderRadius: '8px' }}>{teacherApp.takeIeltsSpeakingDetails}</div>
-                          )}
-                        </div>
-                      );
-                      previewIdx++;
-                    }
-
-                    // 5. IELTS Question Set (If IELTS is chosen)
-                    if (guidesIelts) {
-                      rows.push(
-                        <div key="createIeltsQSet" className="preview-group" style={{ marginBottom: '16px' }}>
-                          <div className="preview-row" style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(0,0,0,0.05)', paddingBottom: '6px' }}>
-                            <span className="preview-label" style={{ fontWeight: '600' }}>
-                              {language === 'en' ? `${previewIdx}. IELTS Question Set & Solutions` : `${toBnNum(previewIdx)}. আইইএলটিএস প্রশ্ন ও সমাধান`}
-                            </span>
-                            <span className={`preview-value ${teacherApp.createIeltsQSet ? 'yes' : 'no'}`}>
-                              {teacherApp.createIeltsQSet ? (language === 'en' ? 'Enabled' : 'হ্যাঁ') : (language === 'en' ? 'Disabled' : 'না')}
-                            </span>
-                          </div>
-                          {teacherApp.createIeltsQSet && teacherApp.createIeltsQSetDetails && (
-                            <div className="preview-details" style={{ marginTop: '6px', fontSize: '14px', color: '#666', background: '#fcf8f5', padding: '8px 12px', borderRadius: '8px' }}>{teacherApp.createIeltsQSetDetails}</div>
-                          )}
-                        </div>
-                      );
-                      previewIdx++;
-                    }
-
-                    // 6. Bio
-                    rows.push(
-                      <div key="aboutYou" className="preview-bio-block" style={{ marginTop: '20px', paddingTop: '16px', borderTop: '2px dashed rgba(0,0,0,0.08)' }}>
-                        <div className="preview-bio-label" style={{ fontWeight: '700', fontSize: '15px', color: '#c08552', marginBottom: '8px' }}>
-                          {language === 'en' ? `${previewIdx}. About You (Educator BIO)` : `${toBnNum(previewIdx)}. আপনার সম্পর্কে বিস্তারিত`}
-                        </div>
-                        <div className="preview-bio-text" style={{ fontSize: '14px', lineHeight: '1.6', color: '#444' }}>{teacherApp.aboutYou}</div>
-                      </div>
-                    );
-
-                    return rows;
-                  })()}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setTeacherAppStatus(null)}
-                  className="btn-revise-application"
-                >
-                  {t('teacher.reapply')}
-                </button>
-              </div>
+                <h3 className="tp-section-title">{en ? 'What you sent' : 'আপনার জমা দেওয়া তথ্য'}</h3>
+                <dl className="tp-teach__summary">
+                  {summaryItems.map((item) => (
+                    <div key={item.id} className="tp-teach__summary-row">
+                      <dt>{item.label}</dt>
+                      <dd>
+                        <span className={`tp-badge${item.on ? ' tp-badge--good' : ''}`}>
+                          {item.on ? (en ? 'Yes' : 'হ্যাঁ') : (en ? 'No' : 'না')}
+                        </span>
+                        {item.on && item.subjects?.length ? (
+                          <span className="tp-teach__subjects">
+                            {item.subjects.map((subject) => (
+                              <span key={subject} className="tp-badge tp-badge--plain">{subject}</span>
+                            ))}
+                          </span>
+                        ) : null}
+                        {item.on && item.details ? <p>{item.details}</p> : null}
+                      </dd>
+                    </div>
+                  ))}
+                  <div className="tp-teach__summary-row">
+                    <dt>{en ? 'About you' : 'আপনার সম্পর্কে'}</dt>
+                    <dd><p>{teacherApp.aboutYou}</p></dd>
+                  </div>
+                </dl>
+
+                <div className="tp-teach__actions">
+                  <button type="button" className="tp-btn tp-btn--secondary" onClick={() => setTeacherAppStatus(null)}>
+                    {t('teacher.reapply')}
+                  </button>
+                </div>
+              </section>
             ) : teacherAppStatus === 'approved' ? (
-              /* Status Card: Approved Celebrations */
-              <div className="teacher-status-card teacher-status-card--approved animate-fade-in">
-                <div className="status-graphic-wrapper status-graphic-wrapper--approved">
-                  <svg className="trophy-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
-                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
-                    <path d="M4 22h16"></path>
-                    <path d="M10 14.66V17c0 .55-.45 1-1 1H4v2h16v-2h-5c-.55 0-1-.45-1-1v-2.34"></path>
-                    <path d="M12 2a6 6 0 0 1 6 6v1H6V8a6 6 0 0 1 6-6Z"></path>
-                  </svg>
-                </div>
-                <h3 className="approved-title-flex">
-                  {t('teacher.status.approved').replace('🎉', '')} 
-                  <LivePartyPopper />
-                </h3>
-                <p>{t('teacher.status.approved.desc')}</p>
-                
-                <div className="teacher-congrats-features">
-                  <div className="congrats-item">
-                    <span className="item-icon">✓</span>
-                    <span>{language === 'en' ? 'Script Evaluator Module Enabled' : 'স্ক্রিপ্ট ইভালুয়েশন মডিউল সক্রিয়'}</span>
-                  </div>
-                  <div className="congrats-item">
-                    <span className="item-icon">✓</span>
-                    <span>{language === 'en' ? 'LaTeX Question Author Suite Ready' : 'ল্যাটেক্স প্রশ্ন প্রণয়ন স্যুট প্রস্তুত'}</span>
-                  </div>
-                  <div className="congrats-item">
-                    <span className="item-icon">✓</span>
-                    <span>{language === 'en' ? 'Mock Contest Coordinator Dashboard Active' : 'মক কন্টেস্ট কোঅর্ডিনেটর ড্যাশবোর্ড চালু'}</span>
+              <section className="tp-card tp-teach__status" aria-labelledby="teach-status-title">
+                <div className="tp-teach__status-head">
+                  <span className="tp-empty__icon tp-teach__ok"><LuShieldCheck size={18} aria-hidden="true" /></span>
+                  <div>
+                    <h2 className="tp-card__title" id="teach-status-title">{t('teacher.status.approved')}</h2>
+                    <p className="tp-card__sub">{t('teacher.status.approved.desc')}</p>
                   </div>
                 </div>
 
-                <button type="button" className="btn-go-studio">
-                  {t('teacher.status.approved.cta')}
-                </button>
-              </div>
+                <ul className="tp-teach__next">
+                  {nextSteps.map(({ to, icon: Icon, title, desc }) => (
+                    <li key={to}>
+                      <Link to={to} className="tp-teach__next-link">
+                        <span className="tp-teach__next-icon"><Icon size={18} aria-hidden="true" /></span>
+                        <span className="tp-teach__next-copy">
+                          <span className="tp-teach__next-title">{title}</span>
+                          <span className="tp-meta">{desc}</span>
+                        </span>
+                        <LuArrowRight size={16} aria-hidden="true" className="tp-teach__next-arrow" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ) : (
-              /* Redesigned Form: 2x2 Grid Layout */
-              <form onSubmit={handleTeacherSubmit} className="teacher-app-form">
+              <form onSubmit={handleTeacherSubmit} className="tp-teach__form">
                 {teacherAppStatus === 'rejected' && (
-                  <div className="teacher-rejected-banner">
-                    <div className="rejected-icon-wrapper">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                        <line x1="12" y1="9" x2="12" y2="13"></line>
-                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                      </svg>
-                    </div>
-                    <div className="rejected-text">
-                      <h5>{t('teacher.status.rejected')}</h5>
-                      <p>{t('teacher.status.rejected.desc')}</p>
-                    </div>
+                  <div className="tp-notice tp-notice--bad" role="status">
+                    <LuCircleAlert size={18} aria-hidden="true" />
+                    <span>
+                      <strong>{t('teacher.status.rejected')}.</strong> {t('teacher.status.rejected.desc')}
+                    </span>
                   </div>
                 )}
 
-                <div className="teacher-form-grid">
+                <div className="tp-teach__grid">
                   {cardSections.map((section, sectionIdx) => {
-                    const numberLabel = language === 'en' 
-                      ? `${sectionIdx + 1}. ` 
-                      : `${toBnNum(sectionIdx + 1)}. `;
+                    const numberLabel = en ? `${sectionIdx + 1}. ` : `${toBnNum(sectionIdx + 1)}. `;
+                    const titleText = en ? section.titleEn : section.titleBn;
+                    const descText = en ? section.descEn : section.descBn;
+                    const titleId = `teach-${section.id}-title`;
+                    const descId = `teach-${section.id}-desc`;
+                    const isToggle = section.type === 'toggle';
+                    const isOpen = !isToggle || section.checked;
 
-                    const titleText = language === 'en' ? section.titleEn : section.titleBn;
-                    const descText = language === 'en' ? section.descEn : section.descBn;
-
-                    if (section.type === 'toggle') {
-                      return (
-                        <div key={section.id} className={`teacher-card-section ${section.checked ? 'is-active' : ''}`}>
-                          <div className="card-section-header">
-                            <div className={`card-section-icon-wrapper ${section.colorClass}`}>
-                              {section.icon}
-                            </div>
-                            <div className="card-section-title-group">
-                              <h4>{numberLabel}{titleText}</h4>
-                              <p>{descText}</p>
-                            </div>
-                            <label className="toggle-switch">
+                    return (
+                      <section
+                        key={section.id}
+                        className={`tp-card tp-teach__question${isToggle && section.checked ? ' is-on' : ''}`}
+                        aria-labelledby={titleId}
+                      >
+                        <div className="tp-teach__question-head">
+                          <div>
+                            <h2 className="tp-teach__question-title" id={titleId}>{numberLabel}{titleText}</h2>
+                            <p className="tp-card__sub" id={descId}>{descText}</p>
+                          </div>
+                          {isToggle ? (
+                            <label className="tp-switch">
                               <input
                                 type="checkbox"
+                                role="switch"
                                 checked={section.checked}
                                 onChange={(e) => section.onChange(e.target.checked)}
+                                aria-labelledby={titleId}
+                                aria-describedby={descId}
                               />
-                              <span className="toggle-slider"></span>
+                              <span className="tp-switch__track" aria-hidden="true" />
                             </label>
-                          </div>
-                          
-                          <div className={`card-section-body-wrapper ${section.checked ? 'is-expanded' : ''}`}>
-                            <div className="card-section-body-inner">
-                              {section.body}
-                            </div>
-                          </div>
+                          ) : null}
                         </div>
-                      );
-                    } else {
-                      // section.type === 'direct'
-                      return (
-                        <div key={section.id} className="teacher-card-section teacher-card-section--always-active">
-                          <div className="card-section-header">
-                            <div className={`card-section-icon-wrapper ${section.colorClass}`}>
-                              {section.icon}
-                            </div>
-                            <div className="card-section-title-group">
-                              <h4>{numberLabel}{titleText}</h4>
-                              <p>{descText}</p>
-                            </div>
-                          </div>
 
-                          <div className="card-section-body-direct">
-                            {section.body}
+                        <div className={`tp-expand${isOpen ? ' is-open' : ''}`} inert={!isOpen}>
+                          <div className="tp-expand__inner">
+                            <div className="tp-teach__body">{section.body}</div>
                           </div>
                         </div>
-                      );
-                    }
+                      </section>
+                    );
                   })}
                 </div>
 
-                {/* Submit Action Row */}
-                <div className="teacher-submit-container">
-                  <button
-                    type="submit"
-                    disabled={teacherAppLoading}
-                    className="btn-submit-application"
-                  >
-                    {teacherAppLoading ? t('teacher.submitting') : t('teacher.submit')}
-                  </button>
+                <div className="tp-teach__submit">
                   {teacherAppMsg.text && (
-                    <p className={`settings-feedback-text settings-feedback-text--${teacherAppMsg.type}`}>
+                    <p role="status" className={teacherAppMsg.type === 'error' ? 'tp-error' : 'tp-help'}>
                       {teacherAppMsg.text}
                     </p>
                   )}
+                  <button type="submit" disabled={teacherAppLoading} className="tp-btn tp-btn--primary">
+                    {teacherAppLoading ? t('teacher.submitting') : t('teacher.submit')}
+                  </button>
                 </div>
               </form>
             )}

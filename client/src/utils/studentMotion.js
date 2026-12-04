@@ -670,6 +670,10 @@ export function moveRailMark(markEl, targetEl, animate = true) {
 const STAGE_CARD_SELECTOR = [
   '[data-ns-card]',
   '[data-ns-kpi]',
+  '.tp-card',
+  '.tp-stat',
+  '.tp-table-wrap',
+  '.tp-empty',
   '.dashboard-panel',
   '.sr-hero',
   '.sr-wizard-card',
@@ -745,6 +749,7 @@ const HEADER_EXIT_SELECTOR = [
   '.setting-heading',
   '.ph-page-heading',
   '.rb-hero',
+  '.tp-head',
   '[data-ns-head]'
 ].join(', ');
 
@@ -1325,6 +1330,20 @@ export const STUDENT_SWITCHER_RULES = [
     panelSelector: '#library-catalog .rb-grid, #library-catalog .rb-state'
   },
   {
+    selector: '.tp-chips',
+    itemSelector: '.tp-chip',
+    activeSelector: '[aria-pressed="true"]',
+    radius: 99,
+    tone: 'solid'
+  },
+  {
+    selector: '.tp-segmented',
+    itemSelector: 'button, a',
+    activeSelector: '[aria-selected="true"], [aria-pressed="true"], [aria-current="page"]',
+    radius: 9,
+    tone: 'card'
+  },
+  {
     selector: '[role="tablist"]',
     itemSelector: '[role="tab"]',
     activeSelector: '[aria-selected="true"], [aria-current="page"], [aria-pressed="true"]',
@@ -1360,7 +1379,11 @@ export function mountStudentSwitchers(stageEl) {
     return null;
   };
 
-  const resolvePanel = (container, rule) => {
+  const resolvePanel = (container, rule, activeEl) => {
+    // A tab or filter that names what it controls wins over the rule's guess
+    const controlsId = activeEl?.getAttribute('aria-controls');
+    const controlled = controlsId ? document.getElementById(controlsId.split(' ')[0]) : null;
+    if (controlled && stageEl.contains(controlled)) return controlled;
     if (rule.panelSelector) {
       return stageEl.querySelector(rule.panelSelector);
     }
@@ -1406,7 +1429,7 @@ export function mountStudentSwitchers(stageEl) {
       if (typeof activeEl.scrollIntoView === 'function' && container.scrollWidth > container.clientWidth) {
         activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
       }
-      const panelEl = resolvePanel(container, rule);
+      const panelEl = resolvePanel(container, rule, activeEl);
       if (panelEl) {
         animateTabPanel(panelEl, dir, Boolean(rule.vertical));
       }
@@ -1492,6 +1515,9 @@ export function mountStudentSwitchers(stageEl) {
   const pendingReveals = new Set();
 
   const REVEAL_BATCH_SELECTOR = [
+    '.tp-card',
+    '.tp-stat',
+    '.tp-table-wrap',
     '.ct-kpi',
     '.ct-spotlight',
     '.ct-podium-card',

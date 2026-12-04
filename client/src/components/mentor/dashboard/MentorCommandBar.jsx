@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { HiVideoCamera, HiSpeakerphone, HiX } from 'react-icons/hi';
+import { LuVideo, LuMegaphone, LuX } from 'react-icons/lu';
 import FileAttachmentPicker from '../../common/FileAttachmentPicker';
 
 /**
@@ -80,23 +80,26 @@ export default function MentorCommandBar({
 
   return (
     <>
-      <header className="mc-header">
-        <h1 className="mc-header__title">Mentor Command Center</h1>
+      <header className="tp-head">
+        <div className="tp-head__copy">
+          <h1 className="tp-head__title">Your class</h1>
+          <p className="tp-head__sub">Join requests, weak chapters and progress for the students you mentor</p>
+        </div>
 
-        <div className="mc-header__actions" ref={wrapperRef}>
-          <button type="button" className="mc-btn" onClick={onLaunchLiveClass}>
-            <HiVideoCamera size={15} aria-hidden="true" />
-            Launch live class
+        <div className="tp-head__actions mc-header__actions" ref={wrapperRef}>
+          <button type="button" className="tp-btn tp-btn--secondary" onClick={onLaunchLiveClass}>
+            <LuVideo size={16} aria-hidden="true" />
+            Live classes
           </button>
           <button
             type="button"
-            className="mc-btn mc-btn--primary"
+            className="tp-btn tp-btn--primary"
             ref={triggerRef}
             aria-expanded={showComposer}
             aria-controls={composerId}
             onClick={() => setShowComposer((prev) => !prev)}
           >
-            <HiSpeakerphone size={15} aria-hidden="true" />
+            <LuMegaphone size={16} aria-hidden="true" />
             Post announcement
           </button>
 
@@ -112,7 +115,7 @@ export default function MentorCommandBar({
                   onClick={() => { setShowComposer(false); triggerRef.current?.focus(); }}
                   aria-label="Close announcement composer"
                 >
-                  <HiX size={15} aria-hidden="true" />
+                  <LuX size={16} aria-hidden="true" />
                 </button>
               </div>
               <textarea
@@ -120,7 +123,7 @@ export default function MentorCommandBar({
                 className="mc-field"
                 value={announcement}
                 onChange={(event) => setAnnouncement(event.target.value.slice(0, 500))}
-                placeholder="e.g. Live doubt-solving session on Calculus this Saturday at 8 PM. (You can also attach a PDF or question image below)"
+                placeholder="Doubt-solving session on calculus, Saturday 8 PM"
                 rows={4}
                 maxLength={500}
                 aria-label="Announcement message"
@@ -130,14 +133,14 @@ export default function MentorCommandBar({
                 attachments={attachments}
                 onChange={setAttachments}
                 disabled={sending}
-                label="Attach PDF / Image"
+                label="Attach PDF or image"
               />
 
               <div className="mc-announce__footer">
                 <span className="mc-count">{announcement.length}/500</span>
                 <button
                   type="button"
-                  className="mc-btn mc-btn--primary mc-btn--sm"
+                  className="tp-btn tp-btn--primary tp-btn--sm"
                   disabled={(!announcement.trim() && !attachments.length) || sending}
                   onClick={handleSend}
                 >
@@ -149,41 +152,40 @@ export default function MentorCommandBar({
         </div>
       </header>
 
-      <div className="mc-metrics">
-        <div className="mc-metric">
-          <span className="mc-metric__value">
-            {totalStudents}<small> /{capacityValue}</small>
+      <div className="tp-stats">
+        <div className="tp-stat" data-ns-kpi>
+          <span className="tp-stat__label">Students</span>
+          <span className="tp-stat__value">
+            {totalStudents}<small>/{capacityValue}</small>
           </span>
-          <div className="mc-metric__bar" role="presentation">
+          <span className="tp-meter" aria-hidden="true">
             <i style={{ width: `${Math.max(2, capacityPercent)}%` }} />
-          </div>
-          <span className="mc-metric__label">
-            Connected students · {capacityPercent}% of capacity
+          </span>
+          <span className="tp-stat__sub">{capacityPercent}% of seats filled</span>
+        </div>
+
+        <div className="tp-stat" data-ns-kpi>
+          <span className="tp-stat__label">Join requests</span>
+          <span className="tp-stat__value">{pendingCount}</span>
+          <span className={`tp-stat__sub${pendingCount > 0 ? ' tp-stat__sub--attention' : ''}`}>
+            {pendingCount > 0 ? 'Waiting for your reply' : 'All answered'}
           </span>
         </div>
 
-        <div className="mc-metric">
-          <span className="mc-metric__value">{pendingCount}</span>
-          <span className={`mc-metric__delta${pendingCount > 0 ? ' mc-metric__delta--alert' : ''}`}>
-            {pendingCount > 0 ? 'Awaiting your reply' : 'All caught up'}
+        <div className="tp-stat" data-ns-kpi>
+          <span className="tp-stat__label">Average mock score</span>
+          <span className="tp-stat__value">{overview.averageStudentScore || 0}</span>
+          <span className="tp-stat__sub">
+            {overview.totalAttempts ? `Across ${overview.totalAttempts} attempts` : 'No attempts yet'}
           </span>
-          <span className="mc-metric__label">Pending requests</span>
         </div>
 
-        <div className="mc-metric">
-          <span className="mc-metric__value">{overview.averageStudentScore || 0}</span>
-          <span className="mc-metric__delta">
-            {overview.totalAttempts ? `${overview.totalAttempts} attempts` : 'No attempts yet'}
-          </span>
-          <span className="mc-metric__label">Avg mock score</span>
-        </div>
-
-        <div className="mc-metric">
-          <span className="mc-metric__value">{overview.activeRate ?? 0}<small>%</small></span>
-          <span className="mc-metric__delta">
+        <div className="tp-stat" data-ns-kpi>
+          <span className="tp-stat__label">Active in the last 48 hours</span>
+          <span className="tp-stat__value">{overview.activeRate ?? 0}<small>%</small></span>
+          <span className="tp-stat__sub">
             {overview.activeStudents48h || 0} of {totalStudents} students
           </span>
-          <span className="mc-metric__label">Active in 48h</span>
         </div>
       </div>
     </>
