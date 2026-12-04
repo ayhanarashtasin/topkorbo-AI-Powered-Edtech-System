@@ -1,8 +1,11 @@
 /* ==========================================================================
    TopKorbo Student Panel — Nousa Design System & Smooth UI Layer
    Source reference: D:\Design (tokens.css, 01..04 docs, screenshots)
-   Scoped strictly to `html[data-student-panel="true"]` so Landing Page,
-   Admin Panel, and Mentor/Teacher workspaces remain completely untouched.
+   Scoped to `html[data-student-panel="true"]` so Landing Page and Admin Panel
+   remain untouched. The motion and base layers (root tokens, focus, scrollbars,
+   liquid pills, dialogs, reduced motion) are shared with the tutor panel via
+   `html:is([data-student-panel="true"], [data-tutor-panel="true"])`; dark tokens
+   and student page rules stay student-only. Tutor rules: tutor-nousa.css.
    ========================================================================== */
 
 /* ---- Local Variable Urbanist Font (zero network latency) ---- */
@@ -107,7 +110,7 @@
 /* ==========================================================================
    1. STUDENT PANEL ROOT TOKEN REMAPPING & SMOOTHNESS ENGINEERING
    ========================================================================== */
-html[data-student-panel="true"] {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) {
   scroll-behavior: auto;
   interpolate-size: allow-keywords;
   color-scheme: light dark;
@@ -362,7 +365,7 @@ html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="
   --mc-info-line: #abd6ed44;
 }
 
-html[data-student-panel="true"] body {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) body {
   background: var(--ns-bg);
   color: var(--ns-ink);
   font-family: var(--ns-font);
@@ -370,56 +373,56 @@ html[data-student-panel="true"] body {
   -webkit-font-smoothing: antialiased;
 }
 
-html[data-student-panel="true"][lang="bn"] body,
-html[data-student-panel="true"][lang="bn"] h1,
-html[data-student-panel="true"][lang="bn"] h2,
-html[data-student-panel="true"][lang="bn"] h3,
-html[data-student-panel="true"][lang="bn"] h4 {
+html:is([data-student-panel="true"], [data-tutor-panel="true"])[lang="bn"] body,
+html:is([data-student-panel="true"], [data-tutor-panel="true"])[lang="bn"] h1,
+html:is([data-student-panel="true"], [data-tutor-panel="true"])[lang="bn"] h2,
+html:is([data-student-panel="true"], [data-tutor-panel="true"])[lang="bn"] h3,
+html:is([data-student-panel="true"], [data-tutor-panel="true"])[lang="bn"] h4 {
   font-family: var(--font-bengali), var(--ns-font);
 }
 
-html[data-student-panel="true"] ::selection {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) ::selection {
   background: var(--ns-accent-soft);
   color: var(--ns-ink);
 }
 
-html[data-student-panel="true"] :is(button, a, input, select, textarea, [role="button"], [tabindex="0"]):focus-visible {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(button, a, input, select, textarea, [role="button"], [tabindex="0"]):focus-visible {
   outline: 2px solid var(--ns-focus-ring, var(--ns-accent)) !important;
   outline-offset: 2px !important;
   border-radius: 8px;
 }
 
 /* Native quiet scrollbars across student panel (including root html viewport) */
-html[data-student-panel="true"],
-html[data-student-panel="true"] * {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]),
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) * {
   scrollbar-width: thin;
   scrollbar-color: var(--ns-scroll-thumb) transparent;
 }
 
-html[data-student-panel="true"]::-webkit-scrollbar,
-html[data-student-panel="true"] ::-webkit-scrollbar {
+html:is([data-student-panel="true"], [data-tutor-panel="true"])::-webkit-scrollbar,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
-html[data-student-panel="true"]::-webkit-scrollbar-track,
-html[data-student-panel="true"] ::-webkit-scrollbar-track {
+html:is([data-student-panel="true"], [data-tutor-panel="true"])::-webkit-scrollbar-track,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) ::-webkit-scrollbar-track {
   background: transparent;
 }
 
-html[data-student-panel="true"]::-webkit-scrollbar-thumb,
-html[data-student-panel="true"] ::-webkit-scrollbar-thumb {
+html:is([data-student-panel="true"], [data-tutor-panel="true"])::-webkit-scrollbar-thumb,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) ::-webkit-scrollbar-thumb {
   background: var(--ns-scroll-thumb);
   border-radius: 999px;
 }
 
-html[data-student-panel="true"]::-webkit-scrollbar-thumb:hover,
-html[data-student-panel="true"] ::-webkit-scrollbar-thumb:hover {
+html:is([data-student-panel="true"], [data-tutor-panel="true"])::-webkit-scrollbar-thumb:hover,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) ::-webkit-scrollbar-thumb:hover {
   background: var(--ns-scroll-thumb-hover);
 }
 
 /* Route fallback spinner harmonized with student panel */
-html[data-student-panel="true"] .route-fallback-spinner {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .route-fallback-spinner {
   width: 34px;
   height: 34px;
   border: 3px solid var(--ns-accent-soft);
@@ -457,7 +460,7 @@ html[data-student-panel="true"] .forum-main {
 }
 
 /* Shared smooth hover-lift behavior for [data-lift] cards */
-html[data-student-panel="true"] [data-lift] {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-lift] {
   transition: transform 0.36s var(--ns-ease), box-shadow 0.28s var(--ns-ease), background-color 0.2s ease;
   will-change: transform;
 }
@@ -968,23 +971,23 @@ html[data-student-panel="true"] .qbank-source-modal__badge {
 }
 
 /* Host container stacking context & static->relative promotion (never overrides sticky) */
-html[data-student-panel="true"] [data-ns-glide] {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide] {
   isolation: isolate;
 }
 
-html[data-student-panel="true"] [data-ns-glide-pos="rel"] {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide-pos="rel"] {
   position: relative !important;
 }
 
 /* Ensure all interactive children paint cleanly above the gliding liquid pill */
-html[data-student-panel="true"] [data-ns-glide] > button,
-html[data-student-panel="true"] [data-ns-glide] > a {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide] > button,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide] > a {
   position: relative;
   z-index: 1;
 }
 
 /* The asymmetric elastic liquid clip-path pill (exact Nousa `So()` surface) */
-html[data-student-panel="true"] .ns-glide-pill {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .ns-glide-pill {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -994,27 +997,27 @@ html[data-student-panel="true"] .ns-glide-pill {
   transition: opacity 0.2s ease;
 }
 
-html[data-student-panel="true"] .ns-glide-pill--solid {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .ns-glide-pill--solid {
   background: linear-gradient(135deg, var(--ns-accent-bright) 0%, var(--ns-accent) 100%);
   filter: drop-shadow(0 4px 10px rgba(181, 106, 57, 0.24));
 }
 
-html[data-student-panel="true"] .ns-glide-pill--card {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .ns-glide-pill--card {
   background: var(--ns-card);
   filter: drop-shadow(0 1px 2px rgba(40, 30, 16, 0.12));
 }
 
-html[data-student-panel="true"] .ns-glide-pill--soft {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .ns-glide-pill--soft {
   background: var(--ns-accent-soft);
 }
 
-html[data-student-panel="true"] .ns-glide-pill--line {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .ns-glide-pill--line {
   background: linear-gradient(90deg, var(--ns-accent-bright) 0%, var(--ns-accent) 100%);
   filter: drop-shadow(0 2px 6px rgba(181, 106, 57, 0.25));
 }
 
 /* Vertical gliding guide-rail marker (Settings sidebar, matching main Sidebar `.ns-snav-mark`) */
-html[data-student-panel="true"] .ns-glide-mark {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .ns-glide-mark {
   position: absolute;
   top: 0;
   left: 0;
@@ -1029,22 +1032,22 @@ html[data-student-panel="true"] .ns-glide-mark {
 }
 
 /* When live liquid pill is active (opacity: 1), let the gliding pill own the active background */
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .forum-search-tab--active,
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .sr-tab-btn--active,
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .rb-group-pill--active,
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .sr-step-item--active,
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .qbank-tab-btn--active,
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .qbank-segment-btn--active,
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .mock-type-pill--selected,
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .mock-preset-chip--selected,
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .ba-type-pill--selected,
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .ba-preset--selected,
-html[data-student-panel="true"] [data-ns-glide] > :is(a, button, label, div, span):not(.ns-glide-pill):not(.ns-glide-mark) {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .forum-search-tab--active,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .sr-tab-btn--active,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .rb-group-pill--active,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .sr-step-item--active,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .qbank-tab-btn--active,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .qbank-segment-btn--active,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .mock-type-pill--selected,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .mock-preset-chip--selected,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .ba-type-pill--selected,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > .ba-preset--selected,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide] > :is(a, button, label, div, span):not(.ns-glide-pill):not(.ns-glide-mark) {
   position: relative;
   z-index: 1;
 }
 
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill[style*="opacity: 1"]) > :is(
   .live-page__tab-pill--active,
   .contest-table-cta--active,
   button[aria-pressed="true"],
@@ -1061,11 +1064,11 @@ html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill[style*="opa
   box-shadow: none !important;
 }
 
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill--line[style*="opacity: 1"]) > .forum-feed-tab--active {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill--line[style*="opacity: 1"]) > .forum-feed-tab--active {
   color: var(--ns-ink) !important;
 }
 
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill--solid[style*="opacity: 1"]) > :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill--solid[style*="opacity: 1"]) > :is(
   .forum-category-chip--active,
   .setting-menu a[aria-current="page"],
   .setting-appearance__option:has(> .setting-appearance__input:checked),
@@ -1074,14 +1077,14 @@ html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill--solid[styl
   color: #fffdf9 !important;
 }
 
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill--soft[style*="opacity: 1"]) > :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill--soft[style*="opacity: 1"]) > :is(
   .forum-category-chip--active,
   .setting-menu a[aria-current="page"]
 ) {
   color: var(--ns-accent) !important;
 }
 
-html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill--card[style*="opacity: 1"]) > :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide]:has(> .ns-glide-pill--card[style*="opacity: 1"]) > :is(
   .forum-category-chip--active,
   .setting-menu a[aria-current="page"],
   .setting-appearance__option:has(> .setting-appearance__input:checked),
@@ -1091,26 +1094,26 @@ html[data-student-panel="true"] [data-ns-glide]:has(> .ns-glide-pill--card[style
 }
 
 /* Keep solid-pill switcher active labels crisp white with smooth color crossfade */
-html[data-student-panel="true"] [data-ns-glide="solid"] > .sr-tab-btn--active,
-html[data-student-panel="true"] [data-ns-glide="solid"] > .rb-group-pill--active,
-html[data-student-panel="true"] [data-ns-glide="solid"] > .qbank-segment-btn--active,
-html[data-student-panel="true"] [data-ns-glide="solid"] > .mock-type-pill--selected,
-html[data-student-panel="true"] [data-ns-glide="solid"] > .mock-preset-chip--selected,
-html[data-student-panel="true"] [data-ns-glide="solid"] > .ba-type-pill--selected,
-html[data-student-panel="true"] [data-ns-glide="solid"] > .ba-preset--selected,
-html[data-student-panel="true"] [data-ns-glide="solid"] > .mc-chip[aria-pressed="true"],
-html[data-student-panel="true"] [data-ns-glide="solid"] > .live-page__tab-pill--active,
-html[data-student-panel="true"] [data-ns-glide="solid"] > .contest-table-cta--active {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .sr-tab-btn--active,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .rb-group-pill--active,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .qbank-segment-btn--active,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .mock-type-pill--selected,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .mock-preset-chip--selected,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .ba-type-pill--selected,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .ba-preset--selected,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .mc-chip[aria-pressed="true"],
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .live-page__tab-pill--active,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .contest-table-cta--active {
   color: var(--ns-accent-ink) !important;
 }
 
 /* Keep inactive chip tracks subtly translucent so the gliding liquid pill stays 100% visible in transit */
-html[data-student-panel="true"] [data-ns-glide="solid"] > .qbank-segment-btn:not(.qbank-segment-btn--active),
-html[data-student-panel="true"] [data-ns-glide="solid"] > .mock-type-pill:not(.mock-type-pill--selected),
-html[data-student-panel="true"] [data-ns-glide="solid"] > .mock-preset-chip:not(.mock-preset-chip--selected),
-html[data-student-panel="true"] [data-ns-glide="solid"] > .ba-type-pill:not(.ba-type-pill--selected),
-html[data-student-panel="true"] [data-ns-glide="solid"] > .ba-preset:not(.ba-preset--selected),
-html[data-student-panel="true"] [data-ns-glide="solid"] > .mc-chip:not([aria-pressed="true"]) {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .qbank-segment-btn:not(.qbank-segment-btn--active),
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .mock-type-pill:not(.mock-type-pill--selected),
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .mock-preset-chip:not(.mock-preset-chip--selected),
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .ba-type-pill:not(.ba-type-pill--selected),
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .ba-preset:not(.ba-preset--selected),
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="solid"] > .mc-chip:not([aria-pressed="true"]) {
   background: var(--ns-surface-glass, rgba(252, 251, 248, 0.56));
   border-color: var(--ns-line);
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
@@ -1247,31 +1250,31 @@ html[data-student-panel="true"] [role="dialog"] {
 
 /* Windows Forced Colors (High Contrast) support — Modern Web Guidance */
 @media (forced-colors: active) {
-  html[data-student-panel="true"] .dashboard-panel,
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .dashboard-panel,
   .dashboard-sidebar {
     border: 1px solid CanvasText !important;
   }
 
   .dashboard-sidebar__menu-btn--active,
-  html[data-student-panel="true"] [data-ns-glide] > [aria-selected="true"],
-  html[data-student-panel="true"] [data-ns-glide] > [aria-pressed="true"] {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide] > [aria-selected="true"],
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide] > [aria-pressed="true"] {
     outline: 2px solid Highlight;
   }
 }
 
 /* Reduced Motion — disable spatial movement while preserving state feedback */
 @media (prefers-reduced-motion: reduce) {
-  html[data-student-panel="true"] [data-lift],
-  html[data-student-panel="true"] .dashboard-panel,
-  html[data-student-panel="true"] .ba-toggle__knob,
-  html[data-student-panel="true"] [role="switch"] > * {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-lift],
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .dashboard-panel,
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .ba-toggle__knob,
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) [role="switch"] > * {
     transition-duration: 0.01ms !important;
     transform: none !important;
   }
 
 }
 /* Accessible emphasis on audited student routes. */
-html[data-student-panel="true"] :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
   .student-live-page .btn-primary,
   .study-routine-page .sr-btn--primary,
   .mc-workspace .mc-btn--primary
@@ -1678,7 +1681,7 @@ html[data-student-panel="true"] :is(.sr-view-tabs .sr-tab-btn, .mc-chips .mc-chi
 }
 
 /* Native top-layer <dialog> & drawers (@starting-style + allow-discrete) */
-html[data-student-panel="true"] dialog.app-dialog:not(.ph-drawer):not(.sr-drawer) {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) dialog.app-dialog:not(.ph-drawer):not(.sr-drawer) {
   opacity: 0;
   scale: 0.95;
   translate: 0 12px;
@@ -1690,21 +1693,21 @@ html[data-student-panel="true"] dialog.app-dialog:not(.ph-drawer):not(.sr-drawer
     display 0.26s allow-discrete;
 }
 
-html[data-student-panel="true"] dialog.app-dialog:not(.ph-drawer):not(.sr-drawer)[open] {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) dialog.app-dialog:not(.ph-drawer):not(.sr-drawer)[open] {
   opacity: 1;
   scale: 1;
   translate: 0 0;
 }
 
 @starting-style {
-  html[data-student-panel="true"] dialog.app-dialog:not(.ph-drawer):not(.sr-drawer)[open] {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) dialog.app-dialog:not(.ph-drawer):not(.sr-drawer)[open] {
     opacity: 0;
     scale: 0.95;
     translate: 0 12px;
   }
 }
 
-html[data-student-panel="true"] dialog.app-dialog:is(.ph-drawer, .sr-drawer) {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) dialog.app-dialog:is(.ph-drawer, .sr-drawer) {
   opacity: 0;
   translate: 100% 0;
   transition:
@@ -1714,32 +1717,32 @@ html[data-student-panel="true"] dialog.app-dialog:is(.ph-drawer, .sr-drawer) {
     display 0.32s allow-discrete;
 }
 
-html[data-student-panel="true"] dialog.app-dialog:is(.ph-drawer, .sr-drawer)[open] {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) dialog.app-dialog:is(.ph-drawer, .sr-drawer)[open] {
   opacity: 1;
   translate: 0 0;
 }
 
 @starting-style {
-  html[data-student-panel="true"] dialog.app-dialog:is(.ph-drawer, .sr-drawer)[open] {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) dialog.app-dialog:is(.ph-drawer, .sr-drawer)[open] {
     opacity: 0;
     translate: 100% 0;
   }
 }
 
 @media (max-width: 720px) {
-  html[data-student-panel="true"] dialog.app-dialog.ph-drawer {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) dialog.app-dialog.ph-drawer {
     translate: 0 36px;
   }
 
   @starting-style {
-    html[data-student-panel="true"] dialog.app-dialog.ph-drawer[open] {
+    html:is([data-student-panel="true"], [data-tutor-panel="true"]) dialog.app-dialog.ph-drawer[open] {
       opacity: 0;
       translate: 0 36px;
     }
   }
 }
 
-html[data-student-panel="true"] dialog.app-dialog::backdrop {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) dialog.app-dialog::backdrop {
   background: rgba(20, 14, 10, 0.44);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
@@ -1750,12 +1753,12 @@ html[data-student-panel="true"] dialog.app-dialog::backdrop {
     display 0.26s allow-discrete;
 }
 
-html[data-student-panel="true"] dialog.app-dialog[open]::backdrop {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) dialog.app-dialog[open]::backdrop {
   opacity: 1;
 }
 
 @starting-style {
-  html[data-student-panel="true"] dialog.app-dialog[open]::backdrop {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) dialog.app-dialog[open]::backdrop {
     opacity: 0;
   }
 }
@@ -1772,11 +1775,11 @@ html[data-student-panel="true"] .find-mentor-modal__panel {
 
 /* Smooth <details> accordions using Modern Web Guidance intrinsic keyword sizing */
 @supports (interpolate-size: allow-keywords) {
-  html[data-student-panel="true"] details {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) details {
     interpolate-size: allow-keywords;
   }
 
-  html[data-student-panel="true"] details::details-content {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) details::details-content {
     block-size: 0;
     opacity: 0;
     overflow: clip;
@@ -1786,7 +1789,7 @@ html[data-student-panel="true"] .find-mentor-modal__panel {
       content-visibility 0.34s allow-discrete;
   }
 
-  html[data-student-panel="true"] details[open]::details-content {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) details[open]::details-content {
     block-size: auto;
     opacity: 1;
   }
@@ -2013,14 +2016,14 @@ html[data-student-panel="true"] .setting-panel {
     animation-duration: 0.01ms !important;
   }
 
-  html[data-student-panel="true"] dialog.app-dialog,
-  html[data-student-panel="true"] dialog.app-dialog::backdrop,
-  html[data-student-panel="true"] details::details-content {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) dialog.app-dialog,
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) dialog.app-dialog::backdrop,
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) details::details-content {
     transition-duration: 0.01ms !important;
   }
 
-  html[data-student-panel="true"] .find-mentor-modal,
-  html[data-student-panel="true"] .find-mentor-modal__panel {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .find-mentor-modal,
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .find-mentor-modal__panel {
     animation-duration: 0.01ms !important;
   }
 

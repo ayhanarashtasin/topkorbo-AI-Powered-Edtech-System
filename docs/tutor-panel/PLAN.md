@@ -45,27 +45,27 @@ IELTS teacher, support, settings.
 ## Phase 0 — Setup and baseline
 - [x] Branch created
 - [x] Client tests baseline: 152 pass, 6 fail (MockTest, MockTestExam, useExamSession — pre-existing)
-- [ ] Minimal Playwright harness: token + role in localStorage, mocked mount endpoints, stubbed
+- [x] Minimal Playwright harness: token + role in localStorage, mocked mount endpoints, stubbed
       health/socket; `teacher` session for upload, wizard, cheating verify; `tutor` for the mentor
       dashboard variant
-- [ ] "Before" screenshots: all tutor states above + student `/dashboard`, `/my-class`,
+- [x] "Before" screenshots: all tutor states above + student `/dashboard`, `/my-class`,
       `/student/live-class`, `/mock-test`
 
 ## Phase 1 — Motion parity with the student panel
-- [ ] `studentMotion.js`: panel role, tutor shell routes, exact active-tab mapping
+- [x] `studentMotion.js`: panel role, tutor shell routes, exact active-tab mapping
       (`/mentor/live-class`→live-class, `/teacher`→teacher, `/upload-question`, `/make-contest-question/*`,
       `/cheating-verify`, `/ielts-teacher` + 4 children), route order mirroring the tutor sidebar,
       wizard step order (setup → next → next-two → choose-qbank → confirm), `[data-ns-card]` /
       `[data-ns-head]` stage hooks, tutor primary button in the magnetic CTA set
-- [ ] `App.jsx`: persistent shell + `data-tutor-panel` for tutor accounts, prefetchers, scroll reset
+- [x] `App.jsx`: persistent shell + `data-tutor-panel` for tutor accounts, prefetchers, scroll reset
       on the element that really scrolls, switchers mounted
-- [ ] `Sidebar.jsx`: active state from `activeTab` only, so the pill glides on frame 0
-- [ ] `student-nousa.css`: motion layer widened (glide pills, marks, press spring, view-transition
+- [x] `Sidebar.jsx`: active state from `activeTab` only, so the pill glides on frame 0
+- [x] `student-nousa.css`: motion layer widened (glide pills, marks, press spring, view-transition
       keyframes, reduced motion); tutor root pinned light
-- [ ] Remove page-level theme toggling (`Dashboard.jsx`); every tutor page fits the stage
-- [ ] Tabs and segmented controls in tutor pages get `role="tablist"`/`tab` + `aria-selected`
+- [x] Remove page-level theme toggling (`Dashboard.jsx`); every tutor page fits the stage
+- [ ] (with Phase 2) Tabs and segmented controls in tutor pages get `role="tablist"`/`tab` + `aria-selected`
       (or `aria-pressed`) so the liquid pill applies and screen readers get the state
-- [ ] Tests for tutor routes/attributes; browser check of pill glide, 180 ms exit, 700 ms enter
+- [x] Tests for tutor routes/attributes; browser check of pill glide, 180 ms exit, 700 ms enter
 
 ## Phase 2 — Unslop (unslop skill, CC BY 4.0 by Damir Sokolovsky)
 - [ ] Audit every state against `signs.md` → `docs/tutor-panel/UNSLOP-AUDIT.md`

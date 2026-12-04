@@ -267,13 +267,6 @@ function SidebarView({ activeTab, user }) {
     if (itemId === 'contests' && activeTab === 'make-contest-question' && !isTeacher) {
       return true;
     }
-    if (isTeacher) {
-      if (itemId === 'ielts-teacher-listening' && (activeTab === 'ielts-teacher-listening' || (typeof window !== 'undefined' && window.location.pathname.includes('/ielts-teacher/listening')))) return true;
-      if (itemId === 'ielts-teacher-reading' && (activeTab === 'ielts-teacher-reading' || (typeof window !== 'undefined' && window.location.pathname.includes('/ielts-teacher/reading')))) return true;
-      if (itemId === 'ielts-teacher-writing' && (activeTab === 'ielts-teacher-writing' || (typeof window !== 'undefined' && window.location.pathname.includes('/ielts-teacher/writing')))) return true;
-      if (itemId === 'ielts-teacher-speaking' && (activeTab === 'ielts-teacher-speaking' || (typeof window !== 'undefined' && window.location.pathname.includes('/ielts-teacher/speaking')))) return true;
-      if (itemId === 'ielts-teacher' && activeTab === 'ielts-teacher' && typeof window !== 'undefined' && window.location.pathname === '/ielts-teacher') return true;
-    }
     return false;
   }, [activeTab, isTeacher]);
 
@@ -413,6 +406,7 @@ function SidebarView({ activeTab, user }) {
     } else if (isTeacher) {
       moreItems.push({
         id: 'ielts-teacher-group',
+        matchId: 'ielts-teacher',
         label: language === 'en' ? 'IELTS' : 'আইইএলটিএস',
         icon: <LuLanguages size={18} />,
         path: '/ielts-teacher',
@@ -521,7 +515,7 @@ function SidebarView({ activeTab, user }) {
   const [isIeltsSubOpen, setIsIeltsSubOpen] = useState(true);
 
   useEffect(() => {
-    if (isTeacher && (activeTab?.startsWith('ielts-teacher') || (typeof window !== 'undefined' && window.location.pathname.includes('/ielts-teacher')))) {
+    if (isTeacher && activeTab?.startsWith('ielts-teacher')) {
       setIsIeltsSubOpen(true);
     }
   }, [activeTab, isTeacher]);
@@ -682,7 +676,7 @@ function SidebarView({ activeTab, user }) {
     if (item.children && item.children.length > 0) {
       const isSubExpanded = isIeltsSubOpen;
       const isAnyChildActive = item.children.some(child => isItemActive(child.id));
-      const isParentActive = isItemActive(item.id) || (typeof window !== 'undefined' && window.location.pathname === item.path);
+      const isParentActive = isItemActive(item.matchId || item.id);
 
       return (
         <li key={item.id} className="dashboard-sidebar__menu-li">

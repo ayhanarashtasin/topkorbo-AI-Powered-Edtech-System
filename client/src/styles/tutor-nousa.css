@@ -1,0 +1,33 @@
+/* ==========================================================================
+   TopKorbo Tutor Panel — Nousa layer for teacher and mentor workspaces
+   Scoped to html[data-tutor-panel="true"], which App.jsx sets on tutor routes
+   for teacher and mentor accounts. The motion layer shared with the student
+   panel (liquid pills, focus ring, scrollbars, dialogs, reduced motion) lives
+   in student-nousa.css under html:is([data-student-panel], [data-tutor-panel]).
+   ========================================================================== */
+
+/* Tutor workspaces stay light: dark tokens are student-only for now. */
+html[data-tutor-panel="true"] {
+  color-scheme: light;
+}
+
+/* ---- Tactile press, same values as the student panel controls ---- */
+:where(html[data-tutor-panel="true"] .ns-persistent-stage) :where(button, [role="button"]) {
+  transition:
+    scale 0.2s var(--ns-ease),
+    translate 0.14s var(--ns-ease),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.24s var(--ns-ease);
+}
+
+:where(html[data-tutor-panel="true"] .ns-persistent-stage) :where(button, [role="button"]):not(:disabled):active {
+  scale: 0.965;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(html[data-tutor-panel="true"] .ns-persistent-stage) :where(button, [role="button"]):not(:disabled):active {
+    scale: none;
+  }
+}

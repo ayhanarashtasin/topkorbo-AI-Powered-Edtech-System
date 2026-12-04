@@ -50,6 +50,7 @@ describe('App student theme root attributes', () => {
     localStorage.clear();
     document.head.querySelector('meta[name="color-scheme"]')?.remove();
     delete document.documentElement.dataset.studentPanel;
+    delete document.documentElement.dataset.tutorPanel;
     document.documentElement.removeAttribute('data-student-study');
   });
 
@@ -60,6 +61,7 @@ describe('App student theme root attributes', () => {
     localStorage.clear();
     document.head.querySelector('meta[name="color-scheme"]')?.remove();
     delete document.documentElement.dataset.studentPanel;
+    delete document.documentElement.dataset.tutorPanel;
     document.documentElement.removeAttribute('data-student-study');
   });
 
@@ -84,6 +86,32 @@ describe('App student theme root attributes', () => {
     const mentor = render(<App />);
     expect(document.documentElement.dataset.studentPanel).toBeUndefined();
     mentor.unmount();
+  });
+
+  it('gives teacher and mentor accounts the tutor panel root instead of the student one', () => {
+    for (const role of ['teacher', 'tutor']) {
+      localStorage.setItem('topkorbo_role', role);
+      for (const route of ['/dashboard', '/upload-question', '/make-contest-question/next-two', '/cheating-verify', '/mentor/live-class', '/teacher', '/forum']) {
+        testRoute = route;
+        const { unmount } = render(<App />);
+        expect(document.documentElement.dataset.tutorPanel, `${role} ${route}`).toBe('true');
+        expect(document.documentElement.dataset.studentPanel, `${role} ${route}`).toBeUndefined();
+        unmount();
+      }
+    }
+
+    localStorage.setItem('topkorbo_role', 'teacher');
+    testRoute = '/pricing';
+    const pricing = render(<App />);
+    expect(document.documentElement.dataset.tutorPanel).toBeUndefined();
+    pricing.unmount();
+
+    localStorage.setItem('topkorbo_role', 'student');
+    testRoute = '/dashboard';
+    const student = render(<App />);
+    expect(document.documentElement.dataset.tutorPanel).toBeUndefined();
+    expect(document.documentElement.dataset.studentPanel).toBe('true');
+    student.unmount();
   });
 
   it('persists light/dark overrides, clears storage for system, and syncs across tabs', () => {

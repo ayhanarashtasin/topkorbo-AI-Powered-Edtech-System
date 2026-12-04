@@ -4,10 +4,12 @@ import {
   consumeRouteDirection,
   getActiveTabFromPath,
   getRouteOrder,
+  getPanelRole,
   getTransitionDirection,
   isPersistentShellRoute,
   isStudentPanelRoute,
   isStudentRole,
+  isTutorPanelRoute,
   mountStudentSwitchers,
   moveLiquidPill,
   saveSidebarScroll,
@@ -255,6 +257,77 @@ describe('studentMotion utilities', () => {
       rafSpy.mockRestore();
       cancelSpy.mockRestore();
     }
+  });
+});
+
+describe('tutor panel routing', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('maps stored and explicit roles to a sidebar shell', () => {
+    expect(getPanelRole()).toBe('student');
+    localStorage.setItem('topkorbo_role', 'teacher');
+    expect(getPanelRole()).toBe('tutor');
+    expect(getPanelRole('tutor')).toBe('tutor');
+    expect(getPanelRole('mentor')).toBe('tutor');
+    expect(getPanelRole('admin')).toBeNull();
+    expect(getPanelRole('student')).toBe('student');
+  });
+
+  it('keeps every tutor sidebar destination except pricing inside the persistent shell', () => {
+    for (const path of [
+      '/dashboard',
+      '/forum/post/7',
+      '/qbank',
+      '/mock-test',
+      '/upload-question',
+      '/mentor/live-class',
+      '/teacher',
+      '/battle',
+      '/make-contest-question',
+      '/make-contest-question/choose-qbank',
+      '/cheating-verify',
+      '/ielts-teacher',
+      '/ielts-teacher/reading/upload',
+      '/support',
+      '/setting'
+    ]) {
+      expect(isPersistentShellRoute(path, 'tutor'), path).toBe(true);
+      expect(isTutorPanelRoute(path), path).toBe(true);
+    }
+    expect(isPersistentShellRoute('/pricing', 'tutor')).toBe(false);
+    expect(isPersistentShellRoute('/mock-test/exam', 'tutor')).toBe(false);
+    expect(isPersistentShellRoute('/upload-question', 'student')).toBe(false);
+    expect(isPersistentShellRoute('/dashboard', null)).toBe(false);
+    expect(isTutorPanelRoute('/pricing')).toBe(false);
+    expect(isTutorPanelRoute('/admin/users')).toBe(false);
+  });
+
+  it('maps tutor paths to their sidebar items so the pill moves on the first frame', () => {
+    expect(getActiveTabFromPath('/upload-question')).toBe('upload-question');
+    expect(getActiveTabFromPath('/mentor/live-class')).toBe('live-class');
+    expect(getActiveTabFromPath('/teacher')).toBe('teacher');
+    expect(getActiveTabFromPath('/make-contest-question/confirm')).toBe('make-contest-question');
+    expect(getActiveTabFromPath('/cheating-verify')).toBe('cheating-verify');
+    expect(getActiveTabFromPath('/ielts-teacher')).toBe('ielts-teacher');
+    expect(getActiveTabFromPath('/ielts-teacher/speaking/upload')).toBe('ielts-teacher-speaking');
+  });
+
+  it('slides in tutor sidebar order and walks the contest wizard by step', () => {
+    expect(getTransitionDirection('/dashboard', '/forum')).toBe(1);
+    expect(getTransitionDirection('/upload-question', '/mock-test')).toBe(-1);
+    expect(getTransitionDirection('/mentor/live-class', '/teacher')).toBe(1);
+    expect(getTransitionDirection('/make-contest-question', '/cheating-verify')).toBe(1);
+    expect(getTransitionDirection('/cheating-verify', '/battle')).toBe(-1);
+    expect(getRouteOrder('/qbank')).toBeLessThan(getRouteOrder('/upload-question'));
+
+    expect(getTransitionDirection('/make-contest-question', '/make-contest-question/next-two')).toBe(1);
+    expect(getTransitionDirection('/make-contest-question/next-two', '/make-contest-question/choose-qbank')).toBe(1);
+    expect(getTransitionDirection('/make-contest-question/choose-qbank', '/make-contest-question/next-two')).toBe(-1);
+    expect(getTransitionDirection('/make-contest-question/next-two', '/make-contest-question/confirm')).toBe(1);
+    expect(getTransitionDirection('/make-contest-question/next-two', '/make-contest-question/next')).toBe(-1);
+    expect(getTransitionDirection('/ielts-teacher/writing/upload', '/ielts-teacher/speaking/upload')).toBe(1);
   });
 });
 

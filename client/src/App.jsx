@@ -33,11 +33,12 @@ import {
   COLOR_SCHEME_STORAGE_KEY,
   applyColorScheme,
   getActiveTabFromPath,
+  getPanelRole,
   getStoredColorScheme,
   getTransitionDirection,
   isPersistentShellRoute,
   isStudentPanelRoute,
-  isStudentRole,
+  isTutorPanelRoute,
   mountStudentSwitchers,
   registerRoutePrefetchers,
   runViewTransition
@@ -61,6 +62,16 @@ const loadIeltsPrep = () => import('./pages/IeltsPrep');
 const loadSupport = () => import('./pages/Support');
 const loadForumShell = () => import('./components/forum/ForumShell');
 const loadForum = () => import('./pages/Forum');
+const loadUploadQuestion = () => import('./pages/UploadQuestion');
+const loadMentorLiveClass = () => import('./pages/MentorLiveClass');
+const loadBecomeTeacher = () => import('./pages/BecomeTeacher');
+const loadMakeContestQuestion = () => import('./pages/MakeContestQuestion');
+const loadCheatingVerify = () => import('./pages/CheatingVerify');
+const loadIeltsTeacher = () => import('./pages/IeltsTeacher');
+const loadIeltsListeningUpload = () => import('./pages/IeltsListeningUpload');
+const loadIeltsReadingUpload = () => import('./pages/IeltsReadingUpload');
+const loadIeltsWritingUpload = () => import('./pages/IeltsWritingUpload');
+const loadIeltsSpeakingUpload = () => import('./pages/IeltsSpeakingUpload');
 
 const STUDENT_PAGE_TITLES = {
   '/dashboard': 'db.menu.dashboard',
@@ -86,22 +97,32 @@ registerRoutePrefetchers({
   '/ielts-prep': loadIeltsPrep,
   '/pricing': loadPricing,
   '/support': loadSupport,
-  '/setting': loadSetting
+  '/setting': loadSetting,
+  '/upload-question': loadUploadQuestion,
+  '/mentor/live-class': loadMentorLiveClass,
+  '/teacher': loadBecomeTeacher,
+  '/make-contest-question': loadMakeContestQuestion,
+  '/cheating-verify': loadCheatingVerify,
+  '/ielts-teacher': loadIeltsTeacher,
+  '/ielts-teacher/listening/upload': loadIeltsListeningUpload,
+  '/ielts-teacher/reading/upload': loadIeltsReadingUpload,
+  '/ielts-teacher/writing/upload': loadIeltsWritingUpload,
+  '/ielts-teacher/speaking/upload': loadIeltsSpeakingUpload
 });
 
 const Dashboard = lazyWithRetry(loadDashboard);
 const Contests = lazyWithRetry(loadContests);
 const Leaderboard = lazyWithRetry(loadLeaderboard);
-const BecomeTeacher = lazyWithRetry(() => import('./pages/BecomeTeacher'));
+const BecomeTeacher = lazyWithRetry(loadBecomeTeacher);
 const Setting = lazyWithRetry(loadSetting);
-const UploadQuestion = lazyWithRetry(() => import('./pages/UploadQuestion'));
+const UploadQuestion = lazyWithRetry(loadUploadQuestion);
 const QuestionBank = lazyWithRetry(loadQuestionBank);
 const BoardQuestionsView = lazyWithRetry(() => import('./pages/BoardQuestionsView'));
 const VarsityWrittenView = lazyWithRetry(() => import('./pages/VarsityWrittenView'));
 const MockTest = lazyWithRetry(loadMockTest);
 const MockTestExam = lazyWithRetry(() => import('./pages/MockTestExam'));
 const Battle = lazyWithRetry(loadBattle);
-const MakeContestQuestion = lazyWithRetry(() => import('./pages/MakeContestQuestion'));
+const MakeContestQuestion = lazyWithRetry(loadMakeContestQuestion);
 const MakeContestQuestionNext = lazyWithRetry(() => import('./pages/MakeContestQuestionNext'));
 const MakeContestQuestionNextTwo = lazyWithRetry(() => import('./pages/MakeContestQuestionNextTwo'));
 const MakeContestQuestionChooseQBank = lazyWithRetry(() => import('./pages/MakeContestQuestionChooseQBank'));
@@ -116,17 +137,17 @@ const PracticeHistory = lazyWithRetry(loadPracticeHistory);
 const StudyRoutinePage = lazyWithRetry(loadStudyRoutine);
 const FindMentor = lazyWithRetry(loadFindMentor);
 const MyClass = lazyWithRetry(loadMyClass);
-const MentorLiveClass = lazyWithRetry(() => import('./pages/MentorLiveClass'));
+const MentorLiveClass = lazyWithRetry(loadMentorLiveClass);
 const StudentLiveClass = lazyWithRetry(loadStudentLiveClass);
 const IeltsPrep = lazyWithRetry(loadIeltsPrep);
-const IeltsTeacher = lazyWithRetry(() => import('./pages/IeltsTeacher'));
-const IeltsListeningUpload = lazyWithRetry(() => import('./pages/IeltsListeningUpload'));
-const IeltsReadingUpload = lazyWithRetry(() => import('./pages/IeltsReadingUpload'));
-const IeltsWritingUpload = lazyWithRetry(() => import('./pages/IeltsWritingUpload'));
-const IeltsSpeakingUpload = lazyWithRetry(() => import('./pages/IeltsSpeakingUpload'));
+const IeltsTeacher = lazyWithRetry(loadIeltsTeacher);
+const IeltsListeningUpload = lazyWithRetry(loadIeltsListeningUpload);
+const IeltsReadingUpload = lazyWithRetry(loadIeltsReadingUpload);
+const IeltsWritingUpload = lazyWithRetry(loadIeltsWritingUpload);
+const IeltsSpeakingUpload = lazyWithRetry(loadIeltsSpeakingUpload);
 const IeltsListening = lazyWithRetry(() => import('./pages/IeltsListening'));
 const IeltsReading = lazyWithRetry(() => import('./pages/IeltsReading'));
-const CheatingVerify = lazyWithRetry(() => import('./pages/CheatingVerify'));
+const CheatingVerify = lazyWithRetry(loadCheatingVerify);
 const Support = lazyWithRetry(loadSupport);
 const SupportTicketDetails = lazyWithRetry(() => import('./pages/SupportTicketDetails'));
 const IeltsWriting = lazyWithRetry(() => import('./pages/IeltsWriting'));
@@ -154,6 +175,7 @@ import './pages/Dashboard.css';
 import './styles/forum.css';
 import PageSession from './components/common/PageSession';
 import './styles/student-nousa.css';
+import './styles/tutor-nousa.css';
 
 function LandingShell({ initialAuthMode = null }) {
   return (
@@ -193,12 +215,10 @@ function AppContent() {
   const prevSubLocRef = useRef(location);
   const pendingStageEnterRef = useRef(false);
 
-  const isStudentAccount = useMemo(() => {
-    const role = (shellUser?.role || '').toLowerCase();
-    if (role === 'tutor' || role === 'mentor' || role === 'teacher' || role === 'admin') {
-      return false;
-    }
-    return isStudentRole();
+  // 'student' | 'tutor' (teacher and mentor accounts) | null (admin keeps its own shell)
+  const panelRole = useMemo(() => {
+    const fromShell = getPanelRole(shellUser?.role || 'student');
+    return fromShell === 'student' ? getPanelRole() : fromShell;
   }, [shellUser?.role]);
 
   const prefersReducedMotion =
@@ -209,15 +229,16 @@ function AppContent() {
     typeof document.startViewTransition === 'function' &&
     !prefersReducedMotion;
   // Theme & persistent shell derive from activeLocation below once path checks resolve.
-  const usePersistentShell = isPersistentShellRoute(location.pathname) && isStudentAccount;
+  const usePersistentShell = isPersistentShellRoute(location.pathname, panelRole);
   const bothPersistent =
-    usePersistentShell && isPersistentShellRoute(displayLocation.pathname) && isStudentAccount;
+    usePersistentShell && isPersistentShellRoute(displayLocation.pathname, panelRole);
   const holdForTransition =
     displayLocation.pathname !== location.pathname &&
     ((bothPersistent && !prefersReducedMotion) || (!bothPersistent && canUseViewTransition));
   const activeLocation = holdForTransition ? displayLocation : location;
-  const useStudentTheme = isStudentPanelRoute(activeLocation.pathname) && isStudentAccount;
-  const displayIsPersistent = isPersistentShellRoute(activeLocation.pathname) && isStudentAccount;
+  const useStudentTheme = panelRole === 'student' && isStudentPanelRoute(activeLocation.pathname);
+  const useTutorTheme = panelRole === 'tutor' && isTutorPanelRoute(activeLocation.pathname);
+  const displayIsPersistent = isPersistentShellRoute(activeLocation.pathname, panelRole);
   const liveActiveTab = getActiveTabFromPath(location.pathname);
 
   const syncUser = useCallback((nextUser) => {
@@ -242,13 +263,18 @@ function AppContent() {
     return () => { document.title = previousTitle; };
   }, [pageTitle]);
 
-  // Scope the Nousa student theme strictly to student routes
+  // Scope the Nousa panel themes strictly to their own routes
   useLayoutEffect(() => {
     const root = document.documentElement;
     if (useStudentTheme) {
       root.dataset.studentPanel = 'true';
     } else {
       delete root.dataset.studentPanel;
+    }
+    if (useTutorTheme) {
+      root.dataset.tutorPanel = 'true';
+    } else {
+      delete root.dataset.tutorPanel;
     }
     applyColorScheme(getStoredColorScheme());
     const handleStorage = (event) => {
@@ -258,15 +284,16 @@ function AppContent() {
     };
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
-  }, [useStudentTheme]);
+  }, [useStudentTheme, useTutorTheme]);
 
   useEffect(() => {
     return () => {
       delete document.documentElement.dataset.studentPanel;
+      delete document.documentElement.dataset.tutorPanel;
     };
   }, []);
 
-  // Mount ONE centralized Nousa liquid switcher & click-spring engine across all student pages
+  // Mount ONE centralized Nousa liquid switcher & click-spring engine across all panel pages
   useEffect(() => {
     if (!displayIsPersistent || !stageRef.current) return undefined;
     return mountStudentSwitchers(stageRef.current);
@@ -339,7 +366,7 @@ function AppContent() {
 
     // Reset scrollable containers inside the new view to top
     const scrollEl = stageRef.current.querySelector(
-      '.dashboard-workspace, .study-routine-main, .practice-history-main, .contests-content, .ielts-prep-main, .forum-main, .dashboard-settings, .live-page, .find-mentor-page, .reading-library-page > .dashboard-main, .rb-workspace, .qbank-workspace, .mock-dashboard-main, .ba-main, .mc-workspace, .setting-shell > .setting-main'
+      '.dashboard-workspace, .study-routine-main, .practice-history-main, .contests-content, .ielts-prep-main, .forum-main, .dashboard-settings, .live-page, .find-mentor-page, .reading-library-page > .dashboard-main, .rb-workspace, .qbank-workspace, .mock-dashboard-main, .ba-main, .mc-workspace, .setting-shell > .setting-main, .uq-workspace, .dashboard-teacher-body, .cc-page__content, .pv-workspace, .ielts-teacher-main, .ielts-upload-content, .ielts-reading-upload-content, .ielts-writing-upload-content, .ielts-speaking-upload-content'
     );
     if (scrollEl) scrollEl.scrollTop = 0;
 

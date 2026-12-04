@@ -13,7 +13,59 @@
  * - `animateCounter`, `animateSvgStroke`, `bindHoverLift`, `popIcon`, and hover chunk prefetch.
  */
 
-export const STUDENT_ROUTE_ORDER = [
+/**
+ * Sidebar order of every panel destination. The student and tutor sidebars are
+ * both subsequences of this list, so one order gives the right slide direction
+ * in either panel.
+ */
+export const PANEL_ROUTE_ORDER = [
+  '/dashboard',
+  '/forum',
+  '/study-routine',
+  '/reading-books',
+  '/qbank',
+  '/mock-test',
+  '/practice-history',
+  '/upload-question',
+  '/student/find-mentor',
+  '/my-class',
+  '/student/live-class',
+  '/mentor/live-class',
+  '/teacher',
+  '/battle',
+  '/contests',
+  '/make-contest-question',
+  '/cheating-verify',
+  '/ielts-prep',
+  '/ielts-teacher',
+  '/pricing',
+  '/support',
+  '/setting',
+  '/settings'
+];
+
+/**
+ * Ordered steps inside one sidebar destination, where depth and spelling do not
+ * say which way is forward (contest wizard, IELTS upload desks).
+ */
+const SUB_ROUTE_SEQUENCES = [
+  [
+    '/make-contest-question',
+    '/make-contest-question/next',
+    '/make-contest-question/next-two',
+    '/make-contest-question/choose-qbank',
+    '/make-contest-question/confirm'
+  ],
+  [
+    '/ielts-teacher',
+    '/ielts-teacher/listening',
+    '/ielts-teacher/reading',
+    '/ielts-teacher/writing',
+    '/ielts-teacher/speaking'
+  ]
+];
+
+const STUDENT_SHELL_PREFIXES = [
   '/dashboard',
   '/forum',
   '/study-routine',
@@ -27,7 +79,27 @@ export const STUDENT_ROUTE_ORDER = [
   '/battle',
   '/contests',
   '/ielts-prep',
-  '/pricing',
+  '/support',
+  '/setting',
+  '/settings'
+];
+
+/** Every destination in the teacher and mentor sidebars except Pricing. */
+export const TUTOR_PANEL_PREFIXES = [
+  '/dashboard',
+  '/forum',
+  '/study-routine',
+  '/reading-books',
+  '/qbank',
+  '/mock-test',
+  '/practice-history',
+  '/upload-question',
+  '/mentor/live-class',
+  '/teacher',
+  '/battle',
+  '/make-contest-question',
+  '/cheating-verify',
+  '/ielts-teacher',
   '/support',
   '/setting',
   '/settings'
@@ -85,20 +157,46 @@ export function isFinePointer() {
   return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 }
 
+const matchesPrefix = (pathname, prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`);
+
 export function isStudentPanelRoute(pathname = '') {
   if (!pathname) return false;
-  return STUDENT_PANEL_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-  );
+  return STUDENT_PANEL_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
+}
+
+/** Routes that wear the tutor panel chrome for teacher and mentor accounts. */
+export function isTutorPanelRoute(pathname = '') {
+  if (!pathname) return false;
+  return TUTOR_PANEL_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
 }
 
 /**
- * Routes that host the persistent student <Sidebar> shell (never unmounts on switch).
+ * Which sidebar shell an account gets: 'student', 'tutor' (teacher and mentor
+ * accounts share one sidebar), or null for admin, which has its own shell.
+ * Reads the stored role when none is passed.
+ */
+export function getPanelRole(role) {
+  let value = role;
+  if (value === undefined) {
+    try {
+      value = typeof window === 'undefined' ? 'student' : localStorage.getItem('topkorbo_role');
+    } catch {
+      value = 'student';
+    }
+  }
+  const normalized = String(value || 'student').toLowerCase();
+  if (normalized === 'admin') return null;
+  if (normalized === 'tutor' || normalized === 'mentor' || normalized === 'teacher') return 'tutor';
+  return 'student';
+}
+
+/**
+ * Routes that host the persistent <Sidebar> shell (never unmounts on switch).
  * Explicitly excludes immersive full-screen routes (PDF reader, exam runner,
  * standalone QBank drill views, pricing, landing, and admin).
  */
-export function isPersistentShellRoute(pathname = '') {
-  if (!pathname) return false;
+export function isPersistentShellRoute(pathname = '', panel = 'student') {
+  if (!pathname || !panel) return false;
   // Exclude PDF Book Reader (/reading-books/:bookId/:chapterId)
   if (/^\/reading-books\/[^/]+\/[^/]+/.test(pathname)) return false;
   // Exclude immersive exam runner & standalone drill views that don't mount Sidebar
@@ -107,25 +205,8 @@ export function isPersistentShellRoute(pathname = '') {
   if (pathname.startsWith('/qbank/varsity-written')) return false;
   if (pathname === '/leaderboard') return false;
 
-  const prefixes = [
-    '/dashboard',
-    '/forum',
-    '/study-routine',
-    '/reading-books',
-    '/qbank',
-    '/mock-test',
-    '/practice-history',
-    '/student/find-mentor',
-    '/my-class',
-    '/student/live-class',
-    '/battle',
-    '/contests',
-    '/ielts-prep',
-    '/support',
-    '/setting',
-    '/settings'
-  ];
-  return prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const prefixes = panel === 'tutor' ? TUTOR_PANEL_PREFIXES : STUDENT_SHELL_PREFIXES;
+  return prefixes.some((p) => matchesPrefix(pathname, p));
 }
 
 /**
@@ -134,6 +215,16 @@ export function isPersistentShellRoute(pathname = '') {
  */
 export function getActiveTabFromPath(pathname = '') {
   if (pathname === '/dashboard') return 'dashboard';
+  if (matchesPrefix(pathname, '/upload-question')) return 'upload-question';
+  if (matchesPrefix(pathname, '/mentor/live-class')) return 'live-class';
+  if (matchesPrefix(pathname, '/teacher')) return 'teacher';
+  if (matchesPrefix(pathname, '/make-contest-question')) return 'make-contest-question';
+  if (matchesPrefix(pathname, '/cheating-verify')) return 'cheating-verify';
+  if (matchesPrefix(pathname, '/ielts-teacher/listening')) return 'ielts-teacher-listening';
+  if (matchesPrefix(pathname, '/ielts-teacher/reading')) return 'ielts-teacher-reading';
+  if (matchesPrefix(pathname, '/ielts-teacher/writing')) return 'ielts-teacher-writing';
+  if (matchesPrefix(pathname, '/ielts-teacher/speaking')) return 'ielts-teacher-speaking';
+  if (matchesPrefix(pathname, '/ielts-teacher')) return 'ielts-teacher';
   if (pathname === '/forum' || pathname.startsWith('/forum/')) return 'forum';
   if (pathname === '/study-routine' || pathname.startsWith('/study-routine/')) return 'study-routine';
   if (pathname === '/reading-books' || pathname.startsWith('/reading-books/')) return 'reading-books';
@@ -224,10 +315,22 @@ export function setColorSchemePreference(scheme = 'system') {
 }
 
 export function getRouteOrder(pathname = '') {
-  const idx = STUDENT_ROUTE_ORDER.findIndex(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-  );
+  const idx = PANEL_ROUTE_ORDER.findIndex((prefix) => matchesPrefix(pathname, prefix));
   return idx === -1 ? 0 : idx;
+}
+
+function getSubRouteStep(fromPath, toPath) {
+  for (const sequence of SUB_ROUTE_SEQUENCES) {
+    // Longest matching entry wins, so '/x/next-two' is not read as '/x/next'.
+    const indexOf = (path) => sequence.reduce(
+      (found, entry, idx) => (matchesPrefix(path, entry) ? idx : found),
+      -1
+    );
+    const from = indexOf(fromPath);
+    const to = indexOf(toPath);
+    if (from !== -1 && to !== -1 && from !== to) return to > from ? 1 : -1;
+  }
+  return 0;
 }
 
 export function getTransitionDirection(fromPath = '', toPath = '', fromSearch = '', toSearch = '') {
@@ -252,6 +355,8 @@ export function getTransitionDirection(fromPath = '', toPath = '', fromSearch = 
     }
     return [...b.keys()].length >= [...a.keys()].length ? 1 : -1;
   }
+  const step = getSubRouteStep(fromPath, toPath);
+  if (step !== 0) return step;
   // Same feature family sub-route (e.g. /ielts-prep -> /ielts-prep/reading or /forum -> /forum/post/1)
   const fromDepth = fromPath.split('/').filter(Boolean).length;
   const toDepth = toPath.split('/').filter(Boolean).length;
@@ -639,7 +744,8 @@ const HEADER_EXIT_SELECTOR = [
   '.qbank-tabs-wrapper',
   '.setting-heading',
   '.ph-page-heading',
-  '.rb-hero'
+  '.rb-hero',
+  '[data-ns-head]'
 ].join(', ');
 
 /**
@@ -1168,7 +1274,7 @@ export const STUDENT_SWITCHER_RULES = [
     activeSelector: '[aria-pressed="true"]',
     radius: 99,
     tone: 'card',
-    panelSelector: '.cls-list, .mc-zero, .mc-list, .mc-stream, .mc-empty'
+    panelSelector: '.cls-list, .mc-zero, .mc-list, .mc-stream, .mc-empty, .mc-roster__grid, .mc-table-wrap'
   },
   {
     selector: '.mc-chips',
@@ -1176,7 +1282,7 @@ export const STUDENT_SWITCHER_RULES = [
     activeSelector: '[aria-pressed="true"]',
     radius: 99,
     tone: 'solid',
-    panelSelector: '.cls-list, .mc-zero, .mc-list'
+    panelSelector: '.cls-list, .mc-zero, .mc-list, .mc-roster__grid, .mc-table-wrap, .mc-review-list'
   },
   {
     selector: '.live-page__tab-pills',
@@ -1548,7 +1654,8 @@ export function mountStudentSwitchers(stageEl) {
     '.mc-btn--primary',
     '.find-mentor-button--primary',
     '.setting-primary:not(:disabled)',
-    '.pricing-btn:not(:disabled)'
+    '.pricing-btn:not(:disabled)',
+    '.tp-btn--primary:not(:disabled)'
   ].join(', ');
   let activeMagnet = null;
 

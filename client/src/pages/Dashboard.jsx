@@ -194,14 +194,6 @@ export default function Dashboard() {
   const rating = useProgressResource(canLoadProgress, getMyRating);
 
   useEffect(() => {
-    if (isMentor) {
-      delete document.documentElement.dataset.studentPanel;
-    } else {
-      document.documentElement.dataset.studentPanel = 'true';
-    }
-  }, [isMentor]);
-
-  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('upgraded') === '1') {
       refreshPlan();
