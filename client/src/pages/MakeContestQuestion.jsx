@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
-import { LuGraduationCap, LuFlaskConical, LuBookOpen, LuBriefcase, LuCalendarDays, LuChartColumn, LuCircleCheck, LuClock, LuSettings, LuLayers, LuFileText, LuLibrary, LuSquarePen, LuChevronsUpDown, LuTag, LuArrowLeft, LuPlus, LuEye, LuPencil, LuClipboardList, LuTrash2 } from 'react-icons/lu';
+import { LuGraduationCap, LuFlaskConical, LuBriefcase, LuCalendarDays, LuChartColumn, LuCircleCheck, LuClock, LuSettings, LuLayers, LuFileText, LuLibrary, LuSquarePen, LuChevronsUpDown, LuArrowLeft, LuPlus, LuEye, LuPencil, LuTrash2 } from 'react-icons/lu';
 import Sidebar from '../components/layout/Sidebar';
 import toast from 'react-hot-toast';
 import katex from 'katex';
@@ -229,7 +229,7 @@ export default function MakeContestQuestion() {
     const confirmMessage = language === 'en'
       ? `Are you sure you want to delete the contest "${contestName}"? This action is permanent and cannot be undone.`
       : `আপনি কি নিশ্চিত যে আপনি "${contestName}" কনটেস্টটি মুছে ফেলতে চান? এই অ্যাকশনটি স্থায়ী এবং আর ফেরত আনা যাবে না।`;
-      
+
     if (!window.confirm(confirmMessage)) {
       return;
     }
@@ -369,7 +369,7 @@ export default function MakeContestQuestion() {
         sessionStorage.setItem('cc_selectedAdmission', contest.admissionType || '');
         sessionStorage.setItem('cc_varsitySubtype', contest.admissionSubtype || '');
         sessionStorage.setItem('cc_questionType', contest.questionType);
-        
+
         sessionStorage.setItem('cc_contestData', JSON.stringify(contestData));
         sessionStorage.setItem('cc_confirmedQuestions', JSON.stringify(contest.questions || []));
         sessionStorage.setItem('cc_qbankSelections', JSON.stringify(contest.qbankSelections || null));
@@ -547,10 +547,11 @@ export default function MakeContestQuestion() {
 
   // ── Formatters ──
   const getFormatLabel = (qtype) => {
-    if (qtype === 'mcq') return language === 'en' ? 'MCQ Only' : 'শুধুমাত্র MCQ';
-    if (qtype === 'cq') return language === 'en' ? 'CQ Only' : 'শুধুমাত্র CQ';
-    if (qtype === 'written') return language === 'en' ? 'Written Only' : 'শুধুমাত্র লিখিত';
-    return language === 'en' ? 'MCQ & CQ/Written' : 'MCQ এবং CQ/লিখিত';
+    const type = String(qtype || '').toLowerCase();
+    if (type === 'mcq') return 'MCQ';
+    if (type === 'cq') return 'CQ';
+    if (type === 'written') return language === 'en' ? 'Written' : 'লিখিত';
+    return language === 'en' ? 'MCQ and CQ or written' : 'MCQ এবং CQ/লিখিত';
   };
 
   const formatDate = (dateStr) => {
@@ -569,6 +570,31 @@ export default function MakeContestQuestion() {
     return `${startTime.hour}:${String(startTime.minute).padStart(2, '0')} ${startTime.period}`;
   };
 
+  const handleResumeDraft = () => {
+    setContestName(sessionStorage.getItem('cc_contestName') || '');
+    setContestDate(sessionStorage.getItem('cc_contestDate') || '');
+    setDurationHours(sessionStorage.getItem('cc_durationHours') || '1');
+    setDurationMinutes(sessionStorage.getItem('cc_durationMinutes') || '0');
+    setStartHour(sessionStorage.getItem('cc_startHour') || '10');
+    setStartMinute(sessionStorage.getItem('cc_startMinute') || '00');
+    setStartPeriod(sessionStorage.getItem('cc_startPeriod') || 'AM');
+    setTimezone(sessionStorage.getItem('cc_timezone') || 'Asia/Dhaka');
+    setLevel(sessionStorage.getItem('cc_level') || '');
+    const savedSubjects = sessionStorage.getItem('cc_selectedSubjects');
+    setSelectedSubjects(savedSubjects ? JSON.parse(savedSubjects) : []);
+    setSelectedAdmission(sessionStorage.getItem('cc_selectedAdmission') || '');
+    setVarsitySubtype(sessionStorage.getItem('cc_varsitySubtype') || '');
+    setQuestionType(sessionStorage.getItem('cc_questionType') || 'mcq');
+    setViewMode('create');
+  };
+
+  const formatDuration = (duration = {}) => {
+    const hours = Number(duration.hours) || 0;
+    const minutes = Number(duration.minutes) || 0;
+    if (language !== 'en') return `${hours}h ${minutes}m`;
+    return [hours ? `${hours} hr` : '', minutes ? `${minutes} min` : ''].filter(Boolean).join(' ') || '0 min';
+  };
+
   // ── Render ──
 
   return (
@@ -576,92 +602,83 @@ export default function MakeContestQuestion() {
       <Sidebar activeTab={activeTab} user={user} />
 
       <main className="cc-page__content">
-        
+
         {/* ════════════════════ VIEW MODE: LIST ════════════════════ */}
         {viewMode === 'list' && (
           <div className="cc-page-fade">
-            <div className="cc-page__header">
-              <div className="cc-page__badge">
-                <span className="cc-page__badge-dot"></span>
-                Teacher Studio
-              </div>
-              <h1 className="cc-page__title">
-                {language === 'en' ? 'My Contests' : 'আমার কনটেস্টসমূহ'}
-              </h1>
-              <p className="cc-page__subtitle">
-                {language === 'en'
-                  ? 'Manage your created contests, view past contest questions, or edit upcoming ones.'
-                  : 'আপনার তৈরি কনটেস্টগুলো পরিচালনা করুন, বিগত কনটেস্টের প্রশ্ন দেখুন, বা আসন্ন কনটেস্টের প্রশ্ন এডিট করুন।'}
-              </p>
-            </div>
-
-            {loadingContests ? (
-              <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--tp-ink-2)' }}>
-                {language === 'en' ? 'Loading contests...' : 'কনটেস্টসমূহ লোড হচ্ছে...'}
-              </div>
-            ) : myContests.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '80px 24px', background: 'var(--white)', border: '1.2px solid var(--tp-line)', borderRadius: '16px', marginBottom: '2rem' }}>
-                <div style={{
-                  width: '56px',
-                  height: '56px',
-                  borderRadius: '14px',
-                  background: 'var(--tp-recess)',
-                  color: 'var(--tp-accent)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  margin: '0 auto 1.25rem',
-                  border: '1.2px solid var(--tp-line)'
-                }}>
-                  <LuCalendarDays size={28} />
-                </div>
-                <h3 style={{ fontWeight: '600', fontSize: '1.2rem', margin: '0 0 8px 0' }}>
-                  {language === 'en' ? 'No Contests Found' : 'কোনো কনটেস্ট পাওয়া যায়নি'}
-                </h3>
-                <p style={{ color: 'var(--tp-ink-2)', fontSize: '0.9rem', margin: 0 }}>
-                  {language === 'en' ? 'You have not created any contests yet.' : 'আপনি এখনও কোনো কনটেস্ট তৈরি করেননি।'}
+            <header className="tp-head">
+              <div className="tp-head__copy">
+                <h1 className="tp-head__title">{language === 'en' ? 'Contests' : 'কনটেস্টসমূহ'}</h1>
+                <p className="tp-head__sub">
+                  {language === 'en'
+                    ? 'Contests you created. Edit the questions until a contest starts, then review them.'
+                    : 'আপনার তৈরি কনটেস্ট। শুরু হওয়ার আগ পর্যন্ত প্রশ্ন এডিট করা যাবে, পরে দেখা যাবে।'}
                 </p>
               </div>
+              <div className="tp-head__actions">
+                {hasDraft() && (
+                  <button type="button" className="tp-btn tp-btn--secondary" onClick={handleResumeDraft}>
+                    <LuCircleCheck size={16} aria-hidden="true" />
+                    {language === 'en' ? 'Resume draft' : 'ড্রাফট চালিয়ে যান'}
+                  </button>
+                )}
+                <button type="button" className="tp-btn tp-btn--primary" onClick={handleCreateNewClick}>
+                  <LuPlus size={16} aria-hidden="true" />
+                  {language === 'en' ? 'Create contest' : 'কনটেস্ট তৈরি করুন'}
+                </button>
+              </div>
+            </header>
+
+            {loadingContests ? (
+              <div className="tp-empty" role="status">
+                <span className="tp-spinner" aria-hidden="true" />
+                <p>{language === 'en' ? 'Loading contests…' : 'কনটেস্টসমূহ লোড হচ্ছে…'}</p>
+              </div>
+            ) : myContests.length === 0 ? (
+              <div className="tp-empty">
+                <span className="tp-empty__icon"><LuCalendarDays size={18} aria-hidden="true" /></span>
+                <p className="tp-empty__title">{language === 'en' ? 'No contests yet' : 'এখনো কোনো কনটেস্ট নেই'}</p>
+                <p>{language === 'en' ? 'Create one and it appears here with its date and questions' : 'একটি তৈরি করুন, তারিখ ও প্রশ্নসহ এখানে দেখাবে'}</p>
+              </div>
             ) : (
-              <div className="mc-table-card">
-                <div className="mc-table-container">
-                  <table className="mc-table">
+              <div className="tp-table-wrap">
+                  <table className="tp-table cc-contests">
                     <thead>
                       <tr>
                         <th>{language === 'en' ? 'Contest' : 'কনটেস্ট'}</th>
-                        <th>{language === 'en' ? 'Level & Format' : 'লেভেল ও ফরম্যাট'}</th>
+                        <th>{language === 'en' ? 'Level and format' : 'লেভেল ও ফরম্যাট'}</th>
                         <th>{language === 'en' ? 'Date' : 'তারিখ'}</th>
                         <th>{language === 'en' ? 'Duration' : 'সময়কাল'}</th>
-                        <th>{language === 'en' ? 'Start Time' : 'শুরুর সময়'}</th>
-                        <th>{language === 'en' ? 'Action' : 'অ্যাকশন'}</th>
+                        <th>{language === 'en' ? 'Starts' : 'শুরুর সময়'}</th>
+                        <th><span className="tp-sr-only">{language === 'en' ? 'Actions' : 'অ্যাকশন'}</span></th>
                       </tr>
                     </thead>
                     <tbody>
                       {myContests.map((c) => {
                         const ended = isContestEnded(c);
                         return (
-                          <tr key={c._id} className="mc-row">
-                            <td className="mc-contest-name">{c.name}</td>
+                          <tr key={c._id}>
+                            <td className="tp-table__primary">
+                              {c.name}
+                              {ended ? <span className="tp-badge tp-badge--plain cc-contests__ended">{language === 'en' ? 'Ended' : 'শেষ'}</span> : null}
+                            </td>
                             <td>
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                <span style={{ textTransform: 'none', fontWeight: '600', color: 'var(--tp-ink)', fontSize: '0.8rem' }}>
-                                  {c.level}
-                                </span>
-                                <span style={{ fontSize: '0.72rem', color: 'var(--tp-muted)' }}>
-                                  {getFormatLabel(c.questionType)}
-                                </span>
-                              </div>
+                              <span className="cc-contests__level">{String(c.level || '').toUpperCase()}</span>
+                              <span className="tp-meta">{getFormatLabel(c.questionType)}</span>
                             </td>
                             <td>{formatDate(c.date)}</td>
-                            <td>{c.duration.hours}h {c.duration.minutes}m</td>
-                            <td>{formatTime(c.startTime)} ({c.startTime?.timezone})</td>
+                            <td>{formatDuration(c.duration)}</td>
                             <td>
-                              <div className="mc-action-cell">
+                              {formatTime(c.startTime)}
+                              {c.startTime?.timezone && c.startTime.timezone !== 'Asia/Dhaka' ? <span className="tp-meta"> {c.startTime.timezone}</span> : null}
+                            </td>
+                            <td>
+                              <div className="cc-contests__actions">
                                 {ended ? (
                                   <>
                                     <button
                                       type="button"
-                                      className="mc-btn mc-btn--secondary"
+                                      className="tp-btn tp-btn--secondary tp-btn--sm"
                                       onClick={() => handleViewQuestions(c._id)}
                                       disabled={fetchingQuestionsContestId === c._id}
                                     >
@@ -669,26 +686,25 @@ export default function MakeContestQuestion() {
                                       <span>
                                         {fetchingQuestionsContestId === c._id
                                           ? (language === 'en' ? 'Loading...' : 'লোড হচ্ছে...')
-                                          : (language === 'en' ? 'View Questions' : 'প্রশ্ন দেখুন')}
+                                          : (language === 'en' ? 'View questions' : 'প্রশ্ন দেখুন')}
                                       </span>
                                     </button>
                                     <button
                                       type="button"
-                                      className="mc-btn mc-btn--danger"
+                                      className="tp-btn tp-btn--ghost tp-btn--sm tp-btn--icon"
                                       onClick={() => handleDeleteContest(c._id, c.name)}
                                       disabled={fetchingQuestionsContestId === c._id}
+                                    aria-label={language === 'en' ? `Delete ${c.name}` : `${c.name} মুছুন`}
+                                    title={language === 'en' ? 'Delete contest' : 'কনটেস্ট মুছুন'}
                                     >
-                                      <LuTrash2 size={14} />
-                                      <span>
-                                        {language === 'en' ? 'Delete' : 'মুছে ফেলুন'}
-                                      </span>
+                                      <LuTrash2 size={16} aria-hidden="true" />
                                     </button>
                                   </>
                                 ) : (
                                   <>
                                     <button
                                       type="button"
-                                      className="mc-btn mc-btn--primary"
+                                      className="tp-btn tp-btn--secondary tp-btn--sm"
                                       onClick={() => handleEditQuestions(c._id)}
                                       disabled={fetchingQuestionsContestId === c._id}
                                     >
@@ -696,19 +712,18 @@ export default function MakeContestQuestion() {
                                       <span>
                                         {fetchingQuestionsContestId === c._id
                                           ? (language === 'en' ? 'Loading...' : 'লোড হচ্ছে...')
-                                          : (language === 'en' ? 'Edit Questions' : 'প্রশ্ন এডিট করুন')}
+                                          : (language === 'en' ? 'Edit questions' : 'প্রশ্ন এডিট করুন')}
                                       </span>
                                     </button>
                                     <button
                                       type="button"
-                                      className="mc-btn mc-btn--danger"
+                                      className="tp-btn tp-btn--ghost tp-btn--sm tp-btn--icon"
                                       onClick={() => handleDeleteContest(c._id, c.name)}
                                       disabled={fetchingQuestionsContestId === c._id}
+                                    aria-label={language === 'en' ? `Delete ${c.name}` : `${c.name} মুছুন`}
+                                    title={language === 'en' ? 'Delete contest' : 'কনটেস্ট মুছুন'}
                                     >
-                                      <LuTrash2 size={14} />
-                                      <span>
-                                        {language === 'en' ? 'Delete' : 'মুছে ফেলুন'}
-                                      </span>
+                                      <LuTrash2 size={16} aria-hidden="true" />
                                     </button>
                                   </>
                                 )}
@@ -719,102 +734,46 @@ export default function MakeContestQuestion() {
                       })}
                     </tbody>
                   </table>
-                </div>
               </div>
             )}
 
-            <div className="mc-bottom-bar" style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-              {hasDraft() && (
-                <button
-                  type="button"
-                  className="cc-submit-btn"
-                  onClick={() => {
-                    setContestName(sessionStorage.getItem('cc_contestName') || '');
-                    setContestDate(sessionStorage.getItem('cc_contestDate') || '');
-                    setDurationHours(sessionStorage.getItem('cc_durationHours') || '1');
-                    setDurationMinutes(sessionStorage.getItem('cc_durationMinutes') || '0');
-                    setStartHour(sessionStorage.getItem('cc_startHour') || '10');
-                    setStartMinute(sessionStorage.getItem('cc_startMinute') || '00');
-                    setStartPeriod(sessionStorage.getItem('cc_startPeriod') || 'AM');
-                    setTimezone(sessionStorage.getItem('cc_timezone') || 'Asia/Dhaka');
-                    setLevel(sessionStorage.getItem('cc_level') || '');
-                    
-                    const savedSubjects = sessionStorage.getItem('cc_selectedSubjects');
-                    setSelectedSubjects(savedSubjects ? JSON.parse(savedSubjects) : []);
-                    
-                    setSelectedAdmission(sessionStorage.getItem('cc_selectedAdmission') || '');
-                    setVarsitySubtype(sessionStorage.getItem('cc_varsitySubtype') || '');
-                    setQuestionType(sessionStorage.getItem('cc_questionType') || 'mcq');
-
-                    setViewMode('create');
-                  }}
-                  style={{
-                    background: 'transparent',
-                    border: '2px solid color-mix(in oklab, var(--tp-good) 30%, transparent)',
-                    color: 'var(--tp-ink)',
-                    boxShadow: 'none',
-                    width: 'auto'
-                  }}
-                >
-                  <LuCircleCheck size={18} />
-                  <span>{language === 'en' ? 'Resume Unsaved Draft' : 'অসম্পূর্ণ ড্রাফট পুনরায় শুরু করুন'}</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                className="cc-submit-btn"
-                onClick={handleCreateNewClick}
-                style={{ width: 'auto' }}
-              >
-                <LuPlus size={18} />
-                <span>{language === 'en' ? 'Create New Contest' : 'নতুন কনটেস্ট তৈরি করুন'}</span>
-              </button>
-            </div>
           </div>
         )}
 
         {/* ════════════════════ VIEW MODE: CREATE FORM ════════════════════ */}
         {viewMode === 'create' && (
           <div className="cc-page-fade">
-            <button
-              type="button"
-              className="cc-back-btn"
-              onClick={() => setViewMode('list')}
-            >
-              <LuArrowLeft size={16} />
-              <span>{language === 'en' ? 'Back to My Contests' : 'আমার কনটেস্টে ফিরে যান'}</span>
-            </button>
-
-            <div className="cc-page__header">
-              <div className="cc-page__badge">
-                <span className="cc-page__badge-dot"></span>
-                Teacher Studio
+            <header className="tp-head">
+              <div className="tp-head__copy">
+                <button type="button" className="tp-head__back" onClick={() => setViewMode('list')}>
+                  <LuArrowLeft size={16} aria-hidden="true" />
+                  {language === 'en' ? 'All contests' : 'সব কনটেস্ট'}
+                </button>
+                <p className="tp-head__eyebrow tp-head__eyebrow--step">
+                  {language === 'en' ? 'Step 1 of 3 · Details' : 'ধাপ ১/৩ · বিবরণ'}
+                </p>
+                <h1 className="tp-head__title">{language === 'en' ? 'New contest' : 'নতুন কনটেস্ট'}</h1>
+                <p className="tp-head__sub">
+                  {language === 'en'
+                    ? 'Set the date, the syllabus and the question type. You add the questions next.'
+                    : 'তারিখ, সিলেবাস ও প্রশ্নের ধরন ঠিক করুন। পরের ধাপে প্রশ্ন যোগ করবেন।'}
+                </p>
               </div>
-              <h1 className="cc-page__title">
-                {language === 'en' ? 'Create Contest' : 'কনটেস্ট তৈরি'}
-              </h1>
-              <p className="cc-page__subtitle">
-                {language === 'en'
-                  ? 'Design and schedule a competitive academic contest for students.'
-                  : 'শিক্ষার্থীদের জন্য একটি প্রতিযোগিতামূলক একাডেমিক কনটেস্ট ডিজাইন এবং সময়সূচী নির্ধারণ করুন।'}
-              </p>
-            </div>
+            </header>
 
             <div className="cc-form">
               {/* ──────── 1. CONTEST BASICS ──────── */}
               <section className="cc-section cc-workflow-section" aria-labelledby="contest-basics-title">
                 <div className="cc-section__header">
-                  <div className="cc-section__icon"><LuTag size={18} aria-hidden="true" /></div>
                   <h2 id="contest-basics-title" className="cc-section__title">
-                    {language === 'en' ? '1. Contest Basics' : '১. কনটেস্টের মৌলিক তথ্য'}
+                    {language === 'en' ? '1. Basics' : '১. কনটেস্টের মৌলিক তথ্য'}
                   </h2>
                 </div>
 
                 <div className="cc-basics-grid">
                   <div className="cc-field-block">
                     <label className="cc-label cc-field-label" htmlFor="contest-name">
-                      {language === 'en' ? 'Contest Name' : 'কনটেস্টের নাম'}
+                      {language === 'en' ? 'Contest name' : 'কনটেস্টের নাম'}
                     </label>
                     <input
                       type="text"
@@ -822,7 +781,7 @@ export default function MakeContestQuestion() {
                       name="contestName"
                       autoComplete="off"
                       className="cc-input"
-                      placeholder={language === 'en' ? 'e.g. Science Olympiad 2026' : 'যেমন: বিজ্ঞান অলিম্পিয়াড ২০২৬'}
+                      placeholder={language === 'en' ? 'HSC physics weekly: vectors' : 'যেমন: বিজ্ঞান অলিম্পিয়াড ২০২৬'}
                       value={contestName}
                       onChange={(e) => setContestName(e.target.value)}
                     />
@@ -830,7 +789,7 @@ export default function MakeContestQuestion() {
 
                   <div className="cc-field-block">
                     <label className="cc-label cc-field-label" htmlFor="contest-date">
-                      {language === 'en' ? 'Contest Date' : 'কনটেস্টের তারিখ'}
+                      {language === 'en' ? 'Date' : 'কনটেস্টের তারিখ'}
                     </label>
                     <div className="cc-date-picker">
                       <input
@@ -856,7 +815,7 @@ export default function MakeContestQuestion() {
 
                   <div className="cc-field-block">
                     <span className="cc-label cc-field-label" id="starting-time-label">
-                      {language === 'en' ? 'Starting Time' : 'শুরুর সময়'}
+                      {language === 'en' ? 'Start time' : 'শুরুর সময়'}
                     </span>
                     <div className="cc-time-row" role="group" aria-labelledby="starting-time-label">
                       <div className="cc-time-group">
@@ -975,16 +934,15 @@ export default function MakeContestQuestion() {
               {/* ──────── 2. ACADEMIC CONFIGURATION ──────── */}
               <section className="cc-section cc-workflow-section" aria-labelledby="academic-configuration-title">
                 <div className="cc-section__header">
-                  <div className="cc-section__icon"><LuGraduationCap size={18} aria-hidden="true" /></div>
                   <h2 id="academic-configuration-title" className="cc-section__title">
-                    {language === 'en' ? '2. Academic Configuration' : '২. একাডেমিক কনফিগারেশন'}
+                    {language === 'en' ? '2. Syllabus' : '২. একাডেমিক কনফিগারেশন'}
                   </h2>
                 </div>
 
                 <div className="cc-academic-grid">
                   <div className="cc-config-group">
                     <span className="cc-label cc-field-label" id="standard-level-label">
-                      {language === 'en' ? 'Standard Level' : 'স্ট্যান্ডার্ড লেভেল'}
+                      {language === 'en' ? 'Level' : 'স্ট্যান্ডার্ড লেভেল'}
                     </span>
                     <div className="cc-level-chips" role="group" aria-labelledby="standard-level-label">
                       <button
@@ -1011,7 +969,7 @@ export default function MakeContestQuestion() {
                   {level === 'hsc' && (
                     <div className="cc-config-group cc-section-fade">
                       <span className="cc-label cc-field-label" id="hsc-subjects-label">
-                        {language === 'en' ? 'Select Subjects' : 'বিষয় নির্বাচন করুন'}
+                        {language === 'en' ? 'Subjects' : 'বিষয় নির্বাচন করুন'}
                       </span>
                       <div className="cc-subject-grid" role="group" aria-labelledby="hsc-subjects-label">
                         {HSC_SUBJECTS.map((sub) => {
@@ -1037,7 +995,7 @@ export default function MakeContestQuestion() {
                     <>
                       <div className="cc-config-group cc-section-fade">
                         <span className="cc-label cc-field-label" id="admission-program-label">
-                          {language === 'en' ? 'Admission Program' : 'এডমিশন প্রোগ্রাম'}
+                          {language === 'en' ? 'Admission test' : 'এডমিশন প্রোগ্রাম'}
                         </span>
                         <div className="cc-admission-chips" role="group" aria-labelledby="admission-program-label">
                           {ADMISSION_OPTIONS.map(opt => {
@@ -1064,7 +1022,7 @@ export default function MakeContestQuestion() {
                       {selectedAdmission === 'varsity' && (
                         <div className="cc-config-group cc-section-fade">
                           <span className="cc-label cc-field-label" id="target-unit-label">
-                            {language === 'en' ? 'Target Unit' : 'টার্গেট ইউনিট'}
+                            {language === 'en' ? 'Unit' : 'টার্গেট ইউনিট'}
                           </span>
                           <div className="cc-varsity-chips" role="group" aria-labelledby="target-unit-label">
                             {VARSITY_OPTIONS.map(opt => {
@@ -1093,14 +1051,13 @@ export default function MakeContestQuestion() {
               {/* ──────── 3. QUESTION CONFIGURATION ──────── */}
               <section className="cc-section cc-workflow-section" aria-labelledby="question-configuration-title">
                 <div className="cc-section__header">
-                  <div className="cc-section__icon"><LuFileText size={18} aria-hidden="true" /></div>
                   <h2 id="question-configuration-title" className="cc-section__title">
-                    {language === 'en' ? '3. Question Configuration' : '৩. প্রশ্ন কনফিগারেশন'}
+                    {language === 'en' ? '3. Questions' : '৩. প্রশ্ন কনফিগারেশন'}
                   </h2>
                 </div>
 
                 <span className="cc-label cc-field-label" id="question-type-label">
-                  {language === 'en' ? 'Question Type' : 'প্রশ্নের ধরন'}
+                  {language === 'en' ? 'Question type' : 'প্রশ্নের ধরন'}
                 </span>
                 <div className="cc-qtype-chips" role="group" aria-labelledby="question-type-label">
                   {questionTypeOptions.map(opt => {
@@ -1129,7 +1086,7 @@ export default function MakeContestQuestion() {
                   onClick={handleProceedToQuestions}
                 >
                   <LuFileText size={18} aria-hidden="true" />
-                  <span>{language === 'en' ? 'Make Contest Question' : 'কনটেস্টের প্রশ্ন তৈরি করুন'}</span>
+                  <span>{language === 'en' ? 'Continue to questions' : 'কনটেস্টের প্রশ্ন তৈরি করুন'}</span>
                 </button>
               </div>
             </div>
@@ -1147,7 +1104,7 @@ export default function MakeContestQuestion() {
             <div className="mc-modal-header">
               <h2>{selectedContestForView.name}</h2>
               <p>
-                {language === 'en' ? 'Questions List' : 'প্রশ্নাবলী তালিকা'} • {selectedContestForView.questions?.length || 0} {language === 'en' ? 'questions' : 'টি প্রশ্ন'}
+                {selectedContestForView.questions?.length || 0} {language === 'en' ? 'questions' : 'টি প্রশ্ন'}
               </p>
             </div>
 
@@ -1204,7 +1161,7 @@ export default function MakeContestQuestion() {
 
                       {q.solution && (
                         <div className="mc-q-solution">
-                          <strong>{language === 'en' ? 'Explanation/Solution:' : 'ব্যাখ্যা/সমাধান:'}</strong>
+                          <strong>{language === 'en' ? 'Solution' : 'ব্যাখ্যা/সমাধান'}</strong>
                           <p style={{ margin: '4px 0 0 0', lineHeight: '1.4' }} dangerouslySetInnerHTML={{ __html: renderLatex(q.solution) }} />
                         </div>
                       )}

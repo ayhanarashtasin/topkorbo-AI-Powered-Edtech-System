@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
-import { LuCircleCheck, LuArrowLeft, LuCirclePlus, LuFileText } from 'react-icons/lu';
+import { LuArrowLeft, LuCirclePlus, LuFileText } from 'react-icons/lu';
 import Sidebar from '../components/layout/Sidebar';
 import './MakeContestQuestion.css'; // Reuse form styles
 
@@ -35,71 +35,47 @@ export default function MakeContestQuestionNext() {
       <Sidebar activeTab="make-contest-question" user={user} />
 
       <main className="cc-page__content">
-        {/* ── Page Header ── */}
-        <div className="cc-page__header">
-          <div className="cc-page__badge">
-            <span className="cc-page__badge-dot"></span>
-            Step 2: Add Questions
-          </div>
-        </div>
-
-        {/* ── Info Card ── */}
-        <div className="cc-form">
-          <section className="cc-section" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
-            <div style={{
-              width: '64px',
-              height: '64px',
-              borderRadius: '16px',
-              background: 'var(--tp-recess)',
-              color: 'var(--tp-accent)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 1.5rem',
-              border: '1.2px solid var(--tp-line)'
-            }}>
-              <LuFileText size={32} />
-            </div>
-            
-            <h2 className="cc-section__title" style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>
-              {language === 'en' ? 'Contest Details Saved!' : 'কনটেস্টের তথ্য সংরক্ষিত!'}
-            </h2>
-            
-            <p className="cc-section__desc" style={{ maxWidth: '500px', margin: '0 auto 2rem', fontSize: '0.95rem', lineHeight: '1.6' }}>
-              {language === 'en'
-                ? 'Your contest information has been captured. The question builder for this page will be implemented next.'
-                : 'আপনার কনটেস্টের তথ্য সংরক্ষণ করা হয়েছে। এই পেজের প্রশ্ন বিল্ডার শীঘ্রই যুক্ত করা হবে।'}
+        <header className="tp-head">
+          <div className="tp-head__copy">
+            <p className="tp-head__eyebrow tp-head__eyebrow--step">
+              {language === 'en' ? 'Step 2 of 3 · Questions' : 'ধাপ ২/৩ · প্রশ্ন'}
             </p>
+            <h1 className="tp-head__title">
+              {language === 'en' ? 'Contest details saved' : 'কনটেস্টের তথ্য সংরক্ষিত'}
+            </h1>
+            <p className="tp-head__sub">
+              {contestData?.name
+                ? (language === 'en' ? `${contestData.name} is ready for questions.` : `${contestData.name} এখন প্রশ্নের জন্য প্রস্তুত।`)
+                : (language === 'en' ? 'The contest is ready for questions.' : 'কনটেস্টটি প্রশ্নের জন্য প্রস্তুত।')}
+            </p>
+          </div>
+        </header>
 
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                onClick={() => navigate('/make-contest-question')}
-                className="cc-submit-btn"
-                style={{
-                  background: 'transparent',
-                  border: '2px solid var(--tp-line-2)',
-                  color: 'var(--tp-accent)',
-                  boxShadow: 'none',
-                  padding: '0.8rem 2rem'
-                }}
-              >
-                <LuArrowLeft size={18} />
-                {language === 'en' ? 'Back to Contest Setup' : 'কনটেস্ট সেটআপে ফিরে যান'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate('/make-contest-question/next-two', { state: { contestData } })}
-                className="cc-submit-btn"
-                style={{ padding: '0.8rem 2rem' }}
-              >
-                <LuCirclePlus size={18} />
-                {language === 'en' ? 'Create Question' : 'প্রশ্ন তৈরি করুন'}
-              </button>
-            </div>
-          </section>
-        </div>
+        <section className="tp-card cc-next" aria-label={language === 'en' ? 'Next step' : 'পরের ধাপ'}>
+          <span className="tp-empty__icon"><LuFileText size={18} aria-hidden="true" /></span>
+          <div className="cc-next__copy">
+            <h2 className="tp-card__title">{language === 'en' ? 'Add questions next' : 'এবার প্রশ্ন যোগ করুন'}</h2>
+            <p className="tp-card__sub">
+              {language === 'en'
+                ? 'Write new questions or pick them from the question bank. You can come back and change the details first.'
+                : 'নতুন প্রশ্ন লিখুন বা প্রশ্ন ব্যাংক থেকে বাছাই করুন। চাইলে আগে বিবরণ বদলাতে পারেন।'}
+            </p>
+          </div>
+          <div className="tp-head__actions">
+            <button type="button" className="tp-btn tp-btn--secondary" onClick={() => navigate('/make-contest-question')}>
+              <LuArrowLeft size={16} aria-hidden="true" />
+              {language === 'en' ? 'Back to details' : 'বিবরণে ফিরে যান'}
+            </button>
+            <button
+              type="button"
+              className="tp-btn tp-btn--primary"
+              onClick={() => navigate('/make-contest-question/next-two', { state: { contestData } })}
+            >
+              <LuCirclePlus size={16} aria-hidden="true" />
+              {language === 'en' ? 'Add questions' : 'প্রশ্ন যোগ করুন'}
+            </button>
+          </div>
+        </section>
       </main>
     </div>
   );

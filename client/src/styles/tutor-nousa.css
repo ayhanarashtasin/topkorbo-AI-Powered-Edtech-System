@@ -546,8 +546,8 @@ html[data-tutor-panel="true"] :is(
   box-shadow: 0 1px 2px #281e1014, inset 0 0 0 1px var(--tp-line);
 }
 
-/* Quiet selection for the liquid pill in tutor switchers (no gradient, no glow) */
-html[data-tutor-panel="true"] .tp-chips > .ns-glide-pill--solid {
+/* Quiet selection for every solid liquid pill in the tutor panel (no gradient, no glow) */
+html[data-tutor-panel="true"] [data-ns-glide] > .ns-glide-pill--solid {
   background: var(--tp-selection);
   filter: none;
 }

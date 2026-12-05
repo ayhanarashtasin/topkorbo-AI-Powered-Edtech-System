@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
-import { LuMicroscope, LuCircleCheck, LuArrowRight, LuArrowLeft, LuCheck, LuClock, LuGraduationCap, LuFlaskConical, LuBookOpen, LuLayers, LuPencil, LuFileText, LuImage, LuChevronDown, LuChevronUp, LuX, LuTag, LuGlobe, LuMonitor, LuZap, LuBuilding2, LuInfo, LuSearch } from 'react-icons/lu';
+import { LuMicroscope, LuCircleCheck, LuArrowRight, LuArrowLeft, LuCheck, LuFlaskConical, LuX, LuTag, LuGlobe, LuMonitor, LuZap, LuBuilding2, LuInfo, LuSearch } from 'react-icons/lu';
 import Sidebar from '../components/layout/Sidebar';
 import toast from 'react-hot-toast';
 import katex from 'katex';
@@ -502,7 +502,7 @@ export default function MakeContestQuestionChooseQBank() {
 
   const handleSaveAndReturn = () => {
     if (selectedQuestionIds.length === 0) {
-      toast.error(language === 'en' ? 'Please select at least one question.' : 'দয়া করে কমপক্ষে একটি প্রশ্ন নির্বাচন করুন।');
+      toast.error(language === 'en' ? 'Select at least one question' : 'দয়া করে কমপক্ষে একটি প্রশ্ন নির্বাচন করুন।');
       return;
     }
 
@@ -543,19 +543,39 @@ export default function MakeContestQuestionChooseQBank() {
   };
 
   const STEP_LABELS = [
-    { num: 1, labelEn: 'SUBJECTS', labelBn: 'বিষয়' },
-    { num: 2, labelEn: 'CHAPTERS', labelBn: 'অধ্যায়' },
-    { num: 3, labelEn: 'SETTINGS', labelBn: 'সেটিংস' },
+    { num: 1, labelEn: 'Subjects', labelBn: 'বিষয়' },
+    { num: 2, labelEn: 'Chapters', labelBn: 'অধ্যায়' },
+    { num: 3, labelEn: 'Questions', labelBn: 'প্রশ্ন' },
   ];
 
   return (
     <div className="dashboard-container">
       <Sidebar activeTab="make-contest-question" user={user} />
 
-      <main className="dashboard-main">
-        {/* Header Section */}
+      <main className="dashboard-main cc-qbank">
+        <div className="tp-page">
+          <div className="tp-page__inner">
+            <header className="tp-head">
+              <div className="tp-head__copy">
+                <button
+                  type="button"
+                  className="tp-head__back"
+                  onClick={() => navigate('/make-contest-question/next-two', { state: { contestData, showOptions: true } })}
+                >
+                  <LuArrowLeft size={16} aria-hidden="true" />
+                  {language === 'en' ? 'Back to questions' : 'প্রশ্নে ফিরে যান'}
+                </button>
+                <p className="tp-head__eyebrow tp-head__eyebrow--step">
+                  {language === 'en' ? 'Step 2 of 3 · Question bank' : 'ধাপ ২/৩ · প্রশ্ন ব্যাংক'}
+                </p>
+                <h1 className="tp-head__title">{language === 'en' ? 'Pick from the question bank' : 'প্রশ্ন ব্যাংক থেকে বাছাই করুন'}</h1>
+                <p className="tp-head__sub">
+                  {language === 'en' ? 'Choose subjects, then chapters, then the questions to add.' : 'বিষয়, তারপর অধ্যায়, তারপর প্রশ্ন বাছাই করুন।'}
+                </p>
+              </div>
+            </header>
 
-        <div className="mock-workspace animate-fade-in">
+        <div className="mock-workspace">
           <div className="mock-stepper">
             {STEP_LABELS.map((s, idx) => (
               <div key={s.num} className="mock-stepper__item">
@@ -578,22 +598,14 @@ export default function MakeContestQuestionChooseQBank() {
           </div>
 
           <div className="mock-content">
-          <button
-            type="button"
-            onClick={() => navigate('/make-contest-question/next-two', { state: { contestData, showOptions: true } })}
-            className="mock-back-to-modes"
-          >
-            <LuArrowLeft size={16} />
-            <span>{language === 'en' ? 'Back to modes' : 'মোডে ফিরে যান'}</span>
-          </button>
 
           {step === 1 ? (
             /* STEP 1: SUBJECT LIST SELECTION VIEW */
             <div className="mock-subject-selection">
               <div className="mock-selection-info">
-                <h3>{language === 'en' ? 'Select Subjects' : 'বিষয় নির্বাচন করুন'}</h3>
-                <p style={{ color: 'var(--tp-muted)', fontSize: '0.9rem', marginTop: '4px' }}>
-                  {language === 'en' ? 'Choose one, multiple, or all subjects for the live room.' : 'লাইভ রুমের জন্য এক বা একাধিক বিষয় নির্বাচন করুন।'}
+                <h3>{language === 'en' ? 'Subjects' : 'বিষয় নির্বাচন করুন'}</h3>
+                <p className="tp-card__sub">
+                  {language === 'en' ? 'Pick one or more subjects to add questions from' : 'লাইভ রুমের জন্য এক বা একাধিক বিষয় নির্বাচন করুন।'}
                 </p>
               </div>
 
@@ -605,16 +617,14 @@ export default function MakeContestQuestionChooseQBank() {
                       key={subject.id}
                       onClick={() => toggleSubjectSelection(subject.id)}
                       className={`mock-subject-card ${isSelected ? 'mock-subject-card--selected' : ''}`}
-                      style={{ '--hover-color': subject.color }}
+                     
                     >
-                      <div className="mock-card-glow"></div>
                       <div className="mock-card-select-badge">
                         <LuCircleCheck size={22} />
                       </div>
                       <div className="mock-card-content">
                         <div 
                           className="mock-card-prefix" 
-                          style={{ backgroundColor: subject.bg, color: subject.color }}
                         >
                           {subject.prefixType === 'letter' ? (
                             <span className="mock-prefix-letter">{subject.letter}</span>
@@ -637,7 +647,7 @@ export default function MakeContestQuestionChooseQBank() {
                 })}
               </div>
 
-              <div className="mock-selection-actions" style={{ justifyContent: 'center', gap: '12px', marginTop: '24px' }}>
+              <div className="mock-selection-actions cc-qbank__actions">
                 <button
                   type="button"
                   className="mock-select-all-btn"
@@ -646,7 +656,7 @@ export default function MakeContestQuestionChooseQBank() {
                     setSelectedSubjectIds(allIds);
                   }}
                 >
-                  {language === 'en' ? 'Select All' : 'সব নির্বাচন করুন'}
+                  {language === 'en' ? 'Select all' : 'সব নির্বাচন করুন'}
                 </button>
 
                 <button
@@ -673,9 +683,9 @@ export default function MakeContestQuestionChooseQBank() {
               </button>
 
               <div className="mock-selection-info">
-                <h3>{language === 'en' ? 'Configure Papers & Chapters' : 'পত্র ও অধ্যায় নির্বাচন করুন'}</h3>
-                <p style={{ color: 'var(--tp-muted)', fontSize: '0.9rem', marginTop: '4px' }}>
-                  {language === 'en' ? 'Choose the chapters you want to add questions from.' : 'যে অধ্যায়গুলো থেকে প্রশ্ন যোগ করতে চান তা নির্বাচন করুন।'}
+                <h3>{language === 'en' ? 'Chapters' : 'পত্র ও অধ্যায় নির্বাচন করুন'}</h3>
+                <p className="tp-card__sub">
+                  {language === 'en' ? 'Pick the chapters to add questions from' : 'যে অধ্যায়গুলো থেকে প্রশ্ন যোগ করতে চান তা নির্বাচন করুন।'}
                 </p>
               </div>
 
@@ -696,13 +706,12 @@ export default function MakeContestQuestionChooseQBank() {
                     <div 
                       key={subId} 
                       className="mock-config-card animate-scale-up"
-                      style={{ '--hover-color': subject.color }}
+                     
                     >
                       <div className="mock-config-header" style={{ borderBottom: 'none', paddingBottom: 0 }}>
                         <div className="mock-config-subject-info">
                           <div 
                             className="mock-card-prefix" 
-                            style={{ backgroundColor: subject.bg, color: subject.color }}
                           >
                             {subject.prefixType === 'letter'
                               ? subject.letter
@@ -720,7 +729,7 @@ export default function MakeContestQuestionChooseQBank() {
                             type="button"
                             onClick={() => toggleAllChaptersForPaper(subId, '1st')}
                             className={`mock-paper-column-header ${is1stAllChecked ? 'mock-paper-column-header--checked' : ''}`}
-                            style={{ '--hover-color': subject.color }}
+                           
                           >
                             <div className="mock-paper-header-check">
                               {is1stAllChecked && <LuCircleCheck size={20} />}
@@ -743,7 +752,7 @@ export default function MakeContestQuestionChooseQBank() {
                                     type="button"
                                     className={`mock-chapter-pill-item ${isSelected ? 'mock-chapter-pill-item--selected' : ''}`}
                                     onClick={() => toggleChapterSelection(subId, '1st', chapter)}
-                                    style={{ '--hover-color': subject.color }}
+                                   
                                   >
                                     <div className="mock-chapter-pill-check">
                                       {isSelected && <LuCircleCheck size={18} />}
@@ -773,7 +782,7 @@ export default function MakeContestQuestionChooseQBank() {
                                                   return { ...prev, [key]: updated };
                                                 });
                                               }}
-                                              style={{ '--theme-color': subject.color }}
+                                             
                                             >
                                               {isTopicSelected ? (
                                                 <LuCheck size={12} className="mock-topic-tag-icon" />
@@ -810,7 +819,7 @@ export default function MakeContestQuestionChooseQBank() {
                                 type="button"
                                 onClick={() => toggleAllChaptersForPaper(subId, '2nd')}
                                 className={`mock-paper-column-header ${is2ndAllChecked ? 'mock-paper-column-header--checked' : ''}`}
-                                style={{ '--hover-color': subject.color }}
+                               
                               >
                                 <div className="mock-paper-header-check">
                                   {is2ndAllChecked && <LuCircleCheck size={20} />}
@@ -833,7 +842,7 @@ export default function MakeContestQuestionChooseQBank() {
                                         type="button"
                                         className={`mock-chapter-pill-item ${isSelected ? 'mock-chapter-pill-item--selected' : ''}`}
                                         onClick={() => toggleChapterSelection(subId, '2nd', chapter)}
-                                        style={{ '--hover-color': subject.color }}
+                                       
                                       >
                                         <div className="mock-chapter-pill-check">
                                           {isSelected && <LuCircleCheck size={18} />}
@@ -863,7 +872,7 @@ export default function MakeContestQuestionChooseQBank() {
                                                       return { ...prev, [key]: updated };
                                                     });
                                                   }}
-                                                  style={{ '--theme-color': subject.color }}
+                                                 
                                                 >
                                                   {isTopicSelected ? (
                                                     <LuCheck size={12} className="mock-topic-tag-icon" />
@@ -900,7 +909,7 @@ export default function MakeContestQuestionChooseQBank() {
                   )}
                   onClick={() => setStep(3)}
                 >
-                  <span>{language === 'en' ? 'Next Step' : 'পরবর্তী ধাপ'}</span>
+                  <span>{language === 'en' ? 'Next' : 'পরবর্তী ধাপ'}</span>
                   <LuArrowRight size={18} />
                 </button>
               </div>
@@ -950,7 +959,7 @@ export default function MakeContestQuestionChooseQBank() {
               </div>
 
               <h2 className="qsel-title">
-                {language === 'en' ? 'Select Questions' : 'প্রশ্ন নির্বাচন করুন'}
+                {language === 'en' ? 'Questions' : 'প্রশ্ন নির্বাচন করুন'}
               </h2>
               <p className="qsel-subtitle">
                 {language === 'en'
@@ -961,7 +970,7 @@ export default function MakeContestQuestionChooseQBank() {
               {isLoadingQuestions ? (
                 <div className="qsel-state">
                   <div className="qsel-spinner"></div>
-                  <p>{language === 'en' ? 'Loading questions...' : 'প্রশ্ন লোড হচ্ছে...'}</p>
+                  <p>{language === 'en' ? 'Loading questions…' : 'প্রশ্ন লোড হচ্ছে...'}</p>
                 </div>
               ) : fetchedQuestions.length === 0 ? (
                 <div className="qsel-state">
@@ -1072,11 +1081,13 @@ export default function MakeContestQuestionChooseQBank() {
                   disabled={selectedQuestionIds.length === 0}
                 >
                   <LuCircleCheck size={18} />
-                  {language === 'en' ? 'Save & Add to Contest' : 'সংরক্ষণ করুন এবং কনটেস্টে যোগ করুন'}
+                  {language === 'en' ? 'Add to contest' : 'সংরক্ষণ করুন এবং কনটেস্টে যোগ করুন'}
                 </button>
               </div>
             </div>
           ) : null}
+          </div>
+        </div>
           </div>
         </div>
       </main>

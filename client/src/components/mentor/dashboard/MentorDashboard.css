@@ -978,7 +978,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: var(--tp-ink);
+  background: rgba(20, 14, 10, 0.44);
   font-family: var(--mc-ui);
   font-size: var(--mc-fs-sm);
   color: var(--mc-n700);

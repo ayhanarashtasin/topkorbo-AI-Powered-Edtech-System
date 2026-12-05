@@ -4,9 +4,6 @@
    ============================================ */
 
 /* ── Shared animation for expanding sections ── */
-.cq-section--animated {
-  animation: cqExpandIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
 
 @keyframes cqExpandIn {
   from {
@@ -43,23 +40,6 @@
   padding: 1rem 0.5rem;
 }
 
-.cq-add-trigger__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: var(--tp-recess);
-  color: var(--tp-accent);
-  flex-shrink: 0;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s var(--tp-ease), scale 0.3s var(--tp-ease);
-}
-
-.cq-add-section:hover .cq-add-trigger__icon {
-  background: var(--tp-selection);
-}
-
 .cq-add-trigger__text h3 {
   margin: 0 0 0.3rem 0;
   font-size: 1.1rem;
@@ -77,13 +57,6 @@
 /* ═══════════════════════════════════════════════
    2. Two Options Grid
    ═══════════════════════════════════════════════ */
-.cq-options-section {
-  animation: cqExpandIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cq-options-header {
-  margin-bottom: 1.5rem;
-}
 
 .cq-options-grid {
   display: grid;
@@ -188,200 +161,14 @@
 /* ═══════════════════════════════════════════════
    4. Question Bank Browser
    ═══════════════════════════════════════════════ */
-.cq-qbank-search {
-  position: relative;
-  margin-bottom: 1.25rem;
-}
-
-.cq-qbank-search__icon {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--tp-muted);
-  pointer-events: none;
-}
-
-.cq-qbank-search__input {
-  width: 100%;
-  padding-left: 42px !important;
-  box-sizing: border-box;
-}
-
-.cq-qbank-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 0.85rem;
-}
-
-.cq-qbank-card {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 1rem 1.1rem;
-  border: 1.5px solid var(--tp-line);
-  border-radius: 12px;
-  background: var(--tp-surface);
-  cursor: pointer;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s var(--tp-ease), scale 0.3s var(--tp-ease);
-  font-family: inherit;
-  text-align: left;
-}
-
-.cq-qbank-card:hover {
-  border-color: var(--tp-line-2);
-  background: var(--tp-recess);
-  transform: translateY(-2px);
-  box-shadow: inset 0 0 0 1px var(--tp-line-2), var(--tp-shadow-hover);
-}
-
-.cq-qbank-card__emoji {
-  font-size: 1.4rem;
-  flex-shrink: 0;
-}
-
-.cq-qbank-card__label {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--tp-ink);
-  line-height: 1.3;
-}
-
-.cq-qbank-empty {
-  grid-column: 1 / -1;
-  text-align: center;
-  padding: 2rem 1rem;
-  color: var(--tp-muted);
-  font-size: 0.9rem;
-}
 
 /* ═══════════════════════════════════════════════
    5. Add New Question — Text + Upload
    ═══════════════════════════════════════════════ */
-.cq-new-field {
-  margin-bottom: 1.5rem;
-}
-
-.cq-new-field:last-child {
-  margin-bottom: 0;
-}
-
-.cq-new-textarea {
-  width: 100%;
-  min-height: 130px;
-  resize: vertical;
-  line-height: 1.6;
-  font-size: 0.92rem;
-  box-sizing: border-box;
-}
 
 /* ── Upload Drop Zone ── */
-.cq-upload-zone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 2rem 1.5rem;
-  border: 2px dashed var(--tp-line-2);
-  border-radius: 14px;
-  background: var(--tp-recess);
-  cursor: pointer;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s var(--tp-ease), scale 0.3s var(--tp-ease);
-}
-
-.cq-upload-zone:hover {
-  border-color: var(--tp-line-2);
-  background: var(--tp-recess);
-}
-
-.cq-upload-zone__icon {
-  color: var(--tp-accent);
-  opacity: 0.6;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s var(--tp-ease), scale 0.3s var(--tp-ease);
-}
-
-.cq-upload-zone:hover .cq-upload-zone__icon {
-  opacity: 1;
-}
-
-.cq-upload-zone__text {
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--tp-ink-2);
-}
-
-.cq-upload-zone__hint {
-  font-size: 0.75rem;
-  color: var(--tp-muted);
-  font-weight: 500;
-}
 
 /* ── Upload Previews ── */
-.cq-upload-previews {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-  margin-top: 1rem;
-}
-
-.cq-upload-preview {
-  position: relative;
-  width: 120px;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1.5px solid var(--tp-line);
-  background: var(--white);
-  box-shadow: inset 0 0 0 1px var(--tp-line), var(--tp-shadow);
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease, transform 0.3s var(--tp-ease), scale 0.3s var(--tp-ease);
-}
-
-.cq-upload-preview:hover {
-  border-color: var(--tp-line-2);
-  box-shadow: inset 0 0 0 1px var(--tp-line-2), var(--tp-shadow-hover);
-}
-
-.cq-upload-preview img {
-  width: 100%;
-  height: 90px;
-  object-fit: cover;
-  display: block;
-}
-
-.cq-upload-preview__remove {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 22px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 50%;
-  background: var(--tp-bad);
-  color: var(--tp-on-action);
-  cursor: pointer;
-  font-size: 0.65rem;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s var(--tp-ease), scale 0.2s var(--tp-ease);
-  padding: 0;
-}
-
-.cq-upload-preview__remove:hover {
-  background: var(--tp-bad);
-}
-
-.cq-upload-preview__name {
-  display: block;
-  padding: 0.35rem 0.5rem;
-  font-size: 0.68rem;
-  font-weight: 500;
-  color: var(--tp-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 /* ═══════════════════════════════════════════════
    Responsive
@@ -389,10 +176,6 @@
 @media (max-width: 768px) {
   .cq-options-grid {
     grid-template-columns: 1fr;
-  }
-
-  .cq-qbank-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   }
 
   .cq-add-trigger {
@@ -404,20 +187,6 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.75rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .cq-qbank-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .cq-upload-previews {
-    gap: 0.5rem;
-  }
-
-  .cq-upload-preview {
-    width: 100px;
   }
 }
 

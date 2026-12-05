@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
-import { LuArrowLeft, LuCirclePlus, LuBookOpen, LuSquarePen, LuImage, LuX, LuSearch, LuCircleCheck, LuUpload, LuPlus, LuTrash2, LuFileText, LuClipboardList, LuLightbulb, LuTag, LuCopy, LuRefreshCw, LuCheck, LuCircleAlert, LuEye } from 'react-icons/lu';
+import { LuChevronDown, LuArrowLeft, LuCirclePlus, LuBookOpen, LuSquarePen, LuImage, LuX, LuCircleCheck, LuUpload, LuPlus, LuTrash2, LuFileText, LuClipboardList, LuLightbulb, LuTag, LuCopy, LuRefreshCw, LuCheck, LuCircleAlert } from 'react-icons/lu';
 import Sidebar from '../components/layout/Sidebar';
 import toast from 'react-hot-toast';
 import { aiApi } from '../services/aiApi';
@@ -1058,79 +1058,49 @@ export default function MakeContestQuestionNextTwo() {
       <Sidebar activeTab="make-contest-question" user={user} />
 
       <main className="cc-page__content">
-        {/* ── Page Header ── */}
-        <div className="cc-page__header">
-          <div className="cc-page__badge">
-            <span className="cc-page__badge-dot"></span>
-            {isEditing 
-              ? (language === 'en' ? 'Edit Questions' : 'প্রশ্ন এডিট করুন')
-              : (language === 'en' ? 'Step 2: Add Questions' : 'ধাপ ২: প্রশ্ন যোগ করুন')}
+        <header className="tp-head">
+          <div className="tp-head__copy">
+            <p className="tp-head__eyebrow tp-head__eyebrow--step">
+              {isEditing
+                ? (language === 'en' ? 'Editing · Questions' : 'এডিট · প্রশ্ন')
+                : (language === 'en' ? 'Step 2 of 3 · Questions' : 'ধাপ ২/৩ · প্রশ্ন')}
+            </p>
+            <h1 className="tp-head__title">
+              {isEditing
+                ? (language === 'en' ? 'Edit questions' : 'প্রশ্ন এডিট করুন')
+                : (language === 'en' ? 'Add questions' : 'প্রশ্ন যোগ করুন')}
+            </h1>
+            <p className="tp-head__sub">
+              {isEditing
+                ? (language === 'en' ? 'Add new questions or remove ones you no longer want.' : 'নতুন প্রশ্ন যোগ করুন বা অপ্রয়োজনীয় প্রশ্ন বাদ দিন।')
+                : (language === 'en' ? 'Write new questions or pick them from the question bank.' : 'নতুন প্রশ্ন লিখুন বা প্রশ্ন ব্যাংক থেকে বাছাই করুন।')}
+            </p>
           </div>
-          <h1 className="cc-page__title">
-            {isEditing
-              ? (language === 'en' ? 'Edit question' : 'প্রশ্ন এডিট করুন')
-              : (language === 'en' ? 'Create Questions' : 'প্রশ্ন তৈরি করুন')}
-          </h1>
-          <p className="cc-page__subtitle">
-            {isEditing
-              ? (language === 'en' 
-                  ? 'From here a teacher can add new question or discard question.' 
-                  : 'এখান থেকে একজন শিক্ষক নতুন প্রশ্ন যোগ করতে পারেন বা প্রশ্ন বাদ দিতে পারেন।')
-              : (language === 'en'
-                  ? 'Add questions to your contest from the question bank or create new ones.'
-                  : 'প্রশ্ন ব্যাংক থেকে অথবা নতুন প্রশ্ন তৈরি করে আপনার কনটেস্টে প্রশ্ন যোগ করুন।')}
-          </p>
-        </div>
+        </header>
 
         {/* ── Content ── */}
         <div className="cc-form">
 
           {/* ═══════ Combined Add Question & Options Section (Always visible when not editing) ═══════ */}
           {!activeOption && (
-            <section className="cc-section cc-section--bare cq-add-section" style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: showOptions ? '1.5rem' : '0',
-              transition: 'all 0.3s ease'
-            }}>
-              {/* Trigger Header */}
-              <div 
-                className="cq-add-trigger" 
-                onClick={handleAddQuestion} 
-                style={{ cursor: 'pointer', padding: 0 }}
+            <section className="tp-card cq-add-section">
+              <button
+                type="button"
+                className="cq-add-trigger"
+                aria-expanded={showOptions}
+                aria-controls="cq-add-options"
+                onClick={handleAddQuestion}
               >
-                <div className="cq-add-trigger__icon">
-                  <LuCirclePlus size={32} />
-                </div>
-                <div className="cq-add-trigger__text">
-                  <h3>{language === 'en' ? 'Add Question' : 'প্রশ্ন যোগ করুন'}</h3>
-                  <p>{language === 'en'
-                    ? 'Click here to add a question to your contest'
-                    : 'আপনার কনটেস্টে প্রশ্ন যোগ করতে এখানে ক্লিক করুন'}</p>
-                </div>
-              </div>
+                <span className="tp-empty__icon"><LuCirclePlus size={18} aria-hidden="true" /></span>
+                <span className="cq-add-trigger__text">
+                  <span className="cq-add-trigger__title">{language === 'en' ? 'Add a question' : 'প্রশ্ন যোগ করুন'}</span>
+                  <span className="tp-meta">{language === 'en' ? 'From the question bank or written new' : 'প্রশ্ন ব্যাংক থেকে বা নতুন লিখে'}</span>
+                </span>
+                <LuChevronDown size={18} className="tp-disclosure__chevron" aria-hidden="true" />
+              </button>
 
-              {/* Collapsible Options Body */}
               {showOptions && (
-                <div className="cq-options-combined-body" style={{
-                  borderTop: '1.5px solid var(--tp-line)',
-                  paddingTop: '1.5rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '1.25rem',
-                  animation: 'cqExpandIn 0.4s cubic-bezier(0.22, 1, 0.36, 1)'
-                }}>
-                  <div className="cq-options-header" style={{ marginBottom: 0 }}>
-                    <h3 className="cc-section__title" style={{ margin: 0, fontSize: '1.1rem' }}>
-                      {language === 'en' ? 'How would you like to add a question?' : 'আপনি কিভাবে প্রশ্ন যোগ করতে চান?'}
-                    </h3>
-                    <p className="cc-section__desc" style={{ margin: '0.25rem 0 0 0', fontSize: '0.85rem' }}>
-                      {language === 'en'
-                        ? 'Choose from existing questions or create a new one.'
-                        : 'বিদ্যমান প্রশ্ন থেকে বেছে নিন অথবা একটি নতুন তৈরি করুন।'}
-                    </p>
-                  </div>
-
+                <div id="cq-add-options" className="cq-options-combined-body">
                   <div className="cq-options-grid">
                     {/* Option 1: Choose from Question Bank */}
                     <button type="button" className="cq-option-card" onClick={handleChooseQBank}>
@@ -1138,11 +1108,11 @@ export default function MakeContestQuestionNextTwo() {
                         <LuBookOpen size={28} />
                       </div>
                       <h4 className="cq-option-card__title">
-                        {language === 'en' ? 'Choose from Question Bank' : 'প্রশ্ন ব্যাংক থেকে বেছে নিন'}
+                        {language === 'en' ? 'Pick from the question bank' : 'প্রশ্ন ব্যাংক থেকে বেছে নিন'}
                       </h4>
                       <p className="cq-option-card__desc">
                         {language === 'en'
-                          ? 'Browse and select from your existing question library'
+                          ? 'Filter by subject and chapter, then select questions'
                           : 'আপনার বিদ্যমান প্রশ্ন লাইব্রেরি ব্রাউজ করুন এবং নির্বাচন করুন'}
                       </p>
                     </button>
@@ -1153,11 +1123,11 @@ export default function MakeContestQuestionNextTwo() {
                         <LuSquarePen size={28} />
                       </div>
                       <h4 className="cq-option-card__title">
-                        {language === 'en' ? 'Upload New Question' : 'নতুন প্রশ্ন আপলোড করুন'}
+                        {language === 'en' ? 'Write a new question' : 'নতুন প্রশ্ন আপলোড করুন'}
                       </h4>
                       <p className="cq-option-card__desc">
                         {language === 'en'
-                          ? 'Write a new question with options, solutions, and tags'
+                          ? 'With options, a solution and tags'
                           : 'অপশন, সমাধান এবং ট্যাগ সহ একটি নতুন প্রশ্ন তৈরি করুন'}
                       </p>
                     </button>
@@ -1169,63 +1139,28 @@ export default function MakeContestQuestionNextTwo() {
 
           {/* ═══════ Confirmed Questions List ═══════ */}
           {confirmedQuestions.length > 0 && !activeOption && (
-            <section className="cc-section cc-section--bare cq-confirmed-list-section cq-section--animated">
-              <div className="cq-options-header" style={{ marginBottom: '1.25rem' }}>
-                <h3 className="cc-section__title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
-                  {language === 'en' ? 'Uploaded Questions' : 'আপলোডকৃত প্রশ্নসমূহ'}
-                </h3>
-                <p className="cc-section__desc" style={{ marginTop: '0.25rem' }}>
-                  {language === 'en'
-                    ? 'Review the questions you have added to this contest so far.'
-                    : 'আপনার কনটেস্টে এ পর্যন্ত যোগ করা প্রশ্নসমূহ দেখে নিন।'}
-                </p>
+            <section className="tp-card cq-confirmed-list-section">
+              <div className="tp-card__head">
+                <div>
+                  <h2 className="tp-card__title">{language === 'en' ? 'Questions in this contest' : 'এই কনটেস্টের প্রশ্ন'}</h2>
+                  <p className="tp-card__sub">{language === 'en' ? 'They are saved in this browser until you publish on the next step' : 'পরের ধাপে প্রকাশ না করা পর্যন্ত এগুলো এই ব্রাউজারে সংরক্ষিত থাকবে'}</p>
+                </div>
+                <span className="tp-card__meta">{confirmedQuestions.length}</span>
               </div>
 
-              <div className="cq-confirmed-questions-container" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <div className="cq-confirmed-questions-container">
                 {confirmedQuestions.map((q, idx) => (
-                  <div key={q.id || idx} className="cq-confirmed-question-card" style={{
-                    background: 'var(--tp-surface)',
-                    backdropFilter: 'none',
-                    WebkitBackdropFilter: 'none',
-                    border: '1.2px solid var(--tp-line)',
-                    borderRadius: '12px',
-                    padding: '1.25rem',
-                    position: 'relative'
-                  }}>
-                    {/* Header: Question Number & Delete Button */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                      <span style={{
-                        background: 'var(--tp-selection)',
-                        color: 'var(--tp-accent)',
-                        fontWeight: '600',
-                        fontSize: '0.85rem',
-                        padding: '0.3rem 0.8rem',
-                        borderRadius: '20px',
-                        letterSpacing: '0.01em'
-                      }}>
+                  <div key={q.id || idx} className="cq-confirmed-question-card">
+                    <div className="cq-confirmed-question-card__head">
+                      <span className="tp-badge tp-badge--accent tp-badge--plain">
                         {language === 'en' ? `Question ${idx + 1}` : `প্রশ্ন ${idx + 1}`}
                       </span>
                       <button
                         type="button"
+                        className="tp-btn tp-btn--ghost tp-btn--sm"
                         onClick={() => handleRemoveConfirmedQuestion(idx)}
-                        style={{
-                          background: 'var(--tp-bad-soft)',
-                          color: 'var(--tp-bad)',
-                          border: 'none',
-                          borderRadius: '8px',
-                          padding: '0.4rem 0.8rem',
-                          fontSize: '0.8rem',
-                          fontWeight: '600',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.3rem',
-                          transition: 'all 0.2s ease'
-                        }}
-                        onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(220, 50, 50, 0.15)' }}
-                        onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(220, 50, 50, 0.08)' }}
                       >
-                        <LuX size={14} />
+                        <LuX size={14} aria-hidden="true" />
                         {language === 'en' ? 'Remove' : 'মুছে ফেলুন'}
                       </button>
                     </div>

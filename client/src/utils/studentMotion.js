@@ -1337,6 +1337,20 @@ export const STUDENT_SWITCHER_RULES = [
     tone: 'solid'
   },
   {
+    selector: '.cc-level-chips, .cc-qtype-chips, .cc-admission-chips, .cc-varsity-chips',
+    itemSelector: 'button',
+    activeSelector: '[aria-pressed="true"]',
+    radius: 12,
+    tone: 'solid'
+  },
+  {
+    selector: '.cc-period-toggle',
+    itemSelector: 'button',
+    activeSelector: '[aria-pressed="true"]',
+    radius: 9,
+    tone: 'card'
+  },
+  {
     selector: '.tp-segmented',
     itemSelector: 'button, a',
     activeSelector: '[aria-selected="true"], [aria-pressed="true"], [aria-current="page"]',

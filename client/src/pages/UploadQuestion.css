@@ -1056,7 +1056,7 @@
 .uq-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: var(--tp-ink);
+  background: rgba(20, 14, 10, 0.44);
   backdrop-filter: blur(4px);
   z-index: 1000;
   display: flex;

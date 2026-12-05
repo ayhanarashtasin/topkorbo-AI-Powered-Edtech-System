@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LuShieldAlert, LuShieldCheck, LuRefreshCw, LuX, LuCircleCheck, LuImage, LuChevronLeft, LuChevronRight, LuSearch, LuUsers, LuCalendarDays, LuClock, LuGraduationCap, LuArrowLeft, LuArrowRight, LuCircleAlert, LuEye, LuBan, LuFilter, LuTrash2 } from 'react-icons/lu';
+import { LuShieldAlert, LuShieldCheck, LuRefreshCw, LuX, LuCircleCheck, LuImage, LuChevronLeft, LuChevronRight, LuSearch, LuGraduationCap, LuArrowLeft, LuArrowRight, LuCircleAlert, LuEye, LuBan, LuFilter, LuTrash2 } from 'react-icons/lu';
 import toast from 'react-hot-toast';
 import Sidebar from '../components/layout/Sidebar';
 import { useLanguage } from '../hooks/useLanguage';
@@ -162,7 +162,7 @@ export default function CheatingVerify() {
         setSummary(data.summary);
       }
     } catch (err) {
-      setError(err?.message || (en ? 'Failed to load proctoring records' : 'প্রক্টরিং রেকর্ড লোড করতে ব্যর্থ হয়েছে'));
+      setError(err?.message || (en ? "Couldn't load proctoring records" : 'প্রক্টরিং রেকর্ড লোড করতে ব্যর্থ হয়েছে'));
       setViolations([]);
       setContests([]);
     } finally {
@@ -467,7 +467,7 @@ export default function CheatingVerify() {
       setDeleteTarget(null);
     } catch (err) {
       toast.error(
-        err?.message || (en ? 'Failed to delete record' : 'রেকর্ড মুছতে ব্যর্থ হয়েছে')
+        err?.message || (en ? "Couldn't delete the record" : 'রেকর্ড মুছতে ব্যর্থ হয়েছে')
       );
     } finally {
       setDeleting(false);
@@ -481,14 +481,14 @@ export default function CheatingVerify() {
       await reviewViolation(violationId, { status, reviewNote: note });
       toast.success(
         status === 'confirmed_cheating'
-          ? (en ? 'Violation confirmed as cheating' : 'অসদুপায় নিশ্চিত করা হয়েছে')
-          : (en ? 'Violation dismissed as false positive' : 'ভুল শনাক্ত হিসেবে বাতিল করা হয়েছে')
+          ? (en ? 'Marked as cheating' : 'অসদুপায় নিশ্চিত করা হয়েছে')
+          : (en ? 'Dismissed as a false alarm' : 'ভুল শনাক্ত হিসেবে বাতিল করা হয়েছে')
       );
       setViolations((prev) =>
         prev.map((v) => (v && v._id === violationId ? { ...v, status, reviewNote: note } : v))
       );
     } catch (err) {
-      toast.error(err?.message || (en ? 'Failed to submit review' : 'পর্যালোচনা সংরক্ষণ ব্যর্থ হয়েছে'));
+      toast.error(err?.message || (en ? "Couldn't save the review" : 'পর্যালোচনা সংরক্ষণ ব্যর্থ হয়েছে'));
     } finally {
       setReviewing(false);
     }
@@ -505,7 +505,7 @@ export default function CheatingVerify() {
       });
       toast.success(
         status === 'confirmed_cheating'
-          ? (en ? 'Student disqualified and cheating confirmed' : 'শিক্ষার্থীকে বহিষ্কার ও অসদুপায় নিশ্চিত করা হয়েছে')
+          ? (en ? 'Cheating confirmed. The student is disqualified.' : 'শিক্ষার্থীকে বহিষ্কার ও অসদুপায় নিশ্চিত করা হয়েছে')
           : (en ? 'All flags dismissed for this student' : 'শিক্ষার্থীর সকল ফ্ল্যাগ বাতিল করা হয়েছে')
       );
       // Update local state
@@ -522,7 +522,7 @@ export default function CheatingVerify() {
       );
       setBatchNote('');
     } catch (err) {
-      toast.error(err?.message || (en ? 'Batch review failed' : 'ব্যাচ পর্যালোচনা ব্যর্থ হয়েছে'));
+      toast.error(err?.message || (en ? "Couldn't save the reviews" : 'ব্যাচ পর্যালোচনা ব্যর্থ হয়েছে'));
     } finally {
       setReviewing(false);
     }
@@ -540,10 +540,10 @@ export default function CheatingVerify() {
 
       <main className="pv-workspace">
         {/* Top Header & Breadcrumb Bar */}
-        <header className="pv-header">
+        <header className="pv-header" data-ns-head>
           <div className="pv-header__top">
             <div className="pv-header__meta">
-              <nav className="pv-breadcrumbs" aria-label={en ? 'Audit navigation' : 'অডিট নেভিগেশন'}>
+              <nav className="pv-breadcrumbs" aria-label={en ? 'Proctoring navigation' : 'অডিট নেভিগেশন'}>
               <button
                 type="button"
                 className={`pv-breadcrumb-item ${!selectedContestId ? 'is-active' : ''}`}
@@ -554,7 +554,7 @@ export default function CheatingVerify() {
                 }}
               >
                 <LuShieldAlert size={16} />
-                <span>{en ? 'All Contests' : 'সকল কনটেস্ট'}</span>
+                <span>{en ? 'All contests' : 'সকল কনটেস্ট'}</span>
               </button>
 
               {activeContest && (
@@ -585,22 +585,22 @@ export default function CheatingVerify() {
 
               <h1 className="pv-title">
                 {!selectedContestId
-                  ? (en ? 'Proctor Audit & Verification' : 'চিটিং যাচাই ও প্রক্টরিং নিরীক্ষা')
+                  ? (en ? 'Proctoring flags' : 'চিটিং যাচাই ও প্রক্টরিং নিরীক্ষা')
                   : !selectedStudentId
-                  ? activeContest?.name || (en ? 'Contest Overview' : 'কনটেস্ট বিবরণ')
-                  : (en ? `Evidence Dossier: ${activeStudent?.name || 'Candidate'}` : `প্রমাণ নথি: ${activeStudent?.name || 'শিক্ষার্থী'}`)}
+                  ? activeContest?.name || (en ? 'Contest' : 'কনটেস্ট বিবরণ')
+                  : (en ? (activeStudent?.name || 'Student') : `প্রমাণ নথি: ${activeStudent?.name || 'শিক্ষার্থী'}`)}
               </h1>
               <p className="pv-subtitle">
                 {!selectedContestId
                   ? (en
-                      ? 'Review automated AI detections across your created contests. Select a queue below to narrow the case list.'
+                      ? 'The camera proctor flags moments during your contests. Confirm real cheating or dismiss false alarms.'
                       : 'আপনার তৈরি কনটেস্টে এআই প্রক্টর দ্বারা শনাক্তকৃত অসদুপায় পর্যালোচনা করুন। কেস তালিকা ছোট করতে নিচের একটি কিউ বেছে নিন।')
                   : !selectedStudentId
                   ? (en
-                      ? 'Candidates flagged for mobile phone presence during this exam. Select a student to examine snapshots.'
+                      ? 'Students the proctor flagged in this contest. Open one to see the snapshots.'
                       : 'এই পরীক্ষায় মোবাইল ফোন ব্যবহারের সন্দেহে চিহ্নিত শিক্ষার্থী তালিকা। প্রমাণ দেখতে শিক্ষার্থীর নামের উপর ক্লিক করুন।')
                   : (en
-                      ? 'Timestamped snapshots and AI confidence metrics recorded during the examination session.'
+                      ? 'Snapshots the proctor took during the exam, with how sure it was about each one.'
                       : 'পরীক্ষা চলাকালীন এআই ক্যামেরা দ্বারা ধারণকৃত সময়চিহ্নিত স্ক্রিনশট ও প্রমাণসমূহ।')}
               </p>
             </div>
@@ -613,7 +613,7 @@ export default function CheatingVerify() {
                   onClick={() => setSelectedStudentId(null)}
                 >
                   <LuArrowLeft size={16} />
-                  <span>{en ? 'Back to Candidates' : 'শিক্ষার্থী তালিকায় ফিরুন'}</span>
+                  <span>{en ? 'Back to students' : 'শিক্ষার্থী তালিকায় ফিরুন'}</span>
                 </button>
               ) : selectedContestId ? (
                 <button
@@ -622,7 +622,7 @@ export default function CheatingVerify() {
                   onClick={() => setSelectedContestId(null)}
                 >
                   <LuArrowLeft size={16} />
-                  <span>{en ? 'All Contests' : 'সকল কনটেস্ট'}</span>
+                  <span>{en ? 'All contests' : 'সকল কনটেস্ট'}</span>
                 </button>
               ) : null}
 
@@ -641,65 +641,36 @@ export default function CheatingVerify() {
 
           {!selectedContestId && (
             <section className="pv-review-index" aria-labelledby="pv-review-index-title">
-              <div className="pv-review-index__intro">
-                <span className="pv-review-index__eyebrow">{en ? 'Review index' : 'পর্যালোচনা সূচি'}</span>
-                <h2 id="pv-review-index-title">
-                  {en ? 'Choose a queue' : 'একটি কিউ বেছে নিন'}
-                </h2>
-              </div>
+              <h2 id="pv-review-index-title" className="tp-sr-only">{en ? 'Summary' : 'সারসংক্ষেপ'}</h2>
 
               <div className="pv-metrics">
-                <button
-                  type="button"
-                  className={`pv-metric-card pv-metric-card--managed ${contestStatusFilter === 'all' ? 'is-active' : ''}`}
-                  onClick={() => setContestStatusFilter('all')}
-                  aria-pressed={contestStatusFilter === 'all'}
-                >
-                  <span className="pv-metric-icon" aria-hidden="true"><LuGraduationCap size={18} /></span>
+                <div className="pv-metric-card">
                   <span className="pv-metric-copy">
                     <span className="pv-metric-value">{summary.totalContests}</span>
-                    <span className="pv-metric-label">{en ? 'Managed Contests' : 'পরিচালিত কনটেস্ট'}</span>
+                    <span className="pv-metric-label">{en ? 'Contests' : 'পরিচালিত কনটেস্ট'}</span>
                   </span>
-                </button>
+                </div>
 
-                <button
-                  type="button"
-                  className={`pv-metric-card pv-metric-card--pending ${contestStatusFilter === 'action_required' ? 'is-active' : ''}`}
-                  onClick={() => setContestStatusFilter('action_required')}
-                  aria-pressed={contestStatusFilter === 'action_required'}
-                >
-                  <span className="pv-metric-icon" aria-hidden="true"><LuClock size={18} /></span>
+                <div className="pv-metric-card">
                   <span className="pv-metric-copy">
                     <span className="pv-metric-value">{summary.pending}</span>
-                    <span className="pv-metric-label">{en ? 'Pending Reviews' : 'পর্যালোচনার অপেক্ষায়'}</span>
+                    <span className="pv-metric-label">{en ? 'To review' : 'পর্যালোচনার অপেক্ষায়'}</span>
                   </span>
-                </button>
+                </div>
 
-                <button
-                  type="button"
-                  className={`pv-metric-card pv-metric-card--flagged ${contestStatusFilter === 'has_flags' ? 'is-active' : ''}`}
-                  onClick={() => setContestStatusFilter('has_flags')}
-                  aria-pressed={contestStatusFilter === 'has_flags'}
-                >
-                  <span className="pv-metric-icon" aria-hidden="true"><LuUsers size={18} /></span>
+                <div className="pv-metric-card">
                   <span className="pv-metric-copy">
                     <span className="pv-metric-value">{summary.flaggedStudents}</span>
-                    <span className="pv-metric-label">{en ? 'Flagged Candidates' : 'চিহ্নিত শিক্ষার্থী'}</span>
+                    <span className="pv-metric-label">{en ? 'Flagged students' : 'চিহ্নিত শিক্ষার্থী'}</span>
                   </span>
-                </button>
+                </div>
 
-                <button
-                  type="button"
-                  className={`pv-metric-card pv-metric-card--confirmed ${contestStatusFilter === 'disqualified' ? 'is-active' : ''}`}
-                  onClick={() => setContestStatusFilter('disqualified')}
-                  aria-pressed={contestStatusFilter === 'disqualified'}
-                >
-                  <span className="pv-metric-icon" aria-hidden="true"><LuBan size={18} /></span>
+                <div className="pv-metric-card">
                   <span className="pv-metric-copy">
                     <span className="pv-metric-value">{summary.confirmed}</span>
                     <span className="pv-metric-label">{en ? 'Disqualified' : 'নিশ্চিত অসদুপায়'}</span>
                   </span>
-                </button>
+                </div>
               </div>
             </section>
           )}
@@ -718,8 +689,8 @@ export default function CheatingVerify() {
                   type="text"
                   name="contestSearch"
                   autoComplete="off"
-                  aria-label={en ? 'Search contests by title' : 'কনটেস্ট শিরোনাম দিয়ে খুঁজুন'}
-                  placeholder={en ? 'Search contests by title…' : 'কনটেস্ট শিরোনাম দিয়ে খুঁজুন…'}
+                  aria-label={en ? 'Search contests' : 'কনটেস্ট শিরোনাম দিয়ে খুঁজুন'}
+                  placeholder={en ? 'Search contests' : 'কনটেস্ট শিরোনাম দিয়ে খুঁজুন…'}
                   value={contestSearch}
                   onChange={(e) => setContestSearch(e.target.value)}
                 />
@@ -735,39 +706,44 @@ export default function CheatingVerify() {
                 )}
               </div>
 
-              <div className="pv-filter-group" role="group" aria-label={en ? 'Filter contests' : 'কনটেস্ট ফিল্টার করুন'}>
+              <div className="pv-filter-group tp-chips" role="group" aria-label={en ? 'Filter contests' : 'কনটেস্ট ফিল্টার করুন'}>
                 <LuFilter size={16} className="pv-filter-icon" />
                 <button
                   type="button"
-                  className={`pv-pill ${contestStatusFilter === 'all' ? 'is-active' : ''}`}
+                  className="tp-chip"
+                  aria-pressed={contestStatusFilter === 'all'}
                   onClick={() => setContestStatusFilter('all')}
                 >
-                  {en ? 'All Contests' : 'সকল কনটেস্ট'}
+                  {en ? 'All contests' : 'সকল কনটেস্ট'}
                 </button>
                 <button
                   type="button"
-                  className={`pv-pill ${contestStatusFilter === 'action_required' ? 'is-active' : ''}`}
+                  className="tp-chip"
+                  aria-pressed={contestStatusFilter === 'action_required'}
                   onClick={() => setContestStatusFilter('action_required')}
                 >
-                  {en ? 'Action Required' : 'পর্যালোচনা প্রয়োজন'}
+                  {en ? 'Needs review' : 'পর্যালোচনা প্রয়োজন'}
                 </button>
                 <button
                   type="button"
-                  className={`pv-pill ${contestStatusFilter === 'has_flags' ? 'is-active' : ''}`}
+                  className="tp-chip"
+                  aria-pressed={contestStatusFilter === 'has_flags'}
                   onClick={() => setContestStatusFilter('has_flags')}
                 >
-                  {en ? 'Flagged Only' : 'ফ্ল্যাগযুক্ত'}
+                  {en ? 'Flagged' : 'ফ্ল্যাগযুক্ত'}
                 </button>
                 <button
                   type="button"
-                  className={`pv-pill ${contestStatusFilter === 'clean' ? 'is-active' : ''}`}
+                  className="tp-chip"
+                  aria-pressed={contestStatusFilter === 'clean'}
                   onClick={() => setContestStatusFilter('clean')}
                 >
-                  {en ? 'Clean' : 'ত্রুটিমুক্ত'}
+                  {en ? 'No flags' : 'ত্রুটিমুক্ত'}
                 </button>
                 <button
                   type="button"
-                  className={`pv-pill ${contestStatusFilter === 'disqualified' ? 'is-active' : ''}`}
+                  className="tp-chip"
+                  aria-pressed={contestStatusFilter === 'disqualified'}
                   onClick={() => setContestStatusFilter('disqualified')}
                 >
                   {en ? 'Disqualified' : 'বহিষ্কৃত'}
@@ -779,21 +755,21 @@ export default function CheatingVerify() {
             {loading ? (
               <div className="pv-state-box">
                 <div className="pv-spinner" />
-                <p>{en ? 'Loading contest audit records...' : 'কনটেস্ট রেকর্ড লোড হচ্ছে...'}</p>
+                <p>{en ? 'Loading proctoring records…' : 'কনটেস্ট রেকর্ড লোড হচ্ছে...'}</p>
               </div>
             ) : error ? (
               <div className="pv-state-box pv-state-box--error">
                 <LuCircleAlert size={36} />
                 <p>{error}</p>
                 <button type="button" className="pv-btn pv-btn--primary" onClick={loadData}>
-                  {en ? 'Try Again' : 'আবার চেষ্টা করুন'}
+                  {en ? 'Try again' : 'আবার চেষ্টা করুন'}
                 </button>
               </div>
             ) : filteredContests.length === 0 ? (
               <div className="pv-state-box">
                 <LuShieldCheck size={40} />
-                <h3>{en ? 'No matching contests found' : 'কোনো কনটেস্ট পাওয়া যায়নি'}</h3>
-                <p>{en ? 'Try adjusting your search criteria or filter options.' : 'অনুসন্ধানের ফিল্টার পরিবর্তন করে পুনরায় চেষ্টা করুন।'}</p>
+                <h3>{en ? 'No contests match' : 'কোনো কনটেস্ট পাওয়া যায়নি'}</h3>
+                <p>{en ? 'Try another search or filter' : 'অনুসন্ধানের ফিল্টার পরিবর্তন করে পুনরায় চেষ্টা করুন।'}</p>
               </div>
             ) : (
               <div className="pv-contest-grid">
@@ -813,14 +789,14 @@ export default function CheatingVerify() {
                   return (
                     <article
                       key={c._id}
-                      className={`pv-contest-card ${hasPending ? 'has-pending' : ''}`}
+                      className={`pv-contest-card${hasPending ? ' has-pending' : ''}`}
                     >
                       <button
                         type="button"
                         className="pv-card-hit-area"
                         aria-label={
                           en
-                            ? `Inspect ${c.name || 'contest'}${pendingReviewsCount ? `, ${pendingReviewsCount} pending` : ''}`
+                            ? `Open ${c.name || 'contest'}${pendingReviewsCount ? `, ${pendingReviewsCount} to review` : ''}`
                             : `${c.name || 'কনটেস্ট'} পর্যালোচনা করুন`
                         }
                         onClick={() => {
@@ -828,110 +804,49 @@ export default function CheatingVerify() {
                           setSelectedStudentId(null);
                         }}
                       />
-                      {/* Top Badges & Overall Status */}
                       <div className="pv-contest-card__head">
-                        <div className="pv-contest-card__tags">
-                          <span className="pv-tag pv-tag--level">{typeof c.level === 'string' ? c.level.toUpperCase() : 'EXAM'}</span>
-                          {c.admissionType && (
-                            <span className="pv-tag pv-tag--stream">{String(c.admissionType)}</span>
-                          )}
-                        </div>
-                        <span
-                          className={`pv-status-pill ${
-                            hasPending
-                              ? 'pv-status-pill--pending'
-                              : hasFlags
-                              ? 'pv-status-pill--resolved'
-                              : 'pv-status-pill--clean'
-                          }`}
-                        >
+                        <h3 className="pv-contest-card__title">{c.name || (en ? 'Untitled contest' : 'নামবিহীন কনটেস্ট')}</h3>
+                        <span className={`tp-badge ${hasPending ? 'tp-badge--warn' : hasFlags ? '' : 'tp-badge--good'}`}>
                           {hasPending
-                            ? en ? `${pendingReviewsCount} Pending` : `${pendingReviewsCount}টি অপেক্ষমাণ`
+                            ? (en ? `${pendingReviewsCount} to review` : `${pendingReviewsCount}টি অপেক্ষমাণ`)
                             : hasFlags
-                            ? en ? 'Resolved' : 'পর্যালোচিত'
-                            : en ? 'No Violations' : 'কোনো ফ্ল্যাগ নেই'}
+                            ? (en ? 'Reviewed' : 'পর্যালোচিত')
+                            : (en ? 'No flags' : 'কোনো ফ্ল্যাগ নেই')}
                         </span>
                       </div>
 
-                      {/* Contest Title */}
-                      <h3 className="pv-contest-card__title">{c.name || (en ? 'Untitled Contest' : 'নামবিহীন কনটেস্ট')}</h3>
+                      <p className="tp-meta pv-contest-card__meta">
+                        {[
+                          typeof c.level === 'string' ? c.level.toUpperCase() : '',
+                          c.admissionType ? String(c.admissionType) : '',
+                          c.date ? formatShortDate(c.date) : '',
+                          c.duration ? `${c.duration?.hours || 0}h ${c.duration?.minutes || 0}m` : ''
+                        ].filter(Boolean).join(' · ')}
+                      </p>
 
-                      {/* Exam Schedule & Time */}
-                      <div className="pv-contest-card__meta">
-                        {c.date && (
-                          <div className="pv-contest-meta-item">
-                            <LuCalendarDays size={15} />
-                            <span>{formatShortDate(c.date)}</span>
-                          </div>
-                        )}
-                        {c.duration && (
-                          <div className="pv-contest-meta-item">
-                            <LuClock size={15} />
-                            <span>{c.duration?.hours || 0}h {c.duration?.minutes || 0}m</span>
-                          </div>
-                        )}
-                      </div>
+                      <dl className="pv-contest-card__stats">
+                        <div>
+                          <dt>{en ? 'Flagged students' : 'চিহ্নিত শিক্ষার্থী'}</dt>
+                          <dd>{flaggedStudentsCount}</dd>
+                        </div>
+                        <div>
+                          <dt>{en ? 'Flags' : 'মোট শনাক্তকরণ'}</dt>
+                          <dd>{totalViolationsCount}</dd>
+                        </div>
+                        <div>
+                          <dt>{en ? 'Disqualified' : 'বহিষ্কৃত'}</dt>
+                          <dd>{confirmedCount}</dd>
+                        </div>
+                      </dl>
 
-                      {/* Prominent Flagged Students Alert Banner */}
-                      <div
-                        className={`pv-contest-flag-alert ${
-                          flaggedStudentsCount > 0
-                            ? hasPending
-                              ? 'is-pending'
-                              : 'is-resolved'
-                            : 'is-clean'
-                        }`}
-                      >
-                        <div className="pv-contest-flag-alert__main">
-                          <LuUsers size={18} className="pv-flag-icon" />
-                          <div>
-                            <div className="pv-contest-flag-count">
-                              {flaggedStudentsCount}{' '}
-                              <span>
-                                {en
-                                  ? flaggedStudentsCount === 1 ? 'Student Flagged' : 'Students Flagged'
-                                  : 'জন শিক্ষার্থী চিহ্নিত'}
-                              </span>
-                            </div>
-                            <div className="pv-contest-flag-sub">
-                              {flaggedStudentsCount > 0
-                                ? (en ? 'Mobile phone presence detected' : 'মোবাইল ফোন শনাক্তকরণ রেকর্ড করা হয়েছে')
-                                : (en ? 'Clean proctor audit session' : 'কোনো অসদুপায় শনাক্ত হয়নি')}
-                            </div>
-                          </div>
-                        </div>
-                        {hasPending && (
-                          <span className="pv-action-needed-badge">
-                            {en ? `${pendingReviewsCount} Needs Action` : `${pendingReviewsCount}টি পর্যালোচনা প্রয়োজন`}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Numeric Stats Breakdown */}
-                      <div className="pv-contest-card__stats">
-                        <div className="pv-contest-stat-item">
-                          <span className="pv-contest-stat-val">{flaggedStudentsCount}</span>
-                          <span className="pv-contest-stat-lbl">{en ? 'Flagged Students' : 'চিহ্নিত শিক্ষার্থী'}</span>
-                        </div>
-                        <div className="pv-contest-stat-item">
-                          <span className="pv-contest-stat-val">{totalViolationsCount}</span>
-                          <span className="pv-contest-stat-lbl">{en ? 'Total Detections' : 'মোট শনাক্তকরণ'}</span>
-                        </div>
-                        <div className="pv-contest-stat-item">
-                          <span className="pv-contest-stat-val">{confirmedCount}</span>
-                          <span className="pv-contest-stat-lbl">{en ? 'Disqualified' : 'বহিষ্কৃত'}</span>
-                        </div>
-                      </div>
-
-                      {/* Card Footer CTA */}
                       <div className="pv-contest-card__footer">
                         <span className="pv-contest-cta">
                           <span>
                             {flaggedStudentsCount > 0
-                              ? (en ? `Inspect ${flaggedStudentsCount} Flagged ${flaggedStudentsCount === 1 ? 'Candidate' : 'Candidates'}` : `চিহ্নিত ${flaggedStudentsCount} জন শিক্ষার্থী দেখুন`)
-                              : (en ? 'View Contest Roster' : 'কনটেস্ট তালিকা দেখুন')}
+                              ? (en ? `Review ${flaggedStudentsCount} ${flaggedStudentsCount === 1 ? 'student' : 'students'}` : `চিহ্নিত ${flaggedStudentsCount} জন শিক্ষার্থী দেখুন`)
+                              : (en ? 'View students' : 'কনটেস্ট তালিকা দেখুন')}
                           </span>
-                          <LuArrowRight size={15} />
+                          <LuArrowRight size={15} aria-hidden="true" />
                         </span>
                       </div>
                     </article>
@@ -952,9 +867,9 @@ export default function CheatingVerify() {
               <div className="pv-banner__info">
                 <div className="pv-banner__eyebrow">
                   <LuGraduationCap size={16} />
-                  <span>{en ? 'Contest Audit Session' : 'কনটেস্ট অডিট সেশন'}</span>
+                  <span>{en ? 'Contest' : 'কনটেস্ট অডিট সেশন'}</span>
                 </div>
-                <h2>{activeContest?.name || (en ? 'Contest Roster' : 'কনটেস্ট রোস্টার')}</h2>
+                <h2>{activeContest?.name || (en ? 'Students' : 'কনটেস্ট রোস্টার')}</h2>
                 <div className="pv-banner__sub">
                   <span>{en ? 'Date' : 'তারিখ'}: {formatShortDate(activeContest?.date)}</span>
                   <span>•</span>
@@ -976,8 +891,8 @@ export default function CheatingVerify() {
                   type="text"
                   name="studentSearch"
                   autoComplete="off"
-                  aria-label={en ? 'Search candidates by name or email' : 'নাম বা ইমেইল দিয়ে শিক্ষার্থী খুঁজুন'}
-                  placeholder={en ? 'Search candidate by name or email…' : 'নাম বা ইমেইল দিয়ে শিক্ষার্থী খুঁজুন…'}
+                  aria-label={en ? 'Search students' : 'নাম বা ইমেইল দিয়ে শিক্ষার্থী খুঁজুন'}
+                  placeholder={en ? 'Search students' : 'নাম বা ইমেইল দিয়ে শিক্ষার্থী খুঁজুন…'}
                   value={studentSearch}
                   onChange={(e) => setStudentSearch(e.target.value)}
                 />
@@ -986,38 +901,42 @@ export default function CheatingVerify() {
                     type="button"
                     className="pv-clear-btn"
                     onClick={() => setStudentSearch('')}
-                    aria-label={en ? 'Clear candidate search' : 'শিক্ষার্থী অনুসন্ধান মুছুন'}
+                    aria-label={en ? 'Clear student search' : 'শিক্ষার্থী অনুসন্ধান মুছুন'}
                   >
                     <LuX size={14} />
                   </button>
                 )}
               </div>
 
-              <div className="pv-filter-group" role="group" aria-label={en ? 'Filter candidates' : 'শিক্ষার্থী ফিল্টার করুন'}>
+              <div className="pv-filter-group tp-chips" role="group" aria-label={en ? 'Filter candidates' : 'শিক্ষার্থী ফিল্টার করুন'}>
                 <button
                   type="button"
-                  className={`pv-pill ${studentStatusFilter === 'all' ? 'is-active' : ''}`}
+                  className="tp-chip"
+                  aria-pressed={studentStatusFilter === 'all'}
                   onClick={() => setStudentStatusFilter('all')}
                 >
-                  {en ? 'All Candidates' : 'সকল শিক্ষার্থী'} ({flaggedStudentsInContest.length})
+                  {en ? 'All students' : 'সকল শিক্ষার্থী'} ({flaggedStudentsInContest.length})
                 </button>
                 <button
                   type="button"
-                  className={`pv-pill ${studentStatusFilter === 'pending' ? 'is-active' : ''}`}
+                  className="tp-chip"
+                  aria-pressed={studentStatusFilter === 'pending'}
                   onClick={() => setStudentStatusFilter('pending')}
                 >
-                  {en ? 'Pending Review' : 'অপেক্ষমাণ'}
+                  {en ? 'To review' : 'অপেক্ষমাণ'}
                 </button>
                 <button
                   type="button"
-                  className={`pv-pill ${studentStatusFilter === 'confirmed' ? 'is-active' : ''}`}
+                  className="tp-chip"
+                  aria-pressed={studentStatusFilter === 'confirmed'}
                   onClick={() => setStudentStatusFilter('confirmed')}
                 >
                   {en ? 'Confirmed' : 'নিশ্চিত অসদুপায়'}
                 </button>
                 <button
                   type="button"
-                  className={`pv-pill ${studentStatusFilter === 'dismissed' ? 'is-active' : ''}`}
+                  className="tp-chip"
+                  aria-pressed={studentStatusFilter === 'dismissed'}
                   onClick={() => setStudentStatusFilter('dismissed')}
                 >
                   {en ? 'Dismissed' : 'বাতিল'}
@@ -1029,7 +948,7 @@ export default function CheatingVerify() {
             {filteredStudents.length === 0 ? (
               <div className="pv-state-box">
                 <LuShieldCheck size={40} />
-                <h3>{en ? 'No flagged candidates found' : 'কোনো চিহ্নিত শিক্ষার্থী পাওয়া যায়নি'}</h3>
+                <h3>{en ? 'No flagged students' : 'কোনো চিহ্নিত শিক্ষার্থী পাওয়া যায়নি'}</h3>
                 <p>
                   {en
                     ? 'No candidates triggered mobile phone detections matching your current filter.'
@@ -1041,7 +960,7 @@ export default function CheatingVerify() {
                   onClick={() => setSelectedContestId(null)}
                 >
                   <LuArrowLeft size={16} />
-                  <span>{en ? 'Back to All Contests' : 'সকল কনটেস্টে ফিরে যান'}</span>
+                  <span>{en ? 'Back to all contests' : 'সকল কনটেস্টে ফিরে যান'}</span>
                 </button>
               </div>
             ) : (
@@ -1094,11 +1013,11 @@ export default function CheatingVerify() {
                           <span className="pv-stat-value pv-mono">{(s.violations || []).length} {en ? 'detected' : 'টি'}</span>
                         </div>
                         <div className="pv-stat-row">
-                          <span className="pv-stat-label">{en ? 'Max AI Confidence' : 'সর্বোচ্চ নির্ভুলতা'}:</span>
+                          <span className="pv-stat-label">{en ? 'Highest confidence' : 'সর্বোচ্চ নির্ভুলতা'}:</span>
                           <span className="pv-stat-value pv-mono">{s.maxConfidence || 0}%</span>
                         </div>
                         <div className="pv-stat-row">
-                          <span className="pv-stat-label">{en ? 'Latest Alert' : 'সর্বশেষ শনাক্ত'}:</span>
+                          <span className="pv-stat-label">{en ? 'Latest flag' : 'সর্বশেষ শনাক্ত'}:</span>
                           <span className="pv-stat-value pv-mono">{formatTimestamp(s.latestTimestamp)}</span>
                         </div>
                       </div>
@@ -1106,7 +1025,7 @@ export default function CheatingVerify() {
                       <div className="pv-student-card__footer">
                         <span className="pv-cta-link">
                           <LuEye size={16} />
-                          <span>{en ? 'Review Visual Evidence' : 'প্রমাণ ছবি পর্যালোচনা করুন'}</span>
+                          <span>{en ? 'Snapshots' : 'প্রমাণ ছবি পর্যালোচনা করুন'}</span>
                           <LuChevronRight size={15} />
                         </span>
                         <button
@@ -1192,8 +1111,8 @@ export default function CheatingVerify() {
                     type="text"
                     name="batchReviewNote"
                     autoComplete="off"
-                    aria-label={en ? 'Audit comment or note' : 'পর্যালোচনা মন্তব্য'}
-                    placeholder={en ? 'Audit comment or note (optional)…' : 'পর্যালোচনা মন্তব্য (ঐচ্ছিক)…'}
+                    aria-label={en ? 'Note' : 'পর্যালোচনা মন্তব্য'}
+                    placeholder={en ? 'Note (optional)' : 'পর্যালোচনা মন্তব্য (ঐচ্ছিক)…'}
                     value={batchNote}
                     onChange={(e) => setBatchNote(e.target.value)}
                   />
@@ -1206,7 +1125,7 @@ export default function CheatingVerify() {
                     disabled={reviewing || deleting}
                   >
                     <LuCircleCheck size={17} />
-                    <span>{en ? 'Dismiss All (False Alarm)' : 'সব বাতিল করুন'}</span>
+                    <span>{en ? 'Dismiss all as false alarms' : 'সব বাতিল করুন'}</span>
                   </button>
                   <button
                     type="button"
@@ -1215,7 +1134,7 @@ export default function CheatingVerify() {
                     disabled={reviewing || deleting}
                   >
                     <LuBan size={17} />
-                    <span>{en ? 'Confirm Cheating (Disqualify)' : 'বহিষ্কার ও অসদুপায় নিশ্চিত'}</span>
+                    <span>{en ? 'Confirm cheating and disqualify' : 'বহিষ্কার ও অসদুপায় নিশ্চিত'}</span>
                   </button>
                   <button
                     type="button"
@@ -1237,7 +1156,7 @@ export default function CheatingVerify() {
                     }
                   >
                     <LuTrash2 size={17} />
-                    <span>{en ? 'Delete Records' : 'রেকর্ড মুছুন'}</span>
+                    <span>{en ? 'Delete records' : 'রেকর্ড মুছুন'}</span>
                   </button>
                 </div>
               </div>
@@ -1248,11 +1167,11 @@ export default function CheatingVerify() {
               <h3>
                 <LuImage size={20} />
                 <span>
-                  {en ? 'Captured Mobile Phone Snapshots' : 'ধারণকৃত মোবাইল ফোন স্ক্রিনশটসমূহ'} ({activeStudentSnapshots.length})
+                  {en ? 'Snapshots' : 'ধারণকৃত মোবাইল ফোন স্ক্রিনশটসমূহ'} ({activeStudentSnapshots.length})
                 </span>
               </h3>
               <span className="pv-gallery-hint">
-                {en ? 'Click any snapshot to inspect in high-resolution' : 'হাই-রেজোলিউশনে দেখতে যেকোনো ছবিতে ক্লিক করুন'}
+                {en ? 'Select a snapshot to see it full size' : 'হাই-রেজোলিউশনে দেখতে যেকোনো ছবিতে ক্লিক করুন'}
               </span>
             </div>
 
@@ -1291,7 +1210,7 @@ export default function CheatingVerify() {
                       )}
                       <span className="pv-zoom-overlay">
                         <LuEye size={22} />
-                        <span>{en ? 'Click to inspect' : 'দেখতে ক্লিক করুন'}</span>
+                        <span>{en ? 'Open' : 'দেখতে ক্লিক করুন'}</span>
                       </span>
                     </button>
 
@@ -1389,7 +1308,7 @@ export default function CheatingVerify() {
               type="button"
               className="pv-lightbox__close"
               onClick={() => setLightboxIndex(null)}
-              aria-label={en ? 'Close inspector' : 'বন্ধ করুন'}
+              aria-label={en ? 'Close' : 'বন্ধ করুন'}
             >
               <LuX size={20} />
             </button>
@@ -1425,7 +1344,7 @@ export default function CheatingVerify() {
               {isRenderableSnapshot(currentLightboxSnapshot.snapshotUrl) ? (
                 <img
                   src={currentLightboxSnapshot.snapshotUrl}
-                  alt={en ? 'High resolution inspection' : 'উচ্চ রেজোলিউশন প্রমাণ ছবি'}
+                  alt={en ? 'Full-size snapshot' : 'উচ্চ রেজোলিউশন প্রমাণ ছবি'}
                   width="640"
                   height="480"
                 />
@@ -1452,7 +1371,7 @@ export default function CheatingVerify() {
                     ? STATUS_META[currentLightboxSnapshot.status]?.labelEn
                     : STATUS_META[currentLightboxSnapshot.status]?.labelBn}
                 </span>
-                <h3 id="pv-lightbox-title">{en ? 'Audit Evidence Details' : 'প্রমাণ নিরীক্ষা তথ্য'}</h3>
+                <h3 id="pv-lightbox-title">{en ? 'Details' : 'প্রমাণ নিরীক্ষা তথ্য'}</h3>
               </div>
 
               <div className="pv-lightbox__details">
@@ -1465,7 +1384,7 @@ export default function CheatingVerify() {
                   <span className="pv-detail-value">{activeContest?.name || 'Contest'}</span>
                 </div>
                 <div className="pv-detail-item">
-                  <span className="pv-detail-label">{en ? 'Detection Type' : 'শনাক্তকরণের ধরন'}</span>
+                  <span className="pv-detail-label">{en ? 'Flag type' : 'শনাক্তকরণের ধরন'}</span>
                   <span className="pv-detail-value pv-mono">
                     {(currentLightboxSnapshot.violationType || 'MOBILE_PHONE_DETECTED').replace(
                       /_/g,
@@ -1474,7 +1393,7 @@ export default function CheatingVerify() {
                   </span>
                 </div>
                 <div className="pv-detail-item">
-                  <span className="pv-detail-label">{en ? 'AI Confidence' : 'এআই নির্ভুলতা'}</span>
+                  <span className="pv-detail-label">{en ? 'Proctor confidence' : 'এআই নির্ভুলতা'}</span>
                   <span className="pv-detail-value pv-mono">
                     {typeof currentLightboxSnapshot.confidence === 'number'
                       ? `${currentLightboxSnapshot.confidence}%`
@@ -1493,12 +1412,12 @@ export default function CheatingVerify() {
 
               <div className="pv-lightbox__note-section">
                 <label className="pv-input-label">
-                  <span>{en ? 'Review Decision Note' : 'পর্যালোচনা সিদ্ধান্ত মন্তব্য'}</span>
+                  <span>{en ? 'Decision note' : 'পর্যালোচনা সিদ্ধান্ত মন্তব্য'}</span>
                   <textarea
                     name="reviewDecisionNote"
                     autoComplete="off"
                     rows={3}
-                    placeholder={en ? 'Enter rationale for this decision…' : 'এই সিদ্ধান্তের কারণ লিখুন…'}
+                    placeholder={en ? 'Reason for this decision' : 'এই সিদ্ধান্তের কারণ লিখুন…'}
                     value={reviewNote}
                     onChange={(e) => setReviewNote(e.target.value)}
                   />
@@ -1520,7 +1439,7 @@ export default function CheatingVerify() {
                   }}
                 >
                   <LuCircleCheck size={18} />
-                  <span>{en ? 'Dismiss (False Positive)' : 'বাতিল (ভুল শনাক্ত)'}</span>
+                  <span>{en ? 'Dismiss as a false alarm' : 'বাতিল (ভুল শনাক্ত)'}</span>
                 </button>
                 <button
                   type="button"
@@ -1536,7 +1455,7 @@ export default function CheatingVerify() {
                   }}
                 >
                   <LuBan size={18} />
-                  <span>{en ? 'Confirm Cheating' : 'চিটিং নিশ্চিত করুন'}</span>
+                  <span>{en ? 'Confirm cheating' : 'চিটিং নিশ্চিত করুন'}</span>
                 </button>
                 <button
                   type="button"
@@ -1556,7 +1475,7 @@ export default function CheatingVerify() {
                   }
                 >
                   <LuTrash2 size={18} />
-                  <span>{en ? 'Delete Snapshot' : 'স্ক্রিনশট মুছুন'}</span>
+                  <span>{en ? 'Delete snapshot' : 'স্ক্রিনশট মুছুন'}</span>
                 </button>
               </div>
             </div>
@@ -1594,7 +1513,7 @@ export default function CheatingVerify() {
                     : 'স্ক্রিনশট রেকর্ড মুছে ফেলুন'}
                 </h3>
                 <p className="pv-confirm-subtitle">
-                  {en ? 'Permanent database deletion' : 'ডাটাবেজ থেকে স্থায়ীভাবে মুছে ফেলা হবে'}
+                  {en ? "This can't be undone" : 'ডাটাবেজ থেকে স্থায়ীভাবে মুছে ফেলা হবে'}
                 </p>
               </div>
             </div>
