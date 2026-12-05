@@ -1,4 +1,5 @@
-import { Navigate } from 'react-router-dom';
+import '../components/landing/landing.css';
+import { ScrollProgressBar } from '../components/landing/MotionPrimitives';
 import HeroSection from '../components/landing/HeroSection';
 import StatsCounter from '../components/landing/StatsCounter';
 import FeaturesGrid from '../components/landing/FeaturesGrid';
@@ -8,11 +9,12 @@ import BattleArena from '../components/landing/BattleArena';
 import MentorSection from '../components/landing/MentorSection';
 import AnalyticsPreview from '../components/landing/AnalyticsPreview';
 import QuestionBank from '../components/landing/QuestionBank';
-import TestimonialsSection from '../components/landing/TestimonialsSection';
+import CTASection from '../components/landing/CTASection';
 
 export default function LandingPage() {
   return (
-    <main>
+    <main id="main-content" className="lp">
+      <ScrollProgressBar />
       <HeroSection />
       <StatsCounter />
       <FeaturesGrid />
@@ -22,7 +24,7 @@ export default function LandingPage() {
       <MentorSection />
       <AnalyticsPreview />
       <QuestionBank />
-      <TestimonialsSection />
+      <CTASection />
     </main>
   );
 }

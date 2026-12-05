@@ -1,172 +1,138 @@
-import { motion } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
+import {
+  LuArrowRight,
+  LuChartColumn,
+  LuClock,
+  LuHistory,
+  LuTrendingUp,
+} from 'react-icons/lu';
 import { useLanguage } from '../../hooks/useLanguage';
+import { Reveal } from './MotionPrimitives';
+import { EXPO_OUT, SPRING_PILL } from './motionTokens';
 import './AnalyticsPreview.css';
+
+const TRACKED_STREAMS = [
+  { id: 'mock', route: '/mock-test' },
+  { id: 'arena', route: '/contests' },
+  { id: 'written', route: '/ielts-prep' },
+  { id: 'routine', route: '/study-routine' },
+];
 
 export default function AnalyticsPreview() {
   const { t } = useLanguage();
-  const { ref, inView } = useInView({ threshold: 0.2, triggerOnce: true });
+  const reduce = useReducedMotion();
+  const [activeStream, setActiveStream] = useState(TRACKED_STREAMS[0].id);
 
-  const radarData = [
-    { label: 'Physics', value: 85, angle: 0 },
-    { label: 'Chemistry', value: 62, angle: 60 },
-    { label: 'Math', value: 91, angle: 120 },
-    { label: 'Biology', value: 45, angle: 180 },
-    { label: 'English', value: 78, angle: 240 },
-    { label: 'ICT', value: 70, angle: 300 },
+  const signals = [
+    { Icon: LuChartColumn, tint: 'sage', title: t('analytics.signal_1_title'), desc: t('analytics.signal_1_desc') },
+    { Icon: LuTrendingUp, tint: 'warm', title: t('analytics.signal_2_title'), desc: t('analytics.signal_2_desc') },
+    { Icon: LuClock, tint: 'ochre', title: t('analytics.signal_3_title'), desc: t('analytics.signal_3_desc') },
+    { Icon: LuHistory, tint: 'slate', title: t('analytics.signal_4_title'), desc: t('analytics.signal_4_desc') },
   ];
 
-  const ratingHistory = [1200, 1250, 1320, 1280, 1400, 1450, 1520, 1600, 1580, 1650, 1720, 1847];
-
-  const getRadarPoint = (value, angle) => {
-    const r = (value / 100) * 90;
-    const a = (angle - 90) * (Math.PI / 180);
-    return { x: 120 + r * Math.cos(a), y: 120 + r * Math.sin(a) };
-  };
-
-  const radarPoints = radarData.map(d => getRadarPoint(d.value, d.angle));
-  const radarPath = radarPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z';
-
-  const maxRating = Math.max(...ratingHistory);
-  const minRating = Math.min(...ratingHistory);
-  const range = maxRating - minRating || 1;
-  const linePoints = ratingHistory.map((r, i) => ({
-    x: 30 + (i / (ratingHistory.length - 1)) * 300,
-    y: 120 - ((r - minRating) / range) * 100
-  }));
-  const linePath = linePoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
-
   return (
-    <section className="analytics section" id="analytics" ref={ref}>
-      <div className="container">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          <h2 className="section-title">{t('analytics.title')}</h2>
-          <p className="section-subtitle">{t('analytics.subtitle')}</p>
-        </motion.div>
-
-        <motion.div
-          className="analytics__dashboard"
-          initial={{ opacity: 0, y: 40 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.3, duration: 0.8 }}
-        >
-          {/* Browser chrome */}
-          <div className="analytics__browser-bar">
-            <span className="analytics__dot analytics__dot--red"></span>
-            <span className="analytics__dot analytics__dot--yellow"></span>
-            <span className="analytics__dot analytics__dot--green"></span>
-            <span className="analytics__browser-url">topkorbo.com/dashboard/analytics</span>
+    <section
+      className="lp-section lp-section--surface lp-analytics"
+      id="analytics"
+      aria-labelledby="analytics-heading"
+    >
+      <div className="lp-container">
+        <Reveal>
+          <div className="lp-section-head">
+            <div>
+              <p className="lp-kicker">{t('analytics.kicker')}</p>
+              <h2 className="lp-heading" id="analytics-heading">
+                {t('analytics.title')}
+              </h2>
+            </div>
+            <p className="lp-lead">{t('analytics.subtitle')}</p>
           </div>
+        </Reveal>
 
-          <div className="analytics__content">
-            {/* Radar Chart */}
-            <div className="analytics__chart-card">
-              <h4 className="analytics__chart-title">Topic Mastery</h4>
-              <svg viewBox="0 0 240 240" className="analytics__radar">
-                {/* Grid circles */}
-                {[30, 60, 90].map(r => (
-                  <circle key={r} cx="120" cy="120" r={r} fill="none" stroke="var(--ice-blue)" strokeWidth="1" opacity="0.5" />
-                ))}
-                {/* Axis lines */}
-                {radarData.map((d, i) => {
-                  const outer = getRadarPoint(100, d.angle);
-                  return <line key={i} x1="120" y1="120" x2={outer.x} y2={outer.y} stroke="var(--ice-blue)" strokeWidth="1" opacity="0.3" />;
-                })}
-                {/* Data area */}
-                <motion.path
-                  d={radarPath}
-                  fill="rgba(192, 133, 82, 0.25)"
-                  stroke="var(--sky-blue)"
-                  strokeWidth="2.5"
-                  initial={{ opacity: 0 }}
-                  animate={inView ? { opacity: 1 } : {}}
-                  transition={{ delay: 0.8, duration: 1 }}
-                />
-                {/* Data points */}
-                {radarPoints.map((p, i) => (
-                  <motion.circle
-                    key={i}
-                    cx={p.x}
-                    cy={p.y}
-                    r="4"
-                    fill="var(--sky-blue)"
-                    initial={{ scale: 0 }}
-                    animate={inView ? { scale: 1 } : {}}
-                    transition={{ delay: 1 + i * 0.1 }}
-                  />
-                ))}
-                {/* Labels */}
-                {radarData.map((d, i) => {
-                  const label = getRadarPoint(115, d.angle);
-                  return (
-                    <text key={i} x={label.x} y={label.y} textAnchor="middle" dominantBaseline="middle" fontSize="10" fill="var(--text-secondary)" fontWeight="600">
-                      {d.label}
-                    </text>
-                  );
-                })}
-              </svg>
+        <div className="lp-analytics__layout">
+          <Reveal className="lp-analytics__panel">
+            <div className="lp-analytics__panel-head">
+              <h3 className="lp-analytics__panel-title">{t('analytics.schematic_title')}</h3>
+              <span className="lp-analytics__panel-meta lp-mono">
+                {t('analytics.schematic_meta')}
+              </span>
             </div>
 
-            {/* Rating Graph */}
-            <div className="analytics__chart-card">
-              <h4 className="analytics__chart-title">Rating History</h4>
-              <svg viewBox="0 0 360 150" className="analytics__line-chart">
-                {/* Grid */}
-                {[0, 1, 2, 3, 4].map(i => (
-                  <line key={i} x1="30" y1={20 + i * 25} x2="330" y2={20 + i * 25} stroke="var(--ice-blue)" strokeWidth="1" opacity="0.3" />
-                ))}
-                {/* Area */}
-                <motion.path
-                  d={`${linePath} L ${linePoints[linePoints.length - 1].x} 120 L ${linePoints[0].x} 120 Z`}
-                  fill="url(#areaGradient)"
-                  initial={{ opacity: 0 }}
-                  animate={inView ? { opacity: 1 } : {}}
-                  transition={{ delay: 0.8, duration: 1.5 }}
-                />
-                {/* Line */}
-                <motion.path
-                  d={linePath}
-                  fill="none"
-                  stroke="var(--sky-blue)"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  animate={inView ? { pathLength: 1 } : {}}
-                  transition={{ delay: 0.8, duration: 2, ease: 'easeOut' }}
-                />
-                {/* Points */}
-                {linePoints.map((p, i) => (
-                  <motion.circle
-                    key={i}
-                    cx={p.x}
-                    cy={p.y}
-                    r="3"
-                    fill="white"
-                    stroke="var(--sky-blue)"
-                    strokeWidth="2"
-                    initial={{ scale: 0 }}
-                    animate={inView ? { scale: 1 } : {}}
-                    transition={{ delay: 1.5 + i * 0.08 }}
-                  />
-                ))}
-                <defs>
-                  <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--sky-blue)" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="var(--sky-blue)" stopOpacity="0.02" />
-                  </linearGradient>
-                </defs>
-              </svg>
-              <div className="analytics__rating-label">
-                <span>Current: <strong>1847</strong></span>
-                <span className="badge badge-success">Expert</span>
-              </div>
+            <div className="lp-analytics__streams">
+              {TRACKED_STREAMS.map(({ id, route }) => {
+                const isSelected = activeStream === id;
+                return (
+                  <button
+                    type="button"
+                    key={id}
+                    aria-pressed={isSelected}
+                    className={
+                      isSelected
+                        ? 'lp-analytics__stream is-active'
+                        : 'lp-analytics__stream'
+                    }
+                    onClick={() => setActiveStream(id)}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId={reduce ? undefined : 'analytics-stream-rail'}
+                        className="lp-analytics__stream-rail"
+                        transition={SPRING_PILL}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <div className="lp-analytics__stream-head">
+                      <span className="lp-analytics__stream-name">
+                        {t(`analytics.stream.${id}.source`)}
+                      </span>
+                      <span className="lp-analytics__stream-route lp-mono">{route}</span>
+                    </div>
+                    <ul className="lp-analytics__outputs">
+                      {[1, 2, 3].map((n) => (
+                        <li className="lp-analytics__output" key={n}>
+                          {t(`analytics.stream.${id}.out_${n}`)}
+                        </li>
+                      ))}
+                    </ul>
+                  </button>
+                );
+              })}
             </div>
+          </Reveal>
+
+          <div className="lp-analytics__aside">
+            <ul className="lp-analytics__signals">
+              {signals.map(({ Icon, tint, title, desc }, idx) => (
+                <motion.li
+                  className="lp-analytics__signal"
+                  key={title}
+                  initial={reduce ? false : { opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.16 }}
+                  transition={{ duration: 0.45, delay: idx * 0.055, ease: EXPO_OUT }}
+                >
+                  <span
+                    className={`lp-icon-tile lp-icon-tile--${tint} lp-analytics__signal-icon`}
+                    aria-hidden="true"
+                  >
+                    <Icon />
+                  </span>
+                  <div className="lp-analytics__signal-copy">
+                    <h3 className="lp-analytics__signal-title">{title}</h3>
+                    <p className="lp-analytics__signal-desc">{desc}</p>
+                  </div>
+                </motion.li>
+              ))}
+            </ul>
+
+            <Link to="/practice-history" className="lp-link lp-analytics__cta">
+              <span>{t('analytics.cta')}</span>
+              <LuArrowRight aria-hidden="true" />
+            </Link>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

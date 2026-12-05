@@ -1,74 +1,71 @@
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../../hooks/useLanguage';
-import { FaGithub, FaFacebookF, FaLinkedinIn, FaYoutube } from 'react-icons/fa';
-import { HiHeart } from 'react-icons/hi';
+import BrandMark from '../landing/BrandMark';
+import '../landing/landing.css';
 import './Footer.css';
 
 export default function Footer() {
-  const { t } = useLanguage();
+  const { t, language, toggleLanguage } = useLanguage();
 
   const columns = [
     {
       title: t('footer.platform'),
       links: [
-        { label: t('footer.features'), href: '#features' },
-        { label: t('footer.arena'), href: '#arena' },
-        { label: t('footer.ai_tutor'), href: '#ai' },
-        { label: t('footer.battle_arena'), href: '#battle' },
-      ]
+        { label: t('footer.features'), href: '#features', isRoute: false },
+        { label: t('footer.arena'), href: '#arena', isRoute: false },
+        { label: t('footer.ai_tutor'), href: '#ai', isRoute: false },
+        { label: t('footer.battle_arena'), href: '#battle', isRoute: false },
+        { label: t('footer.qbank'), href: '#questionbank', isRoute: false },
+      ],
     },
     {
-      title: t('footer.resources'),
+      title: t('footer.workspace'),
       links: [
-        { label: t('footer.blog'), href: '#' },
-        { label: t('footer.docs'), href: '#' },
-        { label: t('footer.help'), href: '#' },
-        { label: t('footer.community'), href: '#' },
-      ]
+        { label: t('footer.qbank'), href: '/qbank', isRoute: true },
+        { label: t('footer.mock_test'), href: '/mock-test', isRoute: true },
+        { label: t('footer.reading_library'), href: '/reading-books', isRoute: true },
+        { label: t('footer.ielts'), href: '/ielts-prep', isRoute: true },
+        { label: t('footer.community'), href: '/forum', isRoute: true },
+      ],
     },
     {
       title: t('footer.company'),
       links: [
-        { label: t('footer.about'), href: '#' },
-        { label: t('footer.careers'), href: '#' },
-        { label: t('footer.contact'), href: '#' },
-        { label: t('footer.press'), href: '#' },
-      ]
+        { label: t('footer.mentors'), href: '/student/find-mentor', isRoute: true },
+        { label: t('footer.become_teacher'), href: '/teacher', isRoute: true },
+        { label: t('footer.pricing'), href: '/pricing', isRoute: true },
+        { label: t('footer.help'), href: '/support', isRoute: true },
+      ],
     },
-    {
-      title: t('footer.legal'),
-      links: [
-        { label: t('footer.privacy'), href: '#' },
-        { label: t('footer.terms'), href: '#' },
-        { label: t('footer.cookies'), href: '#' },
-      ]
-    }
   ];
 
   return (
-    <footer className="footer" id="footer">
-      <div className="container">
-        <div className="footer__grid">
-          <div className="footer__brand">
-            <h3 className="footer__logo">TopKorbo</h3>
-            <p className="footer__tagline">
-              {t('footer.made_in').replace('❤️', '')}
-              <HiHeart className="footer__heart" />
-            </p>
-            <div className="footer__socials">
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="footer__social-link" aria-label="Visit TopKorbo on Facebook"><FaFacebookF aria-hidden="true" /></a>
-              <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="footer__social-link" aria-label="Visit TopKorbo on YouTube"><FaYoutube aria-hidden="true" /></a>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="footer__social-link" aria-label="Visit TopKorbo on LinkedIn"><FaLinkedinIn aria-hidden="true" /></a>
-              <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="footer__social-link" aria-label="Visit TopKorbo on GitHub"><FaGithub aria-hidden="true" /></a>
-            </div>
+    <footer className="lp-footer" id="footer">
+      <div className="lp-container">
+        <div className="lp-footer__grid">
+          <div className="lp-footer__brand">
+            <a href="/" className="lp-footer__logo" aria-label={t('nav.home')}>
+              <BrandMark size={20} className="lp-footer__mark" />
+              <span>TopKorbo</span>
+            </a>
+            <p className="lp-footer__tagline">{t('footer.made_in')}</p>
           </div>
 
-          {columns.map((col, i) => (
-            <div className="footer__column" key={i}>
-              <h4 className="footer__column-title">{col.title}</h4>
-              <ul className="footer__column-links">
-                {col.links.map((link, j) => (
-                  <li key={j}>
-                    <a href={link.href} className="footer__column-link">{link.label}</a>
+          {columns.map((col) => (
+            <div className="lp-footer__column" key={col.title}>
+              <h3 className="lp-footer__col-title">{col.title}</h3>
+              <ul className="lp-footer__links">
+                {col.links.map((item) => (
+                  <li key={`${col.title}-${item.href}`}>
+                    {item.isRoute ? (
+                      <Link to={item.href} className="lp-footer__link">
+                        {item.label}
+                      </Link>
+                    ) : (
+                      <a href={item.href} className="lp-footer__link">
+                        {item.label}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -76,8 +73,18 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="footer__bottom">
-          <p className="footer__copyright">{t('footer.copyright')}</p>
+        <div className="lp-footer__bottom">
+          <p className="lp-footer__copyright">{t('footer.copyright')}</p>
+          <button
+            type="button"
+            className="lp-footer__lang"
+            onClick={toggleLanguage}
+            aria-label={t('nav.lang_switch')}
+          >
+            <span lang={language === 'en' ? 'bn' : 'en'}>
+              {language === 'en' ? 'বাংলা' : 'English'}
+            </span>
+          </button>
         </div>
       </div>
     </footer>

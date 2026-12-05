@@ -1,386 +1,235 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  HiOutlineArrowRight,
-  HiOutlineBookOpen,
-  HiOutlineCalendar,
-  HiOutlineChatAlt2,
-  HiOutlineCheck,
-  HiOutlineCheckCircle,
-  HiOutlineDocumentText,
-  HiOutlineRefresh,
-} from 'react-icons/hi';
+  LuArrowRight,
+  LuBookOpen,
+  LuCalendar,
+  LuFileText,
+  LuMessageCircleQuestion,
+  LuRotateCcw,
+} from 'react-icons/lu';
 import { useLanguage } from '../../hooks/useLanguage';
-import AiIcon from '../common/AiIcon';
+import { Reveal } from './MotionPrimitives';
+import { EXPO_OUT, SPRING_PILL } from './motionTokens';
 import './AISection.css';
 
-const CAPABILITY_CONFIG = [
-  {
-    id: 'question',
-    Icon: HiOutlineChatAlt2,
-    href: '/qbank',
-  },
-  {
-    id: 'evaluation',
-    Icon: HiOutlineDocumentText,
-    href: '/mock-test',
-  },
-  {
-    id: 'reading',
-    Icon: HiOutlineBookOpen,
-    href: '/reading-books',
-  },
-  {
-    id: 'routine',
-    Icon: HiOutlineCalendar,
-    href: '/study-routine',
-  },
+const CAPABILITIES = [
+  { id: 'question', Icon: LuMessageCircleQuestion, href: '/qbank', tint: 'warm' },
+  { id: 'evaluation', Icon: LuFileText, href: '/mock-test', tint: 'sage' },
+  { id: 'reading', Icon: LuBookOpen, href: '/reading-books', tint: 'ochre' },
+  { id: 'routine', Icon: LuCalendar, href: '/study-routine', tint: 'slate' },
 ];
 
 export default function AISection() {
   const { t } = useLanguage();
-  const { ref, inView } = useInView({ threshold: 0.16, triggerOnce: true });
-  const prefersReducedMotion = useReducedMotion();
+  const reduce = useReducedMotion();
   const tabRefs = useRef([]);
-  const [activeId, setActiveId] = useState(CAPABILITY_CONFIG[0].id);
-  const [displayedPrompt, setDisplayedPrompt] = useState('');
-  const [displayedReply, setDisplayedReply] = useState('');
-  const [phase, setPhase] = useState('STUDENT_TYPING'); // 'STUDENT_TYPING' | 'STUDENT_SENT' | 'AI_THINKING' | 'AI_TYPING' | 'COMPLETE'
-  const [replayKey, setReplayKey] = useState(0);
+  const [activeId, setActiveId] = useState(CAPABILITIES[0].id);
+  const [replayTick, setReplayTick] = useState(0);
 
-  const capabilities = CAPABILITY_CONFIG.map((capability) => ({
-    ...capability,
-    title: t(`ai.capability.${capability.id}.title`),
-    description: t(`ai.capability.${capability.id}.description`),
-    context: t(`ai.capability.${capability.id}.context`),
-    prompt: t(`ai.capability.${capability.id}.prompt`),
-    reply: t(`ai.capability.${capability.id}.reply`),
-    tags: [1, 2, 3].map((number) => t(`ai.capability.${capability.id}.tag_${number}`)),
-    action: t(`ai.capability.${capability.id}.action`),
+  const items = CAPABILITIES.map((cap) => ({
+    ...cap,
+    title: t(`ai.capability.${cap.id}.title`),
+    description: t(`ai.capability.${cap.id}.description`),
+    context: t(`ai.capability.${cap.id}.context`),
+    prompt: t(`ai.capability.${cap.id}.prompt`),
+    reply: t(`ai.capability.${cap.id}.reply`),
+    tags: [1, 2, 3].map((n) => t(`ai.capability.${cap.id}.tag_${n}`)),
+    action: t(`ai.capability.${cap.id}.action`),
   }));
 
-  const activeCapability = capabilities.find(({ id }) => id === activeId) || capabilities[0];
+  const active = items.find((item) => item.id === activeId) || items[0];
+  const ActiveIcon = active.Icon;
 
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      setDisplayedPrompt(activeCapability.prompt);
-      setDisplayedReply(activeCapability.reply);
-      setPhase('COMPLETE');
-      return;
-    }
-
-    if (!inView) return;
-
-    let isMounted = true;
-    let timerId = null;
-    const fullPrompt = activeCapability.prompt || '';
-    const fullReply = activeCapability.reply || '';
-
-    // Step 0: Reset states
-    setDisplayedPrompt('');
-    setDisplayedReply('');
-    setPhase('STUDENT_TYPING');
-
-    let promptIndex = 0;
-    let replyIndex = 0;
-
-    // Step 1: Live type student prompt
-    const typePromptChar = () => {
-      if (!isMounted) return;
-      if (promptIndex < fullPrompt.length) {
-        promptIndex += 1;
-        setDisplayedPrompt(fullPrompt.slice(0, promptIndex));
-
-        const char = fullPrompt[promptIndex - 1];
-        const delay = (char === '?' || char === '.' || char === '!' || char === '।')
-          ? 90
-          : (char === ',' || char === ';')
-          ? 45
-          : (char === ' ')
-          ? 22
-          : 15;
-
-        timerId = setTimeout(typePromptChar, delay);
-      } else {
-        // Step 2: Student message sent
-        setPhase('STUDENT_SENT');
-        timerId = setTimeout(startAiThinking, 280);
-      }
-    };
-
-    // Step 3: AI Tutor analyzes & prepares response
-    const startAiThinking = () => {
-      if (!isMounted) return;
-      setPhase('AI_THINKING');
-      timerId = setTimeout(startAiTyping, 420);
-    };
-
-    // Step 4: AI Tutor streams response
-    const startAiTyping = () => {
-      if (!isMounted) return;
-      setPhase('AI_TYPING');
-
-      const typeReplyChar = () => {
-        if (!isMounted) return;
-        if (replyIndex < fullReply.length) {
-          replyIndex += 1;
-          setDisplayedReply(fullReply.slice(0, replyIndex));
-
-          const char = fullReply[replyIndex - 1];
-          const delay = (char === '.' || char === '?' || char === '!' || char === '।')
-            ? 110
-            : (char === ',' || char === ';' || char === ':')
-            ? 50
-            : (char === ' ')
-            ? 22
-            : 16;
-
-          timerId = setTimeout(typeReplyChar, delay);
-        } else {
-          // Step 5: Finished
-          setPhase('COMPLETE');
-        }
-      };
-
-      typeReplyChar();
-    };
-
-    // Short initial delay before student starts typing
-    timerId = setTimeout(typePromptChar, 100);
-
-    return () => {
-      isMounted = false;
-      if (timerId) clearTimeout(timerId);
-    };
-  }, [activeCapability.prompt, activeCapability.reply, activeId, inView, prefersReducedMotion, replayKey]);
-
-  const selectTab = (index) => {
-    const nextCapability = capabilities[index];
-    if (!nextCapability) return;
-    if (nextCapability.id === activeId) {
-      setReplayKey((prev) => prev + 1);
-    } else {
-      setActiveId(nextCapability.id);
-    }
-    tabRefs.current[index]?.focus();
-  };
-
-  const handleTabKeyDown = (event, index) => {
-    let nextIndex = null;
-
+  const handleKeyDown = (event, index) => {
+    let next = null;
     if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-      nextIndex = (index + 1) % capabilities.length;
+      next = (index + 1) % items.length;
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-      nextIndex = (index - 1 + capabilities.length) % capabilities.length;
+      next = (index - 1 + items.length) % items.length;
     } else if (event.key === 'Home') {
-      nextIndex = 0;
+      next = 0;
     } else if (event.key === 'End') {
-      nextIndex = capabilities.length - 1;
+      next = items.length - 1;
     }
-
-    if (nextIndex === null) return;
+    if (next === null) return;
     event.preventDefault();
-    selectTab(nextIndex);
+    setActiveId(items[next].id);
+    tabRefs.current[next]?.focus();
   };
-
-  const revealFromBelow = prefersReducedMotion
-    ? { initial: false, animate: {} }
-    : {
-        initial: { opacity: 0, y: 24 },
-        animate: inView ? { opacity: 1, y: 0 } : {},
-      };
 
   return (
-    <section className="ai-section section" id="ai" ref={ref} aria-labelledby="ai-section-title">
-      <div className="container">
-        <motion.div
-          className="ai-section__heading"
-          {...revealFromBelow}
-          transition={{ duration: 0.55 }}
-        >
-          <span className="ai-section__eyebrow">
-            <AiIcon size={18} aria-hidden="true" />
-            {t('ai.eyebrow')}
-          </span>
-          <h2 className="section-title" id="ai-section-title">{t('ai.title')}</h2>
-          <p className="section-subtitle">{t('ai.subtitle')}</p>
-        </motion.div>
+    <section
+      className="lp-section lp-section--stone lp-ai"
+      id="ai"
+      aria-labelledby="ai-section-title"
+    >
+      <div className="lp-container">
+        <Reveal>
+          <div className="lp-section-head">
+            <div>
+              <p className="lp-kicker">{t('ai.eyebrow')}</p>
+              <h2 className="lp-heading" id="ai-section-title">
+                {t('ai.title')}
+              </h2>
+            </div>
+            <p className="lp-lead">{t('ai.subtitle')}</p>
+          </div>
+        </Reveal>
 
-        <div className="ai-section__layout">
-          <motion.div
-            className="ai-section__capabilities"
+        <div className="lp-ai__layout">
+          <div
+            className="lp-ai__tabs"
             role="tablist"
             aria-label={t('ai.capabilities_label')}
             aria-orientation="vertical"
-            {...revealFromBelow}
-            transition={{ delay: prefersReducedMotion ? 0 : 0.08, duration: 0.55 }}
           >
-            {capabilities.map(({ id, Icon, title, description }, index) => {
-              const isActive = id === activeCapability.id;
-
+            {items.map(({ id, Icon, tint, title, description }, index) => {
+              const selected = id === active.id;
               return (
                 <button
-                  className={`ai-section__capability ai-section__capability--${id}${isActive ? ' is-active' : ''}`}
-                  id={`ai-capability-tab-${id}`}
                   key={id}
+                  id={`ai-capability-tab-${id}`}
                   type="button"
                   role="tab"
-                  aria-selected={isActive}
+                  aria-selected={selected}
                   aria-controls="ai-capability-panel"
-                  tabIndex={isActive ? 0 : -1}
-                  ref={(node) => { tabRefs.current[index] = node; }}
+                  tabIndex={selected ? 0 : -1}
+                  ref={(node) => {
+                    tabRefs.current[index] = node;
+                  }}
+                  className={selected ? 'lp-ai__tab is-active' : 'lp-ai__tab'}
                   onClick={() => setActiveId(id)}
-                  onKeyDown={(event) => handleTabKeyDown(event, index)}
+                  onKeyDown={(event) => handleKeyDown(event, index)}
                 >
-                  <span className="ai-section__capability-icon" aria-hidden="true">
+                  {selected && (
+                    <motion.span
+                      layoutId={reduce ? undefined : 'ai-active-rail'}
+                      className="lp-ai__tab-rail"
+                      transition={SPRING_PILL}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span
+                    className={`lp-icon-tile ${selected ? `lp-icon-tile--${tint}` : ''} lp-ai__tab-icon`}
+                    aria-hidden="true"
+                  >
                     <Icon />
                   </span>
-                  <span className="ai-section__capability-copy">
-                    <span className="ai-section__capability-title">{title}</span>
-                    <span className="ai-section__capability-description">{description}</span>
+                  <span className="lp-ai__tab-copy">
+                    <span className="lp-ai__tab-title">{title}</span>
+                    <span className="lp-ai__tab-desc">{description}</span>
                   </span>
-                  <HiOutlineArrowRight className="ai-section__capability-arrow" aria-hidden="true" />
                 </button>
               );
             })}
-          </motion.div>
+          </div>
 
-          <motion.div
-            className="ai-section__workspace"
-            {...revealFromBelow}
-            transition={{ delay: prefersReducedMotion ? 0 : 0.16, duration: 0.6 }}
-          >
-            <div className="ai-section__workspace-header">
-              <div className="ai-section__workspace-identity">
-                <span className="ai-section__workspace-avatar">
-                  <AiIcon themeColors size={32} aria-hidden="true" />
-                </span>
-                <span>
-                  <strong>{t('ai.preview_title')}</strong>
-                  <small>{t('ai.preview_subtitle')}</small>
-                </span>
-              </div>
-              <span className="ai-section__implemented-badge">
-                <HiOutlineCheckCircle aria-hidden="true" />
-                {t('ai.implemented')}
-              </span>
-            </div>
-
-            <motion.div
-              className="ai-section__workspace-body"
+          <Reveal className="lp-ai__panel-wrap">
+            <div
+              className="lp-ai__panel"
               id="ai-capability-panel"
-              key={activeCapability.id}
               role="tabpanel"
-              aria-labelledby={`ai-capability-tab-${activeCapability.id}`}
-              aria-live="polite"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
+              aria-labelledby={`ai-capability-tab-${active.id}`}
             >
-              <div className="ai-section__context-rail">
-                <span>{t('ai.context_label')}</span>
-                <strong>{activeCapability.context}</strong>
+              <div className="lp-ai__panel-head">
+                <div className="lp-ai__panel-head-left">
+                  <span
+                    className={`lp-icon-tile lp-icon-tile--${active.tint} lp-ai__panel-icon`}
+                    aria-hidden="true"
+                  >
+                    <ActiveIcon />
+                  </span>
+                  <div>
+                    <h3 className="lp-ai__panel-title">{t('ai.preview_title')}</h3>
+                    <p className="lp-ai__panel-sub">{t('ai.preview_subtitle')}</p>
+                  </div>
+                </div>
+                <div className="lp-ai__panel-head-right">
+                  <span className="lp-ai__panel-meta lp-mono">{active.title}</span>
+                  <button
+                    type="button"
+                    className="lp-ai__replay-btn"
+                    onClick={() => setReplayTick((n) => n + 1)}
+                    aria-label={t('ai.replay')}
+                    title={t('ai.replay')}
+                  >
+                    <LuRotateCcw aria-hidden="true" />
+                  </button>
+                </div>
               </div>
 
-              <div className="ai-section__conversation" aria-label={t('ai.example_label')}>
-                {/* Student message with live typing */}
-                <div className={`ai-section__message ai-section__message--user${phase === 'STUDENT_TYPING' ? ' is-typing' : ''}`}>
-                  <div className="ai-section__message-meta">
-                    <span className="ai-section__message-author ai-section__message-author--user">
-                      {t('ai.student_label')}
-                    </span>
-                    {phase === 'STUDENT_TYPING' && (
-                      <span className="ai-section__user-typing-badge" aria-hidden="true">
-                        <span>Typing</span>
-                        <span className="ai-section__dots-mini">...</span>
-                      </span>
-                    )}
-                    {phase !== 'STUDENT_TYPING' && (
-                      <span className="ai-section__sent-badge" aria-hidden="true">
-                        <HiOutlineCheck size={12} />
-                        <span>Sent</span>
-                      </span>
-                    )}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${active.id}-${replayTick}`}
+                  className="lp-ai__panel-body"
+                  initial={reduce ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduce ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.24, ease: EXPO_OUT }}
+                >
+                  <div className="lp-ai__context">
+                    <span className="lp-ai__context-label">{t('ai.context_label')}</span>
+                    <span className="lp-ai__context-value">{active.context}</span>
                   </div>
-                  <p>
-                    {displayedPrompt}
-                    {phase === 'STUDENT_TYPING' && (
-                      <span className="ai-section__cursor ai-section__cursor--user" aria-hidden="true" />
-                    )}
-                  </p>
-                </div>
 
-                {/* AI Tutor message appearing after student sends */}
-                {(phase !== 'STUDENT_TYPING' || prefersReducedMotion) && (
-                  <motion.div
-                    className={`ai-section__message ai-section__message--ai${phase === 'AI_TYPING' ? ' is-streaming' : ''}`}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ duration: 0.28, ease: 'easeOut' }}
-                  >
-                    <div className="ai-section__message-meta">
-                      <span className="ai-section__message-author">
-                        <AiIcon size={15} aria-hidden="true" />
-                        {t('ai.tutor_label')}
-                      </span>
-                      {phase === 'AI_TYPING' && (
-                        <span className="ai-section__live-badge" aria-hidden="true">
-                          <span className="ai-section__live-dot" />
-                          <span>Live Typing</span>
-                        </span>
-                      )}
-                      {phase === 'COMPLETE' && (
-                        <button
-                          type="button"
-                          className="ai-section__replay-btn"
-                          onClick={() => setReplayKey((prev) => prev + 1)}
-                          title="Replay full interaction"
-                          aria-label="Replay full conversation demo"
-                        >
-                          <HiOutlineRefresh aria-hidden="true" />
-                          <span>Replay</span>
-                        </button>
-                      )}
+                  <div className="lp-ai__thread" aria-label={t('ai.example_label')}>
+                    <motion.div
+                      className="lp-ai__msg lp-ai__msg--user"
+                      initial={reduce ? false : { opacity: 0, x: 14, y: 4 }}
+                      animate={{ opacity: 1, x: 0, y: 0 }}
+                      transition={{ duration: 0.34, delay: 0.04, ease: EXPO_OUT }}
+                    >
+                      <span className="lp-ai__msg-role">{t('ai.student_label')}</span>
+                      <p className="lp-ai__msg-text">{active.prompt}</p>
+                    </motion.div>
+
+                    <motion.div
+                      className="lp-ai__msg lp-ai__msg--tutor"
+                      initial={reduce ? false : { opacity: 0, x: -14, y: 6 }}
+                      animate={{ opacity: 1, x: 0, y: 0 }}
+                      transition={{ duration: 0.38, delay: 0.16, ease: EXPO_OUT }}
+                    >
+                      <span className="lp-ai__msg-role">{t('ai.tutor_label')}</span>
+                      <p className="lp-ai__msg-text">{active.reply}</p>
+                    </motion.div>
+                  </div>
+
+                  <div className="lp-ai__footer">
+                    <div>
+                      <span className="lp-ai__uses-label">{t('ai.uses_label')}</span>
+                      <ul className="lp-ai__tags">
+                        {active.tags.map((tag, idx) => (
+                          <motion.li
+                            className="lp-ai__tag"
+                            key={tag}
+                            initial={reduce ? false : { opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{
+                              duration: 0.28,
+                              delay: 0.22 + idx * 0.045,
+                              ease: EXPO_OUT,
+                            }}
+                          >
+                            {tag}
+                          </motion.li>
+                        ))}
+                      </ul>
                     </div>
 
-                    {phase === 'AI_THINKING' ? (
-                      <div className="ai-section__typing-indicator" aria-label="AI Tutor is thinking">
-                        <span className="ai-section__typing-dot" />
-                        <span className="ai-section__typing-dot" />
-                        <span className="ai-section__typing-dot" />
-                      </div>
-                    ) : (
-                      <p>
-                        {displayedReply}
-                        {phase === 'AI_TYPING' && (
-                          <span className="ai-section__cursor" aria-hidden="true" />
-                        )}
-                      </p>
-                    )}
-                  </motion.div>
-                )}
-              </div>
-
-              <div className="ai-section__grounding">
-                <span className="ai-section__grounding-label">{t('ai.uses_label')}</span>
-                <div className="ai-section__tags">
-                  {activeCapability.tags.map((tag) => (
-                    <span className="ai-section__tag" key={tag}>{tag}</span>
-                  ))}
-                </div>
-              </div>
-
-              <Link className="ai-section__action" to={activeCapability.href}>
-                {activeCapability.action}
-                <HiOutlineArrowRight aria-hidden="true" />
-              </Link>
-            </motion.div>
-          </motion.div>
+                    <Link to={active.href} className="lp-btn lp-btn--primary lp-ai__cta">
+                      <span>{active.action}</span>
+                      <LuArrowRight aria-hidden="true" />
+                    </Link>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </Reveal>
         </div>
 
-        <p className="ai-section__access-note">{t('ai.access_note')}</p>
+        <p className="lp-ai__note">{t('ai.access_note')}</p>
       </div>
     </section>
   );
