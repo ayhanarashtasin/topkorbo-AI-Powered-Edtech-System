@@ -97,7 +97,7 @@ IELTS teacher, support, settings.
 
 ## Results
 
-- Phase 3: `docs/tutor-panel/HIG-AUDIT.md`. Five Critical, four High and four Medium findings
+- Phase 3: `docs/tutor-panel/HIG-AUDIT.md`. Five Critical, three High and four Medium findings
   fixed; one Medium kept and two Low deferred, each with its reason.
 - Phase 4: `docs/tutor-panel/REDESIGN.md`. Layout measured on every page at five viewport sizes;
   titles, insets and wayfinding rows match.
