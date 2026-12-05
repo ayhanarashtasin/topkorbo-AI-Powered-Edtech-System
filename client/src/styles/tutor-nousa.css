@@ -118,8 +118,10 @@ html[data-tutor-panel="true"] :is(
   font-family: var(--tp-font);
 }
 
-/* ---- Tactile press, same values as the student panel controls ---- */
-:where(html[data-tutor-panel="true"] .ns-persistent-stage) :where(button, [role="button"]) {
+/* ---- Tactile press, same values as the student panel controls ----
+   Only on tutor pages: shared student pages (Community, Study routine …) keep exactly the
+   student panel's own press rules, which student-nousa.css applies to both panels. */
+:where(html[data-tutor-panel="true"] :is(.tp-page, .cc-page, .pv-layout)) :where(button, [role="button"]) {
   transition:
     scale 0.2s var(--ns-ease),
     translate 0.14s var(--ns-ease),
@@ -129,7 +131,7 @@ html[data-tutor-panel="true"] :is(
     box-shadow 0.24s var(--ns-ease);
 }
 
-:where(html[data-tutor-panel="true"] .ns-persistent-stage) :where(button, [role="button"]):not(:disabled):active {
+:where(html[data-tutor-panel="true"] :is(.tp-page, .cc-page, .pv-layout)) :where(button, [role="button"]):not(:disabled):active {
   scale: 0.965;
 }
 
@@ -304,12 +306,14 @@ html[data-tutor-panel="true"] :is(
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
+  /* Same timing as the student panel's .ct-btn */
   transition:
-    scale 0.2s var(--tp-ease),
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.24s var(--tp-ease);
+    color 140ms var(--tp-ease),
+    background-color 140ms var(--tp-ease),
+    border-color 140ms var(--tp-ease),
+    box-shadow 200ms var(--tp-ease),
+    translate 140ms var(--tp-ease),
+    scale 160ms var(--tp-ease);
 }
 
 .tp-btn svg {
@@ -317,7 +321,7 @@ html[data-tutor-panel="true"] :is(
 }
 
 .tp-btn:active:not(:disabled) {
-  scale: 0.965;
+  scale: 0.975;
 }
 
 .tp-btn:disabled,
@@ -1174,7 +1178,7 @@ html[data-tutor-panel="true"] dialog.app-dialog {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(html[data-tutor-panel="true"] .ns-persistent-stage) :where(button, [role="button"]):not(:disabled):active,
+  :where(html[data-tutor-panel="true"] :is(.tp-page, .cc-page, .pv-layout)) :where(button, [role="button"]):not(:disabled):active,
   .tp-btn:active:not(:disabled),
   .tp-option:active:not(:disabled) {
     scale: none;

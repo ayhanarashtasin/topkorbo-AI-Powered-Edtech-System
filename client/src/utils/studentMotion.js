@@ -749,7 +749,8 @@ const HEADER_EXIT_SELECTOR = [
   '.setting-heading',
   '.ph-page-heading',
   '.rb-hero',
-  '.tp-head',
+  // The tutor dashboard header travels with the view, like the student dashboard masthead
+  '.tp-head:not(.tp-dash > .tp-head)',
   '[data-ns-head]'
 ].join(', ');
 

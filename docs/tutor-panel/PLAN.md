@@ -124,3 +124,13 @@ IELTS teacher, support, settings.
   and a rule that restated an existing height was removed. Lean otherwise; the new shared pieces
   are `ConfirmDialog` (56 lines) and `focusInvalidField` (15 lines), and both replace
   per-page copies.
+- Follow-up pass after review:
+  - **Dark appearance:** tutor pages follow the system appearance like the student panel.
+  - **Contrast:** a scan is clean in light and dark, teacher and mentor, English and Bengali.
+  - **Shared student pages** (Community, Study routine, Reading books, Question bank, Mock test,
+    Practice history, Battle, Support, Settings) render for tutors exactly as for students.
+  - **Motion:** a side-by-side comparison with the student panel (`MOTION-PARITY.md`) matches
+    on every measured value.
+  - **Accept all** for join requests.
+  - **Toasts:** tutor error toasts stay 8 s.
+  - **Bengali:** verified in the browser.

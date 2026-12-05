@@ -222,14 +222,33 @@ keyboard walk of every page at two sizes, heading order and the skip link.
   - Student pages get no link from this; the shared stage only gains an `id`. Student pages
     keep their own page-level skip links.
 
-### L1. Error toasts time out after 4 s for everyone (Low, deferred)
-- The `Toaster` in `App.jsx` serves both panels. H2 and H3 removed the tutor pages' reliance on
-  toasts for errors people must act on, so the global timing is left for a separate change.
+### L1. Error toasts time out after 4 s (Low, fixed for tutors)
+- Error toasts on tutor pages now stay 8 s, and hovering pauses them. The student panel keeps
+  its 4 s. Errors people must act on also show next to the field or inside the dialog (H2, H3).
 
-### L2. Page changes wait for a 180 ms exit (Low, kept)
-- The page stage leaves for 180 ms before the next page enters. Input is never locked (no
-  `pointer-events` or `inert` during the transition), and reduced motion swaps it for a short
-  cross-fade. Kept because the brief asks for exact parity with the student panel.
+### L2. Page changes wait for a 180 ms exit (Low, same as the student panel)
+- The page leaves for 180 ms before the next one arrives, exactly as in the student panel.
+  `MOTION-PARITY.md` records the measured comparison. Input is never locked (no
+  `pointer-events` or `inert` during the transition), and reduced motion removes the movement.
+
+### D1. Dark appearance (High, found when the checklist was re-run)
+- **What**: the tutor panel was pinned to light. The student panel follows the system
+  appearance.
+- **Why**: `dark-mode.md › Best practices`: "Ensure that your app looks good in both appearance
+  modes" and "Avoid offering an app-specific appearance setting."
+- **Fix**:
+  - Tutor pages follow the system appearance, and the student panel's saved choice when one
+    exists, exactly like the student panel. The shared Nousa dark ramp covers both panels, and
+    the tutor-only tokens have dark values.
+  - Solid fills that carry text use `--tp-danger` and `--tp-good-solid`, which stay dark
+    enough for white text.
+  - Inputs, keyboard keys and option labels use surfaces instead of fixed white. Diagram
+    backdrops stay white, so drawings stay legible.
+  - Dark contrast: ink 13.68:1 on cards, muted 7.95:1, accent 9.32:1, action text 6.74:1, danger
+    7.49:1, control borders 4.24:1.
+  - `contrast-scan.cjs` (every text element against its real background) is clean in light and
+    dark, for teacher and mentor accounts, in English and Bengali. Along the way it caught a
+    roster button that was invisible in light mode (fixed).
 
 ## Craft notes
 
@@ -330,5 +349,6 @@ before this work.
 | M4 | `tutor-nousa.css` (scroll padding) | Done |
 | M5 | `UploadQuestion.jsx`, `MakeContestQuestionNextTwo.jsx`, `MakeContestQuestionChooseQBank.jsx/.css` | Done |
 | M6 | `App.jsx`, `tutor-nousa.css`, locales | Done |
-| L1 | `App.jsx` | Deferred (serves both panels) |
-| L2 | `utils/studentMotion.js` | Kept for parity |
+| L1 | `App.jsx` | Fixed for tutor pages (8 s) |
+| D1 | `student-nousa.css`, `tutor-nousa.css`, page stylesheets | Done |
+| L2 | `utils/studentMotion.js` | Same as the student panel (measured) |

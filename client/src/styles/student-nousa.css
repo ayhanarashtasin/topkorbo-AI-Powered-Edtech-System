@@ -436,23 +436,23 @@ html:is([data-student-panel="true"], [data-tutor-panel="true"]) .route-fallback-
 html[data-student-panel="true"] .dashboard-container,
 html[data-student-panel="true"] .dashboard-main,
 html[data-student-panel="true"] .dashboard-main--class,
-html[data-student-panel="true"] .dashboard-container:has(.rb-workspace) > .dashboard-main,
-html[data-student-panel="true"] .dashboard-container:has(.qbank-workspace) > .dashboard-main,
-html[data-student-panel="true"] .mock-dashboard-main,
-html[data-student-panel="true"] .study-routine-page,
-html[data-student-panel="true"] .study-routine-main,
-html[data-student-panel="true"] .practice-history-page,
-html[data-student-panel="true"] .practice-history-main,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .dashboard-container:has(.rb-workspace) > .dashboard-main,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .dashboard-container:has(.qbank-workspace) > .dashboard-main,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .mock-dashboard-main,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .study-routine-page,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .study-routine-main,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .practice-history-page,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .practice-history-main,
 html[data-student-panel="true"] .find-mentor-page,
 html[data-student-panel="true"] .contests-page,
 html[data-student-panel="true"] .contests-content,
-html[data-student-panel="true"] .ba-main,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .ba-main,
 html[data-student-panel="true"] .ielts-prep-container,
 html[data-student-panel="true"] .ielts-prep-main,
 html[data-student-panel="true"] .live-page,
-html[data-student-panel="true"] .dashboard-settings,
-html[data-student-panel="true"] .forum-shell,
-html[data-student-panel="true"] .forum-main {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .dashboard-settings,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .forum-shell,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .forum-main {
   background: var(--ns-bg);
   background-image: none;
   color: var(--ns-ink);
@@ -646,7 +646,7 @@ html[data-student-panel="true"] .dashboard-empty--error {
    ========================================================================== */
 
 /* ---- Shared Tactile Primary Buttons across Student Pages ---- */
-html[data-student-panel="true"] :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
   .sr-btn--primary,
   .mock-next-btn,
   .ba-btn--primary,
@@ -663,7 +663,7 @@ html[data-student-panel="true"] :is(
   transition: background-color 0.18s ease, transform 0.24s var(--ns-ease), box-shadow 0.24s var(--ns-ease), filter 0.18s ease;
 }
 
-html[data-student-panel="true"] :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
   .sr-btn--primary,
   .mock-next-btn,
   .ba-btn--primary,
@@ -678,7 +678,7 @@ html[data-student-panel="true"] :is(
 }
 
 /* ---- Shared Elevated Hero & Section Cards ---- */
-html[data-student-panel="true"] :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
   .sr-hero,
   .find-mentor-discovery,
   .contests-filter-bar,
@@ -705,7 +705,7 @@ html[data-student-panel="true"] :is(
   transition: transform 0.28s var(--ns-ease), box-shadow 0.24s var(--ns-ease), background-color 0.18s ease;
 }
 
-html[data-student-panel="true"] :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
   .ielts-dist-card,
   .ielts-segment-card,
   .ticket-card,
@@ -743,7 +743,7 @@ html[data-student-panel="true"] .dashboard-main--class .cls-mentor--btn:hover {
 }
 
 /* ---- Study Routine Scoped Token Remap ---- */
-html[data-student-panel="true"] .study-routine-page {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .study-routine-page {
   --sr-cream: var(--ns-bg);
   --sr-peach: var(--ns-card-2);
   --sr-sand: var(--ns-line-2);
@@ -769,7 +769,7 @@ html[data-student-panel="true"] .study-routine-page {
   --sr-warning-border: color-mix(in oklab, var(--ns-warn) 38%, transparent);
 }
 
-html[data-student-panel="true"] .sr-view-tabs {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .sr-view-tabs {
   background: var(--ns-card-2);
   box-shadow: inset 0 0 0 1px var(--ns-line);
   border-radius: 11px;
@@ -777,7 +777,7 @@ html[data-student-panel="true"] .sr-view-tabs {
   padding: 4px;
 }
 
-html[data-student-panel="true"] .sr-tab-btn--active {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .sr-tab-btn--active {
   background: var(--ns-card);
   color: var(--ns-ink);
   box-shadow: 0 1px 2px #00000018;
@@ -795,7 +795,7 @@ html[data-student-panel="true"] .find-mentor-page {
 }
 
 /* ---- Question Bank & Mock Test & Battle ---- */
-html[data-student-panel="true"] .qbank-tabs-wrapper {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .qbank-tabs-wrapper {
   background: var(--ns-card-2);
   box-shadow: inset 0 0 0 1px var(--ns-line);
   border: none;
@@ -803,14 +803,14 @@ html[data-student-panel="true"] .qbank-tabs-wrapper {
   padding: 4px;
 }
 
-html[data-student-panel="true"] .qbank-tab-btn--active {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .qbank-tab-btn--active {
   background: var(--ns-card);
   color: var(--ns-ink);
   box-shadow: 0 1px 2px #0000001c;
   border-radius: 8px;
 }
 
-html[data-student-panel="true"] .qbank-search-bar,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .qbank-search-bar,
 html[data-student-panel="true"] .contests-search-input {
   background: var(--ns-card);
   border: none;
@@ -818,29 +818,29 @@ html[data-student-panel="true"] .contests-search-input {
   box-shadow: inset 0 0 0 1px var(--ns-line), var(--ns-shadow);
 }
 
-html[data-student-panel="true"] .qbank-search-bar:focus-within,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .qbank-search-bar:focus-within,
 html[data-student-panel="true"] .contests-search-input:focus {
   box-shadow: inset 0 0 0 1.5px var(--ns-accent), 0 0 0 4px var(--ns-accent-soft);
 }
 
-html[data-student-panel="true"] .mock-streak-widget {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .mock-streak-widget {
   background: var(--ns-tile-2);
   border: none;
   box-shadow: inset 0 0 0 1px var(--ns-line);
   color: var(--ns-ink);
 }
 
-html[data-student-panel="true"] .mock-stepper__dot--current,
-html[data-student-panel="true"] .mock-stepper__dot--done,
-html[data-student-panel="true"] .ba-stepper__dot--current,
-html[data-student-panel="true"] .ba-stepper__dot--done {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .mock-stepper__dot--current,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .mock-stepper__dot--done,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .ba-stepper__dot--current,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .ba-stepper__dot--done {
   background: var(--ns-accent);
   border-color: var(--ns-accent);
   color: var(--ns-accent-ink);
 }
 
-html[data-student-panel="true"] .mock-subject-card--selected,
-html[data-student-panel="true"] .ba-mode-card--selected {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .mock-subject-card--selected,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .ba-mode-card--selected {
   box-shadow: inset 0 0 0 2px var(--ns-accent), 0 0 0 4px var(--ns-accent-soft);
 }
 
@@ -922,12 +922,12 @@ html[data-student-panel="true"] .priority-normal {
   color: var(--ns-accent-text);
 }
 
-html[data-student-panel="true"] .qbank-source-card--board .qbank-source-card__action,
-html[data-student-panel="true"] .qbank-source-preview__num {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .qbank-source-card--board .qbank-source-card__action,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .qbank-source-preview__num {
   color: var(--ns-accent-text);
 }
 
-html[data-student-panel="true"] .qbank-source-modal__badge {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .qbank-source-modal__badge {
   background: var(--ns-accent-soft);
   color: var(--ns-accent-text);
   border-color: rgba(201, 125, 75, 0.32);
@@ -1120,16 +1120,16 @@ html:is([data-student-panel="true"], [data-tutor-panel="true"]) [data-ns-glide="
 }
 
 /* Clean warm tracks for horizontal pill groups */
-html[data-student-panel="true"] .sr-view-tabs,
-html[data-student-panel="true"] .rb-group-pills,
-html[data-student-panel="true"] .qbank-tabs-wrapper,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .sr-view-tabs,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .rb-group-pills,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .qbank-tabs-wrapper,
 html[data-student-panel="true"] .live-page__tab-pills {
   background: var(--ns-card-2);
   box-shadow: inset 0 0 0 1px var(--ns-line);
 }
 
 /* Smooth tactile button click compression + toggle spring across ALL student views */
-html[data-student-panel="true"] :where(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :where(
   .sr-btn,
   .rb-btn,
   .rb-clear-filters,
@@ -1151,7 +1151,7 @@ html[data-student-panel="true"] :where(
     box-shadow 0.24s var(--ns-ease);
 }
 
-html[data-student-panel="true"] :where(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :where(
   .sr-btn,
   .rb-btn,
   .rb-clear-filters,
@@ -1166,14 +1166,14 @@ html[data-student-panel="true"] :where(
 }
 
 /* Smooth spring knob on switches (e.g. Battle negative marking toggle) */
-html[data-student-panel="true"] .ba-toggle__knob,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .ba-toggle__knob,
 html[data-student-panel="true"] [role="switch"] > * {
   transition: transform 0.42s var(--ns-ease-back), background-color 0.2s ease;
 }
 
 /* Fine-pointer tactile hover lift across interactive student feature cards */
 @media (hover: hover) and (pointer: fine) {
-  html[data-student-panel="true"] :where(
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) :where(
     .qbank-card,
     .ba-mode-card,
     .mock-standard-card,
@@ -1190,7 +1190,7 @@ html[data-student-panel="true"] [role="switch"] > * {
       background-color 0.2s ease;
   }
 
-  html[data-student-panel="true"] :where(
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) :where(
     .qbank-card,
     .ba-mode-card,
     .mock-standard-card,
@@ -1205,13 +1205,13 @@ html[data-student-panel="true"] [role="switch"] > * {
 }
 
 /* ---- Smooth Modal Entry (@starting-style progressive enhancement) ---- */
-html[data-student-panel="true"] .support-modal,
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .support-modal,
 html[data-student-panel="true"] [role="dialog"] {
   transition: opacity 0.24s var(--ns-ease), transform 0.34s var(--ns-ease-back);
 }
 
 @starting-style {
-  html[data-student-panel="true"] .support-modal {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .support-modal {
     opacity: 0;
     transform: translateY(10px) scale(0.97);
   }
@@ -1283,19 +1283,19 @@ html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
   color: #fffdf9;
 }
 
-html[data-student-panel="true"] :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
   .student-live-page .btn-primary,
   .study-routine-page .sr-btn--primary,
   .mc-workspace .mc-btn--primary
 ):hover:not(:disabled) { background: var(--ns-study-action-hover, #643725); }
 
-html[data-student-panel="true"] :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
   .sr-view-tabs, .rb-group-pills, .student-live-page .live-page__tab-pills, .mc-chips
 ) > .ns-glide-pill--solid {
   background: var(--ns-study-selection, #ead3bf);
 }
 
-html[data-student-panel="true"] :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
   .sr-view-tabs, .rb-group-pills, .student-live-page .live-page__tab-pills, .mc-chips
 ) :is(.sr-tab-btn--active, .rb-group-pill--active, .live-page__tab-pill--active, .mc-chip[aria-pressed="true"]),
 html[data-student-panel="true"] .student-live-page .live-page__tab-pill--active .live-page__tab-counter {
@@ -1305,7 +1305,7 @@ html[data-student-panel="true"] .student-live-page .live-page__tab-pill--active 
 html[data-student-panel="true"] .student-live-page .live-page__tab-pill--active { background: var(--ns-study-selection, #ead3bf) !important; }
 html[data-student-panel="true"] .mc-workspace .mc-chip[aria-pressed="true"] { background: var(--ns-study-selection, #ead3bf); }
 
-html[data-student-panel="true"] :is(.sr-view-tabs .sr-tab-btn, .mc-chips .mc-chip) {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(.sr-view-tabs .sr-tab-btn, .mc-chips .mc-chip) {
   min-height: 44px;
 }
 
@@ -1471,7 +1471,7 @@ html[data-student-panel="true"] :is(.sr-view-tabs .sr-tab-btn, .mc-chips .mc-chi
   }
 
   /* Reading Room chrome & MindMap / KnowledgeTree (keep .rb-pdf-page-wrap white) */
-  html[data-student-panel="true"] .rb-reader {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .rb-reader {
     --rb-reader-ink: var(--ns-ink);
     --rb-reader-cocoa: var(--ns-study-accent);
     --rb-reader-clay: var(--ns-accent);
@@ -1482,27 +1482,27 @@ html[data-student-panel="true"] :is(.sr-view-tabs .sr-tab-btn, .mc-chips .mc-chi
     color: var(--ns-ink);
   }
 
-  html[data-student-panel="true"] .rb-reader__main {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .rb-reader__main {
     background: var(--ns-bg);
     background-image: none;
   }
 
-  html[data-student-panel="true"] .rb-reader-header {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .rb-reader-header {
     background: var(--ns-card);
     background-image: none;
     border-bottom-color: var(--ns-line);
     box-shadow: none;
   }
 
-  html[data-student-panel="true"] .rb-reader-header__eyebrow {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .rb-reader-header__eyebrow {
     color: var(--ns-accent-text);
   }
 
-  html[data-student-panel="true"] .rb-reader-header__context p {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .rb-reader-header__context p {
     color: var(--ns-muted);
   }
 
-  html[data-student-panel="true"] :is(
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
     .rb-chapnav,
     .rb-chapnav__bookmarks,
     .rb-toolbar,
@@ -1521,13 +1521,13 @@ html[data-student-panel="true"] :is(.sr-view-tabs .sr-tab-btn, .mc-chips .mc-chi
     border-color: var(--ns-line);
   }
 
-  html[data-student-panel="true"] .rb-chapnav__header {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .rb-chapnav__header {
     background: var(--ns-card-2);
     color: var(--ns-ink);
     border-bottom-color: var(--ns-line);
   }
 
-  html[data-student-panel="true"] :is(
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
     .rb-toolbar__group,
     .rb-toolbar__colors,
     .rb-toolbar__sizes,
@@ -1562,16 +1562,16 @@ html[data-student-panel="true"] :is(.sr-view-tabs .sr-tab-btn, .mc-chips .mc-chi
     border-color: var(--ns-line);
   }
 
-  html[data-student-panel="true"] .rb-highlight-text {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .rb-highlight-text {
     background: var(--ns-card-2);
     color: var(--ns-ink);
   }
 
-  html[data-student-panel="true"] .rb-ktree__canvas::after {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .rb-ktree__canvas::after {
     background: color-mix(in oklab, var(--ns-card) 92%, transparent);
   }
 
-  html[data-student-panel="true"] :is(
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
     .rb-chapnav__book-ai-btn:hover,
     .rb-chapnav__item:hover,
     .rb-toolbar__btn:hover:not(:disabled),
@@ -1584,20 +1584,20 @@ html[data-student-panel="true"] :is(.sr-view-tabs .sr-tab-btn, .mc-chips .mc-chi
     color: var(--ns-ink);
   }
 
-  html[data-student-panel="true"] :is(.rb-no-highlights p, .rb-toolbar__page-input) {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(.rb-no-highlights p, .rb-toolbar__page-input) {
     color: var(--ns-ink);
   }
 
-  html[data-student-panel="true"] .rb-chat-message {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .rb-chat-message {
     background: var(--ns-card-3);
     color: var(--ns-ink);
   }
 
-  html[data-student-panel="true"] :is(.rb-eraser-popover, .rb-eraser-settings-popover)::after {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(.rb-eraser-popover, .rb-eraser-settings-popover)::after {
     border-bottom-color: var(--ns-card);
   }
 
-  html[data-student-panel="true"] :is(.rb-mindmap, .rb-ktree) {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(.rb-mindmap, .rb-ktree) {
     --mm-ink: var(--ns-ink);
     --mm-secondary: var(--ns-ink-2);
     --mm-tertiary: var(--ns-muted);
@@ -1608,11 +1608,11 @@ html[data-student-panel="true"] :is(.sr-view-tabs .sr-tab-btn, .mc-chips .mc-chi
     --mm-hover: var(--ns-card-2);
   }
 
-  html[data-student-panel="true"] .rb-mindmap__header-icon {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .rb-mindmap__header-icon {
     color: var(--ns-bg);
   }
 
-  html[data-student-panel="true"] :is(
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
     .rb-mindmap__pill,
     [data-node-type] .rb-mindmap__pill,
     .rb-mindmap__section--definitions,
@@ -1623,8 +1623,8 @@ html[data-student-panel="true"] :is(.sr-view-tabs .sr-tab-btn, .mc-chips .mc-chi
     border-color: var(--ns-line);
   }
 
-  html[data-student-panel="true"] .rb-mindmap__skeleton-node,
-  html[data-student-panel="true"] .rb-mindmap__skeleton-line {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .rb-mindmap__skeleton-node,
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) .rb-mindmap__skeleton-line {
     background: var(--ns-card-2);
   }
 
@@ -1796,7 +1796,7 @@ html[data-student-panel="true"] .find-mentor-modal__panel {
 }
 
 /* Universal tactile press & smooth state transitions on student controls */
-html[data-student-panel="true"] :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
   .forum-feed-tab,
   .forum-category-chip,
   .forum-header-actions > :is(a, button),
@@ -1853,7 +1853,7 @@ html[data-student-panel="true"] :is(
     box-shadow 0.24s var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
-html[data-student-panel="true"] :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
   .forum-feed-tab,
   .forum-category-chip,
   .forum-header-actions > :is(a, button),
@@ -1904,7 +1904,7 @@ html[data-student-panel="true"] :is(
   scale: 0.965;
 }
 
-html[data-student-panel="true"] :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
   .ph-attempt__button,
   .rb-chapter-item,
   .rb-book-card__toggle,
@@ -1927,7 +1927,7 @@ html[data-student-panel="true"] :is(
     box-shadow 0.26s var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
-html[data-student-panel="true"] :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
   .ph-attempt__button,
   .rb-chapter-item,
   .rb-book-card__toggle,
@@ -1946,7 +1946,7 @@ html[data-student-panel="true"] :is(
 }
 
 /* Gentle progress bar, stepper, & theme surface transitions */
-html[data-student-panel="true"] :is(
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
   .ba-stepper__line,
   .mock-stepper__line,
   .ba-stepper__dot,
@@ -1961,12 +1961,12 @@ html[data-student-panel="true"] :is(
     border-color 0.26s ease;
 }
 
-html[data-student-panel="true"] .setting-panel {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) .setting-panel {
   transition: background-color 0.22s ease, border-color 0.22s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html[data-student-panel="true"] :is(
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
     .forum-post,
     .rb-book-card,
     .qbank-option-card,
@@ -1990,7 +1990,7 @@ html[data-student-panel="true"] .setting-panel {
       box-shadow 0.28s var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
-  html[data-student-panel="true"] :is(
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
     .forum-post,
     .rb-book-card,
     .qbank-option-card,
@@ -2027,7 +2027,7 @@ html[data-student-panel="true"] .setting-panel {
     animation-duration: 0.01ms !important;
   }
 
-  html[data-student-panel="true"] :is(
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
     .forum-feed-tab,
     .forum-category-chip,
     .rb-group-pill,
@@ -2048,7 +2048,7 @@ html[data-student-panel="true"] .setting-panel {
     transition-duration: 0.01ms !important;
   }
 
-  html[data-student-panel="true"] :is(
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
     .forum-feed-tab,
     .forum-category-chip,
     .rb-group-pill,
@@ -2066,7 +2066,7 @@ html[data-student-panel="true"] .setting-panel {
     .rb-book-card,
     .forum-post
   ):hover,
-  html[data-student-panel="true"] :is(
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(
     .forum-feed-tab,
     .forum-category-chip,
     .rb-group-pill,

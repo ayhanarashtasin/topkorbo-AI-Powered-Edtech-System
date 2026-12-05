@@ -83,8 +83,9 @@ The Process items:
 - [x] Larger text: 200% browser zoom (a 720×450 CSS viewport) lays out with no overflow and
       nothing clipped. The kit is mostly px, so text grows with zoom, not with a font-size-only
       setting
-- [ ] Dark mode: **not applicable yet**. The tutor panel is light only (`color-scheme: light`);
-      a dark tutor theme is deferred.
+- [x] Dark mode: tutor pages follow the system appearance like the student panel. A contrast
+      scan of every text element is clean in light and dark, for both account types, in English
+      and Bengali
 - [x] Touch targets under a finger: 44 px for primary controls, 40 px minimum for small ones
       (measured). Web pages have no native safe-area chrome.
 
@@ -106,15 +107,17 @@ The rest:
       linked with `aria-describedby`. Focus goes to the first failing field, and each message
       clears when its field is valid
 
-Every browser check ran in English. Bengali was not rendered. The new Live classes and dossier
-dialog strings are English only, like the rest of those pages' copy.
+A Bengali pass ran in the browser (`bn-keys.cjs`, `contrast-scan.cjs`, `layout-metrics.cjs`):
+- no raw translation keys on any tutor page
+- no missing glyphs
+- contrast is clean in both themes
+- layout is clean at 375, 390 and 1440 px, after fixing a roster grid that overflowed at 375 px
 
 ## Follow-ups
 
-- "Accept all" for join requests on the dashboard.
-- A Bengali pass in the browser.
-- Deferred elsewhere, with reasons in `HIG-AUDIT.md`: a dark tutor theme, and the 4 s toast
-  timing shared with the student panel.
+None open from this pass. "Accept all" for join requests is built: requests are accepted oldest
+first, one at a time, so the 30-student limit stops cleanly. Partial results are reported with
+the server's reason.
 
 ## Not changed, on purpose
 

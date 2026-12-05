@@ -38,6 +38,16 @@ Implementation: `client/src/styles/tutor-nousa.css` (the `tp-` kit).
 
 Radii: controls 9 (`--ns-r-sm`), inputs and rows 12, cards 16, panels 20. Nested radius = outer − padding.
 
+**Dark appearance.** Follows the system like the student panel, using the same Nousa dark ramp.
+The tutor-only tokens switch to: accent `#f4b88f`, bar `#e29b6a`, selection `#493124` with
+`#f2ebe2`, action `#884a2f` (hover `#9c5838`), good `#9ad5ac`, warn `#f4cc86`, bad `#ffaba0`,
+danger `#863e37`, good-solid `#2e6b46`. Solid fills that carry text use `--tp-danger` and
+`--tp-good-solid`, never the status colours.
+
+**Shared student pages** in the tutor sidebar (Community, Study routine, Reading books, Question
+bank, Mock test, Practice history, Battle, Support, Settings) use the student rules unchanged.
+Tutor rules stay inside tutor pages (`.tp-page`, `.cc-page`, `.pv-layout`).
+
 ## Type (Urbanist, tabular figures)
 
 | Use | Size / line | Weight |
