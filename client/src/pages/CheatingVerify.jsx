@@ -17,14 +17,14 @@ import './CheatingVerify.css';
 const STATUS_META = {
   pending_review: {
     cls: 'pending',
-    labelEn: 'Pending Review',
+    labelEn: 'To review',
     labelBn: 'পর্যালোচনার অপেক্ষায়',
-    badgeTextEn: 'Action Required',
+    badgeTextEn: 'Needs review',
     badgeTextBn: 'পর্যালোচনা প্রয়োজন'
   },
   confirmed_cheating: {
     cls: 'confirmed',
-    labelEn: 'Confirmed Cheating',
+    labelEn: 'Cheating confirmed',
     labelBn: 'নিশ্চিত অসদুপায়',
     badgeTextEn: 'Disqualified',
     badgeTextBn: 'বহিষ্কৃত'
@@ -37,6 +37,23 @@ const STATUS_META = {
     badgeTextBn: 'অব্যাহতি'
   }
 };
+
+// Plain names for the proctor's violation types (server enum in ProctorViolation)
+const VIOLATION_LABELS = {
+  MOBILE_PHONE_DETECTED: { en: 'Phone in view', bn: 'মোবাইল ফোন শনাক্ত' },
+  MULTIPLE_FACES: { en: 'More than one face', bn: 'একাধিক মুখ' },
+  NO_FACE_DETECTED: { en: 'No face in view', bn: 'মুখ দেখা যায়নি' },
+  TAB_SWITCH: { en: 'Left the exam tab', bn: 'পরীক্ষার ট্যাব ছেড়েছে' },
+  FULLSCREEN_EXIT: { en: 'Left full screen', bn: 'ফুল স্ক্রিন ছেড়েছে' },
+  CAMERA_FEED_LOST: { en: 'Camera off', bn: 'ক্যামেরা বন্ধ' }
+};
+
+function violationLabel(type, en) {
+  const key = type || 'MOBILE_PHONE_DETECTED';
+  const label = VIOLATION_LABELS[key];
+  if (label) return en ? label.en : label.bn;
+  return String(key).toLowerCase().replace(/_/g, ' ');
+}
 
 function formatTimestamp(ts) {
   if (!ts) return '—';
@@ -1203,7 +1220,7 @@ export default function CheatingVerify() {
                         </span>
                       )}
                       <span className="pv-detection-tag">
-                        {(snap.violationType || 'MOBILE_PHONE_DETECTED').replace(/_/g, ' ')}
+                        {violationLabel(snap.violationType, en)}
                       </span>
                       {typeof snap.confidence === 'number' && (
                         <span className="pv-confidence-tag">{snap.confidence}%</span>
@@ -1216,7 +1233,7 @@ export default function CheatingVerify() {
 
                     <div className="pv-snapshot-card__body">
                       <div className="pv-snapshot-row">
-                        <span className="pv-snapshot-label">{en ? 'Timestamp' : 'সময়'}:</span>
+                        <span className="pv-snapshot-label">{en ? 'Time' : 'সময়'}</span>
                         <span className="pv-snapshot-val pv-mono">
                           {formatTimestamp(snap.timestamp || snap.createdAt)}
                         </span>
@@ -1385,11 +1402,8 @@ export default function CheatingVerify() {
                 </div>
                 <div className="pv-detail-item">
                   <span className="pv-detail-label">{en ? 'Flag type' : 'শনাক্তকরণের ধরন'}</span>
-                  <span className="pv-detail-value pv-mono">
-                    {(currentLightboxSnapshot.violationType || 'MOBILE_PHONE_DETECTED').replace(
-                      /_/g,
-                      ' '
-                    )}
+                  <span className="pv-detail-value">
+                    {violationLabel(currentLightboxSnapshot.violationType, en)}
                   </span>
                 </div>
                 <div className="pv-detail-item">
@@ -1401,7 +1415,7 @@ export default function CheatingVerify() {
                   </span>
                 </div>
                 <div className="pv-detail-item">
-                  <span className="pv-detail-label">{en ? 'Timestamp' : 'সময়'}</span>
+                  <span className="pv-detail-label">{en ? 'Time' : 'সময়'}</span>
                   <span className="pv-detail-value pv-mono">
                     {formatTimestamp(
                       currentLightboxSnapshot.timestamp || currentLightboxSnapshot.createdAt

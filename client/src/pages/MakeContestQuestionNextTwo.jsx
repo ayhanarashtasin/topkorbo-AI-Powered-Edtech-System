@@ -1167,7 +1167,7 @@ export default function MakeContestQuestionNextTwo() {
 
                     {/* Question Text */}
                     {(q.questionText || q.text) && (
-                      <div 
+                      <div
                         style={{
                           margin: '0 0 1rem 0',
                           fontSize: '0.95rem',
@@ -1403,38 +1403,37 @@ export default function MakeContestQuestionNextTwo() {
           {/* ═══════ Option 2 Expanded: Upload New Question ═══════ */}
           {activeOption === 'new' && (
             <div className="uq-workspace" style={{ padding: 0, border: 'none', background: 'transparent', width: '100%', boxSizing: 'border-box' }}>
-              <div className="cq-section-top-bar" style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <button type="button" className="cq-back-btn" onClick={handleBackToOptions}>
-                  <LuArrowLeft size={16} />
+              <div className="cq-section-top-bar">
+                <button type="button" className="tp-btn tp-btn--ghost tp-btn--sm" onClick={handleBackToOptions}>
+                  <LuArrowLeft size={16} aria-hidden="true" />
                   {language === 'en' ? 'Back' : 'ফিরে যান'}
                 </button>
-                <h3 className="cc-section__title" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <LuSquarePen size={20} style={{ color: 'var(--tp-accent)' }} />
-                  <span>{language === 'en' ? 'Upload New Question' : 'নতুন প্রশ্ন আপলোড করুন'}</span>
-                </h3>
+                <h2 className="cc-section__title">{language === 'en' ? 'Write a new question' : 'নতুন প্রশ্ন আপলোড করুন'}</h2>
               </div>
 
-              {/* ── AI Question Helper ── */}
-              <div className="uq-section" style={{ borderLeft: '4px solid var(--tp-mark)' }}>
-                <div
-                  className="uq-section__title"
-                  style={{ cursor: 'pointer', userSelect: 'none' }}
+              {/* ── Convert a question to LaTeX ── */}
+              <div className="uq-section">
+                <button
+                  type="button"
+                  className="tp-disclosure"
+                  aria-expanded={showAiHelper}
+                  aria-controls="cq-ai-helper"
                   onClick={() => setShowAiHelper(prev => !prev)}
                 >
-                  
-                  {language === 'en' ? 'AI Question Helper' : 'এআই প্রশ্ন সহকারী'}
-                  <span style={{ marginLeft: 'auto', fontSize: '0.78rem', fontWeight: 600, color: 'var(--tp-muted)' }}>
-                    {showAiHelper ? (language === 'en' ? '▲ Collapse' : '▲ সংকুচিত করুন') : (language === 'en' ? '▼ Expand' : '▼ বিস্তারিত')}
+                  {language === 'en' ? 'Convert a question to LaTeX' : 'প্রশ্নকে LaTeX-এ রূপান্তর করুন'}
+                  <span className="tp-disclosure__hint">
+                    {showAiHelper ? (language === 'en' ? 'Hide' : 'লুকান') : (language === 'en' ? 'Open' : 'খুলুন')}
+                    <LuChevronDown size={16} className="tp-disclosure__chevron" aria-hidden="true" />
                   </span>
-                </div>
+                </button>
                 <p className="uq-section__desc">
                   {language === 'en'
-                    ? 'Paste a question or upload an image — get a clean LaTeX version you can apply to the form below.'
-                    : 'একটি প্রশ্ন পেস্ট করুন বা একটি ছবি আপলোড করুন — নিচের ফর্মে প্রয়োগ করার জন্য একটি পরিষ্কার LaTeX সংস্করণ পান।'}
+                    ? 'Paste a question or upload a photo of it. The helper returns LaTeX you can apply to the form below.'
+                    : 'একটি প্রশ্ন পেস্ট করুন বা এর ছবি আপলোড করুন। সহকারী LaTeX ফেরত দেবে, যা নিচের ফর্মে বসানো যাবে।'}
                 </p>
 
                 {showAiHelper && (
-                  <div className="aih-page" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.05fr)', maxWidth: '100%', padding: '8px 0 0' }}>
+                  <div id="cq-ai-helper" className="aih-page aih-page--inline">
                     {/* ── Input Card ── */}
                     <section className="aih-card aih-card--input">
                       <div className="aih-card__header">
@@ -1594,7 +1593,6 @@ export default function MakeContestQuestionNextTwo() {
               {/* ── Section 1: Question Type ── */}
               <div className="uq-section">
                 <div className="uq-section__title">
-                  <span className="uq-section__title-icon"><LuClipboardList size={18} /></span>
                   {t('uq.section.type')}
                 </div>
                 <p className="uq-section__desc">{t('uq.section.type.desc')}</p>
@@ -1629,7 +1627,6 @@ export default function MakeContestQuestionNextTwo() {
               {/* ── Section 2: Question Text (LaTeX Editor) ── */}
               <div className="uq-section">
                 <div className="uq-section__title">
-                  <span className="uq-section__title-icon"><LuFileText size={18} /></span>
                   {t('uq.section.question')}
                 </div>
                 <p className="uq-section__desc">{t('uq.section.question.desc')}</p>
@@ -1705,12 +1702,11 @@ export default function MakeContestQuestionNextTwo() {
               {questionType === 'written' && (
                 <div className="uq-section">
                   <div className="uq-section__title">
-                    <span className="uq-section__title-icon"><LuClipboardList size={18} /></span>
                     {language === 'en' ? 'Descriptive Options' : 'বর্ণনামূলক অপশন'}
                   </div>
                   <p className="uq-section__desc">
-                    {language === 'en' 
-                      ? 'Would you like to include multiple choice options for this descriptive/written question?' 
+                    {language === 'en'
+                      ? 'Would you like to include multiple choice options for this descriptive/written question?'
                       : 'আপনি কি এই বর্ণনামূলক/লিখিত প্রশ্নের সাথে বহুনির্বাচনী অপশন যুক্ত করতে চান?'}
                   </p>
                   <div style={{ marginTop: '12px' }}>
@@ -1733,7 +1729,6 @@ export default function MakeContestQuestionNextTwo() {
               {questionType === 'cq' && (
                 <div className="uq-section">
                   <div className="uq-section__title">
-                    <span className="uq-section__title-icon"><LuLightbulb size={18} /></span>
                     {t('uq.section.cq')}
                   </div>
                   <p className="uq-section__desc">{t('uq.section.cq.desc')}</p>
@@ -1768,7 +1763,6 @@ export default function MakeContestQuestionNextTwo() {
               {(questionType === 'mcq' || (questionType === 'written' && showWrittenOptions)) && (
                 <div className="uq-section">
                   <div className="uq-section__title">
-                    <span className="uq-section__title-icon"><LuCircleCheck size={18} /></span>
                     {t('uq.section.options')}
                   </div>
                   <p className="uq-section__desc">{t('uq.section.options.desc')}</p>
@@ -1830,7 +1824,6 @@ export default function MakeContestQuestionNextTwo() {
               {/* ── Section: Solution Explanation (LaTeX Editor) ── */}
               <div className="uq-section animate-fade-in">
                 <div className="uq-section__title">
-                  <span className="uq-section__title-icon"><LuLightbulb size={18} /></span>
                   {language === 'en' ? 'Solution Explanation' : 'সমাধান ব্যাখ্যা'}
                 </div>
                 <p className="uq-section__desc">
@@ -1841,20 +1834,22 @@ export default function MakeContestQuestionNextTwo() {
 
                 {/* ── Mini AI Solution Helper ── */}
                 {questionType !== 'cq' && (
-                  <div style={{ marginBottom: '18px', border: '1.5px dashed var(--tp-line-2)', borderRadius: 'var(--radius-md)', padding: '14px 18px', background: 'var(--tp-recess)' }}>
-                    <div
-                      style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', userSelect: 'none' }}
+                  <div className="tp-helper">
+                    <button
+                      type="button"
+                      className="tp-disclosure tp-disclosure--sm"
+                      aria-expanded={showAiSolHelper}
+                      aria-controls="cq-ai-solution-helper"
                       onClick={() => setShowAiSolHelper(prev => !prev)}
                     >
-                      <span style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--tp-ink)' }}>
-                        {language === 'en' ? 'AI Solution Extractor' : 'এআই সমাধান এক্সট্র্যাক্টর'}
+                      {language === 'en' ? 'Convert a worked solution to LaTeX' : 'সমাধানকে LaTeX-এ রূপান্তর করুন'}
+                      <span className="tp-disclosure__hint">
+                        {showAiSolHelper ? (language === 'en' ? 'Hide' : 'লুকান') : (language === 'en' ? 'Open' : 'খুলুন')}
+                        <LuChevronDown size={16} className="tp-disclosure__chevron" aria-hidden="true" />
                       </span>
-                      <span style={{ marginLeft: 'auto', fontSize: '0.74rem', fontWeight: 600, color: 'var(--tp-muted)' }}>
-                        {showAiSolHelper ? (language === 'en' ? '▲ Collapse' : '▲ সংকুচিত') : (language === 'en' ? '▼ Expand' : '▼ বিস্তারিত')}
-                      </span>
-                    </div>
+                    </button>
                     {showAiSolHelper && (
-                      <div style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      <div id="cq-ai-solution-helper" className="tp-helper__body">
                         <p style={{ fontSize: '0.82rem', color: 'var(--tp-muted)', margin: 0 }}>
                           {language === 'en'
                             ? 'Upload an image of the worked solution or paste it as text — AI will extract the LaTeX.'
@@ -2100,7 +2095,6 @@ export default function MakeContestQuestionNextTwo() {
               {/* ── Section 4: Subject / Paper / Chapter / Topic ── */}
               <div className="uq-section">
                 <div className="uq-section__title">
-                  <span className="uq-section__title-icon"><LuUpload size={18} /></span>
                   {t('uq.section.classification')}
                 </div>
                 <p className="uq-section__desc">{t('uq.section.classification.desc')}</p>
@@ -2167,7 +2161,6 @@ export default function MakeContestQuestionNextTwo() {
               {/* ── Section 5: Tags ── */}
               <div className="uq-section">
                 <div className="uq-section__title">
-                  <span className="uq-section__title-icon"><LuPlus size={18} /></span>
                   {t('uq.section.tags')}
                 </div>
                 <p className="uq-section__desc">{t('uq.section.tags.desc')}</p>
@@ -2307,7 +2300,7 @@ export default function MakeContestQuestionNextTwo() {
                 }}
               >
                 <LuCircleCheck size={20} />
-                {isSubmitting 
+                {isSubmitting
                   ? (language === 'en' ? 'Uploading...' : 'আপলোড হচ্ছে...')
                   : (language === 'en' ? 'Upload & Confirm Question' : 'আপলোড এবং প্রশ্ন নিশ্চিত করুন')}
               </button>

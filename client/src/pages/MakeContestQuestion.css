@@ -857,3 +857,11 @@
   background: var(--tp-selection);
   box-shadow: inset 0 0 0 1px var(--tp-accent);
 }
+
+/* Composer header row on /next-two */
+.cq-section-top-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}

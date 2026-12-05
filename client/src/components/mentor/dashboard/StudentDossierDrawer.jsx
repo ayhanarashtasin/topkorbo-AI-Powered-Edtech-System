@@ -27,7 +27,7 @@ const TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'practice', label: 'Practice' },
   { id: 'contests', label: 'Contests & mocks' },
-  { id: 'notes', label: 'Assignments & Notes' }
+  { id: 'notes', label: 'Notes and work' }
 ];
 
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
@@ -689,7 +689,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                 </div>
 
                 <p className="mc-review-card__assignment-body">
-                  <strong>Assigned Task:</strong> {sub.body}
+                  <strong>Task</strong> {sub.body}
                 </p>
 
                 {sub.attachments?.length > 0 && (
@@ -697,7 +697,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                 )}
 
                 <div className="mc-review-card__work">
-                  <span className="mc-review-card__label">Student's Submission:</span>
+                  <span className="mc-review-card__label">Answer</span>
                   {sub.submission?.body && (
                     <div className="mc-review-card__work-content">
                       {sub.submission.body}
@@ -715,7 +715,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
 
                 <div className="mc-review-card__feedback">
                   <label className="mc-review-card__label" htmlFor={`feedback-${sub._id}`}>
-                    Mentor Feedback & Correction Notes:
+                    Your feedback
                   </label>
                   <textarea
                     id={`feedback-${sub._id}`}
@@ -723,7 +723,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                     rows={2}
                     value={reviewDrafts[sub._id] ?? sub.feedback?.body ?? ''}
                     onChange={(e) => setReviewDrafts((prev) => ({ ...prev, [sub._id]: e.target.value }))}
-                    placeholder="Write constructive feedback for the student (e.g. Great solution for problem 2, but check your signs in problem 4)..."
+                    placeholder="What was right, and what to fix"
                   />
                 </div>
 
@@ -734,7 +734,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                     disabled={reviewBusyId === sub._id}
                     onClick={() => handleReview(sub, 'return')}
                   >
-                    {reviewBusyId === sub._id ? 'Saving…' : 'Request Revision'}
+                    {reviewBusyId === sub._id ? 'Saving…' : 'Send back'}
                   </button>
                   <button
                     type="button"
@@ -742,7 +742,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                     disabled={reviewBusyId === sub._id}
                     onClick={() => handleReview(sub, 'approve')}
                   >
-                    {reviewBusyId === sub._id ? 'Saving…' : '✓ Mark Complete'}
+                    {reviewBusyId === sub._id ? 'Saving…' : 'Mark complete'}
                   </button>
                 </div>
               </div>
@@ -795,7 +795,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
           attachments={composerAttachments}
           onChange={setComposerAttachments}
           disabled={saving}
-          label="Attach Reference PDF / Question Image"
+          label="Attach a PDF or image"
         />
 
         <div className="mc-composer__footer">

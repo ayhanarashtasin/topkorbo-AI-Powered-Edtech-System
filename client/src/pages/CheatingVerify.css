@@ -429,9 +429,9 @@
   font-weight: 600;
 }
 
+/* Figures and times: the interface font with tabular figures, as on every tutor page */
 .pv-mono {
-  font-family: ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
-  font-size: 0.82rem;
+  font-family: inherit;
   font-variant-numeric: tabular-nums;
 }
 

@@ -125,3 +125,66 @@ Swap "TopKorbo" for any LMS name and today's screens still fit: "Command Center"
 "Verified Educator Status Active!". After the passes the copy names the teacher's real objects
 (students, contests, questions, flagged answers) and the margin mark ties every page to the
 sidebar rail.
+
+## What changed, pass by pass
+
+Commits `f321249`, `b728a3c` and the follow-up on this branch. Every page now uses the shared
+`tp-` kit in `client/src/styles/tutor-nousa.css`.
+
+1. **Spacing.** One page skeleton everywhere: 28 / 32 / 56 page padding (16 / 16 / 40 on phones),
+   a 1280 px column, 24 px between sections, 16 px between cards, card padding 20 / 24 / 24.
+   Upload's 960 px form column now sits on the same left edge as every other page instead of
+   centring and scrolling inside itself. Rows inside lists share one height.
+2. **Colour.** Legacy hex values, terracotta tints and inline colours mapped to the Nousa ramp
+   (≈1,200 declarations by a property-aware pass, then hand fixes). The emerald teacher-portal
+   palette is gone. No hue gradients, glass or coloured shadows; scrims stay translucent. One
+   action colour (`#7b472f`), one mark colour for bars and the margin mark.
+3. **Icons.** Heroicons replaced by Lucide (the set the sidebar and student pages use) across
+   eight pages. Emoji removed (📬, 📝, 🎉, ✨ in copy, the confetti popper), sparkle icons
+   removed, decorative icon tiles before section titles removed, per-subject rainbow icon
+   colours removed.
+4. **Copy.** Titles name the place: "Your class", "Upload a question", "Live classes", "Become a
+   teacher", "Contests", "Proctoring flags". Sentence case throughout, no exclamation marks, no
+   "Congratulations!", no invented jargon ("Script Evaluator Module Enabled"), stale placeholder
+   copy removed ("will be implemented next", "for the live room"). Copy fixed at the source in
+   `public/locales/en.json` / `bn.json`.
+5. **Type.** Urbanist for everything (Outfit and Inter stacks removed), weights 400 / 500 / 600,
+   no uppercase tracked labels, no italic, tabular figures. Page titles 28–36 px / 600, section
+   titles 17 px / 600, body 14 px.
+6. **Layout.** One header pattern: eyebrow (wizard step or breadcrumbs), title, one-line
+   subtitle, at most one primary and one secondary action on the right. Dashboard gets a
+   main column plus a contests rail; the contest list actions moved from a bottom bar into
+   the header; cheating verify's header is no longer a card.
+7. **Details.** Kit radii (9 / 12 / 16 / 20), quiet status badges with a dot instead of glowing
+   pills, plain stat cards (label, figure, what it compares to), a quiet selection fill instead
+   of gradient pills, real buttons for every clickable thing that was a `div`.
+8. **Visuals.** No generated images: the moments are the product's own content (the weak-chapter
+   bars, the rendered question, the proctor's snapshots). The weak-chapter bars were all drawn
+   at 100% (their width divided by itself); they now show the accuracy.
+9. **Motion.** Removed pulses, confetti, glow loops, bouncy keyboard entrance, `transition: all`,
+   hover scale-ups and lifts over 2 px. Kept the student-panel engine untouched for parity
+   (page exit/enter, card stagger, liquid pills, icon pop, magnetic primary buttons), and added
+   the tutor switchers to it.
+
+## Checklist
+
+- [x] The direction is written and every pass follows it
+- [x] Spacing on the 4 px scale; equal things have equal sizes
+- [x] Icons, labels and numbers aligned
+- [x] One tinted neutral ramp, three text roles, one accent with enough contrast
+- [x] No hue gradients, gradient text, glows, coloured shadows or colour blobs
+- [x] No emoji left in the tutor interface
+- [x] One icon set (Lucide)
+- [x] Weights 400–600, no uppercase tracked labels, no italic
+- [ ] Right to left — not applicable (English and Bengali, both left to right)
+- [x] No exclamation marks, no greeting headline, no unverified claims
+- [x] Numbers with tabular figures
+- [x] Nested radii add up
+- [x] Buttons share the control radius
+- [x] No looping or bouncy page motion beyond the student engine kept for parity
+- [x] Template check: copy names the teacher's own objects and the margin mark ties pages to the
+      sidebar rail
+
+Deliberately kept: the student-panel motion engine includes a `back.out` overshoot on KPI
+reveals and the rail marker. The user asked for exact parity with the student panel, so those
+stay; the unslop motion rule was applied to everything the pages add on top.
