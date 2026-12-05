@@ -63,17 +63,17 @@ IELTS teacher, support, settings.
 - [x] `student-nousa.css`: motion layer widened (glide pills, marks, press spring, view-transition
       keyframes, reduced motion); tutor root pinned light
 - [x] Remove page-level theme toggling (`Dashboard.jsx`); every tutor page fits the stage
-- [ ] (with Phase 2) Tabs and segmented controls in tutor pages get `role="tablist"`/`tab` + `aria-selected`
+- [x] (with Phase 2) Tabs and segmented controls in tutor pages get `role="tablist"`/`tab` + `aria-selected`
       (or `aria-pressed`) so the liquid pill applies and screen readers get the state
 - [x] Tests for tutor routes/attributes; browser check of pill glide, 180 ms exit, 700 ms enter
 
 ## Phase 2 — Unslop (unslop skill, CC BY 4.0 by Damir Sokolovsky)
-- [ ] Audit every state against `signs.md` → `docs/tutor-panel/UNSLOP-AUDIT.md`
-- [ ] Direction (product, character, world, moments, signature) from the existing brand
-- [ ] Design-system input from ui-ux-pro-max (`--design-system --persist`) feeding a shared kit
+- [x] Audit every state against `signs.md` → `docs/tutor-panel/UNSLOP-AUDIT.md`
+- [x] Direction (product, character, world, moments, signature) from the existing brand
+- [x] Design-system input from ui-ux-pro-max (`--design-system --persist`) feeding a shared kit
       `client/src/styles/tutor-nousa.css` (page shell, header, section, card, stepper, segmented,
       buttons, fields, chips, states, tables), so the passes write into kit classes once
-- [ ] Nine passes across all pages in order: spacing, color, icons, copy, type, layout, details,
+- [x] Nine passes across all pages in order: spacing, color, icons, copy, type, layout, details,
       visuals, motion
 
 ## Phase 3 — Apple design audit and fixes
