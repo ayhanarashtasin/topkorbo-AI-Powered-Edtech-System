@@ -893,7 +893,7 @@
   display: inline-flex;
   padding: 4px 10px;
   border-radius: var(--radius-full);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0.01em;
@@ -1794,3 +1794,22 @@
   }
 }
 
+/* Phones: the same 16 px top inset as every other tutor page */
+@media (max-width: 768px) {
+  .tp-page.uq-workspace {
+    padding-top: 16px;
+  }
+}
+
+/* Remove-option buttons meet the desktop minimum, and 40 px under a finger */
+.uq-option-remove-btn {
+  min-width: 28px;
+  min-height: 28px;
+}
+
+@media (pointer: coarse) {
+  .uq-option-remove-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

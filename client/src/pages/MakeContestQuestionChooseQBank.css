@@ -424,3 +424,87 @@
 .qsel-remove-btn:hover {
   background: var(--tp-bad-soft);
 }
+
+/* ── Question bank picker: reuses the student mock-test stepper layout ──
+   These overrides live here, not in MakeContestQuestion.css: this page doesn't import that
+   file, so on a direct load or refresh they used to vanish (centred column, uppercase 10.9 px
+   labels, and on phones the student page's CSS zoom shrank everything to about 7 px). */
+.cc-qbank .mock-workspace {
+  zoom: 1; /* the student page zooms a fixed desktop layout down on phones; this one reflows */
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.cc-qbank__actions {
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.cc-qbank .mock-stepper__label {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12.5px;
+}
+
+.cc-qbank .mock-stepper__dot--current {
+  background: var(--tp-action);
+  color: var(--tp-on-action);
+  box-shadow: none;
+}
+
+.cc-qbank .mock-stepper__dot--done {
+  background: var(--tp-selection);
+  color: var(--tp-selection-ink);
+}
+
+.cc-qbank .mock-subject-card {
+  box-shadow: inset 0 0 0 1px var(--tp-line), var(--tp-shadow);
+}
+
+.cc-qbank .mock-subject-card--selected {
+  background: var(--tp-selection);
+  box-shadow: inset 0 0 0 1px var(--tp-accent);
+}
+
+/* Phones: the stepper runs across the top and the cards take one column */
+@media (max-width: 768px) {
+  .cc-qbank .mock-workspace {
+    flex-direction: column;
+  }
+
+  .cc-qbank .mock-stepper {
+    position: static;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 0 0 16px;
+  }
+
+  .cc-qbank .mock-stepper__line {
+    flex: 1;
+    width: auto;
+    height: 2px;
+    margin: 18px 6px 0;
+  }
+
+  .cc-qbank .mock-content {
+    padding: 16px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--tp-line);
+  }
+
+  .cc-qbank .mock-subjects-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .cc-qbank .mock-stepper__dot {
+    width: 40px;
+    height: 40px;
+  }
+}
