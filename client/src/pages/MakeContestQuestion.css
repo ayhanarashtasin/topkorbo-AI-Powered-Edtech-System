@@ -136,7 +136,7 @@
 }
 
 .cc-select option {
-  background: var(--white);
+  background: var(--tp-surface);
   color: var(--tp-ink);
 }
 
@@ -144,7 +144,7 @@
 .cc-select:focus {
   border-color: var(--tp-accent);
   box-shadow: 0 0 0 3px var(--tp-accent-soft);
-  background-color: var(--white);
+  background-color: var(--tp-surface);
 }
 
 /* ── 1. Date Picker ── */
@@ -577,7 +577,7 @@
 .mc-q-opt {
   padding: 8px 12px;
   border-radius: 6px;
-  background-color: var(--white);
+  background-color: var(--tp-surface);
   border: 1px solid var(--tp-line);
   font-size: 0.85rem;
 }

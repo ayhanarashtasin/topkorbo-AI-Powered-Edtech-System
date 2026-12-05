@@ -11,7 +11,7 @@ const COLLAPSE_THRESHOLD = 3;
  * three applications it collapses to the first three with a "show all" toggle;
  * at zero it renders nothing at all rather than an empty-state box.
  */
-export default function MentorPendingQueue({ requests, respondingRequestId, onRespond }) {
+export default function MentorPendingQueue({ requests, respondingRequestId, onRespond, acceptingAll = false, onAcceptAll }) {
   const [expandedId, setExpandedId] = useState('');
   const [showAll, setShowAll] = useState(false);
 
@@ -25,6 +25,17 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
       <div className="mc-pending__bar">
         <h2 className="mc-pending__label" id="mc-pending-label">Join requests</h2>
         <span className="mc-pending__count">{requests.length}</span>
+        {onAcceptAll && requests.length > 1 && (
+          <button
+            type="button"
+            className="mc-btn mc-btn--sm mc-pending__accept-all"
+            disabled={acceptingAll || Boolean(respondingRequestId)}
+            onClick={() => onAcceptAll(requests.map((request) => request._id))}
+          >
+            <LuCheck size={14} aria-hidden="true" />
+            {acceptingAll ? 'Accepting…' : `Accept all ${requests.length}`}
+          </button>
+        )}
         {isCollapsible && (
           <button
             type="button"
@@ -41,7 +52,7 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
         const name = formatDisplayName(student.name);
         const meta = buildStudentMeta(student);
         const goals = (student.aspirations || []).join(', ');
-        const isBusy = respondingRequestId === request._id;
+        const isBusy = acceptingAll || respondingRequestId === request._id;
         const isExpanded = expandedId === request._id;
         const peekId = `mc-peek-${request._id}`;
 

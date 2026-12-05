@@ -498,6 +498,9 @@ function AppContent() {
         position="top-right"
         toastOptions={{
           duration: 4000,
+          // Tutor errors stay twice as long (HIG: avoid time-boxed messages); they also show next
+          // to the field or inside the dialog, and hovering pauses them
+          ...(panelRole === 'tutor' ? { error: { duration: 8000 } } : {}),
           style: {
             background: '#1b1a17',
             color: '#f1efe9',

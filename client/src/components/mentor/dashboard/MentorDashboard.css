@@ -1762,7 +1762,7 @@
   right: -4px;
   font-size: 8px;
   font-weight: 600;
-  background: var(--tp-bad);
+  background: var(--tp-danger, #b3302a);
   color: var(--tp-on-action);
   padding: 0 2px;
   border-radius: 3px;

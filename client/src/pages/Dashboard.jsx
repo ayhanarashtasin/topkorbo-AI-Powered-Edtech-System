@@ -180,6 +180,7 @@ export default function Dashboard() {
   const [dashboardLoading, setDashboardLoading] = useState(true);
   const [dashboardError, setDashboardError] = useState('');
   const [respondingRequestId, setRespondingRequestId] = useState('');
+  const [acceptingAll, setAcceptingAll] = useState(false);
   const [dossierStudentId, setDossierStudentId] = useState(null);
   const [pendingByStudent, setPendingByStudent] = useState({});
 
@@ -390,6 +391,35 @@ export default function Dashboard() {
     }
   }, []);
 
+  // Accept every waiting request, oldest first and one at a time: the server checks the seat
+  // limit per request, so a full roster stops the rest cleanly and they stay in the queue.
+  const handleAcceptAll = useCallback(async (ids) => {
+    if (!ids.length) return;
+    setAcceptingAll(true);
+    let added = 0;
+    let firstError = '';
+    for (const id of ids) {
+      try {
+        await respondToMentorRequest(id, 'accepted');
+        added += 1;
+      } catch (err) {
+        if (!firstError) firstError = err.message || 'Failed to update request.';
+      }
+    }
+    const left = ids.length - added;
+    if (added) toast.success(`${added} student${added === 1 ? '' : 's'} added to your roster.`);
+    if (left) toast.error(`${left} request${left === 1 ? '' : 's'} still waiting. ${firstError}`);
+    try {
+      const mentorData = await fetchMentorDashboard();
+      setMentorDashboard(mentorData || EMPTY_MENTOR_DASHBOARD);
+      setPendingByStudent(seedPendingSubmissions(mentorData?.students));
+    } catch {
+      // The toasts already said what happened; the next refresh catches up.
+    } finally {
+      setAcceptingAll(false);
+    }
+  }, []);
+
   const handleLaunchLiveClass = () => navigate('/mentor/live-class');
 
   const handlePostAnnouncement = async (message, attachments = []) => {
@@ -552,6 +582,8 @@ export default function Dashboard() {
             requests={mentorDashboard.pendingRequests}
             respondingRequestId={respondingRequestId}
             onRespond={handleRequestResponse}
+            acceptingAll={acceptingAll}
+            onAcceptAll={handleAcceptAll}
           />
           <CohortInsightsRadar weakSpots={mentorDashboard.cohortWeakSpots} />
           <MentorStudentRoster

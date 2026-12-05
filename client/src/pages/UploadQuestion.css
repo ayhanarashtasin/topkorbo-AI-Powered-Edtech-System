@@ -162,7 +162,7 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0 10px;
-  background: var(--white);
+  background: var(--tp-surface);
   border: 1px solid var(--tp-line);
   border-radius: 6px;
   color: var(--tp-ink);
@@ -318,9 +318,9 @@
 }
 
 .uq-diagram-remove-btn:hover {
-  background: var(--tp-bad);
-  color: var(--white);
-  border-color: var(--tp-bad);
+  background: var(--tp-danger);
+  color: var(--tp-on-action);
+  border-color: var(--tp-danger);
 }
 
 /* ---- Live Preview Diagram Styles ---- */
@@ -558,7 +558,7 @@
   font-family: 'Courier New', 'Consolas', monospace;
   font-size: 0.88rem;
   color: var(--tp-ink);
-  background: var(--white);
+  background: var(--tp-surface);
   outline: none;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
@@ -682,7 +682,7 @@
   font-family: inherit;
   font-size: 0.9rem;
   color: var(--tp-ink);
-  background: var(--white);
+  background: var(--tp-surface);
   outline: none;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
   appearance: none;
@@ -1581,7 +1581,7 @@
   bottom: 0;
   left: 280px; /* Offset for desktop sidebar width */
   right: 0;
-  background: var(--white);
+  background: var(--tp-surface);
   border-top: 2px solid var(--tp-line);
   box-shadow: inset 0 0 0 1px var(--tp-line), var(--tp-shadow);
   z-index: 1000;
@@ -1686,7 +1686,7 @@
   min-width: 44px;
   height: 38px;
   padding: 0 12px;
-  background: var(--white);
+  background: var(--tp-surface);
   border: 1px solid var(--tp-line);
   border-radius: var(--radius-sm);
   color: var(--tp-ink);

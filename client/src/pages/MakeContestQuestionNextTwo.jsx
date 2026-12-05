@@ -2322,24 +2322,11 @@ export default function MakeContestQuestionNextTwo() {
                 onClick={handleConfirmQuestion}
                 disabled={isSubmitting}
                 className="cc-submit-btn cq-confirm-btn"
-                style={{
-                  background: 'var(--tp-mark)',
-                  border: 'none',
-                  color: 'var(--tp-on-action)',
-                  padding: '0.8rem 2.5rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  fontWeight: '600',
-                  cursor: 'pointer',
-                  borderRadius: '12px',
-                  boxShadow: 'none'
-                }}
               >
                 <LuCircleCheck size={20} />
                 {isSubmitting
-                  ? (language === 'en' ? 'Uploading...' : 'আপলোড হচ্ছে...')
-                  : (language === 'en' ? 'Upload & Confirm Question' : 'আপলোড এবং প্রশ্ন নিশ্চিত করুন')}
+                  ? (language === 'en' ? 'Uploading…' : 'আপলোড হচ্ছে…')
+                  : (language === 'en' ? 'Upload and add to contest' : 'আপলোড এবং প্রশ্ন নিশ্চিত করুন')}
               </button>
             )}
 

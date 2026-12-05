@@ -42,6 +42,10 @@
   --tp-warn-soft: #d6921e2b;
   --tp-bad: #b3302a;
   --tp-bad-soft: #d1443a1c;
+  /* Solid fills that carry light text: stay dark enough for it in both appearances */
+  --tp-danger: #b3302a;
+  --tp-danger-hover: #8f241f;
+  --tp-good-solid: #1b7044;
   --tp-shadow: var(--ns-shadow, 0 1px 1px #281e100a, 0 10px 26px -18px #281e104d);
   --tp-shadow-hover: var(--ns-shadow-hover, 0 2px 4px #281e1010, 0 18px 36px -20px #281e1059);
   --tp-shadow-lg: var(--ns-shadow-lg, 0 2px 6px #281e1014, 0 34px 70px -26px #281e1066);
@@ -52,9 +56,50 @@
   --tp-ease: var(--ns-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
-/* Tutor workspaces stay light: dark tokens are student-only for now. */
+/* Appearance follows the system, like the student panel: the shared Nousa ramp in
+   student-nousa.css flips every aliased token, and the block below sets the tutor-only ones
+   (HIG dark-mode.md: no app-specific appearance switch). Contrast in docs/tutor-panel. */
+@media (prefers-color-scheme: dark) {
+  html[data-tutor-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    --tp-control-line: #8f8074;
+    --tp-accent: #f4b88f;
+    --tp-bar: #e29b6a;
+    --tp-selection: #493124;
+    --tp-selection-ink: #f2ebe2;
+    --tp-action: #884a2f;
+    --tp-action-hover: #9c5838;
+    --tp-good: #9ad5ac;
+    --tp-good-soft: #22985a2e;
+    --tp-good-solid: #2e6b46;
+    --tp-warn: #f4cc86;
+    --tp-warn-soft: #d6921e33;
+    --tp-bad: #ffaba0;
+    --tp-bad-soft: #d1443a2e;
+    --tp-danger: #863e37;
+    --tp-danger-hover: #9c4a42;
+  }
+}
+
+html[data-tutor-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) {
+  --tp-control-line: #8f8074;
+  --tp-accent: #f4b88f;
+  --tp-bar: #e29b6a;
+  --tp-selection: #493124;
+  --tp-selection-ink: #f2ebe2;
+  --tp-action: #884a2f;
+  --tp-action-hover: #9c5838;
+  --tp-good: #9ad5ac;
+  --tp-good-soft: #22985a2e;
+  --tp-good-solid: #2e6b46;
+  --tp-warn: #f4cc86;
+  --tp-warn-soft: #d6921e33;
+  --tp-bad: #ffaba0;
+  --tp-bad-soft: #d1443a2e;
+  --tp-danger: #863e37;
+  --tp-danger-hover: #9c4a42;
+}
+
 html[data-tutor-panel="true"] {
-  color-scheme: light;
   --ns-focus-ring: var(--tp-accent);
 }
 
@@ -324,12 +369,12 @@ html[data-tutor-panel="true"] :is(
 }
 
 .tp-btn--danger-solid {
-  background: var(--tp-bad);
-  color: #fff;
+  background: var(--tp-danger);
+  color: var(--tp-on-action);
 }
 
 .tp-btn--danger-solid:hover:not(:disabled) {
-  background: #8f241f;
+  background: var(--tp-danger-hover);
 }
 
 .tp-btn--sm {
@@ -1365,6 +1410,22 @@ html[data-tutor-panel="true"] .mc-btn {
   transition: scale 0.2s var(--tp-ease), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
+/* Filled variants keep their fill: the neutral .mc-btn override above would blank them */
+html[data-tutor-panel="true"] .mc-btn--attention {
+  border-color: transparent;
+  background: var(--tp-action);
+  color: var(--tp-on-action);
+}
+
+html[data-tutor-panel="true"] .mc-btn--attention:not(:disabled):hover {
+  background: var(--tp-action-hover);
+}
+
+/* Count on the selection tint: 9.25:1 light, 10.16:1 dark (accent ink was 4.28:1) */
+html[data-tutor-panel="true"] .mc-pending__count {
+  color: var(--tp-selection-ink);
+}
+
 html[data-tutor-panel="true"] .mc-btn:not(:disabled):hover {
   background: var(--tp-recess);
   border-color: var(--tp-ink-2);
@@ -1949,4 +2010,27 @@ html[data-tutor-panel="true"] .mc-search input {
 /* The page takes focus from the skip link without drawing a ring around everything */
 :is(.ns-persistent-stage, .tp-page, .pv-workspace, .ns-persistent-stage main)[tabindex="-1"]:focus {
   outline: none;
+}
+
+/* The roster never pushes the page sideways: tracks cap at the container, cards may shrink
+   (long Bengali labels overflowed at 375 px) */
+html[data-tutor-panel="true"] .mc-roster__grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+}
+
+html[data-tutor-panel="true"] .mc-card {
+  min-width: 0;
+}
+
+/* Join requests header: "Accept all" sits at the end; the show-all toggle follows it */
+html[data-tutor-panel="true"] .mc-pending__bar {
+  flex-wrap: wrap;
+}
+
+html[data-tutor-panel="true"] .mc-pending__accept-all {
+  margin-left: auto;
+}
+
+html[data-tutor-panel="true"] .mc-pending__accept-all + .mc-pending__toggle {
+  margin-left: 0;
 }

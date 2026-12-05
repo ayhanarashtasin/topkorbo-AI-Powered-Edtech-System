@@ -165,12 +165,12 @@ html:is([data-student-panel="true"], [data-tutor-panel="true"]) {
   --font-body: var(--ns-font);
 }
 
-html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="light"]) {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]):has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  html[data-student-panel="true"]:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+  html:is([data-student-panel="true"], [data-tutor-panel="true"]):not(:has(> head > meta[name="color-scheme"][content="light"])) {
     color-scheme: dark;
     background: var(--ns-bg);
     --ns-bg: #1b1815;
@@ -268,7 +268,7 @@ html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="
   }
 }
 
-html[data-student-panel="true"]:has(> head > meta[name="color-scheme"][content="dark"]) {
+html:is([data-student-panel="true"], [data-tutor-panel="true"]):has(> head > meta[name="color-scheme"][content="dark"]) {
   color-scheme: dark;
   background: var(--ns-bg);
   --ns-bg: #1b1815;

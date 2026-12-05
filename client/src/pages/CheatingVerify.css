@@ -334,12 +334,12 @@
 }
 
 .pv-btn--danger {
-  background: var(--tp-bad);
+  background: var(--tp-danger);
   color: var(--tp-on-action);
 }
 
 .pv-btn--danger:hover:not(:disabled) {
-  background: var(--tp-bad);
+  background: var(--tp-danger-hover);
 }
 
 .pv-btn--dismiss {
@@ -901,7 +901,7 @@
   left: 8px;
   padding: 3px 7px;
   border-radius: 6px;
-  background: var(--tp-bad);
+  background: var(--tp-danger);
   color: var(--tp-on-action);
   font-size: 0.75rem;
   font-weight: 600;

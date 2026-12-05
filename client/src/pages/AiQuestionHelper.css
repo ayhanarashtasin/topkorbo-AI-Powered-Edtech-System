@@ -500,7 +500,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--white);
+  background: var(--tp-surface);
   border: 1px solid var(--tp-line);
   font-weight: 600;
   font-size: 0.85rem;
@@ -509,9 +509,9 @@
 }
 
 .aih-option--correct .aih-option__label {
-  background: var(--tp-good);
-  color: var(--white);
-  border-color: var(--tp-good);
+  background: var(--tp-good-solid);
+  color: var(--tp-on-action);
+  border-color: var(--tp-good-solid);
 }
 
 .aih-option__body {
