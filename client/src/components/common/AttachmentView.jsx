@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { HiOutlineDocumentText, HiExternalLink, HiX, HiOutlineBan } from 'react-icons/hi';
 import ModalDialog from './ModalDialog';
+import { useLanguage } from '../../hooks/useLanguage';
 
 /**
  * Renders the files attached to an announcement, an assignment or a hand-in.
@@ -40,14 +41,17 @@ function formatSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export default function AttachmentView({ attachments = [], title = 'Attachments' }) {
+export default function AttachmentView({ attachments = [], title }) {
+  const { language } = useLanguage();
+  const L = (enText, bnText) => (language === 'en' ? enText : bnText);
+  const heading = title === undefined ? L('Attachments', 'সংযুক্ত ফাইল') : title;
   const [activeImage, setActiveImage] = useState(null);
 
   if (!attachments || !attachments.length) return null;
 
   return (
     <div className="mc-attachments-view">
-      {title && <span className="mc-attachments-view__title">{title} ({attachments.length}):</span>}
+      {heading && <span className="mc-attachments-view__title">{heading} ({attachments.length}):</span>}
 
       <div className="mc-attachments-grid">
         {attachments.map((att, idx) => {
@@ -61,14 +65,14 @@ export default function AttachmentView({ attachments = [], title = 'Attachments'
               <div
                 key={att.url || idx}
                 className="mc-att-card mc-att-card--blocked"
-                title="This attachment was not stored by TopKorbo and has been blocked."
+                title={L('This attachment was not stored by TopKorbo and has been blocked.', 'এই ফাইলটি TopKorbo-তে সংরক্ষিত হয়নি, তাই আটকে দেওয়া হয়েছে।')}
               >
                 <div className="mc-att-card__icon">
                   <HiOutlineBan size={22} aria-hidden="true" />
                 </div>
                 <div className="mc-att-card__details">
-                  <strong className="mc-att-card__name">Blocked attachment</strong>
-                  <span className="mc-att-card__size">Untrusted source</span>
+                  <strong className="mc-att-card__name">{L('Blocked attachment', 'আটকানো ফাইল')}</strong>
+                  <span className="mc-att-card__size">{L('Untrusted source', 'অবিশ্বস্ত উৎস')}</span>
                 </div>
               </div>
             );
@@ -83,7 +87,7 @@ export default function AttachmentView({ attachments = [], title = 'Attachments'
                 rel="noopener noreferrer"
                 referrerPolicy="no-referrer"
                 className="mc-att-card mc-att-card--pdf"
-                title={`Open ${att.name || 'PDF Document'}`}
+                title={L(`Open ${att.name || 'PDF document'}`, `${att.name || 'PDF ফাইল'} খুলুন`)}
               >
                 <div className="mc-att-card__icon">
                   <HiOutlineDocumentText size={22} aria-hidden="true" />
@@ -104,12 +108,12 @@ export default function AttachmentView({ attachments = [], title = 'Attachments'
               key={att.url || idx}
               className="mc-att-card mc-att-card--img"
               onClick={() => setActiveImage(att)}
-              aria-label={`View image ${att.name || 'attachment'}`}
+              aria-label={L(`View image ${att.name || 'attachment'}`, `ছবি দেখুন: ${att.name || 'ফাইল'}`)}
             >
               <div className="mc-att-card__thumb-wrap">
                 <img
                   src={att.url}
-                  alt={att.name || 'Attachment'}
+                  alt={att.name || L('Attachment', 'সংযুক্ত ফাইল')}
                   className="mc-att-card__thumb"
                   loading="lazy"
                   decoding="async"
@@ -117,7 +121,7 @@ export default function AttachmentView({ attachments = [], title = 'Attachments'
                 />
               </div>
               <div className="mc-att-card__details">
-                <strong className="mc-att-card__name" title={att.name}>{att.name || 'Image'}</strong>
+                <strong className="mc-att-card__name" title={att.name}>{att.name || L('Image', 'ছবি')}</strong>
                 {att.size ? <span className="mc-att-card__size">{formatSize(att.size)}</span> : null}
               </div>
             </button>
@@ -129,12 +133,12 @@ export default function AttachmentView({ attachments = [], title = 'Attachments'
       {activeImage && (
         <ModalDialog
           className="mc-lightbox-dialog"
-          aria-label={activeImage.name || 'Image preview'}
+          aria-label={activeImage.name || L('Image preview', 'ছবির প্রিভিউ')}
           onClose={() => setActiveImage(null)}
         >
           <div className="mc-lightbox-content">
             <div className="mc-lightbox-header">
-              <span className="mc-lightbox-name">{activeImage.name || 'Image Preview'}</span>
+              <span className="mc-lightbox-name">{activeImage.name || L('Image preview', 'ছবির প্রিভিউ')}</span>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <a
                   href={activeImage.url}
@@ -142,16 +146,16 @@ export default function AttachmentView({ attachments = [], title = 'Attachments'
                   rel="noopener noreferrer"
                   referrerPolicy="no-referrer"
                   className="mc-btn mc-btn--sm"
-                  title="Open original in new tab"
+                  title={L('Open original in new tab', 'মূল ফাইল নতুন ট্যাবে খুলুন')}
                 >
-                  <HiExternalLink size={14} aria-hidden="true" /> Open original
+                  <HiExternalLink size={14} aria-hidden="true" /> {L('Open original', 'মূল ফাইল খুলুন')}
                 </a>
                 <button
                   type="button"
                   data-initial-focus
                   className="mc-icon-btn"
                   onClick={() => setActiveImage(null)}
-                  aria-label="Close image preview"
+                  aria-label={L('Close image preview', 'ছবির প্রিভিউ বন্ধ করুন')}
                 >
                   <HiX size={18} aria-hidden="true" />
                 </button>
@@ -160,7 +164,7 @@ export default function AttachmentView({ attachments = [], title = 'Attachments'
             <div className="mc-lightbox-body">
               <img
                 src={activeImage.url}
-                alt={activeImage.name || 'Preview'}
+                alt={activeImage.name || L('Preview', 'প্রিভিউ')}
                 className="mc-lightbox-img"
                 referrerPolicy="no-referrer"
               />

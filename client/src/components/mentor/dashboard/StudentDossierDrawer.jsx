@@ -8,6 +8,7 @@ import FileAttachmentPicker from '../../common/FileAttachmentPicker';
 import AttachmentView from '../../common/AttachmentView';
 import ConfirmDialog from '../../common/ConfirmDialog';
 import useSocket from '../../../hooks/useSocket';
+import { useLanguage } from '../../../hooks/useLanguage';
 import {
   fetchStudentDossier,
   saveStudentNote,
@@ -25,10 +26,10 @@ import {
 } from './mentorDashboardUtils';
 
 const TABS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'practice', label: 'Practice' },
-  { id: 'contests', label: 'Contests & mocks' },
-  { id: 'notes', label: 'Notes and work' }
+  { id: 'overview', label: 'Overview', labelBn: 'সারসংক্ষেপ' },
+  { id: 'practice', label: 'Practice', labelBn: 'অনুশীলন' },
+  { id: 'contests', label: 'Contests & mocks', labelBn: 'কনটেস্ট ও মক' },
+  { id: 'notes', label: 'Notes and work', labelBn: 'নোট ও কাজ' }
 ];
 
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
@@ -46,6 +47,13 @@ export default function StudentDossierDrawer({ studentId, onClose, onAssignmentR
   const titleId = useId();
   const reduceMotion = useReducedMotion();
   const { on } = useSocket();
+  const { language } = useLanguage();
+  const L = (enText, bnText) => (language === 'en' ? enText : bnText);
+  // The dossier loads once per student; read the current language through a ref
+  const languageRef = useRef(language);
+  useEffect(() => {
+    languageRef.current = language;
+  }, [language]);
 
   useEffect(() => {
     let cancelled = false;
@@ -64,7 +72,9 @@ export default function StudentDossierDrawer({ studentId, onClose, onAssignmentR
           }
         }
       } catch (err) {
-        if (!cancelled) setError(err.message || 'Failed to load student dossier.');
+        if (!cancelled) {
+          setError(err.message || (languageRef.current === 'en' ? 'Failed to load student dossier.' : 'শিক্ষার্থীর তথ্য লোড করা যায়নি।'));
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -200,17 +210,17 @@ export default function StudentDossierDrawer({ studentId, onClose, onAssignmentR
   }, [dossier?.notes]);
 
   const profile = dossier?.profile;
-  const name = profile ? formatDisplayName(profile.name) : 'Student dossier';
+  const name = profile ? formatDisplayName(profile.name, language) : L('Student dossier', 'শিক্ষার্থীর বিস্তারিত');
   const accuracy = Math.round(dossier?.overview?.averageAccuracy || 0);
   const hasAttempts = (dossier?.overview?.totalAttempts || 0) > 0;
   const tone = getHealthStatus(dossier?.overview?.averageAccuracy || 0).tone;
 
   const metaLine = profile
     ? [
-        profile.academicStatus || 'HSC candidate',
+        profile.academicStatus || L('HSC candidate', 'এইচএসসি পরীক্ষার্থী'),
         profile.stream,
-        profile.hscBatch ? `HSC ${profile.hscBatch}` : '',
-        profile.aspirations?.length ? `Aim: ${profile.aspirations.join(', ')}` : ''
+        profile.hscBatch ? L(`HSC ${profile.hscBatch}`, `এইচএসসি ${profile.hscBatch}`) : '',
+        profile.aspirations?.length ? L(`Aim: ${profile.aspirations.join(', ')}`, `লক্ষ্য: ${profile.aspirations.join(', ')}`) : ''
       ].filter(Boolean).join(' · ')
     : '';
 
@@ -232,14 +242,14 @@ export default function StudentDossierDrawer({ studentId, onClose, onAssignmentR
         ) : error ? (
           <>
             <header className="mc-drawer__header">
-              <span className="mc-drawer__name" id={titleId}>Student dossier</span>
-              <button type="button" className="mc-icon-btn mc-drawer__close" ref={closeRef} onClick={onClose} aria-label="Close dossier">
+              <span className="mc-drawer__name" id={titleId}>{L('Student dossier', 'শিক্ষার্থীর বিস্তারিত')}</span>
+              <button type="button" className="mc-icon-btn mc-drawer__close" ref={closeRef} onClick={onClose} aria-label={L('Close dossier', 'বিস্তারিত বন্ধ করুন')}>
                 <LuX size={16} aria-hidden="true" />
               </button>
             </header>
             <div className="mc-drawer__state mc-drawer__state--error">
               <p>{error}</p>
-              <button type="button" className="mc-btn mc-btn--sm" onClick={() => setReloadKey((key) => key + 1)}>Retry</button>
+              <button type="button" className="mc-btn mc-btn--sm" onClick={() => setReloadKey((key) => key + 1)}>{L('Retry', 'আবার চেষ্টা করুন')}</button>
             </div>
           </>
         ) : profile ? (
@@ -252,16 +262,16 @@ export default function StudentDossierDrawer({ studentId, onClose, onAssignmentR
                 <div className="mc-drawer__chips">
                   {hasAttempts && (
                     <span className={`mc-status mc-status--${tone === 'risk' ? 'danger' : tone === 'strong' ? 'success' : 'warn'}`}>
-                      {accuracy}% accuracy
+                      {accuracy}% {L('accuracy', 'নির্ভুলতা')}
                     </span>
                   )}
-                  {profile.streak > 0 && <span className="mc-status mc-status--plain">{profile.streak}-day streak</span>}
+                  {profile.streak > 0 && <span className="mc-status mc-status--plain">{L(`${profile.streak}-day streak`, `টানা ${profile.streak} দিন`)}</span>}
                   {profile.collegeName && (
                     <span className="mc-status mc-status--plain" title={profile.collegeName}>{profile.collegeName}</span>
                   )}
                 </div>
               </div>
-              <button type="button" className="mc-icon-btn mc-drawer__close" ref={closeRef} onClick={onClose} aria-label="Close dossier">
+              <button type="button" className="mc-icon-btn mc-drawer__close" ref={closeRef} onClick={onClose} aria-label={L('Close dossier', 'বিস্তারিত বন্ধ করুন')}>
                 <LuX size={16} aria-hidden="true" />
               </button>
             </header>
@@ -269,7 +279,7 @@ export default function StudentDossierDrawer({ studentId, onClose, onAssignmentR
             <div
               className="mc-tabs"
               role="tablist"
-              aria-label="Dossier sections"
+              aria-label={L('Dossier sections', 'বিস্তারিত অংশ')}
               ref={tabsRef}
               onKeyDown={handleTabKeyDown}
             >
@@ -285,13 +295,15 @@ export default function StudentDossierDrawer({ studentId, onClose, onAssignmentR
                   tabIndex={activeTab === tab.id ? 0 : -1}
                   onClick={() => setActiveTab(tab.id)}
                 >
-                  {tab.label}
+                  {L(tab.label, tab.labelBn)}
                   {tab.id === 'notes' && pendingSubmissions.length > 0 && (
                     <span className="mc-tab-badge">
                       <span aria-hidden="true">{pendingSubmissions.length}</span>
                       <span className="mc-sr">
-                        {pendingSubmissions.length} submission
-                        {pendingSubmissions.length === 1 ? '' : 's'} awaiting review
+                        {L(
+                          `${pendingSubmissions.length} submission${pendingSubmissions.length === 1 ? '' : 's'} awaiting review`,
+                          `${pendingSubmissions.length}টি জমা দেওয়া কাজ পর্যালোচনার অপেক্ষায়`
+                        )}
                       </span>
                     </span>
                   )}
@@ -327,17 +339,19 @@ export default function StudentDossierDrawer({ studentId, onClose, onAssignmentR
 }
 
 function DossierSkeleton({ onClose, closeRef, titleId }) {
+  const { language } = useLanguage();
+  const L = (enText, bnText) => (language === 'en' ? enText : bnText);
   return (
     <>
       <header className="mc-drawer__header">
         <span className="mc-sk mc-sk--avatar" style={{ width: 48, height: 48 }} />
         <div className="mc-sk-stack">
-          <span className="mc-sr" id={titleId}>Loading student dossier</span>
+          <span className="mc-sr" id={titleId}>{L('Loading student dossier', 'শিক্ষার্থীর তথ্য লোড হচ্ছে')}</span>
           <span className="mc-sk mc-sk--line" style={{ width: '52%', height: 14 }} />
           <span className="mc-sk mc-sk--line" style={{ width: '72%' }} />
           <span className="mc-sk mc-sk--line" style={{ width: '38%' }} />
         </div>
-        <button type="button" className="mc-icon-btn mc-drawer__close" ref={closeRef} onClick={onClose} aria-label="Close dossier">
+        <button type="button" className="mc-icon-btn mc-drawer__close" ref={closeRef} onClick={onClose} aria-label={L('Close dossier', 'বিস্তারিত বন্ধ করুন')}>
           <LuX size={16} aria-hidden="true" />
         </button>
       </header>
@@ -364,6 +378,8 @@ function DossierSkeleton({ onClose, closeRef, titleId }) {
 }
 
 function OverviewTab({ dossier, onGoToNotes }) {
+  const { language } = useLanguage();
+  const L = (enText, bnText) => (language === 'en' ? enText : bnText);
   const { overview } = dossier;
   const routine = overview.routineAdherence || {};
   const subjects = overview.subjectAccuracy || [];
@@ -375,14 +391,15 @@ function OverviewTab({ dossier, onGoToNotes }) {
     return (
       <div className="mc-tabpane">
         <div className="mc-zero">
-          <span className="mc-zero__title">Nothing logged yet</span>
+          <span className="mc-zero__title">{L('Nothing logged yet', 'এখনো কিছু জমা হয়নি')}</span>
           <p>
-            This student has not completed a mock test or a graded practice set, so there is no
-            accuracy, subject breakdown or routine data to show. Set them a first task and the
-            metrics fill in as they work.
+            {L(
+              'This student has not completed a mock test or a graded practice set, so there is no accuracy, subject breakdown or routine data to show. Set them a first task and the metrics fill in as they work.',
+              'এই শিক্ষার্থী এখনো কোনো মক টেস্ট বা মূল্যায়িত অনুশীলন শেষ করেনি, তাই নির্ভুলতা, বিষয়ভিত্তিক হিসাব বা রুটিনের তথ্য নেই। প্রথম একটি কাজ দিন, কাজ করার সাথে সাথে তথ্য যোগ হবে।'
+            )}
           </p>
           <button type="button" className="mc-btn mc-btn--primary" onClick={onGoToNotes}>
-            Assign first practice set
+            {L('Assign first practice set', 'প্রথম অনুশীলন সেট দিন')}
           </button>
         </div>
       </div>
@@ -392,15 +409,15 @@ function OverviewTab({ dossier, onGoToNotes }) {
   return (
     <div className="mc-tabpane">
       <div className="mc-stat-row">
-        <div className="mc-stat"><span>Mock attempts</span><strong>{overview.totalAttempts}</strong></div>
-        <div className="mc-stat"><span>Avg score</span><strong>{overview.averageScore}</strong></div>
-        <div className="mc-stat"><span>Best score</span><strong>{overview.bestScore}</strong></div>
-        <div className="mc-stat"><span>Streak</span><strong>{overview.streak}d</strong></div>
+        <div className="mc-stat"><span>{L('Mock attempts', 'মক চেষ্টা')}</span><strong>{overview.totalAttempts}</strong></div>
+        <div className="mc-stat"><span>{L('Avg score', 'গড় স্কোর')}</span><strong>{overview.averageScore}</strong></div>
+        <div className="mc-stat"><span>{L('Best score', 'সেরা স্কোর')}</span><strong>{overview.bestScore}</strong></div>
+        <div className="mc-stat"><span>{L('Streak', 'ধারাবাহিকতা')}</span><strong>{overview.streak}{L('d', ' দিন')}</strong></div>
       </div>
 
       {overview.trajectory?.length >= 2 && (
         <div className="mc-block">
-          <h3 className="mc-block__title">Score trajectory</h3>
+          <h3 className="mc-block__title">{L('Score trajectory', 'স্কোরের অগ্রগতি')}</h3>
           <div className="mc-trajectory">
             <Sparkline data={overview.trajectory} width={280} height={48} tone="steady" />
           </div>
@@ -409,7 +426,7 @@ function OverviewTab({ dossier, onGoToNotes }) {
 
       {subjects.length > 0 && (
         <div className="mc-block">
-          <h3 className="mc-block__title">Subject accuracy</h3>
+          <h3 className="mc-block__title">{L('Subject accuracy', 'বিষয়ভিত্তিক নির্ভুলতা')}</h3>
           <div className="mc-bar-list">
             {subjects.map((subject) => {
               const accuracy = Math.round(subject.accuracy);
@@ -418,7 +435,7 @@ function OverviewTab({ dossier, onGoToNotes }) {
                 <div className="mc-bar-row" key={subject.subject}>
                   <div className="mc-bar-row__label">
                     <span className="mc-bar-row__topic" title={subject.subject}>{subject.subject}</span>
-                    <span className="mc-bar-row__sub">{subject.correct}/{subject.total} correct</span>
+                    <span className="mc-bar-row__sub">{subject.correct}/{subject.total} {L('correct', 'সঠিক')}</span>
                   </div>
                   <div className="mc-bar">
                     <i className={tone} style={{ width: `${Math.max(4, accuracy)}%` }} />
@@ -433,15 +450,15 @@ function OverviewTab({ dossier, onGoToNotes }) {
 
       {routine.hasRoutine && (
         <div className="mc-block">
-          <h3 className="mc-block__title">Study routine adherence</h3>
+          <h3 className="mc-block__title">{L('Study routine adherence', 'স্টাডি রুটিন মেনে চলা')}</h3>
           <div className="mc-routine">
             <div className="mc-routine__gauge">
               <strong>{routine.adherencePercent}%</strong>
-              <span>completed this week</span>
+              <span>{L('completed this week', 'এই সপ্তাহে সম্পন্ন')}</span>
             </div>
             <div className="mc-routine__detail">
-              <div><span>Blocks done</span><strong>{routine.completedBlocks}/{routine.totalBlocks}</strong></div>
-              <div><span>Days on track</span><strong>{routine.daysOnTrack}/{routine.daysTracked}</strong></div>
+              <div><span>{L('Blocks done', 'সম্পন্ন ব্লক')}</span><strong>{routine.completedBlocks}/{routine.totalBlocks}</strong></div>
+              <div><span>{L('Days on track', 'ঠিক পথে থাকা দিন')}</span><strong>{routine.daysOnTrack}/{routine.daysTracked}</strong></div>
             </div>
           </div>
         </div>
@@ -451,14 +468,16 @@ function OverviewTab({ dossier, onGoToNotes }) {
 }
 
 function PracticeTab({ items, onGoToNotes }) {
+  const { language } = useLanguage();
+  const L = (enText, bnText) => (language === 'en' ? enText : bnText);
   if (!items || items.length === 0) {
     return (
       <div className="mc-tabpane">
         <div className="mc-zero">
-          <span className="mc-zero__title">No practice sessions yet</span>
-          <p>Once this student runs a practice set you will see focus, timing and accuracy per session here.</p>
+          <span className="mc-zero__title">{L('No practice sessions yet', 'এখনো কোনো অনুশীলন সেশন নেই')}</span>
+          <p>{L('Once this student runs a practice set you will see focus, timing and accuracy per session here.', 'এই শিক্ষার্থী অনুশীলন সেট করলে প্রতিটি সেশনের বিষয়, সময় ও নির্ভুলতা এখানে দেখাবে।')}</p>
           <button type="button" className="mc-btn mc-btn--primary" onClick={onGoToNotes}>
-            Assign a practice set
+            {L('Assign a practice set', 'একটি অনুশীলন সেট দিন')}
           </button>
         </div>
       </div>
@@ -469,20 +488,20 @@ function PracticeTab({ items, onGoToNotes }) {
     <div className="mc-tabpane">
       <div className="mc-log-list">
         {items.map((item) => {
-          const focus = item.title || item.subjects?.[0] || 'Practice session';
+          const focus = item.title || item.subjects?.[0] || L('Practice session', 'অনুশীলন সেশন');
           const tone = getHealthStatus(item.percentage).tone;
           return (
             <div key={item._id} className="mc-log">
               <div className="mc-log__main">
                 <strong>{focus}</strong>
                 <span className="mc-log__meta">
-                  {(item.chapters?.[0] || item.subjects?.join(', ') || 'Mixed')} · {formatDuration(item.timeTakenSeconds)}
+                  {(item.chapters?.[0] || item.subjects?.join(', ') || L('Mixed', 'মিশ্র'))} · {formatDuration(item.timeTakenSeconds)}
                 </span>
-                <span className="mc-log__date">{formatDateTime(item.createdAt)}</span>
+                <span className="mc-log__date">{formatDateTime(item.createdAt, language)}</span>
               </div>
               <div className={`mc-log__score mc-log__score--${tone}`}>
                 <strong>{item.percentage}%</strong>
-                <span>{item.correct} right · {item.incorrect} wrong · {item.skipped} skipped</span>
+                <span>{L(`${item.correct} right · ${item.incorrect} wrong · ${item.skipped} skipped`, `${item.correct} সঠিক · ${item.incorrect} ভুল · ${item.skipped} বাদ`)}</span>
               </div>
             </div>
           );
@@ -493,6 +512,8 @@ function PracticeTab({ items, onGoToNotes }) {
 }
 
 function ContestsTab({ mockTests, contests }) {
+  const { language } = useLanguage();
+  const L = (enText, bnText) => (language === 'en' ? enText : bnText);
   const hasMocks = mockTests && mockTests.length > 0;
   const hasContests = contests && contests.length > 0;
 
@@ -500,8 +521,8 @@ function ContestsTab({ mockTests, contests }) {
     return (
       <div className="mc-tabpane">
         <div className="mc-zero">
-          <span className="mc-zero__title">No mocks or contests yet</span>
-          <p>Ranked results appear here after this student sits their first mock test or joins a contest.</p>
+          <span className="mc-zero__title">{L('No mocks or contests yet', 'এখনো কোনো মক বা কনটেস্ট নেই')}</span>
+          <p>{L('Ranked results appear here after this student sits their first mock test or joins a contest.', 'এই শিক্ষার্থী প্রথম মক টেস্ট দিলে বা কনটেস্টে যোগ দিলে অবস্থানসহ ফলাফল এখানে দেখাবে।')}</p>
         </div>
       </div>
     );
@@ -511,21 +532,21 @@ function ContestsTab({ mockTests, contests }) {
     <div className="mc-tabpane">
       {hasMocks && (
         <div className="mc-block">
-          <h3 className="mc-block__title">Mock tests</h3>
+          <h3 className="mc-block__title">{L('Mock tests', 'মক টেস্ট')}</h3>
           <div className="mc-log-list">
             {mockTests.map((test) => (
               <div key={test._id} className="mc-log">
                 <div className="mc-log__main">
-                  <strong>Mock test · {test.total} Qs</strong>
+                  <strong>{L(`Mock test · ${test.total} Qs`, `মক টেস্ট · ${test.total}টি প্রশ্ন`)}</strong>
                   <span className="mc-log__meta">
-                    Rank #{test.ranking?.overallPosition || '—'} / {test.ranking?.totalAttempts || '—'}
-                    {test.ranking?.percentile ? ` · ${test.ranking.percentile}th pct` : ''}
+                    {L('Rank', 'অবস্থান')} #{test.ranking?.overallPosition || '—'} / {test.ranking?.totalAttempts || '—'}
+                    {test.ranking?.percentile ? L(` · ${test.ranking.percentile}th pct`, ` · ${test.ranking.percentile} পার্সেন্টাইল`) : ''}
                   </span>
-                  <span className="mc-log__date">{formatDateTime(test.createdAt)}</span>
+                  <span className="mc-log__date">{formatDateTime(test.createdAt, language)}</span>
                 </div>
                 <div className="mc-log__score">
                   <strong>{test.score}</strong>
-                  <span>{test.correct} right · {test.wrong} wrong</span>
+                  <span>{L(`${test.correct} right · ${test.wrong} wrong`, `${test.correct} সঠিক · ${test.wrong} ভুল`)}</span>
                 </div>
               </div>
             ))}
@@ -535,17 +556,17 @@ function ContestsTab({ mockTests, contests }) {
 
       {hasContests && (
         <div className="mc-block">
-          <h3 className="mc-block__title">Contests</h3>
+          <h3 className="mc-block__title">{L('Contests', 'কনটেস্ট')}</h3>
           <div className="mc-log-list">
             {contests.map((contest) => (
               <div key={contest._id} className="mc-log">
                 <div className="mc-log__main">
                   <strong>{contest.contestName}</strong>
                   <span className="mc-log__meta">
-                    {contest.finalRank ? `Rank #${contest.finalRank}` : 'Unranked'}
-                    {contest.pointsEarned ? ` · ${contest.pointsEarned} pts` : ''}
+                    {contest.finalRank ? L(`Rank #${contest.finalRank}`, `অবস্থান #${contest.finalRank}`) : L('Unranked', 'অবস্থান নেই')}
+                    {contest.pointsEarned ? L(` · ${contest.pointsEarned} pts`, ` · ${contest.pointsEarned} পয়েন্ট`) : ''}
                   </span>
-                  <span className="mc-log__date">{formatDate(contest.contestDate || contest.submittedAt)}</span>
+                  <span className="mc-log__date">{formatDate(contest.contestDate || contest.submittedAt, language)}</span>
                 </div>
                 <div className="mc-log__score">
                   <strong>{contest.score}/{contest.totalQuestions}</strong>
@@ -560,15 +581,18 @@ function ContestsTab({ mockTests, contests }) {
 }
 
 /** Homework lifecycle as one chip. Observations never carry a state. */
-function describeHomework(note, now = Date.now()) {
-  if (note.status === 'done') return { label: 'Completed', tone: 'success' };
-  if (note.status === 'submitted') return { label: 'Awaiting review', tone: 'info' };
-  if (note.status === 'returned') return { label: 'Returned', tone: 'warn' };
-  if (note.dueAt && new Date(note.dueAt).getTime() < now) return { label: 'Overdue', tone: 'danger' };
-  return { label: 'Assigned', tone: 'neutral' };
+function describeHomework(note, lang = 'en', now = Date.now()) {
+  const bn = lang === 'bn';
+  if (note.status === 'done') return { label: bn ? 'সম্পন্ন' : 'Completed', tone: 'success' };
+  if (note.status === 'submitted') return { label: bn ? 'পর্যালোচনার অপেক্ষায়' : 'Awaiting review', tone: 'info' };
+  if (note.status === 'returned') return { label: bn ? 'ফেরত পাঠানো হয়েছে' : 'Returned', tone: 'warn' };
+  if (note.dueAt && new Date(note.dueAt).getTime() < now) return { label: bn ? 'সময় পেরিয়ে গেছে' : 'Overdue', tone: 'danger' };
+  return { label: bn ? 'দেওয়া হয়েছে' : 'Assigned', tone: 'neutral' };
 }
 
 function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pendingSubmissions = [] }) {
+  const { language } = useLanguage();
+  const L = (enText, bnText) => (language === 'en' ? enText : bnText);
   const [kind, setKind] = useState('note');
   const [body, setBody] = useState('');
   const [target, setTarget] = useState('');
@@ -587,7 +611,9 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
     try {
       const created = await saveStudentNote(studentId, {
         kind,
-        body: text || (kind === 'homework' ? 'Solve the attached homework.' : 'Reference attached file.'),
+        body: text || (kind === 'homework'
+          ? L('Solve the attached homework.', 'সংযুক্ত হোমওয়ার্কটি সমাধান করুন।')
+          : L('Reference attached file.', 'সংযুক্ত ফাইলটি দেখুন।')),
         target: target.trim(),
         dueAt: kind === 'homework' && dueAt ? dueAt : null,
         // A bare date means "end of this day where the mentor is", not UTC
@@ -601,9 +627,9 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
       setDueAt('');
       setComposerAttachments([]);
       setKind('note');
-      toast.success(kind === 'homework' ? 'Homework assigned' : 'Observation saved');
+      toast.success(kind === 'homework' ? L('Homework assigned', 'হোমওয়ার্ক দেওয়া হয়েছে') : L('Observation saved', 'পর্যবেক্ষণ সংরক্ষিত হয়েছে'));
     } catch (err) {
-      toast.error(err.message || 'Failed to save note.');
+      toast.error(err.message || L('Failed to save note.', 'নোট সংরক্ষণ করা যায়নি।'));
     } finally {
       setSaving(false);
     }
@@ -619,9 +645,9 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
       if (onAssignmentReviewed) {
         onAssignmentReviewed(studentId, note._id);
       }
-      toast.success(action === 'return' ? 'Sent back for revision' : 'Marked complete');
+      toast.success(action === 'return' ? L('Sent back for revision', 'সংশোধনের জন্য ফেরত পাঠানো হয়েছে') : L('Marked complete', 'সম্পন্ন চিহ্নিত হয়েছে'));
     } catch (err) {
-      toast.error(err.message || 'Could not save review.');
+      toast.error(err.message || L('Could not save review.', 'পর্যালোচনা সংরক্ষণ করা যায়নি।'));
     } finally {
       setReviewBusyId('');
     }
@@ -639,7 +665,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
         onAssignmentReviewed(studentId, note._id);
       }
     } catch (err) {
-      toast.error(err.message || 'Failed to update note.');
+      toast.error(err.message || L('Failed to update note.', 'নোট আপডেট করা যায়নি।'));
     } finally {
       setBusyId('');
     }
@@ -654,9 +680,9 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
       if (note.status === 'submitted' && onAssignmentReviewed) {
         onAssignmentReviewed(studentId, note._id);
       }
-      toast.success('Removed');
+      toast.success(L('Removed', 'মুছে ফেলা হয়েছে'));
     } catch (err) {
-      toast.error(err.message || 'Failed to delete note.');
+      toast.error(err.message || L('Failed to delete note.', 'নোট মুছে ফেলা যায়নি।'));
     } finally {
       setBusyId('');
       setPendingDeleteNote(null);
@@ -670,10 +696,13 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
         <div className="mc-review-block">
           <div className="mc-review-block__header">
             <span className="mc-review-block__badge">
-              <LuInbox size={14} aria-hidden="true" /> {pendingSubmissions.length} {pendingSubmissions.length === 1 ? 'submission' : 'submissions'} to review
+              <LuInbox size={14} aria-hidden="true" /> {L(
+                `${pendingSubmissions.length} ${pendingSubmissions.length === 1 ? 'submission' : 'submissions'} to review`,
+                `${pendingSubmissions.length}টি জমা দেওয়া কাজ পর্যালোচনা বাকি`
+              )}
             </span>
             <span className="mc-review-block__hint">
-              Read the answer and any uploaded sheets, then mark it complete or send it back with feedback
+              {L('Read the answer and any uploaded sheets, then mark it complete or send it back with feedback', 'উত্তর ও আপলোড করা খাতা দেখে সম্পন্ন চিহ্নিত করুন, অথবা মতামতসহ ফেরত পাঠান')}
             </span>
           </div>
 
@@ -683,43 +712,43 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                 <div className="mc-review-card__header">
                   <div className="mc-review-card__identity">
                     <strong className="mc-review-card__target">
-                      {sub.target || 'Homework Task'}
+                      {sub.target || L('Homework task', 'হোমওয়ার্ক')}
                     </strong>
                     <span className="mc-review-card__date">
-                      Turned in {formatDateTime(sub.submission?.submittedAt)}
+                      {L('Turned in', 'জমা দিয়েছে')} {formatDateTime(sub.submission?.submittedAt, language)}
                     </span>
                   </div>
-                  <span className="mc-status mc-status--info">Awaiting review</span>
+                  <span className="mc-status mc-status--info">{L('Awaiting review', 'পর্যালোচনার অপেক্ষায়')}</span>
                 </div>
 
                 <p className="mc-review-card__assignment-body">
-                  <strong>Task</strong> {sub.body}
+                  <strong>{L('Task', 'কাজ')}</strong> {sub.body}
                 </p>
 
                 {sub.attachments?.length > 0 && (
-                  <AttachmentView attachments={sub.attachments} title="Assigned Reference Material" />
+                  <AttachmentView attachments={sub.attachments} title={L('Assigned reference material', 'দেওয়া সহায়ক ফাইল')} />
                 )}
 
                 <div className="mc-review-card__work">
-                  <span className="mc-review-card__label">Answer</span>
+                  <span className="mc-review-card__label">{L('Answer', 'উত্তর')}</span>
                   {sub.submission?.body && (
                     <div className="mc-review-card__work-content">
                       {sub.submission.body}
                     </div>
                   )}
                   {sub.submission?.attachments?.length > 0 && (
-                    <AttachmentView attachments={sub.submission.attachments} title="Student Attached Files (PDF / Photos)" />
+                    <AttachmentView attachments={sub.submission.attachments} title={L('Student files (PDF or photos)', 'শিক্ষার্থীর ফাইল (PDF বা ছবি)')} />
                   )}
                   {!sub.submission?.body && !sub.submission?.attachments?.length && (
                     <div className="mc-review-card__work-content">
-                      <em>(Marked done without text or attachments)</em>
+                      <em>({L('Marked done without text or attachments', 'লেখা বা ফাইল ছাড়াই সম্পন্ন চিহ্নিত')})</em>
                     </div>
                   )}
                 </div>
 
                 <div className="mc-review-card__feedback">
                   <label className="mc-review-card__label" htmlFor={`feedback-${sub._id}`}>
-                    Your feedback
+                    {L('Your feedback', 'আপনার মতামত')}
                   </label>
                   <textarea
                     id={`feedback-${sub._id}`}
@@ -727,7 +756,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                     rows={2}
                     value={reviewDrafts[sub._id] ?? sub.feedback?.body ?? ''}
                     onChange={(e) => setReviewDrafts((prev) => ({ ...prev, [sub._id]: e.target.value }))}
-                    placeholder="What was right, and what to fix"
+                    placeholder={L('What was right, and what to fix', 'কী ঠিক ছিল, আর কী ঠিক করতে হবে')}
                   />
                 </div>
 
@@ -738,7 +767,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                     disabled={reviewBusyId === sub._id}
                     onClick={() => handleReview(sub, 'return')}
                   >
-                    {reviewBusyId === sub._id ? 'Saving…' : 'Send back'}
+                    {reviewBusyId === sub._id ? L('Saving…', 'সংরক্ষণ হচ্ছে…') : L('Send back', 'ফেরত পাঠান')}
                   </button>
                   <button
                     type="button"
@@ -746,7 +775,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                     disabled={reviewBusyId === sub._id}
                     onClick={() => handleReview(sub, 'approve')}
                   >
-                    {reviewBusyId === sub._id ? 'Saving…' : 'Mark complete'}
+                    {reviewBusyId === sub._id ? L('Saving…', 'সংরক্ষণ হচ্ছে…') : L('Mark complete', 'সম্পন্ন চিহ্নিত করুন')}
                   </button>
                 </div>
               </div>
@@ -757,9 +786,9 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
 
       {/* ── Assign / Note Composer ── */}
       <div className="mc-composer">
-        <div className="mc-segmented" role="group" aria-label="Note type">
-          <button type="button" aria-pressed={kind === 'note'} onClick={() => setKind('note')}>Observation</button>
-          <button type="button" aria-pressed={kind === 'homework'} onClick={() => setKind('homework')}>Homework / Task</button>
+        <div className="mc-segmented" role="group" aria-label={L('Note type', 'নোটের ধরন')}>
+          <button type="button" aria-pressed={kind === 'note'} onClick={() => setKind('note')}>{L('Observation', 'পর্যবেক্ষণ')}</button>
+          <button type="button" aria-pressed={kind === 'homework'} onClick={() => setKind('homework')}>{L('Homework / Task', 'হোমওয়ার্ক / কাজ')}</button>
         </div>
         {kind === 'homework' && (
           <>
@@ -768,11 +797,11 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
               className="mc-field"
               value={target}
               onChange={(event) => setTarget(event.target.value.slice(0, 200))}
-              placeholder="Assign a chapter or target (e.g. Integration – Ch 9)"
-              aria-label="Homework target"
+              placeholder={L('Assign a chapter or target (e.g. Integration – Ch 9)', 'একটি অধ্যায় বা লক্ষ্য দিন (যেমন যোগজীকরণ – অধ্যায় ৯)')}
+              aria-label={L('Homework target', 'হোমওয়ার্কের লক্ষ্য')}
             />
             <div className="mc-composer__row">
-              <label htmlFor="mc-due">Due date (optional)</label>
+              <label htmlFor="mc-due">{L('Due date (optional)', 'জমার শেষ তারিখ (ঐচ্ছিক)')}</label>
               <input
                 id="mc-due"
                 type="date"
@@ -781,7 +810,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                 onChange={(event) => setDueAt(event.target.value)}
               />
               {dueAt && (
-                <button type="button" className="mc-link-btn" onClick={() => setDueAt('')}>Clear</button>
+                <button type="button" className="mc-link-btn" onClick={() => setDueAt('')}>{L('Clear', 'মুছুন')}</button>
               )}
             </div>
           </>
@@ -790,16 +819,18 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
           className="mc-field"
           value={body}
           onChange={(event) => setBody(event.target.value.slice(0, 2000))}
-          placeholder={kind === 'homework' ? "Describe the task, questions to solve, or reading required..." : "Write a private observation or instruction for this student…"}
+          placeholder={kind === 'homework'
+            ? L('Describe the task, questions to solve, or reading required…', 'কাজ, সমাধান করার প্রশ্ন বা পড়ার বিষয় লিখুন…')
+            : L('Write a private observation or instruction for this student…', 'এই শিক্ষার্থীর জন্য একটি ব্যক্তিগত পর্যবেক্ষণ বা নির্দেশনা লিখুন…')}
           rows={3}
-          aria-label="Note body"
+          aria-label={L('Note body', 'নোটের লেখা')}
         />
 
         <FileAttachmentPicker
           attachments={composerAttachments}
           onChange={setComposerAttachments}
           disabled={saving}
-          label="Attach a PDF or image"
+          label={L('Attach a PDF or image', 'PDF বা ছবি যুক্ত করুন')}
         />
 
         <div className="mc-composer__footer">
@@ -810,14 +841,14 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
             disabled={(!body.trim() && !composerAttachments.length) || saving}
             onClick={handleSave}
           >
-            {saving ? 'Saving…' : (kind === 'homework' ? 'Assign task' : 'Save note')}
+            {saving ? L('Saving…', 'সংরক্ষণ হচ্ছে…') : (kind === 'homework' ? L('Assign task', 'কাজ দিন') : L('Save note', 'নোট সংরক্ষণ করুন'))}
           </button>
         </div>
       </div>
 
       {/* ── List of Notes & Assignments ── */}
       {notes.length === 0 ? (
-        <p className="mc-note-line">No notes or assignments set for this student yet.</p>
+        <p className="mc-note-line">{L('No notes or assignments set for this student yet.', 'এই শিক্ষার্থীর জন্য এখনো কোনো নোট বা কাজ দেওয়া হয়নি।')}</p>
       ) : (
         <div className="mc-note-list">
           {notes.map((note) => (
@@ -825,48 +856,48 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
               <div className="mc-note__main">
                 <div className="mc-note__tags">
                   <span className={`mc-note__badge mc-note__badge--${note.kind}`}>
-                    {note.kind === 'homework' ? 'Homework' : 'Note'}
+                    {note.kind === 'homework' ? L('Homework', 'হোমওয়ার্ক') : L('Note', 'নোট')}
                   </span>
                   {note.target && <span className="mc-note__target">{note.target}</span>}
                   {note.kind === 'homework' && (
                     <span className={`mc-status mc-status--${describeHomework(note).tone}`}>
-                      {describeHomework(note).label}
+                      {describeHomework(note, language).label}
                     </span>
                   )}
                   {note.dueAt && (
                     <span className={`mc-note__due${describeHomework(note).tone === 'danger' ? ' mc-note__due--late' : ''}`}>
-                      Due {formatDayMonth(note.dueAt)}
+                      {L('Due', 'জমার শেষ তারিখ')} {formatDayMonth(note.dueAt, language)}
                     </span>
                   )}
                 </div>
                 <p className="mc-note__body">{note.body}</p>
 
                 {note.attachments?.length > 0 && (
-                  <AttachmentView attachments={note.attachments} title="Reference Material" />
+                  <AttachmentView attachments={note.attachments} title={L('Reference material', 'সহায়ক ফাইল')} />
                 )}
 
                 {note.submission?.submittedAt && (
                   <div className="mc-note__submission-preview">
                     <span className="mc-note__sub-title">
-                      Student Submission ({formatDateTime(note.submission.submittedAt)}):
+                      {L('Student submission', 'শিক্ষার্থীর জমা')} ({formatDateTime(note.submission.submittedAt, language)}):
                     </span>
                     {note.submission.body && (
                       <p className="mc-note__sub-body">{note.submission.body}</p>
                     )}
                     {note.submission.attachments?.length > 0 && (
-                      <AttachmentView attachments={note.submission.attachments} title="Submitted Files" />
+                      <AttachmentView attachments={note.submission.attachments} title={L('Submitted files', 'জমা দেওয়া ফাইল')} />
                     )}
                   </div>
                 )}
 
                 {note.feedback?.body && (
                   <div className="mc-note__feedback-preview">
-                    <span className="mc-note__sub-title">Your Review Feedback:</span>
+                    <span className="mc-note__sub-title">{L('Your feedback', 'আপনার মতামত')}:</span>
                     <p className="mc-note__sub-body">{note.feedback.body}</p>
                   </div>
                 )}
 
-                <span className="mc-note__date">{formatDateTime(note.createdAt)}</span>
+                <span className="mc-note__date">{formatDateTime(note.createdAt, language)}</span>
               </div>
               <div className="mc-note__actions">
                 {note.kind === 'homework' && (
@@ -875,8 +906,8 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                     className={`mc-icon-btn ${note.status === 'done' ? 'mc-icon-btn--done' : ''}`}
                     disabled={busyId === note._id}
                     onClick={() => handleToggle(note)}
-                    title={note.status === 'done' ? 'Mark as open' : 'Mark as done'}
-                    aria-label={note.status === 'done' ? 'Mark as open' : 'Mark as done'}
+                    title={note.status === 'done' ? L('Mark as open', 'খোলা হিসেবে চিহ্নিত করুন') : L('Mark as done', 'সম্পন্ন হিসেবে চিহ্নিত করুন')}
+                    aria-label={note.status === 'done' ? L('Mark as open', 'খোলা হিসেবে চিহ্নিত করুন') : L('Mark as done', 'সম্পন্ন হিসেবে চিহ্নিত করুন')}
                   >
                     <LuCheck size={14} aria-hidden="true" />
                   </button>
@@ -886,8 +917,8 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                   className="mc-icon-btn mc-icon-btn--danger"
                   disabled={busyId === note._id}
                   onClick={() => setPendingDeleteNote(note)}
-                  title={note.kind === 'homework' ? 'Delete homework' : 'Delete note'}
-                  aria-label={note.kind === 'homework' ? 'Delete homework' : 'Delete note'}
+                  title={note.kind === 'homework' ? L('Delete homework', 'হোমওয়ার্ক মুছুন') : L('Delete note', 'নোট মুছুন')}
+                  aria-label={note.kind === 'homework' ? L('Delete homework', 'হোমওয়ার্ক মুছুন') : L('Delete note', 'নোট মুছুন')}
                 >
                   <LuTrash2 size={14} aria-hidden="true" />
                 </button>
@@ -899,17 +930,18 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
 
       {pendingDeleteNote && (
         <ConfirmDialog
-          title={pendingDeleteNote.kind === 'homework' ? 'Delete this homework?' : 'Delete this note?'}
-          confirmLabel={pendingDeleteNote.kind === 'homework' ? 'Delete homework' : 'Delete note'}
-          busyLabel="Deleting…"
+          title={pendingDeleteNote.kind === 'homework' ? L('Delete this homework?', 'এই হোমওয়ার্ক মুছে ফেলবেন?') : L('Delete this note?', 'এই নোট মুছে ফেলবেন?')}
+          confirmLabel={pendingDeleteNote.kind === 'homework' ? L('Delete homework', 'হোমওয়ার্ক মুছুন') : L('Delete note', 'নোট মুছুন')}
+          busyLabel={L('Deleting…', 'মুছে ফেলা হচ্ছে…')}
+          cancelLabel={L('Cancel', 'বাতিল')}
           busy={busyId === pendingDeleteNote._id}
           onConfirm={() => handleDelete(pendingDeleteNote)}
           onCancel={() => setPendingDeleteNote(null)}
         >
           <p>
             {pendingDeleteNote.kind === 'homework'
-              ? "It's also removed from the student's class page. This can't be undone."
-              : "This can't be undone."}
+              ? L("It's also removed from the student's class page. This can't be undone.", 'শিক্ষার্থীর ক্লাস পেজ থেকেও এটি মুছে যাবে। এই কাজ আর ফিরিয়ে আনা যাবে না।')
+              : L("This can't be undone.", 'এই কাজ আর ফিরিয়ে আনা যাবে না।')}
           </p>
         </ConfirmDialog>
       )}

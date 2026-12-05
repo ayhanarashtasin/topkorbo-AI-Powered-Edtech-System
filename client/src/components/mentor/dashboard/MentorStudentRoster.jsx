@@ -10,18 +10,19 @@ import {
   formatDayMonth,
   buildStudentMeta
 } from './mentorDashboardUtils';
+import { useLanguage } from '../../../hooks/useLanguage';
 
 const FILTERS = [
-  { id: 'all', label: 'All' },
-  { id: 'attention', label: 'Needs attention' },
-  { id: 'active', label: 'Active today' },
-  { id: 'top', label: 'Top scorers' }
+  { id: 'all', label: 'All', labelBn: 'সব' },
+  { id: 'attention', label: 'Needs attention', labelBn: 'নজর দরকার' },
+  { id: 'active', label: 'Active today', labelBn: 'আজ সক্রিয়' },
+  { id: 'top', label: 'Top scorers', labelBn: 'সেরা স্কোরার' }
 ];
 
 const SORTS = [
-  { id: 'recent', label: 'Recent activity' },
-  { id: 'accuracy', label: 'Accuracy' },
-  { id: 'name', label: 'Name' }
+  { id: 'recent', label: 'Recent activity', labelBn: 'সাম্প্রতিক কার্যক্রম' },
+  { id: 'accuracy', label: 'Accuracy', labelBn: 'নির্ভুলতা' },
+  { id: 'name', label: 'Name', labelBn: 'নাম' }
 ];
 
 const VIEW_STORAGE_KEY = 'topkorbo_mentor_roster_view';
@@ -53,12 +54,14 @@ function matchesQuery(entry, query) {
 
 /** Last-activity line: a real sparkline when there is a series, plain text otherwise. */
 function ActivityCell({ entry, tone }) {
+  const { language } = useLanguage();
+  const L = (enText, bnText) => (language === 'en' ? enText : bnText);
   const hasSeries = Array.isArray(entry.trajectory) && entry.trajectory.length >= 2;
 
   if (entry.lastActivityAt) {
     const label = entry.lastActivitySummary
-      ? `${entry.lastActivitySummary} · ${formatRelativeTime(entry.lastActivityAt)}`
-      : formatRelativeTime(entry.lastActivityAt);
+      ? `${entry.lastActivitySummary} · ${formatRelativeTime(entry.lastActivityAt, language)}`
+      : formatRelativeTime(entry.lastActivityAt, language);
     return (
       <>
         {hasSeries && <Sparkline data={entry.trajectory} tone={tone} width={56} height={18} />}
@@ -67,11 +70,13 @@ function ActivityCell({ entry, tone }) {
     );
   }
 
-  const joined = formatDayMonth(entry.connectedAt);
-  return <span>No practice yet{joined ? ` · joined ${joined}` : ''}</span>;
+  const joined = formatDayMonth(entry.connectedAt, language);
+  return <span>{L('No practice yet', 'এখনো অনুশীলন নেই')}{joined ? L(` · joined ${joined}`, ` · যোগ দিয়েছে ${joined}`) : ''}</span>;
 }
 
 export default function MentorStudentRoster({ students, onOpenDossier }) {
+  const { language } = useLanguage();
+  const L = (enText, bnText) => (language === 'en' ? enText : bnText);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('recent');
@@ -112,21 +117,20 @@ export default function MentorStudentRoster({ students, onOpenDossier }) {
   return (
     <section className="mc-section" aria-labelledby="mc-roster-label">
       <div className="mc-section__head">
-        <h2 className="mc-section__title" id="mc-roster-label">Student roster</h2>
+        <h2 className="mc-section__title" id="mc-roster-label">{L('Student roster', 'শিক্ষার্থী তালিকা')}</h2>
         <span className="mc-section__rule" />
         <span className="mc-section__aside" aria-live="polite">
           {visibleStudents.length === students.length
-            ? `${students.length} student${students.length === 1 ? '' : 's'}`
-            : `${visibleStudents.length} of ${students.length}`}
+            ? L(`${students.length} student${students.length === 1 ? '' : 's'}`, `${students.length} জন শিক্ষার্থী`)
+            : L(`${visibleStudents.length} of ${students.length}`, `${students.length} জনের মধ্যে ${visibleStudents.length} জন`)}
         </span>
       </div>
 
       {students.length === 0 ? (
         <div className="mc-zero">
-          <span className="mc-zero__title">No students connected yet</span>
+          <span className="mc-zero__title">{L('No students connected yet', 'এখনো কোনো শিক্ষার্থী যুক্ত নেই')}</span>
           <p>
-            Students find you through the mentor directory and send a request. Accepted students
-            show up here with live accuracy, streak and activity signals.
+            {L('Students find you through the mentor directory and send a request. Accepted students show up here with live accuracy, streak and activity signals.', 'শিক্ষার্থীরা মেন্টর তালিকা থেকে আপনাকে খুঁজে অনুরোধ পাঠায়। গ্রহণ করা শিক্ষার্থীরা নির্ভুলতা, ধারাবাহিকতা ও কার্যক্রমসহ এখানে দেখাবে।')}
           </p>
         </div>
       ) : (
@@ -138,12 +142,12 @@ export default function MentorStudentRoster({ students, onOpenDossier }) {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search name, college, stream…"
-                aria-label="Search students"
+                placeholder={L('Search name, college, stream…', 'নাম, কলেজ, বিভাগ খুঁজুন…')}
+                aria-label={L('Search students', 'শিক্ষার্থী খুঁজুন')}
               />
             </div>
 
-            <div className="mc-chips" role="group" aria-label="Filter roster">
+            <div className="mc-chips" role="group" aria-label={L('Filter roster', 'তালিকা ফিল্টার করুন')}>
               {FILTERS.map((item) => (
                 <button
                   key={item.id}
@@ -152,7 +156,7 @@ export default function MentorStudentRoster({ students, onOpenDossier }) {
                   aria-pressed={filter === item.id}
                   onClick={() => setFilter(item.id)}
                 >
-                  {item.label}
+                  {L(item.label, item.labelBn)}
                   <span className="mc-chip__n">{filterCounts[item.id] ?? 0}</span>
                 </button>
               ))}
@@ -161,45 +165,45 @@ export default function MentorStudentRoster({ students, onOpenDossier }) {
             <span className="mc-toolbar__spacer" />
 
             <label className="mc-sort">
-              <span>Sort</span>
+              <span>{L('Sort', 'সাজান')}</span>
               <select value={sort} onChange={(event) => setSort(event.target.value)}>
                 {SORTS.map((item) => (
-                  <option key={item.id} value={item.id}>{item.label}</option>
+                  <option key={item.id} value={item.id}>{L(item.label, item.labelBn)}</option>
                 ))}
               </select>
             </label>
 
-            <div className="mc-segmented" role="group" aria-label="Roster layout">
+            <div className="mc-segmented" role="group" aria-label={L('Roster layout', 'তালিকার বিন্যাস')}>
               <button
                 type="button"
                 aria-pressed={view === 'grid'}
                 onClick={() => setView('grid')}
-                title="Card view"
+                title={L('Card view', 'কার্ড ভিউ')}
               >
                 <LuLayoutGrid size={14} aria-hidden="true" />
-                <span className="mc-sr">Card view</span>
+                <span className="mc-sr">{L('Card view', 'কার্ড ভিউ')}</span>
               </button>
               <button
                 type="button"
                 aria-pressed={view === 'table'}
                 onClick={() => setView('table')}
-                title="Table view"
+                title={L('Table view', 'টেবিল ভিউ')}
               >
                 <LuList size={14} aria-hidden="true" />
-                <span className="mc-sr">Table view</span>
+                <span className="mc-sr">{L('Table view', 'টেবিল ভিউ')}</span>
               </button>
             </div>
           </div>
 
           {visibleStudents.length === 0 ? (
             <div className="mc-zero">
-              <span className="mc-zero__title">No students match these filters</span>
+              <span className="mc-zero__title">{L('No students match these filters', 'এই ফিল্টারে কোনো শিক্ষার্থী মেলেনি')}</span>
               <button
                 type="button"
                 className="mc-link-btn"
                 onClick={() => { setSearch(''); setFilter('all'); }}
               >
-                Clear search and filters
+                {L('Clear search and filters', 'খোঁজ ও ফিল্টার মুছুন')}
               </button>
             </div>
           ) : view === 'table' ? (
@@ -214,12 +218,14 @@ export default function MentorStudentRoster({ students, onOpenDossier }) {
 }
 
 function RosterGrid({ students, onOpenDossier }) {
+  const { language } = useLanguage();
+  const L = (enText, bnText) => (language === 'en' ? enText : bnText);
   return (
     <div className="mc-roster__grid">
       {students.map((entry) => {
-        const name = formatDisplayName(entry.student.name);
-        const meta = buildStudentMeta(entry.student);
-        const status = getRosterStatus(entry);
+        const name = formatDisplayName(entry.student.name, language);
+        const meta = buildStudentMeta(entry.student, language);
+        const status = getRosterStatus(entry, language);
         const accuracy = entry.analytics?.averageAccuracy || 0;
         const hasAccuracy = (entry.analytics?.totalAttempts || 0) > 0;
         const tone = getHealthStatus(accuracy).tone;
@@ -238,17 +244,17 @@ function RosterGrid({ students, onOpenDossier }) {
               </div>
               <div className="mc-card__identity">
                 <span className="mc-card__name" title={name}>{name}</span>
-                <span className="mc-card__meta" title={meta || 'No profile details'}>
-                  {meta || 'No profile details'}
+                <span className="mc-card__meta" title={meta || L('No profile details', 'প্রোফাইলের তথ্য নেই')}>
+                  {meta || L('No profile details', 'প্রোফাইলের তথ্য নেই')}
                 </span>
               </div>
               {pendingCount > 0 && (
                 <span className="mc-submission-badge">
                   <span aria-hidden="true">
-                    <LuInbox size={14} /> {pendingCount} to review
+                    <LuInbox size={14} /> {L(`${pendingCount} to review`, `${pendingCount}টি পর্যালোচনা বাকি`)}
                   </span>
                   <span className="mc-sr">
-                    {pendingCount} assignment{pendingCount === 1 ? '' : 's'} submitted, awaiting your review
+                    {L(`${pendingCount} assignment${pendingCount === 1 ? '' : 's'} submitted, awaiting your review`, `${pendingCount}টি অ্যাসাইনমেন্ট জমা পড়েছে, আপনার পর্যালোচনার অপেক্ষায়`)}
                   </span>
                 </span>
               )}
@@ -258,7 +264,7 @@ function RosterGrid({ students, onOpenDossier }) {
               {hasAccuracy ? (
                 <span className="mc-acc">{Math.round(accuracy)}<small>%</small></span>
               ) : (
-                <span className="mc-acc mc-acc--empty" title="No graded attempts yet">—</span>
+                <span className="mc-acc mc-acc--empty" title={L('No graded attempts yet', 'এখনো কোনো মূল্যায়িত চেষ্টা নেই')}>—</span>
               )}
               <span className={`mc-status mc-status--${status.tone}`}>{status.label}</span>
             </div>
@@ -273,7 +279,7 @@ function RosterGrid({ students, onOpenDossier }) {
                 className={`mc-btn mc-btn--block${pendingCount > 0 ? ' mc-btn--attention' : ''}`}
                 onClick={() => onOpenDossier(entry.student._id)}
               >
-                {pendingCount > 0 ? `Review submissions (${pendingCount})` : 'Open dossier'}
+                {pendingCount > 0 ? L(`Review submissions (${pendingCount})`, `জমা দেওয়া কাজ দেখুন (${pendingCount})`) : L('Open dossier', 'বিস্তারিত দেখুন')}
                 <LuArrowRight size={14} aria-hidden="true" />
               </button>
             </div>
@@ -285,24 +291,26 @@ function RosterGrid({ students, onOpenDossier }) {
 }
 
 function RosterTable({ students, onOpenDossier }) {
+  const { language } = useLanguage();
+  const L = (enText, bnText) => (language === 'en' ? enText : bnText);
   return (
     <div className="mc-table-wrap">
       <table className="mc-table">
         <thead>
           <tr>
-            <th scope="col">Student</th>
-            <th scope="col">College</th>
-            <th scope="col" className="mc-table__num">Accuracy</th>
-            <th scope="col" className="mc-table__num">Mocks</th>
-            <th scope="col">Last active</th>
-            <th scope="col">Status</th>
-            <th scope="col" className="mc-table__action"><span className="mc-sr">Actions</span></th>
+            <th scope="col">{L('Student', 'শিক্ষার্থী')}</th>
+            <th scope="col">{L('College', 'কলেজ')}</th>
+            <th scope="col" className="mc-table__num">{L('Accuracy', 'নির্ভুলতা')}</th>
+            <th scope="col" className="mc-table__num">{L('Mocks', 'মক')}</th>
+            <th scope="col">{L('Last active', 'সর্বশেষ সক্রিয়')}</th>
+            <th scope="col">{L('Status', 'অবস্থা')}</th>
+            <th scope="col" className="mc-table__action"><span className="mc-sr">{L('Actions', 'কাজ')}</span></th>
           </tr>
         </thead>
         <tbody>
           {students.map((entry) => {
-            const name = formatDisplayName(entry.student.name);
-            const status = getRosterStatus(entry);
+            const name = formatDisplayName(entry.student.name, language);
+            const status = getRosterStatus(entry, language);
             const attempts = entry.analytics?.totalAttempts || 0;
             const accuracy = entry.analytics?.averageAccuracy || 0;
             const college = entry.student.collegeName || '—';
@@ -323,7 +331,7 @@ function RosterTable({ students, onOpenDossier }) {
                       <span className="mc-submission-badge mc-submission-badge--sm">
                         <span aria-hidden="true"><LuInbox size={14} /> {pendingCount}</span>
                         <span className="mc-sr">
-                          {pendingCount} submission{pendingCount === 1 ? '' : 's'} to review
+                          {L(`${pendingCount} submission${pendingCount === 1 ? '' : 's'} to review`, `${pendingCount}টি জমা দেওয়া কাজ পর্যালোচনা বাকি`)}
                         </span>
                       </span>
                     )}
@@ -337,8 +345,8 @@ function RosterTable({ students, onOpenDossier }) {
                 <td>
                   <span className="mc-table__muted">
                     {entry.lastActivityAt
-                      ? formatRelativeTime(entry.lastActivityAt)
-                      : `Joined ${formatDayMonth(entry.connectedAt) || '—'}`}
+                      ? formatRelativeTime(entry.lastActivityAt, language)
+                      : L(`Joined ${formatDayMonth(entry.connectedAt, language) || '—'}`, `যোগ দিয়েছে ${formatDayMonth(entry.connectedAt, language) || '—'}`)}
                   </span>
                 </td>
                 <td>
@@ -350,7 +358,7 @@ function RosterTable({ students, onOpenDossier }) {
                     className={`mc-btn mc-btn--sm${pendingCount > 0 ? ' mc-btn--attention' : ''}`}
                     onClick={() => onOpenDossier(entry.student._id)}
                   >
-                    {pendingCount > 0 ? `Review (${pendingCount})` : 'Dossier'}
+                    {pendingCount > 0 ? L(`Review (${pendingCount})`, `দেখুন (${pendingCount})`) : L('Dossier', 'বিস্তারিত')}
                   </button>
                 </td>
               </tr>

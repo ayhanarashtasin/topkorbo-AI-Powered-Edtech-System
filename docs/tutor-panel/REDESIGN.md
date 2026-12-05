@@ -107,11 +107,20 @@ The rest:
       linked with `aria-describedby`. Focus goes to the first failing field, and each message
       clears when its field is valid
 
-A Bengali pass ran in the browser (`bn-keys.cjs`, `contrast-scan.cjs`, `layout-metrics.cjs`):
-- no raw translation keys on any tutor page
-- no missing glyphs
-- contrast is clean in both themes
-- layout is clean at 375, 390 and 1440 px, after fixing a roster grid that overflowed at 375 px
+A Bengali pass ran in the browser (`bn-keys.cjs`, `bn-leftovers.cjs`, `contrast-scan.cjs`,
+`layout-metrics.cjs`, `drawer-bn-overflow.cjs`):
+- The first run found Live classes and the dashboard's own pieces still in English. That
+  covered the stats bar, join requests, roster, weakest chapters, the student drawer, the
+  announcement composer and the attachment picker and viewer. They switched language
+  mid-page. All of them now follow the language setting, including toasts, screen-reader
+  labels and dates. The only English left in Bengali mode is user data: names, colleges,
+  chapters, class titles and notes.
+- No raw translation keys and no missing glyphs on any tutor page
+- Contrast is clean in both themes
+- Layout is clean at 375, 390 and 1440 px, after fixing a roster grid that overflowed at
+  375 px. The student drawer (every tab) and the announcement composer are clean at 375 and
+  1440 px
+- Dates use `bn-BD` and counts keep Latin digits, as on the Contests pages
 
 ## Follow-ups
 

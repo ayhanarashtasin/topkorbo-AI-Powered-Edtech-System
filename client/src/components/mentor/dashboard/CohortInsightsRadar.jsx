@@ -4,15 +4,19 @@
  * not a 150px dashed box: with no data the module removes itself entirely and
  * comes back once students have logged enough practice to rank anything.
  */
+import { useLanguage } from '../../../hooks/useLanguage';
+
 export default function CohortInsightsRadar({ weakSpots = [] }) {
+  const { language } = useLanguage();
+  const L = (enText, bnText) => (language === 'en' ? enText : bnText);
   if (!weakSpots.length) return null;
 
   return (
     <section className="mc-section" aria-labelledby="mc-weakspots-label">
       <div className="mc-section__head">
-        <h2 className="mc-section__title" id="mc-weakspots-label">Weakest chapters</h2>
+        <h2 className="mc-section__title" id="mc-weakspots-label">{L('Weakest chapters', 'সবচেয়ে দুর্বল অধ্যায়')}</h2>
         <span className="mc-section__rule" />
-        <span className="mc-section__aside">Accuracy across your students, lowest first</span>
+        <span className="mc-section__aside">{L('Accuracy across your students, lowest first', 'আপনার শিক্ষার্থীদের নির্ভুলতা, সবচেয়ে কম আগে')}</span>
       </div>
 
       <div className="mc-bar-list">
@@ -29,7 +33,7 @@ export default function CohortInsightsRadar({ weakSpots = [] }) {
               <div className="mc-bar-row__label">
                 <span className="mc-bar-row__topic" title={topic}>{topic}</span>
                 <span className="mc-bar-row__sub" title={spot.label}>
-                  {spot.chapter ? `${spot.subject} · ` : ''}{spot.total} questions answered
+                  {spot.chapter ? `${spot.subject} · ` : ''}{L(`${spot.total} questions answered`, `${spot.total}টি প্রশ্নের উত্তর`)}
                 </span>
               </div>
               <div className="mc-bar" aria-hidden="true">

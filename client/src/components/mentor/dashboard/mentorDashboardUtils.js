@@ -5,11 +5,12 @@
  */
 
 // Accuracy thresholds drive the green/amber/red health chips on roster cards.
-export function getHealthStatus(accuracy) {
+export function getHealthStatus(accuracy, lang = 'en') {
   const value = Number(accuracy) || 0;
-  if (value >= 75) return { tone: 'strong', label: 'Top Performer' };
-  if (value >= 60) return { tone: 'steady', label: 'On Track' };
-  return { tone: 'risk', label: 'Needs Attention' };
+  const bn = lang === 'bn';
+  if (value >= 75) return { tone: 'strong', label: bn ? 'সেরা পারফর্মার' : 'Top performer' };
+  if (value >= 60) return { tone: 'steady', label: bn ? 'ঠিক পথে' : 'On track' };
+  return { tone: 'risk', label: bn ? 'নজর দরকার' : 'Needs attention' };
 }
 
 export function getInitials(name = '') {
@@ -19,40 +20,41 @@ export function getInitials(name = '') {
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 }
 
-export function formatRelativeTime(value) {
-  if (!value) return 'No activity yet';
+export function formatRelativeTime(value, lang = 'en') {
+  const bn = lang === 'bn';
+  if (!value) return bn ? 'এখনো কোনো কার্যক্রম নেই' : 'No activity yet';
   const then = new Date(value).getTime();
-  if (Number.isNaN(then)) return 'No activity yet';
+  if (Number.isNaN(then)) return bn ? 'এখনো কোনো কার্যক্রম নেই' : 'No activity yet';
 
   const diffMs = Date.now() - then;
   const minutes = Math.round(diffMs / 60000);
-  if (minutes < 1) return 'Just now';
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 1) return bn ? 'এইমাত্র' : 'Just now';
+  if (minutes < 60) return bn ? `${minutes} মিনিট আগে` : `${minutes} min ago`;
 
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} hr${hours === 1 ? '' : 's'} ago`;
+  if (hours < 24) return bn ? `${hours} ঘণ্টা আগে` : `${hours} hr${hours === 1 ? '' : 's'} ago`;
 
   const days = Math.round(hours / 24);
-  if (days < 30) return `${days} day${days === 1 ? '' : 's'} ago`;
+  if (days < 30) return bn ? `${days} দিন আগে` : `${days} day${days === 1 ? '' : 's'} ago`;
 
   const months = Math.round(days / 30);
-  if (months < 12) return `${months} mo${months === 1 ? '' : 's'} ago`;
+  if (months < 12) return bn ? `${months} মাস আগে` : `${months} mo${months === 1 ? '' : 's'} ago`;
 
-  return `${Math.round(months / 12)} yr ago`;
+  return bn ? `${Math.round(months / 12)} বছর আগে` : `${Math.round(months / 12)} yr ago`;
 }
 
-export function formatDate(value) {
-  if (!value) return 'N/A';
+export function formatDate(value, lang = 'en') {
+  if (!value) return '—';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'N/A';
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-export function formatDateTime(value) {
-  if (!value) return 'N/A';
+export function formatDateTime(value, lang = 'en') {
+  if (!value) return '—';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'N/A';
-  return date.toLocaleString('en-US', {
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US', {
     month: 'short',
     day: 'numeric',
     hour: 'numeric',
@@ -90,9 +92,9 @@ export function getTrend(series = []) {
  * Bengali is caseless, so `\p{Lu}` never matches and the string passes through
  * untouched.
  */
-export function formatDisplayName(value) {
+export function formatDisplayName(value, lang = 'en') {
   const name = String(value ?? '').trim().replace(/\s+/g, ' ');
-  if (!name) return 'Unnamed student';
+  if (!name) return lang === 'bn' ? 'নামহীন শিক্ষার্থী' : 'Unnamed student';
 
   const fixPart = (part) => {
     if (part.length < 2) return part;
@@ -135,32 +137,33 @@ export function getAvatarPalette(name = '') {
  * mentor needs to act on first, so "needs attention" is never masked by the
  * softer "active today". Colour is always paired with the label text.
  */
-export function getRosterStatus(entry) {
+export function getRosterStatus(entry, lang = 'en') {
   const analytics = entry?.analytics || {};
   const attempts = analytics.totalAttempts || 0;
   const hasSignal = Boolean(entry?.lastActivityAt) || attempts > 0;
+  const bn = lang === 'bn';
 
-  if (!hasSignal) return { id: 'nodata', label: 'No data', tone: 'neutral' };
+  if (!hasSignal) return { id: 'nodata', label: bn ? 'তথ্য নেই' : 'No data', tone: 'neutral' };
   if ((Number(analytics.averageAccuracy) || 0) < 60) {
-    return { id: 'attention', label: 'Needs attention', tone: 'danger' };
+    return { id: 'attention', label: bn ? 'নজর দরকার' : 'Needs attention', tone: 'danger' };
   }
-  if (entry?.activeRecently) return { id: 'active', label: 'Active today', tone: 'info' };
-  return { id: 'ontrack', label: 'On track', tone: 'success' };
+  if (entry?.activeRecently) return { id: 'active', label: bn ? 'আজ সক্রিয়' : 'Active today', tone: 'info' };
+  return { id: 'ontrack', label: bn ? 'ঠিক পথে' : 'On track', tone: 'success' };
 }
 
 /** "12 Aug" — the compact form used in card fallbacks. */
-export function formatDayMonth(value) {
+export function formatDayMonth(value, lang = 'en') {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return date.toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short' });
 }
 
 /** Metadata line shared by roster cards, table rows and the dossier header. */
-export function buildStudentMeta(student = {}) {
+export function buildStudentMeta(student = {}, lang = 'en') {
   return [
     student.collegeName,
-    student.hscBatch ? `HSC ${student.hscBatch}` : '',
+    student.hscBatch ? (lang === 'bn' ? `এইচএসসি ${student.hscBatch}` : `HSC ${student.hscBatch}`) : '',
     student.stream
   ].filter(Boolean).join(' · ');
 }

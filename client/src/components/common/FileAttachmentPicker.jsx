@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { HiPaperClip, HiX, HiOutlineDocumentText, HiOutlinePhotograph } from 'react-icons/hi';
 import { uploadClassAttachment } from '../../services/mentorApi';
+import { useLanguage } from '../../hooks/useLanguage';
 
 const MAX_FILE_MB = 25;
 const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
@@ -23,8 +24,11 @@ export default function FileAttachmentPicker({
   onUploadingChange,
   disabled = false,
   maxFiles = 5,
-  label = 'Attach PDF or Image'
+  label
 }) {
+  const { language } = useLanguage();
+  const L = (enText, bnText) => (language === 'en' ? enText : bnText);
+  const buttonLabel = label ?? L('Attach PDF or image', 'PDF বা ছবি যুক্ত করুন');
   const fileInputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -34,7 +38,7 @@ export default function FileAttachmentPicker({
     if (!files || !files.length) return;
 
     if (attachments.length + files.length > maxFiles) {
-      setFeedback(`You can attach at most ${maxFiles} files.`);
+      setFeedback(L(`You can attach at most ${maxFiles} files.`, `সর্বোচ্চ ${maxFiles}টি ফাইল যুক্ত করা যাবে।`));
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
@@ -42,7 +46,9 @@ export default function FileAttachmentPicker({
     setUploading(true);
     onUploadingChange?.(true);
     const chosen = Array.from(files);
-    setFeedback(chosen.length > 1 ? `Uploading 0 of ${chosen.length} files…` : 'Uploading attachment…');
+    setFeedback(chosen.length > 1
+      ? L(`Uploading ${chosen.length} files…`, `${chosen.length}টি ফাইল আপলোড হচ্ছে…`)
+      : L('Uploading attachment…', 'ফাইল আপলোড হচ্ছে…'));
 
     // Each file is isolated. Previously one rejection aborted the whole batch,
     // discarding uploads that had already succeeded server-side: the user saw
@@ -52,16 +58,19 @@ export default function FileAttachmentPicker({
 
     for (const file of chosen) {
       if (file.size > MAX_FILE_BYTES) {
-        outcomes.push(`${file.name} exceeds ${MAX_FILE_MB} MB.`);
+        outcomes.push(L(`${file.name} exceeds ${MAX_FILE_MB} MB.`, `${file.name} ${MAX_FILE_MB} MB-এর বেশি।`));
         continue;
       }
       try {
         const attachment = await uploadClassAttachment(file);
-        if (!attachment?.url) throw new Error('Could not be saved.');
+        if (!attachment?.url) throw new Error(L('Could not be saved.', 'সংরক্ষণ করা যায়নি।'));
         uploadedList.push(attachment);
-        outcomes.push(`${file.name} attached.`);
+        outcomes.push(L(`${file.name} attached.`, `${file.name} যুক্ত হয়েছে।`));
       } catch (err) {
-        outcomes.push(`${file.name} failed to upload. ${err.message || 'Try again.'}`);
+        outcomes.push(L(
+          `${file.name} failed to upload. ${err.message || 'Try again.'}`,
+          `${file.name} আপলোড হয়নি। ${err.message || 'আবার চেষ্টা করুন।'}`
+        ));
       }
     }
 
@@ -100,14 +109,14 @@ export default function FileAttachmentPicker({
           className="mc-attachment-btn"
           disabled={disabled || uploading || attachments.length >= maxFiles}
           onClick={() => fileInputRef.current?.click()}
-          title="Upload PDF or image"
+          title={L('Upload PDF or image', 'PDF বা ছবি আপলোড করুন')}
         >
           <HiPaperClip size={16} aria-hidden="true" />
-          <span>{uploading ? 'Uploading…' : label}</span>
+          <span>{uploading ? L('Uploading…', 'আপলোড হচ্ছে…') : buttonLabel}</span>
         </button>
         {attachments.length > 0 && (
           <span className="mc-attachment-picker__count">
-            {attachments.length}/{maxFiles} attached
+            {attachments.length}/{maxFiles} {L('attached', 'যুক্ত')}
           </span>
         )}
       </div>
@@ -127,7 +136,7 @@ export default function FileAttachmentPicker({
                   <HiOutlinePhotograph className="mc-attachment-chip__icon mc-attachment-chip__icon--img" size={16} />
                 )}
                 <span className="mc-attachment-chip__name" title={att.name}>
-                  {att.name || (isPdf ? 'Document.pdf' : 'Image')}
+                  {att.name || (isPdf ? 'Document.pdf' : L('Image', 'ছবি'))}
                 </span>
                 {att.size ? (
                   <span className="mc-attachment-chip__size">({formatSize(att.size)})</span>
@@ -138,8 +147,8 @@ export default function FileAttachmentPicker({
                     className="mc-attachment-chip__remove"
                     onClick={() => handleRemove(idx)}
                   disabled={uploading}
-                    title="Remove attachment"
-                  aria-label={`Remove ${att.name || 'attachment'}`}
+                    title={L('Remove attachment', 'ফাইল সরান')}
+                  aria-label={L(`Remove ${att.name || 'attachment'}`, `${att.name || 'ফাইল'} সরান`)}
                   >
                     <HiX size={12} />
                   </button>

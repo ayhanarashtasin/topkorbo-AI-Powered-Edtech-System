@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -165,6 +165,11 @@ async function requestDashboardContests(authToken, role) {
 
 export default function Dashboard() {
   const { language, t } = useLanguage();
+  // Handlers memoised without dependencies read the current language through this ref
+  const languageRef = useRef(language);
+  useEffect(() => {
+    languageRef.current = language;
+  }, [language]);
   const [user, setUser] = useState(() => ({
     name: localStorage.getItem('topkorbo_name') || 'Student',
     avatar: localStorage.getItem('topkorbo_avatar') || '',
@@ -201,7 +206,7 @@ export default function Dashboard() {
     if (params.get('upgraded') === '1') {
       refreshPlan();
       if (isMentor) {
-        toast.success('Mentor Pro is active. Every teaching tool is now available.');
+        toast.success(languageRef.current === 'en' ? 'Mentor Pro is active. Every teaching tool is now available.' : 'মেন্টর প্রো চালু হয়েছে। সব শিক্ষণ টুল এখন ব্যবহার করা যাবে।');
       } else {
         toast.success('🎉 Congratulations! Your TopKorbo Pro subscription is active! All features are unlocked.');
       }
@@ -229,12 +234,12 @@ export default function Dashboard() {
       const resData = await response.json();
       if (!resData.success) {
         setUpcomingContests(previous);
-        toast.error(resData.message || 'Failed to delete contest');
+        toast.error(resData.message || (languageRef.current === 'en' ? 'Failed to delete contest' : 'কনটেস্ট মুছে ফেলা যায়নি'));
       }
     } catch (err) {
       console.error('Error deleting contest:', err);
       setUpcomingContests(previous);
-      toast.error('Network error while deleting contest');
+      toast.error(languageRef.current === 'en' ? 'Network error while deleting contest' : 'নেটওয়ার্ক সমস্যার কারণে কনটেস্ট মুছে ফেলা যায়নি');
     }
   };
 
@@ -368,7 +373,9 @@ export default function Dashboard() {
 
     try {
       await respondToMentorRequest(connectionId, action);
-      toast.success(action === 'accepted' ? 'Student added to your roster.' : 'Request declined.');
+      toast.success(action === 'accepted'
+        ? (languageRef.current === 'en' ? 'Student added to your roster.' : 'শিক্ষার্থী আপনার তালিকায় যুক্ত হয়েছে।')
+        : (languageRef.current === 'en' ? 'Request declined.' : 'অনুরোধ প্রত্যাখ্যান করা হয়েছে।'));
 
       // Accepting produces a roster card with analytics we do not hold locally.
       if (action === 'accepted') {
@@ -377,7 +384,7 @@ export default function Dashboard() {
         setPendingByStudent(seedPendingSubmissions(mentorData?.students));
       }
     } catch (err) {
-      toast.error(err.message || 'Failed to update request.');
+      toast.error(err.message || (languageRef.current === 'en' ? 'Failed to update request.' : 'অনুরোধ আপডেট করা যায়নি।'));
       // The card we optimistically removed may still be pending — re-sync.
       try {
         const mentorData = await fetchMentorDashboard();
@@ -403,12 +410,12 @@ export default function Dashboard() {
         await respondToMentorRequest(id, 'accepted');
         added += 1;
       } catch (err) {
-        if (!firstError) firstError = err.message || 'Failed to update request.';
+        if (!firstError) firstError = err.message || (languageRef.current === 'en' ? 'Failed to update request.' : 'অনুরোধ আপডেট করা যায়নি।');
       }
     }
     const left = ids.length - added;
-    if (added) toast.success(`${added} student${added === 1 ? '' : 's'} added to your roster.`);
-    if (left) toast.error(`${left} request${left === 1 ? '' : 's'} still waiting. ${firstError}`);
+    if (added) toast.success(languageRef.current === 'en' ? `${added} student${added === 1 ? '' : 's'} added to your roster.` : `${added} জন শিক্ষার্থী আপনার তালিকায় যুক্ত হয়েছে।`);
+    if (left) toast.error(languageRef.current === 'en' ? `${left} request${left === 1 ? '' : 's'} still waiting. ${firstError}` : `${left}টি অনুরোধ এখনো অপেক্ষায়। ${firstError}`);
     try {
       const mentorData = await fetchMentorDashboard();
       setMentorDashboard(mentorData || EMPTY_MENTOR_DASHBOARD);
@@ -427,11 +434,11 @@ export default function Dashboard() {
       const result = await postMentorAnnouncement(message, attachments);
       const count = result?.data?.recipients || result?.recipients;
       toast.success(count
-        ? `Announcement sent to ${count} student${count === 1 ? '' : 's'}.`
-        : 'Announcement sent.');
+        ? (language === 'en' ? `Announcement sent to ${count} student${count === 1 ? '' : 's'}.` : `${count} জন শিক্ষার্থীকে ঘোষণা পাঠানো হয়েছে।`)
+        : (language === 'en' ? 'Announcement sent.' : 'ঘোষণা পাঠানো হয়েছে।'));
       return true;
     } catch (err) {
-      toast.error(err.message || 'Failed to send announcement.');
+      toast.error(err.message || (language === 'en' ? 'Failed to send announcement.' : 'ঘোষণা পাঠানো যায়নি।'));
       return false;
     }
   };

@@ -14,6 +14,7 @@ import { fetchMentorDashboard } from '../services/mentorApi';
 import { DisconnectReason } from 'livekit-client';
 import { LuCalendarDays, LuUsers, LuPencil, LuPlay, LuCircleAlert, LuSearch, LuCheck, LuX } from 'react-icons/lu';
 import ConfirmDialog from '../components/common/ConfirmDialog';
+import { useLanguage } from '../hooks/useLanguage';
 
 const emptyDashboard = {
   sessionsThisWeek: 0,
@@ -23,15 +24,27 @@ const emptyDashboard = {
   classHistory: [],
 };
 
-const TEMPLATE_TITLES = [
-  'Weekly Doubt Clearing Session',
-  'Mock Test Question Analysis',
-  'Important Problem Solving Class',
-  'Concept Breakdown & Quick Revision',
-  'Exam Strategy & Time Management',
-];
+const TEMPLATE_TITLES = {
+  en: [
+    'Weekly Doubt Clearing Session',
+    'Mock Test Question Analysis',
+    'Important Problem Solving Class',
+    'Concept Breakdown & Quick Revision',
+    'Exam Strategy & Time Management',
+  ],
+  bn: [
+    'সাপ্তাহিক প্রশ্নোত্তর সেশন',
+    'মক টেস্টের প্রশ্ন বিশ্লেষণ',
+    'গুরুত্বপূর্ণ সমস্যা সমাধান ক্লাস',
+    'ধারণা ব্যাখ্যা ও দ্রুত রিভিশন',
+    'পরীক্ষার কৌশল ও সময় ব্যবস্থাপনা',
+  ],
+};
 
 export default function MentorLiveClass() {
+  const { language } = useLanguage();
+  const en = language === 'en';
+  const L = (enText, bnText) => (en ? enText : bnText);
   const [user] = useState({
     name: localStorage.getItem('topkorbo_name') || 'Mentor',
     avatar: localStorage.getItem('topkorbo_avatar') || '',
@@ -62,27 +75,35 @@ export default function MentorLiveClass() {
   const formatDisconnectReason = useCallback((reason) => {
     if (reason === undefined || reason === null) return '';
     const name = DisconnectReason[reason] || String(reason);
+    const isEn = language === 'en';
     if (name === 'DUPLICATE_IDENTITY') {
-      return 'LiveKit disconnected because another browser tab/device connected with the same mentor identity.';
+      return isEn
+        ? 'You joined this class from another tab or device, so this one was disconnected.'
+        : 'অন্য একটি ট্যাব বা ডিভাইস থেকে যোগ দেওয়ায় এখানকার সংযোগ বিচ্ছিন্ন হয়েছে।';
     }
     if (name === 'ROOM_DELETED') {
-      return 'The live session was closed. You can restart or rejoin whenever you are ready.';
+      return isEn
+        ? 'The live session was closed. You can restart or rejoin whenever you are ready.'
+        : 'লাইভ সেশন বন্ধ হয়েছে। প্রস্তুত হলে আবার শুরু করতে বা যোগ দিতে পারবেন।';
     }
     if (name === 'JOIN_FAILURE') {
-      return 'LiveKit connection failed while joining. Please check permissions and room token.';
+      return isEn
+        ? "Couldn't join the live room. Check camera and microphone permissions, then try again."
+        : 'লাইভ রুমে যোগ দেওয়া যায়নি। ক্যামেরা ও মাইক্রোফোনের অনুমতি দেখে আবার চেষ্টা করুন।';
     }
-    return `Disconnected: ${name}.`;
-  }, []);
+    return isEn ? `Disconnected: ${name}.` : `সংযোগ বিচ্ছিন্ন: ${name}।`;
+  }, [language]);
 
   const formatClassTime = useCallback((value) => {
-    if (!value) return 'Time not set';
+    const isEn = language === 'en';
+    if (!value) return isEn ? 'Time not set' : 'সময় ঠিক করা হয়নি';
     const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return 'Time not set';
-    return date.toLocaleString([], {
+    if (Number.isNaN(date.getTime())) return isEn ? 'Time not set' : 'সময় ঠিক করা হয়নি';
+    return date.toLocaleString(isEn ? [] : 'bn-BD', {
       dateStyle: 'medium',
       timeStyle: 'short',
     });
-  }, []);
+  }, [language]);
 
   const toDateTimeInputValue = useCallback((value) => {
     if (!value) return '';
@@ -101,9 +122,9 @@ export default function MentorLiveClass() {
       setDashboard({ ...emptyDashboard, ...(liveData || {}) });
       setAcceptedStudents(Array.isArray(mentorData?.students) ? mentorData.students : []);
     } catch (err) {
-      setError(err.message || 'Failed to load live class dashboard.');
+      setError(err.message || (language === 'en' ? 'Failed to load live class dashboard.' : 'লাইভ ক্লাসের তথ্য লোড করা যায়নি।'));
     }
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     if (!['tutor', 'teacher'].includes(user.role)) {
@@ -192,7 +213,7 @@ export default function MentorLiveClass() {
       resetScheduleForm();
       await loadDashboard();
     } catch (err) {
-      setError(err.message || `Failed to ${scheduleForm.editingSessionId ? 'update' : 'schedule'} live class.`);
+      setError(err.message || (en ? `Failed to ${scheduleForm.editingSessionId ? 'update' : 'schedule'} live class.` : 'লাইভ ক্লাস সংরক্ষণ করা যায়নি।'));
     } finally {
       setBusy(false);
     }
@@ -216,7 +237,7 @@ export default function MentorLiveClass() {
         scheduledSessions: (prev.scheduledSessions || []).filter((item) => item._id !== data.session?._id),
       }));
     } catch (err) {
-      setError(err.message || 'Failed to start live class.');
+      setError(err.message || L('Failed to start live class.', 'লাইভ ক্লাস শুরু করা যায়নি।'));
     } finally {
       setBusy(false);
     }
@@ -230,7 +251,7 @@ export default function MentorLiveClass() {
       setConnection(null);
       await loadDashboard();
     } catch (err) {
-      setError(err.message || 'Failed to end live class.');
+      setError(err.message || L('Failed to end live class.', 'লাইভ ক্লাস শেষ করা যায়নি।'));
     } finally {
       setBusy(false);
     }
@@ -249,8 +270,8 @@ export default function MentorLiveClass() {
       }
       await loadDashboard();
     } catch (err) {
-      setError(err.message || 'Failed to cancel scheduled class.');
-      setCancelError(err.message || "Couldn't cancel the class. Try again.");
+      setError(err.message || L('Failed to cancel scheduled class.', 'নির্ধারিত ক্লাস বাতিল করা যায়নি।'));
+      setCancelError(err.message || L("Couldn't cancel the class. Try again.", 'ক্লাস বাতিল করা যায়নি। আবার চেষ্টা করুন।'));
     } finally {
       setBusy(false);
     }
@@ -287,14 +308,14 @@ export default function MentorLiveClass() {
           <div className="tp-page__inner">
             <header className="tp-head">
               <div className="tp-head__copy">
-                <h1 className="tp-head__title">Live classes</h1>
+                <h1 className="tp-head__title">{L('Live classes', 'লাইভ ক্লাস')}</h1>
                 <p className="tp-head__sub">
-                  Schedule a class, start it on time and teach your students with video and screen sharing
+                  {L('Schedule a class, start it on time and teach your students with video and screen sharing', 'ক্লাসের সময় ঠিক করুন, সময়মতো শুরু করুন এবং ভিডিও ও স্ক্রিন শেয়ার করে শিক্ষার্থীদের পড়ান')}
                 </p>
               </div>
 
               <div className="tp-stat tp-live__quota">
-                <span className="tp-stat__label">Classes this week</span>
+                <span className="tp-stat__label">{L('Classes this week', 'এই সপ্তাহের ক্লাস')}</span>
                 <span className="tp-stat__value">
                   {dashboard.sessionsThisWeek}<small>/{dashboard.weeklyLimit}</small>
                 </span>
@@ -313,13 +334,13 @@ export default function MentorLiveClass() {
 
             {/* Active live room */}
             {connection ? (
-              <section className="tp-card tp-live__room" aria-label="Live classroom">
+              <section className="tp-card tp-live__room" aria-label={L('Live classroom', 'লাইভ ক্লাসরুম')}>
                 <LiveClassRoom
                   token={connection.token}
                   wsUrl={connection.wsUrl}
                   mode="mentor"
                   connect={true}
-                  sessionTitle={connection.session?.title || 'Live Class'}
+                  sessionTitle={connection.session?.title || L('Live class', 'লাইভ ক্লাস')}
                   onConnected={() => {
                     setError('');
                   }}
@@ -327,15 +348,15 @@ export default function MentorLiveClass() {
                     console.error('LiveKit mentor connection error:', err);
                     const msg = err?.message || '';
                     if (msg.toLowerCase().includes('permission denied') || msg.toLowerCase().includes('notallowederror')) {
-                      setError('The browser blocked the camera or microphone. Allow both in the address bar, then reload the page.');
+                      setError(L('The browser blocked the camera or microphone. Allow both in the address bar, then reload the page.', 'ব্রাউজার ক্যামেরা বা মাইক্রোফোন আটকে দিয়েছে। ঠিকানা বার থেকে দুটোই চালু করে পেজটি আবার লোড করুন।'));
                     } else {
-                      setError(`Couldn't connect to the live room: ${msg}`);
+                      setError(L(`Couldn't connect to the live room: ${msg}`, `লাইভ রুমে যুক্ত হওয়া যায়নি: ${msg}`));
                     }
                   }}
                   onDisconnected={(reason) => {
                     setConnection(null);
                     loadDashboard();
-                    setError((prev) => prev || `Live class ended. ${formatDisconnectReason(reason)}`);
+                    setError((prev) => prev || L(`Live class ended. ${formatDisconnectReason(reason)}`, `লাইভ ক্লাস শেষ হয়েছে। ${formatDisconnectReason(reason)}`));
                   }}
                   onEndClass={handleEndClass}
                 />
@@ -348,18 +369,18 @@ export default function MentorLiveClass() {
                 <div className="tp-live__active-copy">
                   <span className="tp-badge tp-badge--bad tp-badge--plain">
                     <span className="live-room__live-pulse" aria-hidden="true" />
-                    Live now
+                    {L('Live now', 'এখন লাইভ')}
                   </span>
                   <h2 className="tp-card__title" id="live-active-title">
-                    {dashboard.activeSession.title || 'Live class'}
+                    {dashboard.activeSession.title || L('Live class', 'লাইভ ক্লাস')}
                   </h2>
                   <p className="tp-meta">
-                    Started {formatClassTime(dashboard.activeSession.actualStart)} · {dashboard.activeSession.durationMinutes || 60} min
+                    {L('Started', 'শুরু')} {formatClassTime(dashboard.activeSession.actualStart)} · {dashboard.activeSession.durationMinutes || 60} {L('min', 'মিনিট')}
                   </p>
                 </div>
                 <div className="tp-head__actions">
                   <button type="button" className="tp-btn tp-btn--secondary" disabled={busy} onClick={handleEndClass}>
-                    End class
+                    {L('End class', 'ক্লাস শেষ করুন')}
                   </button>
                   <button
                     type="button"
@@ -368,7 +389,7 @@ export default function MentorLiveClass() {
                     onClick={() => handleStartClass(dashboard.activeSession)}
                   >
                     <LuPlay size={16} aria-hidden="true" />
-                    Rejoin class
+                    {L('Rejoin class', 'আবার যোগ দিন')}
                   </button>
                 </div>
               </section>
@@ -381,17 +402,17 @@ export default function MentorLiveClass() {
                   <div className="tp-card__head">
                     <div>
                       <h2 className="tp-card__title" id="live-schedule-title">
-                        {scheduleForm.editingSessionId ? 'Edit class' : 'Schedule a class'}
+                        {scheduleForm.editingSessionId ? L('Edit class', 'ক্লাস এডিট করুন') : L('Schedule a class', 'ক্লাসের সময় ঠিক করুন')}
                       </h2>
                       <p className="tp-card__sub">
                         {scheduleForm.editingSessionId
-                          ? 'Change the details or the start time. Invited students see the update.'
-                          : 'Invited students are notified as soon as you schedule'}
+                          ? L('Change the details or the start time. Invited students see the update.', 'বিবরণ বা শুরুর সময় বদলান। আমন্ত্রিত শিক্ষার্থীরা পরিবর্তন দেখতে পাবে।')
+                          : L('Invited students are notified as soon as you schedule', 'সময় ঠিক করলেই আমন্ত্রিত শিক্ষার্থীরা জানতে পারবে')}
                       </p>
                     </div>
                     {scheduleForm.editingSessionId ? (
                       <button type="button" className="tp-btn tp-btn--ghost tp-btn--sm" onClick={resetScheduleForm}>
-                        Cancel edit
+                        {L('Cancel edit', 'এডিট বাতিল')}
                       </button>
                     ) : null}
                   </div>
@@ -399,9 +420,9 @@ export default function MentorLiveClass() {
                   <div className="tp-live__form">
                     {!scheduleForm.editingSessionId ? (
                       <div className="tp-field">
-                        <span className="tp-label" id="live-template-label">Suggested titles</span>
+                        <span className="tp-label" id="live-template-label">{L('Suggested titles', 'প্রস্তাবিত শিরোনাম')}</span>
                         <div className="tp-chips" role="group" aria-labelledby="live-template-label">
-                          {TEMPLATE_TITLES.map((title) => (
+                          {TEMPLATE_TITLES[en ? 'en' : 'bn'].map((title) => (
                             <button
                               key={title}
                               type="button"
@@ -418,19 +439,19 @@ export default function MentorLiveClass() {
 
                     <div className="tp-live__grid">
                       <div className="tp-field">
-                        <label className="tp-label" htmlFor="class-title-input">Class title</label>
+                        <label className="tp-label" htmlFor="class-title-input">{L('Class title', 'ক্লাসের শিরোনাম')}</label>
                         <input
                           id="class-title-input"
                           className="tp-input"
                           value={scheduleForm.title}
                           onChange={(e) => updateScheduleForm('title', e.target.value)}
                           maxLength={140}
-                          placeholder="Higher math: calculus problem solving"
+                          placeholder={L('Higher math: calculus problem solving', 'উচ্চতর গণিত: ক্যালকুলাস সমস্যা সমাধান')}
                         />
                       </div>
 
                       <div className="tp-field">
-                        <label className="tp-label" htmlFor="class-date-input">Date and time</label>
+                        <label className="tp-label" htmlFor="class-date-input">{L('Date and time', 'তারিখ ও সময়')}</label>
                         <input
                           id="class-date-input"
                           className="tp-input"
@@ -443,7 +464,7 @@ export default function MentorLiveClass() {
 
                     <div className="tp-live__grid">
                       <div className="tp-field">
-                        <span className="tp-label" id="live-duration-label">Duration</span>
+                        <span className="tp-label" id="live-duration-label">{L('Duration', 'সময়কাল')}</span>
                         <div className="tp-segmented" role="group" aria-labelledby="live-duration-label">
                           {['30', '45', '60', '90', '120'].map((mins) => (
                             <button
@@ -452,28 +473,28 @@ export default function MentorLiveClass() {
                               aria-pressed={scheduleForm.durationMinutes === mins}
                               onClick={() => updateScheduleForm('durationMinutes', mins)}
                             >
-                              {mins} min
+                              {mins} {L('min', 'মিনিট')}
                             </button>
                           ))}
                         </div>
                       </div>
 
                       <div className="tp-field">
-                        <label className="tp-label" htmlFor="class-audience-select">Who can join</label>
+                        <label className="tp-label" htmlFor="class-audience-select">{L('Who can join', 'কারা যোগ দিতে পারবে')}</label>
                         <select
                           id="class-audience-select"
                           className="tp-select"
                           value={scheduleForm.audienceType}
                           onChange={(e) => updateScheduleForm('audienceType', e.target.value)}
                         >
-                          <option value="all_accepted">All your students ({acceptedStudents.length})</option>
-                          <option value="selected">Only the students I pick</option>
+                          <option value="all_accepted">{L('All your students', 'আপনার সব শিক্ষার্থী')} ({acceptedStudents.length})</option>
+                          <option value="selected">{L('Only the students I pick', 'শুধু আমার বাছাই করা শিক্ষার্থী')}</option>
                         </select>
                       </div>
                     </div>
 
                     <div className="tp-field">
-                      <label className="tp-label" htmlFor="class-desc-input">Agenda</label>
+                      <label className="tp-label" htmlFor="class-desc-input">{L('Agenda', 'আলোচ্য বিষয়')}</label>
                       <textarea
                         id="class-desc-input"
                         className="tp-textarea"
@@ -481,7 +502,7 @@ export default function MentorLiveClass() {
                         onChange={(e) => updateScheduleForm('description', e.target.value)}
                         maxLength={500}
                         rows={3}
-                        placeholder="Chapter 4, problems 1–15, then open doubts"
+                        placeholder={L('Chapter 4, problems 1–15, then open doubts', 'অধ্যায় ৪, সমস্যা ১–১৫, তারপর প্রশ্নোত্তর')}
                       />
                     </div>
 
@@ -489,14 +510,14 @@ export default function MentorLiveClass() {
                       <div className="tp-field">
                         <div className="tp-live__picker-head">
                           <span className="tp-label" id="live-students-label">
-                            Students ({scheduleForm.studentIds.length} selected)
+                            {L('Students', 'শিক্ষার্থী')} ({scheduleForm.studentIds.length} {L('selected', 'জন বাছাই করা')})
                           </span>
                           <div className="tp-head__actions">
                             <button type="button" className="tp-btn tp-btn--ghost tp-btn--sm" onClick={selectAllStudents}>
-                              Select all
+                              {L('Select all', 'সব বাছাই করুন')}
                             </button>
                             <button type="button" className="tp-btn tp-btn--ghost tp-btn--sm" onClick={clearSelectedStudents}>
-                              Clear
+                              {L('Clear', 'মুছুন')}
                             </button>
                           </div>
                         </div>
@@ -506,8 +527,8 @@ export default function MentorLiveClass() {
                           <input
                             type="search"
                             className="tp-input"
-                            placeholder="Search students"
-                            aria-label="Search students"
+                            placeholder={L('Search students', 'শিক্ষার্থী খুঁজুন')}
+                            aria-label={L('Search students', 'শিক্ষার্থী খুঁজুন')}
                             value={studentSearch}
                             onChange={(e) => setStudentSearch(e.target.value)}
                           />
@@ -527,12 +548,12 @@ export default function MentorLiveClass() {
                                   onClick={() => toggleScheduleStudent(studentId)}
                                 >
                                   {isSelected ? <LuCheck size={14} aria-hidden="true" /> : null}
-                                  <span>{entry.student?.name || 'Student'}</span>
+                                  <span>{entry.student?.name || L('Student', 'শিক্ষার্থী')}</span>
                                 </button>
                               );
                             })
                           ) : (
-                            <p className="tp-meta">No students match this search</p>
+                            <p className="tp-meta">{L('No students match this search', 'এই খোঁজের সাথে কোনো শিক্ষার্থী মেলেনি')}</p>
                           )}
                         </div>
                       </div>
@@ -540,7 +561,7 @@ export default function MentorLiveClass() {
 
                     <div className="tp-live__submit">
                       {acceptedStudents.length === 0 ? (
-                        <span className="tp-meta">Accept a join request on your dashboard before scheduling</span>
+                        <span className="tp-meta">{L('Accept a join request on your dashboard before scheduling', 'ক্লাসের সময় ঠিক করার আগে ড্যাশবোর্ডে একটি যোগদানের অনুরোধ গ্রহণ করুন')}</span>
                       ) : null}
                       <button
                         type="button"
@@ -555,8 +576,8 @@ export default function MentorLiveClass() {
                       >
                         <LuCalendarDays size={16} aria-hidden="true" />
                         {busy
-                          ? (scheduleForm.editingSessionId ? 'Saving…' : 'Scheduling…')
-                          : (scheduleForm.editingSessionId ? 'Save changes' : 'Schedule class')}
+                          ? (scheduleForm.editingSessionId ? L('Saving…', 'সংরক্ষণ হচ্ছে…') : L('Scheduling…', 'সময় ঠিক হচ্ছে…'))
+                          : (scheduleForm.editingSessionId ? L('Save changes', 'পরিবর্তন সংরক্ষণ করুন') : L('Schedule class', 'ক্লাসের সময় ঠিক করুন'))}
                       </button>
                     </div>
                   </div>
@@ -566,10 +587,10 @@ export default function MentorLiveClass() {
                 <section className="tp-card" aria-labelledby="live-upcoming-title">
                   <div className="tp-card__head">
                     <div>
-                      <h2 className="tp-card__title" id="live-upcoming-title">Upcoming classes</h2>
-                      <p className="tp-card__sub">Start a class from here when it is time</p>
+                      <h2 className="tp-card__title" id="live-upcoming-title">{L('Upcoming classes', 'আসন্ন ক্লাস')}</h2>
+                      <p className="tp-card__sub">{L('Start a class from here when it is time', 'সময় হলে এখান থেকে ক্লাস শুরু করুন')}</p>
                     </div>
-                    <span className="tp-card__meta">{dashboard.scheduledSessions?.length || 0} scheduled</span>
+                    <span className="tp-card__meta">{dashboard.scheduledSessions?.length || 0} {L('scheduled', 'টি নির্ধারিত')}</span>
                   </div>
 
                   {dashboard.scheduledSessions?.length ? (
@@ -579,8 +600,8 @@ export default function MentorLiveClass() {
                           <div className="tp-live__session-copy">
                             <h3 className="tp-live__session-title">{session.title}</h3>
                             <p className="tp-meta">
-                              {formatClassTime(session.scheduledStart)} · {session.durationMinutes || 60} min ·{' '}
-                              {session.audienceType === 'selected' ? 'Selected students' : 'All your students'}
+                              {formatClassTime(session.scheduledStart)} · {session.durationMinutes || 60} {L('min', 'মিনিট')} ·{' '}
+                              {session.audienceType === 'selected' ? L('Selected students', 'বাছাই করা শিক্ষার্থী') : L('All your students', 'আপনার সব শিক্ষার্থী')}
                             </p>
                             {session.description ? (
                               <p className="tp-live__session-desc">{session.description}</p>
@@ -594,7 +615,7 @@ export default function MentorLiveClass() {
                               onClick={() => handleEditScheduledClass(session)}
                             >
                               <LuPencil size={15} aria-hidden="true" />
-                              Edit
+                              {L('Edit', 'এডিট')}
                             </button>
                             <button
                               type="button"
@@ -606,7 +627,7 @@ export default function MentorLiveClass() {
                               }}
                             >
                               <LuX size={15} aria-hidden="true" />
-                              Cancel
+                              {L('Cancel', 'বাতিল')}
                             </button>
                             <button
                               type="button"
@@ -615,7 +636,7 @@ export default function MentorLiveClass() {
                               onClick={() => handleStartClass(session)}
                             >
                               <LuPlay size={15} aria-hidden="true" />
-                              Start
+                              {L('Start', 'শুরু করুন')}
                             </button>
                           </div>
                         </article>
@@ -624,8 +645,8 @@ export default function MentorLiveClass() {
                   ) : (
                     <div className="tp-empty">
                       <span className="tp-empty__icon"><LuCalendarDays size={18} aria-hidden="true" /></span>
-                      <p className="tp-empty__title">No classes scheduled</p>
-                      <p>Classes you schedule above appear here</p>
+                      <p className="tp-empty__title">{L('No classes scheduled', 'কোনো ক্লাস নির্ধারিত নেই')}</p>
+                      <p>{L('Classes you schedule above appear here', 'ওপরে যে ক্লাসের সময় ঠিক করবেন, তা এখানে দেখাবে')}</p>
                     </div>
                   )}
                 </section>
@@ -634,17 +655,17 @@ export default function MentorLiveClass() {
                 <section className="tp-card" aria-labelledby="live-history-title">
                   <div className="tp-card__head">
                     <div>
-                      <h2 className="tp-card__title" id="live-history-title">Past classes</h2>
-                      <p className="tp-card__sub">Classes you taught or cancelled</p>
+                      <h2 className="tp-card__title" id="live-history-title">{L('Past classes', 'আগের ক্লাস')}</h2>
+                      <p className="tp-card__sub">{L('Classes you taught or cancelled', 'যেসব ক্লাস নিয়েছেন বা বাতিল করেছেন')}</p>
                     </div>
-                    <div className="tp-segmented" role="group" aria-label="Filter past classes">
+                    <div className="tp-segmented" role="group" aria-label={L('Filter past classes', 'আগের ক্লাস ফিল্টার করুন')}>
                       <button
                         type="button"
                         aria-pressed={historyFilter === 'all'}
                         aria-controls="live-history-list"
                         onClick={() => setHistoryFilter('all')}
                       >
-                        All {dashboard.classHistory?.length || 0}
+                        {L('All', 'সব')} {dashboard.classHistory?.length || 0}
                       </button>
                       <button
                         type="button"
@@ -652,7 +673,7 @@ export default function MentorLiveClass() {
                         aria-controls="live-history-list"
                         onClick={() => setHistoryFilter('completed')}
                       >
-                        Taught
+                        {L('Taught', 'নেওয়া হয়েছে')}
                       </button>
                       <button
                         type="button"
@@ -660,7 +681,7 @@ export default function MentorLiveClass() {
                         aria-controls="live-history-list"
                         onClick={() => setHistoryFilter('cancelled')}
                       >
-                        Cancelled
+                        {L('Cancelled', 'বাতিল হয়েছে')}
                       </button>
                     </div>
                   </div>
@@ -670,20 +691,20 @@ export default function MentorLiveClass() {
                       <ul className="tp-live__history">
                         {filteredHistory.map((session) => (
                           <li key={session._id} className="tp-live__history-row">
-                            <span className="tp-live__history-title">{session.title || 'Live class'}</span>
+                            <span className="tp-live__history-title">{session.title || L('Live class', 'লাইভ ক্লাস')}</span>
                             <span className="tp-meta">
                               {session.status === 'cancelled'
                                 ? formatClassTime(session.scheduledStart)
-                                : `${formatClassTime(session.actualStart || session.scheduledStart)} · ${session.durationMinutes || 60} min`}
+                                : `${formatClassTime(session.actualStart || session.scheduledStart)} · ${session.durationMinutes || 60} ${L('min', 'মিনিট')}`}
                             </span>
                             <span className={`tp-badge ${session.status === 'cancelled' ? '' : 'tp-badge--good'}`}>
-                              {session.status === 'cancelled' ? 'Cancelled' : 'Taught'}
+                              {session.status === 'cancelled' ? L('Cancelled', 'বাতিল হয়েছে') : L('Taught', 'নেওয়া হয়েছে')}
                             </span>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="tp-meta tp-live__history-empty">No classes in this list yet</p>
+                      <p className="tp-meta tp-live__history-empty">{L('No classes in this list yet', 'এই তালিকায় এখনো কোনো ক্লাস নেই')}</p>
                     )}
                   </div>
                 </section>
@@ -692,8 +713,8 @@ export default function MentorLiveClass() {
                 <section className="tp-card" aria-labelledby="live-students-title">
                   <div className="tp-card__head">
                     <div>
-                      <h2 className="tp-card__title" id="live-students-title">Your students</h2>
-                      <p className="tp-card__sub">Everyone here can join your classes</p>
+                      <h2 className="tp-card__title" id="live-students-title">{L('Your students', 'আপনার শিক্ষার্থী')}</h2>
+                      <p className="tp-card__sub">{L('Everyone here can join your classes', 'এখানের সবাই আপনার ক্লাসে যোগ দিতে পারবে')}</p>
                     </div>
                     <span className="tp-card__meta">{acceptedStudents.length}</span>
                   </div>
@@ -701,10 +722,10 @@ export default function MentorLiveClass() {
                   {acceptedStudents.length === 0 ? (
                     <div className="tp-empty">
                       <span className="tp-empty__icon"><LuUsers size={18} aria-hidden="true" /></span>
-                      <p className="tp-empty__title">No students yet</p>
-                      <p>Accept join requests on your dashboard and they appear here</p>
+                      <p className="tp-empty__title">{L('No students yet', 'এখনো কোনো শিক্ষার্থী নেই')}</p>
+                      <p>{L('Accept join requests on your dashboard and they appear here', 'ড্যাশবোর্ডে যোগদানের অনুরোধ গ্রহণ করলে তারা এখানে দেখাবে')}</p>
                       <Link className="tp-btn tp-btn--secondary tp-btn--sm" to="/dashboard">
-                        Open your class
+                        {L('Open your class', 'আপনার ক্লাস খুলুন')}
                       </Link>
                     </div>
                   ) : (
@@ -719,9 +740,9 @@ export default function MentorLiveClass() {
                             )}
                           </span>
                           <span className="tp-live__student-copy">
-                            <span className="tp-live__student-name">{entry.student?.name || 'Student'}</span>
+                            <span className="tp-live__student-name">{entry.student?.name || L('Student', 'শিক্ষার্থী')}</span>
                             <span className="tp-meta">
-                              {entry.student?.collegeName || entry.student?.stream || entry.student?.academicStatus || 'Student'}
+                              {entry.student?.collegeName || entry.student?.stream || entry.student?.academicStatus || L('Student', 'শিক্ষার্থী')}
                             </span>
                           </span>
                         </li>
@@ -737,18 +758,18 @@ export default function MentorLiveClass() {
         {/* Cancel a scheduled class */}
         {cancelSession ? (
           <ConfirmDialog
-            title="Cancel this class?"
-            confirmLabel="Cancel class"
-            busyLabel="Cancelling…"
-            cancelLabel="Keep class"
+            title={L('Cancel this class?', 'এই ক্লাস বাতিল করবেন?')}
+            confirmLabel={L('Cancel class', 'ক্লাস বাতিল করুন')}
+            busyLabel={L('Cancelling…', 'বাতিল হচ্ছে…')}
+            cancelLabel={L('Keep class', 'ক্লাস রাখুন')}
             busy={busy}
             error={cancelError}
             onConfirm={() => handleCancelScheduledClass(cancelSession)}
             onCancel={() => setCancelSession(null)}
           >
             <p>
-              <strong>{cancelSession.title || 'This class'}</strong>, {formatClassTime(cancelSession.scheduledStart)} ({cancelSession.durationMinutes || 60} min).
-              Invited students are told the class is off. This can't be undone.
+              <strong>{cancelSession.title || L('This class', 'এই ক্লাস')}</strong>, {formatClassTime(cancelSession.scheduledStart)} ({cancelSession.durationMinutes || 60} {L('min', 'মিনিট')}).{' '}
+              {L("Invited students are told the class is off. This can't be undone.", 'আমন্ত্রিত শিক্ষার্থীদের জানানো হবে যে ক্লাসটি হচ্ছে না। এই কাজ আর ফিরিয়ে আনা যাবে না।')}
             </p>
           </ConfirmDialog>
         ) : null}

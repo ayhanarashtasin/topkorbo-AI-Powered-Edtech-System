@@ -1,12 +1,14 @@
+import { useLanguage } from '../../../hooks/useLanguage';
 /**
  * MentorDashboardSkeleton — the command center's loading state. Mirrors the
  * real layout (header row, four-up metrics, roster grid) so nothing jumps when
  * the data lands.
  */
 export default function MentorDashboardSkeleton() {
+  const { language } = useLanguage();
   return (
     <div className="mc-workspace tp-dash" aria-busy="true" aria-live="polite">
-      <span className="mc-sr">Loading your class…</span>
+      <span className="mc-sr">{language === 'en' ? 'Loading your class…' : 'আপনার ক্লাস লোড হচ্ছে…'}</span>
 
       <header className="tp-head">
         <div className="tp-head__copy">

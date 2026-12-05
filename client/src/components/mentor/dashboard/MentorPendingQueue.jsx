@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { LuCheck, LuX, LuEye } from 'react-icons/lu';
 import StudentAvatar from './StudentAvatar';
 import { formatDisplayName, formatRelativeTime, buildStudentMeta } from './mentorDashboardUtils';
+import { useLanguage } from '../../../hooks/useLanguage';
 
 const COLLAPSE_THRESHOLD = 3;
 
@@ -12,6 +13,8 @@ const COLLAPSE_THRESHOLD = 3;
  * at zero it renders nothing at all rather than an empty-state box.
  */
 export default function MentorPendingQueue({ requests, respondingRequestId, onRespond, acceptingAll = false, onAcceptAll }) {
+  const { language } = useLanguage();
+  const L = (enText, bnText) => (language === 'en' ? enText : bnText);
   const [expandedId, setExpandedId] = useState('');
   const [showAll, setShowAll] = useState(false);
 
@@ -23,7 +26,7 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
   return (
     <section className="mc-pending" aria-labelledby="mc-pending-label">
       <div className="mc-pending__bar">
-        <h2 className="mc-pending__label" id="mc-pending-label">Join requests</h2>
+        <h2 className="mc-pending__label" id="mc-pending-label">{L('Join requests', 'যোগদানের অনুরোধ')}</h2>
         <span className="mc-pending__count">{requests.length}</span>
         {onAcceptAll && requests.length > 1 && (
           <button
@@ -33,7 +36,7 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
             onClick={() => onAcceptAll(requests.map((request) => request._id))}
           >
             <LuCheck size={14} aria-hidden="true" />
-            {acceptingAll ? 'Accepting…' : `Accept all ${requests.length}`}
+            {acceptingAll ? L('Accepting…', 'গ্রহণ করা হচ্ছে…') : L(`Accept all ${requests.length}`, `সব ${requests.length}টি গ্রহণ করুন`)}
           </button>
         )}
         {isCollapsible && (
@@ -42,15 +45,15 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
             className="mc-btn mc-btn--sm mc-pending__toggle"
             onClick={() => setShowAll((prev) => !prev)}
           >
-            {showAll ? 'Show first 3' : `Show all ${requests.length}`}
+            {showAll ? L('Show first 3', 'প্রথম ৩টি দেখুন') : L(`Show all ${requests.length}`, `সব ${requests.length}টি দেখুন`)}
           </button>
         )}
       </div>
 
       {visible.map((request) => {
         const student = request.student;
-        const name = formatDisplayName(student.name);
-        const meta = buildStudentMeta(student);
+        const name = formatDisplayName(student.name, language);
+        const meta = buildStudentMeta(student, language);
         const goals = (student.aspirations || []).join(', ');
         const isBusy = acceptingAll || respondingRequestId === request._id;
         const isExpanded = expandedId === request._id;
@@ -64,8 +67,8 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
               <div className="mc-pending__identity">
                 <span className="mc-pending__name" title={name}>{name}</span>
                 {meta && <span className="mc-pending__meta" title={meta}>{meta}</span>}
-                {goals && <span className="mc-pending__goal" title={goals}>Goal: {goals}</span>}
-                <span className="mc-pending__meta">{formatRelativeTime(request.requestedAt)}</span>
+                {goals && <span className="mc-pending__goal" title={goals}>{L('Goal', 'লক্ষ্য')}: {goals}</span>}
+                <span className="mc-pending__meta">{formatRelativeTime(request.requestedAt, language)}</span>
               </div>
 
               <div className="mc-pending__actions">
@@ -75,10 +78,10 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
                   aria-expanded={isExpanded}
                   aria-controls={peekId}
                   onClick={() => setExpandedId(isExpanded ? '' : request._id)}
-                  title={`View ${name}'s details`}
+                  title={L(`View ${name}'s details`, `${name}-এর বিস্তারিত দেখুন`)}
                 >
                   <LuEye size={15} aria-hidden="true" />
-                  <span className="mc-sr">View {name}&apos;s details</span>
+                  <span className="mc-sr">{L(`View ${name}'s details`, `${name}-এর বিস্তারিত দেখুন`)}</span>
                 </button>
                 <button
                   type="button"
@@ -87,7 +90,7 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
                   onClick={() => onRespond(request._id, 'accepted')}
                 >
                   <LuCheck size={14} aria-hidden="true" />
-                  Accept
+                  {L('Accept', 'গ্রহণ করুন')}
                 </button>
                 <button
                   type="button"
@@ -96,7 +99,7 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
                   onClick={() => onRespond(request._id, 'declined')}
                 >
                   <LuX size={14} aria-hidden="true" />
-                  Decline
+                  {L('Decline', 'প্রত্যাখ্যান')}
                 </button>
               </div>
             </div>
@@ -104,10 +107,10 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
             {isExpanded && (
               <div className="mc-pending__peek" id={peekId}>
                 <dl className="mc-peek-grid">
-                  <div><dt>Email</dt><dd>{student.email || '—'}</dd></div>
-                  <div><dt>Stream</dt><dd>{student.stream || '—'}</dd></div>
-                  <div><dt>Status</dt><dd>{student.academicStatus || '—'}</dd></div>
-                  <div><dt>Target</dt><dd>{goals || '—'}</dd></div>
+                  <div><dt>{L('Email', 'ইমেইল')}</dt><dd>{student.email || '—'}</dd></div>
+                  <div><dt>{L('Stream', 'বিভাগ')}</dt><dd>{student.stream || '—'}</dd></div>
+                  <div><dt>{L('Status', 'অবস্থা')}</dt><dd>{student.academicStatus || '—'}</dd></div>
+                  <div><dt>{L('Target', 'লক্ষ্য')}</dt><dd>{goals || '—'}</dd></div>
                 </dl>
               </div>
             )}
