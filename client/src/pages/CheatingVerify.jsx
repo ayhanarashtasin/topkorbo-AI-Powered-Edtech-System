@@ -782,6 +782,16 @@ export default function CheatingVerify() {
                 <LuShieldCheck size={40} />
                 <h3>{en ? 'No contests match' : 'কোনো কনটেস্ট পাওয়া যায়নি'}</h3>
                 <p>{en ? 'Try another search or filter' : 'অনুসন্ধানের ফিল্টার পরিবর্তন করে পুনরায় চেষ্টা করুন।'}</p>
+                <button
+                  type="button"
+                  className="pv-btn pv-btn--outline"
+                  onClick={() => {
+                    setContestSearch('');
+                    setContestStatusFilter('all');
+                  }}
+                >
+                  <span>{en ? 'Clear search and filter' : 'অনুসন্ধান ও ফিল্টার মুছুন'}</span>
+                </button>
               </div>
             ) : (
               <div className="pv-contest-grid">
@@ -963,7 +973,7 @@ export default function CheatingVerify() {
                 <h3>{en ? 'No flagged students' : 'কোনো চিহ্নিত শিক্ষার্থী পাওয়া যায়নি'}</h3>
                 <p>
                   {en
-                    ? 'No candidates triggered mobile phone detections matching your current filter.'
+                    ? 'No students match this filter'
                     : 'বর্তমান ফিল্টারের সাথে কোনো শিক্ষার্থী অসদুপায় শনাক্তকরণ তালিকায় নেই।'}
                 </p>
                 <button

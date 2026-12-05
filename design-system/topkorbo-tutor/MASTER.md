@@ -56,7 +56,17 @@ Radii: controls 9 (`--ns-r-sm`), inputs and rows 12, cards 16, panels 20. Nested
 - `.tp-page`: scroll container, padding 28 / 32 / 56 (mobile 16 / 16 / 40).
 - `.tp-page__inner`: max-width 1280, grid, 24 px between sections.
 - `.tp-head`: title + one-line subtitle on the left, at most one primary and one secondary
-  action on the right. Wizard pages put "Step n of 3 · name" in the eyebrow above the title.
+  action on the right. The title block is pinned to the top of the header, so a tall item on the
+  right never moves the title.
+- Wayfinding row: wizard steps and Proctoring flags put one row above the title: the step
+  ("Step n of 3 · name"), a back link plus the step (`.tp-head__nav`), or breadcrumbs. It is
+  32 px tall (40 px under a finger) whatever it holds, so the title sits at the same height on
+  every step: 28 px from the top on top-level pages and 68 px under a wayfinding row (74 px and
+  122 px on phones).
+- `.tp-page__inner` is one `minmax(0, 1fr)` column: no child can push a page sideways.
+- Page inset steps at 768 px only (28/32/56 → 16/16/40). Pages with their own scroller match it.
+- Reused student layouts reflow on phones; the student Mock Test zoom-down never applies to a
+  tutor page.
 
 ```
 regular ≥ 1024                                  compact < 768
@@ -93,8 +103,10 @@ spinners, skeletons and real live indicators.
 
 ## Pre-delivery checklist
 
-- [ ] No emoji as icons; one icon set (react-icons `lu`, Lucide), 16–18 px, stroke 1.75
-- [ ] cursor pointer on clickable elements; hover 150–300 ms
-- [ ] Text contrast ≥ 4.5:1, control borders ≥ 3:1, focus ring visible
-- [ ] prefers-reduced-motion respected
-- [ ] Responsive at 375, 768, 1024, 1440
+- [x] No emoji as icons; one icon set (react-icons `lu`, Lucide), 16–18 px, stroke 1.75
+- [x] cursor pointer on clickable elements; hover 150–300 ms
+- [x] Text contrast ≥ 4.5:1, control borders ≥ 3:1, focus ring visible
+- [x] prefers-reduced-motion respected
+- [x] Responsive at 375, 768, 1024, 1440 (and 844×390 landscape), measured in
+      `docs/tutor-panel/REDESIGN.md`
+- [x] Text ≥ 12 px; targets ≥ 28 px with a mouse, 40–44 px under a finger

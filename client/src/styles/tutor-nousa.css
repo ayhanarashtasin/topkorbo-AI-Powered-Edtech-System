@@ -141,6 +141,7 @@ html[data-tutor-panel="true"] :is(
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 32px;
   margin: 0 0 4px;
   color: var(--tp-muted);
   font-size: 13px;
@@ -176,6 +177,22 @@ html[data-tutor-panel="true"] :is(
 
 .tp-head__back:hover {
   color: var(--tp-ink);
+}
+
+/* A back link and the wizard step share one 32 px row, so the title sits at the same height
+   on every step whether or not the step has a back link */
+.tp-head__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 20px;
+  min-height: 32px;
+  margin: 0 0 4px;
+}
+
+.tp-head__nav > .tp-head__back,
+.tp-head__nav > .tp-head__eyebrow {
+  margin: 0;
 }
 
 .tp-head__title {
@@ -1862,5 +1879,24 @@ html[data-tutor-panel="true"] .mc-search input {
 
   html[data-tutor-panel="true"] .mc-search {
     height: 44px;
+  }
+}
+
+html[data-tutor-panel="true"] .mc-sort select {
+  min-height: 34px;
+}
+
+@media (pointer: coarse) {
+  html[data-tutor-panel="true"] .mc-sort select {
+    min-height: 44px;
+  }
+}
+
+/* Under a finger the row above the title is 40 px everywhere (back link, step, breadcrumbs) */
+@media (pointer: coarse) {
+  .tp-head__back,
+  .tp-head__eyebrow,
+  .tp-head__nav {
+    min-height: 40px;
   }
 }

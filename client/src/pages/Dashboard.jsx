@@ -508,6 +508,9 @@ export default function Dashboard() {
           <span className="tp-empty__icon"><LuCalendarDays size={18} aria-hidden="true" /></span>
           <p className="tp-empty__title">{language === 'en' ? 'No contests yet' : 'এখনো কোনো কনটেস্ট নেই'}</p>
           <p>{language === 'en' ? 'Contests you create appear here' : 'আপনার তৈরি কনটেস্ট এখানে দেখাবে'}</p>
+          <button type="button" className="tp-btn tp-btn--secondary tp-btn--sm" onClick={() => navigate('/make-contest-question')}>
+            {language === 'en' ? 'Create a contest' : 'কনটেস্ট তৈরি করুন'}
+          </button>
         </div>
       ) : (
         <ul className="tp-dash__contests">

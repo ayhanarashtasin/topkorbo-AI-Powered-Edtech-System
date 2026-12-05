@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import Sidebar from '../components/layout/Sidebar';
 import LiveClassRoom from '../components/liveclass/LiveClassRoom';
 import {
@@ -702,6 +703,9 @@ export default function MentorLiveClass() {
                       <span className="tp-empty__icon"><LuUsers size={18} aria-hidden="true" /></span>
                       <p className="tp-empty__title">No students yet</p>
                       <p>Accept join requests on your dashboard and they appear here</p>
+                      <Link className="tp-btn tp-btn--secondary tp-btn--sm" to="/dashboard">
+                        Open your class
+                      </Link>
                     </div>
                   ) : (
                     <ul className="tp-live__students">

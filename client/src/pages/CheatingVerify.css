@@ -1281,13 +1281,10 @@ html[data-tutor-panel="true"] dialog.app-dialog.pv-lightbox::backdrop {
     flex-direction: column;
   }
 
+  /* Same page inset as the kit (.tp-page) until its 768 px step */
   .pv-workspace {
-    padding: 20px 16px 44px;
+    padding: 28px 32px 56px;
     background: var(--tp-bg);
-  }
-
-  .pv-header {
-    padding: 20px;
   }
 
   .pv-header__top {
@@ -1372,9 +1369,11 @@ html[data-tutor-panel="true"] dialog.app-dialog.pv-lightbox::backdrop {
   }
 }
 
+/* Figure first, label below; packed to the top so the figures share one line when a label wraps */
 .pv-contest-card__stats > div {
   display: flex;
   flex-direction: column-reverse;
+  justify-content: flex-end;
   gap: 2px;
 }
 
@@ -1406,5 +1405,17 @@ html[data-tutor-panel="true"] dialog.app-dialog.pv-lightbox::backdrop {
     height: auto;
     padding: 16px 16px 40px;
     overflow: visible;
+  }
+}
+
+/* Touch: breadcrumbs, buttons and search reach the 40–44 px minimum under a finger */
+@media (pointer: coarse) {
+  .pv-breadcrumb-item {
+    min-height: 40px;
+  }
+
+  .pv-btn,
+  .pv-search-box input {
+    min-height: 44px;
   }
 }

@@ -745,13 +745,15 @@ export default function MakeContestQuestion() {
           <div className="cc-page-fade">
             <header className="tp-head">
               <div className="tp-head__copy">
-                <button type="button" className="tp-head__back" onClick={() => setViewMode('list')}>
-                  <LuArrowLeft size={16} aria-hidden="true" />
-                  {language === 'en' ? 'All contests' : 'সব কনটেস্ট'}
-                </button>
-                <p className="tp-head__eyebrow tp-head__eyebrow--step">
-                  {language === 'en' ? 'Step 1 of 3 · Details' : 'ধাপ ১/৩ · বিবরণ'}
-                </p>
+                <div className="tp-head__nav">
+                  <button type="button" className="tp-head__back" onClick={() => setViewMode('list')}>
+                    <LuArrowLeft size={16} aria-hidden="true" />
+                    {language === 'en' ? 'All contests' : 'সব কনটেস্ট'}
+                  </button>
+                  <p className="tp-head__eyebrow tp-head__eyebrow--step">
+                    {language === 'en' ? 'Step 1 of 3 · Details' : 'ধাপ ১/৩ · বিবরণ'}
+                  </p>
+                </div>
                 <h1 className="tp-head__title">{language === 'en' ? 'New contest' : 'নতুন কনটেস্ট'}</h1>
                 <p className="tp-head__sub">
                   {language === 'en'

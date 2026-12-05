@@ -479,16 +479,30 @@
 
   .cc-qbank .mock-stepper {
     position: static;
+    align-self: stretch;
     flex-direction: row;
     align-items: flex-start;
     padding: 0 0 16px;
   }
 
+  .cc-qbank .mock-stepper__item {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .cc-qbank .mock-stepper__label {
+    text-align: center;
+  }
+
+  /* The line lives inside each step, so it is drawn from this dot to the next one */
   .cc-qbank .mock-stepper__line {
-    flex: 1;
+    position: absolute;
+    top: 17px;
+    left: calc(50% + 26px);
+    right: calc(-50% + 26px);
     width: auto;
     height: 2px;
-    margin: 18px 6px 0;
+    margin: 0;
   }
 
   .cc-qbank .mock-content {
@@ -506,5 +520,11 @@
   .cc-qbank .mock-stepper__dot {
     width: 40px;
     height: 40px;
+  }
+}
+
+@media (max-width: 768px) and (pointer: coarse) {
+  .cc-qbank .mock-stepper__line {
+    top: 19px;
   }
 }

@@ -557,17 +557,19 @@ export default function MakeContestQuestionChooseQBank() {
           <div className="tp-page__inner">
             <header className="tp-head">
               <div className="tp-head__copy">
-                <button
-                  type="button"
-                  className="tp-head__back"
-                  onClick={() => navigate('/make-contest-question/next-two', { state: { contestData, showOptions: true } })}
-                >
-                  <LuArrowLeft size={16} aria-hidden="true" />
-                  {language === 'en' ? 'Back to questions' : 'প্রশ্নে ফিরে যান'}
-                </button>
-                <p className="tp-head__eyebrow tp-head__eyebrow--step">
-                  {language === 'en' ? 'Step 2 of 3 · Question bank' : 'ধাপ ২/৩ · প্রশ্ন ব্যাংক'}
-                </p>
+                <div className="tp-head__nav">
+                  <button
+                    type="button"
+                    className="tp-head__back"
+                    onClick={() => navigate('/make-contest-question/next-two', { state: { contestData, showOptions: true } })}
+                  >
+                    <LuArrowLeft size={16} aria-hidden="true" />
+                    {language === 'en' ? 'Back to questions' : 'প্রশ্নে ফিরে যান'}
+                  </button>
+                  <p className="tp-head__eyebrow tp-head__eyebrow--step">
+                    {language === 'en' ? 'Step 2 of 3 · Question bank' : 'ধাপ ২/৩ · প্রশ্ন ব্যাংক'}
+                  </p>
+                </div>
                 <h1 className="tp-head__title">{language === 'en' ? 'Pick from the question bank' : 'প্রশ্ন ব্যাংক থেকে বাছাই করুন'}</h1>
                 <p className="tp-head__sub">
                   {language === 'en' ? 'Choose subjects, then chapters, then the questions to add.' : 'বিষয়, তারপর অধ্যায়, তারপর প্রশ্ন বাছাই করুন।'}
