@@ -516,16 +516,23 @@ function AppContent() {
                 className="tp-skip-link"
                 href="#ns-stage"
                 onClick={(event) => {
-                  // focus the page without touching the URL, so the router and the motion engine stay put
+                  // Focus the page without touching the URL, so the router and the motion engine stay put.
+                  // The stage is focusable only for this hand-off, so clicks on the page never focus it.
                   event.preventDefault();
-                  document.getElementById('ns-stage')?.focus();
+                  const stage = document.getElementById('ns-stage');
+                  // land on the page's own scroller when it has one, so PageDown keeps working
+                  const target = ['.tp-page', '.pv-workspace', 'main'].map((sel) => stage?.querySelector(sel)).find(Boolean) || stage;
+                  if (!target) return;
+                  target.tabIndex = -1;
+                  target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+                  target.focus();
                 }}
               >
                 {t('tp.skip_to_content')}
               </a>
             ) : null}
             <Sidebar isPersistentHost activeTab={liveActiveTab} user={shellUser} />
-            <div className="ns-persistent-stage" id="ns-stage" tabIndex={-1} ref={stageRef}>
+            <div className="ns-persistent-stage" id="ns-stage" ref={stageRef}>
               {routeTree}
             </div>
           </div>

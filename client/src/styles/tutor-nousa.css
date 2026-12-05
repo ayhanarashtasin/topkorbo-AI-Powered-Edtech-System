@@ -1946,7 +1946,7 @@ html[data-tutor-panel="true"] .mc-search input {
   white-space: nowrap;
 }
 
-/* The page area takes focus from the skip link without drawing a ring around everything */
-.ns-persistent-stage:focus {
+/* The page takes focus from the skip link without drawing a ring around everything */
+:is(.ns-persistent-stage, .tp-page, .pv-workspace, .ns-persistent-stage main)[tabindex="-1"]:focus {
   outline: none;
 }

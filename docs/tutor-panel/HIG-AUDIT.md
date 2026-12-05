@@ -215,9 +215,12 @@ keyboard walk of every page at two sizes, heading order and the skip link.
 
 ### M6. No way past the sidebar from the keyboard (Medium)
 - **What**: every tutor page started with 15–20 sidebar stops before the page itself.
-- **Fix**: a "Skip to content" link, the first stop in the tutor shell. It is hidden until
-  focused. It moves focus to the page area without touching the URL, so the router and the
-  motion engine stay put. Student pages keep their own page-level skip links.
+- **Fix**: a "Skip to content" link, the first stop in the tutor shell, hidden until focused.
+  - It moves focus to the page's own scroller, so PageDown keeps working, and it doesn't touch
+    the URL, so the router and the motion engine stay put.
+  - The target is focusable only for that hand-off, so clicking the page never takes focus.
+  - Student pages get no link from this; the shared stage only gains an `id`. Student pages
+    keep their own page-level skip links.
 
 ### L1. Error toasts time out after 4 s for everyone (Low, deferred)
 - The `Toaster` in `App.jsx` serves both panels. H2 and H3 removed the tutor pages' reliance on
@@ -295,8 +298,11 @@ Further suites, same harness:
   details, at 1440 px and 390 px. No backward jumps within a column, no focus on anything
   invisible, and nothing covering the focused control (after M4).
 - **Headings** (`headings.cjs`): one `h1` per page and no skipped levels on 9 pages.
-- **Skip link** (`skip-link-check.cjs`): on tutor pages it is the first stop, visible, and moves
-  focus past the sidebar. Student pages are unchanged.
+- **Skip link** (`skip-link-check.cjs`): on tutor pages it is the first stop and visible. It
+  moves focus past the sidebar to the page scroller, and PageDown then scrolls (0 → 703 px).
+  Student pages show no tutor skip link.
+- **Click and scroll** (`click-scroll-check.cjs`): clicking page text focuses nothing new, and
+  PageDown still scrolls, on a tutor page and a student page.
 - **Layout at 200% zoom** (720×450 CSS px): 10 pages, no overflow, nothing under 12 px, and no
   undersized targets.
 
