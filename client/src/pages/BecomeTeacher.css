@@ -49,6 +49,7 @@
 
 /* Fields inside the question bodies */
 .teacher-field-label {
+  margin: 0;
   color: var(--tp-ink-2);
   font-size: 13px;
   font-weight: 600;

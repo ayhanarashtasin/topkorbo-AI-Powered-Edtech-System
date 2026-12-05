@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useLanguage } from '../hooks/useLanguage';
-import { LuChevronDown, LuUpload, LuSquarePen, LuCircleCheck, LuX, LuTrash2, LuFileText, LuCircleAlert, LuLightbulb, LuPlus, LuClipboardList, LuImage, LuCopy, LuRefreshCw, LuCheck } from 'react-icons/lu';
+import { LuChevronDown, LuUpload, LuSquarePen, LuX, LuTrash2, LuFileText, LuCircleAlert, LuLightbulb, LuPlus, LuClipboardList, LuImage, LuCopy, LuRefreshCw, LuCheck } from 'react-icons/lu';
 import toast from 'react-hot-toast';
 import Sidebar from '../components/layout/Sidebar';
+import ModalDialog from '../components/common/ModalDialog';
+import ConfirmDialog from '../components/common/ConfirmDialog';
+import { focusInvalidField } from '../utils/focusInvalidField';
 import { aiApi } from '../services/aiApi';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
@@ -477,13 +480,14 @@ export default function UploadQuestion() {
 
   // UI state
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [uqToast, setUqToast] = useState(null);
   const [recentQuestions, setRecentQuestions] = useState([]);
   const [taxonomyTree, setTaxonomyTree] = useState([]);
 
   // Edit / Delete / Solution modal state for Recently Uploaded cards
   const [editingQuestion, setEditingQuestion] = useState(null);
   const [editForm, setEditForm] = useState(null);
+  const editSnapshotRef = useRef('');
+  const [editNotice, setEditNotice] = useState(null);
   const [savingEdit, setSavingEdit] = useState(false);
   const [viewingSolutionFor, setViewingSolutionFor] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
@@ -864,8 +868,7 @@ export default function UploadQuestion() {
   }, [aiRubricExtracted]);
 
   const openEditModal = (q) => {
-    setEditingQuestion(q);
-    setEditForm({
+    const form = {
       questionText: q.questionText || '',
       subject: q.subject || '',
       paper: q.paper ?? '',
@@ -892,13 +895,28 @@ export default function UploadQuestion() {
        imageUrl: q.imageUrl || '',
       solutionImageUrl: q.solutionImageUrl || '',
       tags: Array.isArray(q.tags) ? q.tags.map((t) => ({ ...t })) : [],
-    });
+    };
+    editSnapshotRef.current = JSON.stringify(form);
+    setEditNotice(null);
+    setEditingQuestion(q);
+    setEditForm(form);
   };
 
   const closeEditModal = () => {
     setEditingQuestion(null);
     setEditForm(null);
     setSavingEdit(false);
+  };
+
+  // Escape and the scrim only close the form when nothing would be lost (modality.md)
+  const dismissEditModal = () => {
+    if (savingEdit) return false;
+    if (editForm && JSON.stringify(editForm) !== editSnapshotRef.current) {
+      setEditNotice({ kind: 'hint', text: t('uq.recent.unsaved_hint') });
+      return false;
+    }
+    closeEditModal();
+    return undefined;
   };
 
   const updateEditOption = (idx, field, value) => {
@@ -981,7 +999,7 @@ export default function UploadQuestion() {
       closeEditModal();
       await fetchRecentQuestions();
     } catch (err) {
-      showToast('error', err.message || t('uq.recent.update_error'));
+      setEditNotice({ kind: 'error', text: err.message || t('uq.recent.update_error') });
     } finally {
       setSavingEdit(false);
     }
@@ -1327,21 +1345,32 @@ export default function UploadQuestion() {
     if (isSubmitting) return;
 
     // Validation
-    if (!questionText.trim()) { showToast('error', t('uq.error.question_required')); return; }
-    if (!subject) { showToast('error', t('uq.error.subject_required')); return; }
-    if (!paper) { showToast('error', t('uq.error.paper_required')); return; }
-    if (!chapter) { showToast('error', t('uq.error.chapter_required')); return; }
-    if (!topic.trim()) { showToast('error', t('uq.error.topic_required')); return; }
+    if (!questionText.trim()) { failCheck(t('uq.error.question_required'), 'uq-question-textarea'); return; }
+    if (!subject) { failCheck(t('uq.error.subject_required'), 'uq-subject'); return; }
+    if (!paper) { failCheck(t('uq.error.paper_required'), 'uq-paper'); return; }
+    if (!chapter) { failCheck(t('uq.error.chapter_required'), 'uq-chapter'); return; }
+    if (!topic.trim()) { failCheck(t('uq.error.topic_required'), 'uq-topic'); return; }
 
     if (questionType === 'mcq' || (questionType === 'written' && showWrittenOptions)) {
       const validOpts = options.filter(o => o.text.trim());
-      if (validOpts.length < 2) { showToast('error', t('uq.error.min_options')); return; }
-      if (!validOpts.some(o => o.isCorrect)) { showToast('error', t('uq.error.correct_required')); return; }
+      if (validOpts.length < 2) {
+        const firstEmpty = options.findIndex(o => !o.text.trim());
+        failCheck(t('uq.error.min_options'), `uq-option-input-${Math.max(firstEmpty, 0)}`);
+        return;
+      }
+      if (!validOpts.some(o => o.isCorrect)) {
+        failCheck(t('uq.error.correct_required'), document.querySelector('input[name="correct-option"]'));
+        return;
+      }
     }
 
     if (questionType === 'cq') {
       const filledParts = cqParts.filter(p => p.text.trim());
-      if (filledParts.length < 4) { showToast('error', t('uq.cq.error.parts_required')); return; }
+      if (filledParts.length < 4) {
+        const firstEmpty = cqParts.findIndex(p => !p.text.trim());
+        failCheck(t('uq.cq.error.parts_required'), `uq-cq-part-input-${Math.max(firstEmpty, 0)}`);
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -1431,8 +1460,14 @@ export default function UploadQuestion() {
   };
 
   const showToast = (type, msg) => {
-    setUqToast({ type, msg });
-    setTimeout(() => setUqToast(null), 4000);
+    if (type === 'success') toast.success(msg);
+    else toast.error(msg);
+  };
+
+  // A failed check says why (toast, announced) and takes people to the field (writing.md)
+  const failCheck = (msg, target) => {
+    showToast('error', msg);
+    focusInvalidField(target);
   };
 
   // ──────────────────────────────────────────────────────────────────────────────
@@ -1452,13 +1487,6 @@ export default function UploadQuestion() {
           </header>
 
           {/* ── Toast ── */}
-          {uqToast && (
-            <div className={`uq-toast uq-toast--${uqToast.type}`}>
-              {uqToast.type === 'success' ? <LuCircleCheck size={18} /> : <LuX size={18} />}
-              {uqToast.msg}
-            </div>
-          )}
-
           {/* ── Convert a question to LaTeX ── */}
           <div className="uq-section">
             <button
@@ -1699,7 +1727,7 @@ export default function UploadQuestion() {
                         type="button"
                         className="uq-diagram-remove-btn"
                         onClick={removeImage}
-                        title={language === 'en' ? 'Remove Diagram' : 'ডায়াগ্রাম মুছুন'}
+                        title={language === 'en' ? 'Remove diagram' : 'ডায়াগ্রাম মুছুন'}
                       >
                         <LuTrash2 size={16} />
                         <span>{language === 'en' ? 'Remove' : 'মুছুন'}</span>
@@ -1711,7 +1739,7 @@ export default function UploadQuestion() {
                         type="file"
                         id="uq-diagram-upload"
                         accept="image/*"
-                        style={{ display: 'none' }}
+                        className="tp-sr-only"
                         onChange={handleImageUpload}
                       />
                       <span className="uq-diagram-upload-icon"><LuUpload size={24} /></span>
@@ -1850,6 +1878,7 @@ export default function UploadQuestion() {
                           className="uq-option-remove-btn"
                           onClick={() => removeOption(idx)}
                           title={t('uq.option.remove')}
+                          aria-label={`${t('uq.option.remove')} ${String.fromCharCode(65 + idx)}`}
                         >
                           <LuTrash2 size={15} />
                         </button>
@@ -2019,7 +2048,7 @@ export default function UploadQuestion() {
                               type="button"
                               className="uq-diagram-remove-btn"
                               onClick={() => removeCqSolutionImage(idx)}
-                              title={language === 'en' ? 'Remove Image' : 'ছবি মুছুন'}
+                              title={language === 'en' ? 'Remove image' : 'ছবি মুছুন'}
                             >
                               <LuTrash2 size={16} />
                               <span>{language === 'en' ? 'Remove' : 'মুছুন'}</span>
@@ -2031,7 +2060,7 @@ export default function UploadQuestion() {
                               type="file"
                               id={`uq-cq-solution-image-upload-${idx}`}
                               accept="image/*"
-                              style={{ display: 'none' }}
+                              className="tp-sr-only"
                               onChange={e => handleCqSolutionImageUpload(idx, e)}
                             />
                             <span className="uq-diagram-upload-icon"><LuUpload size={24} /></span>
@@ -2090,7 +2119,7 @@ export default function UploadQuestion() {
                           type="button"
                           className="uq-diagram-remove-btn"
                           onClick={removeSolutionImage}
-                          title={language === 'en' ? 'Remove Solution Image' : 'সমাধানের ছবি মুছুন'}
+                          title={language === 'en' ? 'Remove solution image' : 'সমাধানের ছবি মুছুন'}
                         >
                           <LuTrash2 size={16} />
                           <span>{language === 'en' ? 'Remove' : 'মুছুন'}</span>
@@ -2102,7 +2131,7 @@ export default function UploadQuestion() {
                           type="file"
                           id="uq-solution-image-upload"
                           accept="image/*"
-                          style={{ display: 'none' }}
+                          className="tp-sr-only"
                           onChange={handleSolutionImageUpload}
                         />
                         <span className="uq-diagram-upload-icon"><LuUpload size={24} /></span>
@@ -2372,8 +2401,9 @@ export default function UploadQuestion() {
             <div className="uq-form-grid">
               {/* Subject */}
               <div className="uq-form-group">
-                <label className="uq-label">{t('uq.field.subject')}</label>
+                <label className="uq-label" htmlFor="uq-subject">{t('uq.field.subject')}</label>
                 <select
+                  id="uq-subject"
                   className="uq-select"
                   value={subject}
                   onChange={(e) => {
@@ -2392,8 +2422,9 @@ export default function UploadQuestion() {
 
               {/* Paper */}
               <div className="uq-form-group">
-                <label className="uq-label">{t('uq.field.paper')}</label>
+                <label className="uq-label" htmlFor="uq-paper">{t('uq.field.paper')}</label>
                 <select
+                  id="uq-paper"
                   className="uq-select"
                   value={paper}
                   onChange={(e) => {
@@ -2414,8 +2445,9 @@ export default function UploadQuestion() {
 
               {/* Chapter */}
               <div className="uq-form-group">
-                <label className="uq-label">{t('uq.field.chapter')}</label>
+                <label className="uq-label" htmlFor="uq-chapter">{t('uq.field.chapter')}</label>
                 <select
+                  id="uq-chapter"
                   className="uq-select"
                   value={chapter}
                   onChange={e => setChapter(e.target.value)}
@@ -2430,8 +2462,9 @@ export default function UploadQuestion() {
 
               {/* Topic */}
               <div className="uq-form-group">
-                <label className="uq-label">{t('uq.field.topic')}</label>
+                <label className="uq-label" htmlFor="uq-topic">{t('uq.field.topic')}</label>
                 <input
+                  id="uq-topic"
                   type="text"
                   className="uq-input"
                   value={topic}
@@ -2518,7 +2551,7 @@ export default function UploadQuestion() {
                       </>
                     )}
                   </div>
-                  <button type="button" className="uq-tag-remove-btn" onClick={() => removeTag(idx)} title="Remove tag">
+                  <button type="button" className="uq-tag-remove-btn" onClick={() => removeTag(idx)} title={t('uq.recent.tag.remove')} aria-label={t('uq.recent.tag.remove')}>
                     <LuX size={16} />
                   </button>
                 </div>
@@ -2647,51 +2680,35 @@ export default function UploadQuestion() {
 
           {/* ── Delete Confirmation Dialog ── */}
           {confirmDeleteId && (
-            <div className="uq-modal-backdrop" onClick={() => setConfirmDeleteId(null)}>
-              <div className="uq-modal uq-modal--confirm" onClick={(e) => e.stopPropagation()}>
-                <div className="uq-modal__icon uq-modal__icon--danger">
-                  <LuTrash2 size={28} />
-                </div>
-                <h3 className="uq-modal__title">{t('uq.recent.delete_confirm_title')}</h3>
-                <p className="uq-modal__desc">{t('uq.recent.delete_confirm')}</p>
-                <div className="uq-modal__actions">
-                  <button
-                    type="button"
-                    className="uq-modal__btn uq-modal__btn--ghost"
-                    onClick={() => setConfirmDeleteId(null)}
-                    disabled={deletingId === confirmDeleteId}
-                  >
-                    {t('uq.recent.confirm_no')}
-                  </button>
-                  <button
-                    type="button"
-                    className="uq-modal__btn uq-modal__btn--danger"
-                    onClick={() => handleDeleteQuestion(confirmDeleteId)}
-                    disabled={deletingId === confirmDeleteId}
-                  >
-                    {deletingId === confirmDeleteId ? t('uq.recent.saving') : t('uq.recent.confirm_yes')}
-                  </button>
-                </div>
-              </div>
-            </div>
+            <ConfirmDialog
+              title={t('uq.recent.delete_confirm_title')}
+              confirmLabel={t('uq.recent.confirm_yes')}
+              busyLabel={t('uq.recent.deleting')}
+              cancelLabel={t('uq.recent.confirm_no')}
+              busy={deletingId === confirmDeleteId}
+              onConfirm={() => handleDeleteQuestion(confirmDeleteId)}
+              onCancel={() => setConfirmDeleteId(null)}
+            >
+              <p>{t('uq.recent.delete_confirm')}</p>
+            </ConfirmDialog>
           )}
 
           {/* ── Solution Viewer Modal ── */}
           {viewingSolutionFor && (
-            <div className="uq-modal-backdrop" onClick={() => setViewingSolutionFor(null)}>
-              <div className="uq-modal uq-modal--solution" onClick={(e) => e.stopPropagation()}>
+            <ModalDialog
+              className="uq-modal uq-modal--solution"
+              aria-labelledby="uq-solution-title"
+              onClose={() => setViewingSolutionFor(null)}
+            >
                 <button
                   type="button"
                   className="uq-modal__close"
                   onClick={() => setViewingSolutionFor(null)}
-                  aria-label="Close"
+                  aria-label={language === 'en' ? 'Close' : 'বন্ধ করুন'}
                 >
                   <LuX size={18} />
                 </button>
-                <div className="uq-modal__icon uq-modal__icon--solution">
-                  <LuLightbulb size={28} />
-                </div>
-                <h3 className="uq-modal__title">{t('uq.recent.solution_title')}</h3>
+                <h2 className="uq-modal__title" id="uq-solution-title">{t('uq.recent.solution_title')}</h2>
                 <div className="uq-modal__meta">
                   {viewingSolutionFor.subject} · Paper {viewingSolutionFor.paper} · {viewingSolutionFor.chapter}
                 </div>
@@ -2714,8 +2731,7 @@ export default function UploadQuestion() {
                     {t('uq.recent.empty_solution')}
                   </div>
                 )}
-              </div>
-            </div>
+            </ModalDialog>
           )}
 
           {/* ── Edit Question Modal ── */}
@@ -2727,20 +2743,21 @@ export default function UploadQuestion() {
               ? (taxonomyChapterMap[`${editForm.subject}__${editForm.paper}`] || [])
               : (CHAPTERS_MAP[`${editForm.subject}__${editForm.paper}`] || []);
             return (
-              <div className="uq-modal-backdrop" onClick={closeEditModal}>
-                <div className="uq-modal uq-modal--edit" onClick={(e) => e.stopPropagation()}>
+              <ModalDialog
+                className="uq-modal uq-modal--edit"
+                aria-labelledby="uq-edit-title"
+                onClose={dismissEditModal}
+              >
                   <button
                     type="button"
                     className="uq-modal__close"
                     onClick={closeEditModal}
-                    aria-label="Close"
+                    disabled={savingEdit}
+                    aria-label={language === 'en' ? 'Close without saving' : 'সংরক্ষণ না করে বন্ধ করুন'}
                   >
                     <LuX size={18} />
                   </button>
-                  <div className="uq-modal__icon uq-modal__icon--edit">
-                    <LuSquarePen size={28} />
-                  </div>
-                  <h3 className="uq-modal__title">{t('uq.recent.edit_modal_title')}</h3>
+                  <h2 className="uq-modal__title" id="uq-edit-title">{t('uq.recent.edit_modal_title')}</h2>
 
                   <div className="uq-modal__form">
                     {/* Question Type */}
@@ -3089,6 +3106,7 @@ export default function UploadQuestion() {
                               className="uq-tag-remove-btn"
                               onClick={() => removeEditTag(idx)}
                               title={t('uq.recent.tag.remove')}
+                              aria-label={t('uq.recent.tag.remove')}
                             >
                               <LuX size={16} />
                             </button>
@@ -3109,6 +3127,14 @@ export default function UploadQuestion() {
                     </div>
                   </div>
 
+                  {editNotice ? (
+                    <p
+                      className={editNotice.kind === 'error' ? 'tp-modal__error' : 'tp-modal__hint'}
+                      role={editNotice.kind === 'error' ? 'alert' : 'status'}
+                    >
+                      {editNotice.text}
+                    </p>
+                  ) : null}
                   <div className="uq-modal__actions">
                     <button
                       type="button"
@@ -3127,8 +3153,7 @@ export default function UploadQuestion() {
                       {savingEdit ? t('uq.recent.saving') : t('uq.recent.save')}
                     </button>
                   </div>
-                </div>
-              </div>
+              </ModalDialog>
             );
           })()}
         </div>
@@ -3168,6 +3193,7 @@ export default function UploadQuestion() {
                   key={tabKey}
                   type="button"
                   className={`uq-keyboard-dock__tab-btn ${activeKeyboardTab === tabKey ? 'uq-keyboard-dock__tab-btn--active' : ''}`}
+                  aria-pressed={activeKeyboardTab === tabKey}
                   onClick={() => setActiveKeyboardTab(tabKey)}
                 >
                   {language === 'en' ? KEYBOARD_TABS[tabKey].labelEn : KEYBOARD_TABS[tabKey].labelBn}
@@ -3178,7 +3204,8 @@ export default function UploadQuestion() {
               type="button"
               className="uq-keyboard-dock__close-btn"
               onClick={() => setIsKeyboardOpen(false)}
-              title={language === 'en' ? 'Hide Keyboard' : 'কিবোর্ড লুকান'}
+              title={language === 'en' ? 'Hide keyboard' : 'কিবোর্ড লুকান'}
+              aria-label={language === 'en' ? 'Hide keyboard' : 'কিবোর্ড লুকান'}
             >
               <LuX size={18} />
             </button>

@@ -22,133 +22,179 @@ platform conventions (menu bar, settings window, swipe-back) do not.
 
 ## Summary
 
-Before fixes: **Critical issues.** The kit is sound: every text token pair passes contrast
+Before fixes: **Critical issues.** The kit is sound. Every text token pair passes contrast
 (ink 15.1:1, secondary 11.3:1, muted 5.8:1, accent 6.0:1, button text 7.4:1), buttons respond
 on press, focus rings are visible, and reduced motion has an answer everywhere. The failures
-sit in older page code the unslop pass restyled but did not rebuild: four image pickers
-keyboard users cannot reach, five pop-ups that ignore Escape and let focus wander behind them,
-text down to 8 px, and three deletes that use the browser's own `confirm()` with OK focused.
+sit in older page code that the unslop pass restyled but did not rebuild:
+- six image pickers keyboard users can't reach
+- seven pop-ups that ignore Escape and let focus wander behind them
+- form fields with no linked label
+- text down to 8 px
+- three deletes that use the browser's own `confirm()` with OK focused
+- Upload's errors appearing at the top of a long form, out of view
 
 Thesis: one quiet desk for a teacher's own material (questions, contests, the class, the
 proctor's snapshots). It is remembered by the margin mark, the 3 px rule shared with the
 sidebar rail, and by the product's own content: rendered LaTeX, the weak-chapter bars and the
 proctor's photos.
 
-After the fixes below: **Good.** Nothing Critical or High remains; two Low items are deferred
-with reasons.
+After the fixes: **Good.** Nothing Critical or High remains. The fixes were checked in Chromium
+with 27 scripted checks at 1440 px and 390 px (see *Verification*). One Medium item is kept and
+two Low items are deferred, each with its reason.
 
 ## Critical
 
 ### C1. Image pickers can't be reached from the keyboard
-- **What**: four "Add a diagram / solution image" drop zones are a `<label>` around an
+- **What**: six "Add a diagram / solution image" drop zones, three in `UploadQuestion.jsx` and
+  three in `MakeContestQuestionNextTwo.jsx`. Each was a `<label>` around an
   `<input type="file" style={{ display: 'none' }}>`. `display: none` takes the input out of
-  the tab order and the accessibility tree, and a label is not focusable, so Tab skips the
-  control. `UploadQuestion.jsx` (diagram, solution image, CQ solution image per part) and the
-  same three in `MakeContestQuestionNextTwo.jsx`.
+  the tab order and the accessibility tree, and a label is not focusable, so Tab skipped the
+  control.
 - **Why**: `accessibility.md › Mobility`: "Support mobility-related assistive technologies …
   Full Keyboard Access … verify that your app or game supports these technologies." Lens 1:
   keyboard-only use works on desktop.
-- **Fix**: the input stays in the page but is visually hidden (`tp-sr-only`), so Tab lands on
-  it and Space opens the file picker; the drop zone draws the focus ring with
-  `:has(:focus-visible)` and gets a press state.
+- **Fix**: the input stays in the page but is visually hidden (`tp-sr-only`). Tab lands on it
+  and Space opens the file picker. The drop zone draws the focus ring with
+  `:has(:focus-visible)` and has a press state.
 
-### C2. Five pop-ups ignore Escape and leak focus
-- **What**: Upload's delete confirmation, solution viewer and edit form
-  (`UploadQuestion.jsx`), the contest question viewer (`MakeContestQuestion.jsx`) and the
-  cancel-class dialog (`MentorLiveClass.jsx`) are plain `div` overlays. Escape does nothing,
-  Tab walks into the page behind them, and focus is not returned to the button that opened
-  them. The contest viewer has no dialog role at all.
+### C2. Seven pop-ups ignore Escape and leak focus
+- **What**: these were plain `div` overlays: Upload's delete confirmation, solution viewer and
+  edit form (`UploadQuestion.jsx`), the contest question viewer (`MakeContestQuestion.jsx`), the
+  cancel-class dialog (`MentorLiveClass.jsx`), and Proctoring flags' photo viewer and delete
+  confirmation (`CheatingVerify.jsx`). Tab walked into the page behind them, and focus didn't
+  return to the button that opened them. Five of them also ignored Escape, and the contest
+  viewer had no dialog role.
 - **Why**: `modality.md › Best practices`: "Always give people an obvious way to dismiss a
   modal view." `alerts.md › Best practices`: "Provide alternative ways to cancel an alert when
   it makes sense … Pressing Escape (Esc)."
-- **Fix**: all five render in the shared `ModalDialog` (native `<dialog>` with
+- **Fix**: all seven render in the shared `ModalDialog` (native `<dialog>` with
   `showModal()`), the component the student panel already uses. Escape closes, focus stays
-  inside, focus returns to the opener, the page behind is inert, and the dialogs share the
-  student panel's enter motion and scrim. The Upload pop-ups lose their overshooting
-  `uqModalPop` scale (a bounce on something that just appeared) and their decorative icon
-  tiles.
+  inside, focus returns to the opener, and the page behind is inert. The dialogs share the
+  student panel's enter motion and scrim; photos get a darker scrim. The Upload pop-ups lose
+  their overshooting `uqModalPop` scale (a bounce on something that just appeared) and their
+  decorative icon tiles. The photo viewer opens with focus on Close.
 
 ### C3. Text below the platform minimum
-- **What**: 8 px attachment badge (`MentorDashboard.css` `.mc-att-card__badge`), 9.9 px
-  proctor detection tag (`CheatingVerify.css` `.pv-detection-tag`), 10 px badges and file sizes
-  (`.mc-badge-dot--sm`, `.mc-submission-badge--sm`, `.mc-attachment-chip__size`,
-  `.mc-att-card__size`), and 10.9–11.8 px labels across Upload, the LaTeX helper and
-  Proctoring flags (18 rules in all).
-- **Why**: `accessibility.md › Vision`: "Use recommended defaults for custom type sizes" —
-  minimum 11 pt on iOS and 10 pt on macOS; `typography.md › Ensuring legibility`: "Use font
-  sizes that most people can read easily."
-- **Fix**: a 12 px floor for every tutor label, badge and caption. That matches the design
-  system's smallest step (`design-system/topkorbo-tutor/MASTER.md`).
+- **What**: 8 px attachment badge (`.mc-att-card__badge`), 9.9 px proctor detection tag
+  (`.pv-detection-tag`), 10 px badges and file sizes (`.mc-badge-dot--sm`,
+  `.mc-submission-badge--sm`, `.mc-attachment-chip__size`, `.mc-att-card__size`), and
+  10.9–11.8 px labels across Upload, the LaTeX helper and Proctoring flags (18 rules in all).
+- **Why**: `accessibility.md › Vision`: "Use recommended defaults for custom type sizes".
+  The minimum is 11 pt on iOS and 10 pt on macOS. `typography.md › Ensuring legibility`: "Use
+  font sizes that most people can read easily."
+- **Fix**: a 12 px floor for every tutor label, badge and caption, matching the design system's
+  smallest step (`design-system/topkorbo-tutor/MASTER.md`). `MentorDashboard.css` also serves
+  the student My Class page, so the dashboard bumps are scoped to `html[data-tutor-panel]`.
+  The "PDF" tag drawn on the file icon is part of the icon (the file name carries the type),
+  so it sits at 10 px, the desktop minimum.
 
 ### C4. Close button announced as "times"
-- **What**: the contest question viewer closes with a bare `&times;` and no label
-  (`MakeContestQuestion.jsx`), so a screen reader reads "times, button".
+- **What**: the contest question viewer closed with a bare `&times;` and no label, so a screen
+  reader read "times, button".
 - **Why**: Lens 1: every icon-only control has a text label for screen readers.
 - **Fix**: a Lucide `X` with `aria-label="Close"`, inside the new dialog.
+
+### C5. Form fields with no label (found while fixing)
+- **What**: Subject, Paper, Chapter and Topic on Upload and in the contest composer had a
+  `<label>` with no `htmlFor`, so the selects and the input had no accessible name. "Subjects
+  you teach" on Become a teacher was a `<label>` for a group of checkboxes.
+- **Why**: Lens 1: every control has a label screen readers can announce.
+- **Fix**: `htmlFor`/`id` pairs (`uq-subject`, `uq-paper`, `uq-chapter`, `uq-topic`). The
+  subjects become a `role="group"` named by its heading.
 
 ## Improvements
 
 ### H1. Deleting uses the browser's `confirm()` with OK as the default (High)
-- **What**: deleting a contest on the dashboard (`Dashboard.jsx`), deleting a contest from
-  the contest list (`MakeContestQuestion.jsx`) and removing a note in the student dossier
-  (`StudentDossierDrawer.jsx`) call `window.confirm`. Its buttons are "OK" and "Cancel", OK has
-  focus so Return deletes, and it looks foreign next to the in-app dialogs on Upload and Live
-  classes.
+- **What**: three deletes called `window.confirm`: a contest on the dashboard
+  (`Dashboard.jsx`), a contest from the contest list (`MakeContestQuestion.jsx`), and a note or
+  homework in the student dossier (`StudentDossierDrawer.jsx`). The buttons were "OK" and
+  "Cancel", OK had focus so Return deleted, and the box looked foreign next to the in-app
+  dialogs.
 - **Why**: `alerts.md › Best practices`: "Avoid using OK as the default button title unless the
   alert is purely informational … A specific button title like 'Erase,' 'Convert,' 'Clear,' or
   'Delete' helps people understand the action they're taking." And: "If you want to encourage
   people to read an alert and not just automatically press Return to dismiss it, avoid making
   any button the default button."
-- **Fix**: a shared `ConfirmDialog` built on `ModalDialog`. The title names the object, the
-  body says what is lost, the buttons are "Cancel" and the verb ("Delete contest", "Delete
-  note"), and focus starts on the title so no button is the default. Escape cancels.
+- **Fix**: a shared `ConfirmDialog` built on `ModalDialog`, now used by all six confirmations
+  (these three, plus Upload, Live classes and Proctoring flags). The title names the object
+  ("Delete “HSC Physics weekly — Vectors”?"). The body says what goes with it, checked against
+  the server: a contest's questions are embedded and deleted with it, and deleting homework
+  also removes it from the student's class page. The buttons are "Cancel" and the verb.
+  Focus starts on the title, so no button is the default. Escape cancels unless a request is
+  running.
 
-### H2. Form errors appear far from the field and vanish after 4 seconds (Medium)
-- **What**: Upload's submit checks show a toast ("Add the question text") and stop. The toast
-  disappears after 4 s and nothing points at the empty field, which may be a screen away.
-- **Why**: `writing.md › Best practices`: "When an error message is necessary, display it as
-  close to the problem as possible." `accessibility.md › Cognitive`: "Minimize use of
-  time-boxed interface elements."
-- **Fix**: a failed check now scrolls to the field, focuses it and marks it
-  `aria-invalid`; the toast stays as the spoken announcement. The flag clears as soon as the
-  field is edited.
+### H2. Upload's form errors were out of view and silent (High)
+- **What**: Upload drew its own message strip at the top of a long form, while the Upload
+  button is at the bottom. A failed check ("Please enter the question text") appeared a
+  screen away, wasn't announced (no live region), vanished after 4 s, and nothing pointed at
+  the field. The contest composer used toasts with the same "nothing points at the field"
+  gap.
+- **Why**: `feedback.md › Best practices`: "Show people when a command can't be carried out and
+  help them understand why." `writing.md › Best practices`: "When an error message is
+  necessary, display it as close to the problem as possible." `accessibility.md › Cognitive`:
+  "Minimize use of time-boxed interface elements."
+- **Fix**: Upload uses the app's toast (fixed on screen, announced). A failed check on either
+  page scrolls to the field, focuses it and marks it `aria-invalid`. The kit draws the error
+  border, and the mark clears on the first edit. The helper lives in
+  `utils/focusInvalidField.js`. The composer's messages now say what to do ("Choose a
+  chapter", not "Chapter is required").
 
-### H3. The edit form loses work on a stray click (Medium)
-- **What**: clicking the scrim behind Upload's edit form (and, after C2, pressing Escape)
-  closes it and throws away every change.
+### H3. Messages raised inside a dialog were hidden behind it (High, found while fixing)
+- **What**: a native modal dialog sits in the browser's top layer, above every toast. A
+  toast raised while a dialog was open showed blurred under the scrim, and assistive tech
+  skips it because the page behind is inert. This covered a failed delete, a failed class
+  cancel, a failed review inside the photo viewer, a failed save of the edit form, and the
+  unsaved-work hint.
+- **Why**: `feedback.md › Best practices`: "Consider integrating status feedback into your
+  interface … near the items it describes."
+- **Fix**: those messages render inside the dialog, above its buttons (`tp-modal__error` with
+  `role="alert"`, `tp-modal__hint` with `role="status"`). `ConfirmDialog` takes an `error`. A
+  successful review in the photo viewer already shows in place (the status line changes).
+
+### H4. The edit form lost work on a stray click (Medium)
+- **What**: clicking the scrim behind Upload's edit form closed it and threw away every
+  change.
 - **Why**: `modality.md › Best practices`: "When necessary, help people avoid data loss by
   getting confirmation before closing a modal view."
 - **Fix**: with unsaved changes, Escape and the scrim keep the form open and say how to leave
-  ("Save your changes, or choose Cancel to discard them"). Cancel and the close button still
-  discard, because that is a deliberate choice.
-
-### H4. Chart bars and the margin mark fall just under 3:1 (Medium)
-- **What**: `--tp-mark` `#c97d4b` on the bar track `#f5f3ee` is 2.91:1; on cards it is
-  3.11:1. The weak-chapter values are also printed, so the bars are not the only carrier.
-- **Why**: `accessibility.md › Vision`: "Strive to meet color contrast minimum standards"
-  (WCAG asks 3:1 for graphics people need to read the content).
-- **Fix**: `--tp-mark` → `#c2763f`, the same hue a step darker: 3.18:1 on the track, 3.41:1 on
-  cards.
+  ("Save your changes, or choose Cancel to discard them"). Cancel and the close button
+  ("Close without saving") still discard, because that is a deliberate choice. A repeated
+  Escape, which the browser may refuse to cancel, re-opens the dialog through `ModalDialog`'s
+  forced-close path, so React state and the dialog never drift apart.
 
 ### M1. Icon-only buttons named only by `title` (Medium)
-- **What**: the trash and close buttons in the option rows, tag rows and math keyboard of
-  Upload and the contest composer have only a `title` (8 buttons). `title` shows on hover and
-  never on touch.
-- **Fix**: `aria-label` in sentence case; the `title` stays as the hover hint.
+- **What**: the remove-option, remove-tag, remove-from-contest and hide-keyboard buttons in
+  Upload and the composer had only a `title`, which shows on hover and never on touch.
+- **Fix**: `aria-label` in sentence case. Option buttons say which option ("Remove option C").
+  The `title` stays as the hover hint, and the remaining Title Case tooltips are now sentence
+  case.
 
-### M2. Math keyboard tabs don't say which one is on (Medium)
-- **What**: the keyboard dock tabs (Basic, Greek, Calculus …) change style when chosen but
-  expose no state (`UploadQuestion.jsx`, `MakeContestQuestionNextTwo.jsx`).
-- **Why**: Lens 1: state is never carried by colour alone.
-- **Fix**: `aria-pressed` on each tab.
+### M2. Math keyboard tabs didn't say which one is on (Medium)
+- **Fix**: `aria-pressed` on each tab in Upload and the composer.
+
+### M3. Photo viewer on phones (Medium, found while fixing)
+- **What**: at 390 px the three review buttons were cut off ("Dismiss as a false ala…"), and
+  the previous/next arrows sat on the details text instead of the photo. The arrows also kept
+  moving the photo while a delete confirmation was open on top of the viewer.
+- **Fix**: the arrows live inside the photo box, so they center on the photo at every size
+  (this also replaces a `40.8%` offset workaround). The review buttons stack, because the
+  details column is narrow and the labels are long, longer still in Bengali. On phones the
+  photo box is at least 200 px tall so the arrows clear Close. The arrow keys ignore typing in
+  the note and an open confirmation.
+
+### K1. Chart bars and the margin mark are just under 3:1 on the bar track (Medium, kept)
+- `--tp-mark` (`#c97d4b`) is 3.11:1 on cards but 2.91:1 on the bar track `#f5f3ee`. It is
+  the student panel's `--ns-accent`, the same colour as the sidebar rail marker. Darkening it
+  would break the match the margin mark exists for. The weak-chapter values are printed next
+  to every bar, so the bars are not the only carrier of the number.
 
 ### L1. Error toasts time out after 4 s for everyone (Low, deferred)
-- The `Toaster` in `App.jsx` serves both panels. H2 removes the tutor pages' reliance on
-  toasts for validation, so the global timing is left for a separate change.
+- The `Toaster` in `App.jsx` serves both panels. H2 and H3 removed the tutor pages' reliance on
+  toasts for errors people must act on, so the global timing is left for a separate change.
 
 ### L2. Page changes wait for a 180 ms exit (Low, kept)
 - The page stage leaves for 180 ms before the next page enters. Input is never locked (no
-  `pointer-events` or `inert` during the transition) and reduced motion swaps it for a short
+  `pointer-events` or `inert` during the transition), and reduced motion swaps it for a short
   cross-fade. Kept because the brief asks for exact parity with the student panel.
 
 ## Craft notes
@@ -163,39 +209,68 @@ with reasons.
 - **Typography.** One family (Urbanist), weights 400–600. Tracking is size-specific: −0.02 em
   on page titles (28–36 px), −0.01 em on dialog titles (19.5 px), 0 below. Line height falls
   as size rises (1.12 titles, 1.45 body).
-- **Remove one accessory.** Done in C2: the icon tiles above Upload's dialog titles.
+- **Remove one accessory.** Done in C2: the icon tiles above Upload's dialog titles, and the
+  three repeated "can't be undone" lines in the proctor delete dialog are now one.
 
 ## What works
 
 - Every text pair in the token set passes AA: ink 15.13, secondary 11.32, muted 5.80 (5.22 on
   the page background), accent 5.97, on-action 7.42 (9.77 hovered), statuses 5.08–5.32 on their
-  tints, danger 6.23.
+  tints, danger 6.23. Chip counts at 72% opacity still reach 4.88 (4.51 when selected).
 - Press feedback on pointer-down: `scale: 0.965` on every button in the stage, 0.985 on large
-  options; reduced motion removes the scale.
+  options and drop zones. Reduced motion removes the scale.
 - One global focus ring for both panels (`student-nousa.css`) and a forced-colours branch in the
   kit.
 - Touch targets grow to 44 px buttons and 40 px chips under `pointer: coarse`.
-- The dossier drawer traps focus, closes on Escape, returns focus, and enters and exits along
-  the same path, with a fade-only branch for reduced motion.
+- The dossier drawer traps focus, closes on Escape and returns focus. It enters and exits along
+  the same path, with a fade-only branch for reduced motion. It now ignores keys meant for a
+  confirmation opened inside it.
 - Sidebar: two levels, collapsible, no critical actions at the bottom.
 
 ## Platform notes
 
 - Phones: header actions go full width below 768 px, inputs are 16 px to stop iOS zoom, and
   dialogs fit within `100dvh − 24px`.
-- Light only: the tutor panel pins `color-scheme: light`. A dark tutor theme is deferred and
+- Light only: the tutor panel pins `color-scheme: light`. A dark tutor theme is deferred, and
   the student Appearance setting stays student-only (`dark-mode.md › Best practices`: "Avoid
   offering an app-specific appearance setting").
+
+## Verification
+
+`hig-states.cjs` (Playwright, Chromium, mocked API, nothing written to a real database) passed
+27 of 27 checks, including:
+- Failed check: focus goes to the field, `aria-invalid` is set, and the first edit clears it
+- Tab from the question box reaches the diagram picker
+- All six confirmations open as `alertdialog` with focus on the title. Escape cancels
+  (checked on Upload and in the dossier), and focus returns to the opener (checked on Upload)
+- Edit form: Escape keeps unsaved work and shows the hint inside, a second Escape keeps it open,
+  Cancel discards, and the form reopens
+- Contest viewer: opens with a named Close
+- Dossier: Escape on the note confirmation closes only the confirmation, the drawer stays
+- Photo viewer: arrows step 1/2 → 2/2, and Escape closes
+- Forced server failure on delete: the message shows inside the dialog
+- 390 px: the delete confirmation, contest viewer and photo viewer
+
+`ModalDialog`'s forced-close guard ignores a stale `close` event, because effects run twice in
+development. Without that, every dialog closed the moment it opened. The student dialogs on
+Contests, Practice history, Reading books and Study routine share the component. Vitest: 157
+pass, and the 6 failures in MockTest, MockTestExam and useExamSession were already failing
+before this work.
 
 ## Fix log
 
 | ID | Files | Status |
 | --- | --- | --- |
-| C1 | `UploadQuestion.jsx`, `MakeContestQuestionNextTwo.jsx`, `UploadQuestion.css` | Pending |
-| C2, C4 | `UploadQuestion.jsx/.css`, `MakeContestQuestion.jsx/.css`, `MentorLiveClass.jsx`, `tutor-nousa.css` | Pending |
-| C3 | `MentorDashboard.css`, `CheatingVerify.css`, `UploadQuestion.css`, `AiQuestionHelper.css` | Pending |
-| H1 | `components/common/ConfirmDialog.jsx`, `Dashboard.jsx`, `MakeContestQuestion.jsx`, `StudentDossierDrawer.jsx` | Pending |
-| H2 | `UploadQuestion.jsx` | Pending |
-| H3 | `UploadQuestion.jsx` | Pending |
-| H4 | `tutor-nousa.css` | Pending |
-| M1, M2 | `UploadQuestion.jsx`, `MakeContestQuestionNextTwo.jsx` | Pending |
+| C1 | `UploadQuestion.jsx/.css`, `MakeContestQuestionNextTwo.jsx` | Done |
+| C2, C4 | `components/common/ModalDialog.jsx`, `UploadQuestion.jsx/.css`, `MakeContestQuestion.jsx/.css`, `MentorLiveClass.jsx`, `CheatingVerify.jsx/.css`, `tutor-nousa.css` | Done |
+| C3 | `UploadQuestion.css`, `AiQuestionHelper.css`, `CheatingVerify.css`, `tutor-nousa.css` | Done |
+| C5 | `UploadQuestion.jsx`, `MakeContestQuestionNextTwo.jsx`, `BecomeTeacher.jsx/.css` | Done |
+| H1 | `components/common/ConfirmDialog.jsx`, `Dashboard.jsx`, `MakeContestQuestion.jsx`, `StudentDossierDrawer.jsx` | Done |
+| H2 | `utils/focusInvalidField.js`, `UploadQuestion.jsx/.css`, `MakeContestQuestionNextTwo.jsx`, `tutor-nousa.css` | Done |
+| H3 | `ConfirmDialog.jsx`, `UploadQuestion.jsx`, `MentorLiveClass.jsx`, `CheatingVerify.jsx`, `tutor-nousa.css` | Done |
+| H4 | `UploadQuestion.jsx`, `ModalDialog.jsx` | Done |
+| M1, M2 | `UploadQuestion.jsx`, `MakeContestQuestionNextTwo.jsx` | Done |
+| M3 | `CheatingVerify.jsx/.css` | Done |
+| K1 | — | Kept (reason above) |
+| L1 | `App.jsx` | Deferred (serves both panels) |
+| L2 | `utils/studentMotion.js` | Kept for parity |

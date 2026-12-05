@@ -26,6 +26,7 @@ import MentorPendingQueue from '../components/mentor/dashboard/MentorPendingQueu
 import MentorStudentRoster from '../components/mentor/dashboard/MentorStudentRoster';
 import CohortInsightsRadar from '../components/mentor/dashboard/CohortInsightsRadar';
 import StudentDossierDrawer from '../components/mentor/dashboard/StudentDossierDrawer';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 import MentorDashboardSkeleton from '../components/mentor/dashboard/MentorDashboardSkeleton';
 import { buildStudentAnalytics } from '../utils/dashboardAnalytics';
 import './Dashboard.css';
@@ -174,6 +175,7 @@ export default function Dashboard() {
     username: localStorage.getItem('topkorbo_username') || ''
   }));
   const [upcomingContests, setUpcomingContests] = useState([]);
+  const [pendingDeleteContest, setPendingDeleteContest] = useState(null);
   const [mentorDashboard, setMentorDashboard] = useState(EMPTY_MENTOR_DASHBOARD);
   const [dashboardLoading, setDashboardLoading] = useState(true);
   const [dashboardError, setDashboardError] = useState('');
@@ -206,12 +208,9 @@ export default function Dashboard() {
     }
   }, [refreshPlan, isMentor]);
 
-  const handleDeleteContest = async (contestId, contestName) => {
-    const confirmMessage = language === 'en'
-      ? `Delete "${contestName}"? This will also remove all its questions.`
-      : `"${contestName}" মুছে ফেলতে চান? এর সাথে সব প্রশ্নও মুছে যাবে।`;
-    if (!window.confirm(confirmMessage)) return;
-
+  // Runs after the in-app confirmation; the list updates at once and rolls back on failure
+  const handleDeleteContest = async (contestId) => {
+    setPendingDeleteContest(null);
     const token = localStorage.getItem('topkorbo_token');
     if (!token) return;
 
@@ -523,7 +522,7 @@ export default function Dashboard() {
                 className="tp-btn tp-btn--ghost tp-btn--sm tp-btn--icon"
                 aria-label={language === 'en' ? `Delete ${contest.name}` : `${contest.name} মুছুন`}
                 title={language === 'en' ? 'Delete contest' : 'কনটেস্ট মুছুন'}
-                onClick={() => handleDeleteContest(contest._id, contest.name)}
+                onClick={() => setPendingDeleteContest({ id: contest._id, name: contest.name })}
               >
                 <LuTrash2 size={16} aria-hidden="true" />
               </button>
@@ -563,16 +562,29 @@ export default function Dashboard() {
   );
 
   const dossier = (
-    <AnimatePresence>
-      {dossierStudentId && (
-        <StudentDossierDrawer
-          key={dossierStudentId}
-          studentId={dossierStudentId}
-          onClose={handleCloseDossier}
-          onAssignmentReviewed={handleAssignmentReviewed}
-        />
+    <>
+      <AnimatePresence>
+        {dossierStudentId && (
+          <StudentDossierDrawer
+            key={dossierStudentId}
+            studentId={dossierStudentId}
+            onClose={handleCloseDossier}
+            onAssignmentReviewed={handleAssignmentReviewed}
+          />
+        )}
+      </AnimatePresence>
+      {pendingDeleteContest && (
+        <ConfirmDialog
+          title={language === 'en' ? `Delete “${pendingDeleteContest.name}”?` : `“${pendingDeleteContest.name}” মুছে ফেলবেন?`}
+          confirmLabel={language === 'en' ? 'Delete contest' : 'কনটেস্ট মুছুন'}
+          cancelLabel={language === 'en' ? 'Cancel' : 'বাতিল'}
+          onConfirm={() => handleDeleteContest(pendingDeleteContest.id)}
+          onCancel={() => setPendingDeleteContest(null)}
+        >
+          <p>{language === 'en' ? "Its questions are deleted with it. This can't be undone." : 'এর সব প্রশ্নও মুছে যাবে। এই কাজ আর ফিরিয়ে আনা যাবে না।'}</p>
+        </ConfirmDialog>
       )}
-    </AnimatePresence>
+    </>
   );
 
   if (isMentor) {

@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
-import { LuGraduationCap, LuFlaskConical, LuBriefcase, LuCalendarDays, LuChartColumn, LuCircleCheck, LuClock, LuSettings, LuLayers, LuFileText, LuLibrary, LuSquarePen, LuChevronsUpDown, LuArrowLeft, LuPlus, LuEye, LuPencil, LuTrash2 } from 'react-icons/lu';
+import { LuGraduationCap, LuFlaskConical, LuBriefcase, LuCalendarDays, LuChartColumn, LuCircleCheck, LuClock, LuSettings, LuLayers, LuFileText, LuLibrary, LuSquarePen, LuChevronsUpDown, LuArrowLeft, LuPlus, LuEye, LuPencil, LuTrash2, LuX } from 'react-icons/lu';
 import Sidebar from '../components/layout/Sidebar';
+import ModalDialog from '../components/common/ModalDialog';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 import toast from 'react-hot-toast';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
@@ -108,6 +110,8 @@ export default function MakeContestQuestion() {
   const [loadingContests, setLoadingContests] = useState(false);
   const [selectedContestForView, setSelectedContestForView] = useState(null);
   const [showQuestionsModal, setShowQuestionsModal] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deletingContest, setDeletingContest] = useState(false);
   const [fetchingQuestionsContestId, setFetchingQuestionsContestId] = useState('');
 
   // ── Form State ──
@@ -225,15 +229,8 @@ export default function MakeContestQuestion() {
 
   // ── Action Handlers ──
 
-  const handleDeleteContest = async (contestId, contestName) => {
-    const confirmMessage = language === 'en'
-      ? `Are you sure you want to delete the contest "${contestName}"? This action is permanent and cannot be undone.`
-      : `আপনি কি নিশ্চিত যে আপনি "${contestName}" কনটেস্টটি মুছে ফেলতে চান? এই অ্যাকশনটি স্থায়ী এবং আর ফেরত আনা যাবে না।`;
-
-    if (!window.confirm(confirmMessage)) {
-      return;
-    }
-
+  const handleDeleteContest = async (contestId) => {
+    setDeletingContest(true);
     try {
       const token = localStorage.getItem('topkorbo_token');
       const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -256,6 +253,9 @@ export default function MakeContestQuestion() {
     } catch (err) {
       console.error('Error deleting contest:', err);
       toast.error(language === 'en' ? 'Network error occurred' : 'নেটওয়ার্ক ত্রুটি ঘটেছে');
+    } finally {
+      setDeletingContest(false);
+      setPendingDelete(null);
     }
   };
 
@@ -692,7 +692,7 @@ export default function MakeContestQuestion() {
                                     <button
                                       type="button"
                                       className="tp-btn tp-btn--ghost tp-btn--sm tp-btn--icon"
-                                      onClick={() => handleDeleteContest(c._id, c.name)}
+                                      onClick={() => setPendingDelete({ id: c._id, name: c.name })}
                                       disabled={fetchingQuestionsContestId === c._id}
                                     aria-label={language === 'en' ? `Delete ${c.name}` : `${c.name} মুছুন`}
                                     title={language === 'en' ? 'Delete contest' : 'কনটেস্ট মুছুন'}
@@ -718,7 +718,7 @@ export default function MakeContestQuestion() {
                                     <button
                                       type="button"
                                       className="tp-btn tp-btn--ghost tp-btn--sm tp-btn--icon"
-                                      onClick={() => handleDeleteContest(c._id, c.name)}
+                                      onClick={() => setPendingDelete({ id: c._id, name: c.name })}
                                       disabled={fetchingQuestionsContestId === c._id}
                                     aria-label={language === 'en' ? `Delete ${c.name}` : `${c.name} মুছুন`}
                                     title={language === 'en' ? 'Delete contest' : 'কনটেস্ট মুছুন'}
@@ -1096,13 +1096,21 @@ export default function MakeContestQuestion() {
 
       {/* ════════════════════ PAST QUESTION VIEWER MODAL ════════════════════ */}
       {showQuestionsModal && selectedContestForView && (
-        <div className="mc-modal-overlay" onClick={() => setShowQuestionsModal(false)}>
-          <div className="mc-modal-card" onClick={(e) => e.stopPropagation()}>
-            <button className="mc-modal-close" onClick={() => setShowQuestionsModal(false)}>
-              &times;
+        <ModalDialog
+          className="mc-modal-card"
+          aria-labelledby="mc-viewer-title"
+          onClose={() => setShowQuestionsModal(false)}
+        >
+            <button
+              type="button"
+              className="mc-modal-close"
+              onClick={() => setShowQuestionsModal(false)}
+              aria-label={language === 'en' ? 'Close' : 'বন্ধ করুন'}
+            >
+              <LuX size={20} aria-hidden="true" />
             </button>
             <div className="mc-modal-header">
-              <h2>{selectedContestForView.name}</h2>
+              <h2 id="mc-viewer-title">{selectedContestForView.name}</h2>
               <p>
                 {selectedContestForView.questions?.length || 0} {language === 'en' ? 'questions' : 'টি প্রশ্ন'}
               </p>
@@ -1170,8 +1178,21 @@ export default function MakeContestQuestion() {
                 })
               )}
             </div>
-          </div>
-        </div>
+        </ModalDialog>
+      )}
+
+      {pendingDelete && (
+        <ConfirmDialog
+          title={language === 'en' ? `Delete “${pendingDelete.name}”?` : `“${pendingDelete.name}” মুছে ফেলবেন?`}
+          confirmLabel={language === 'en' ? 'Delete contest' : 'কনটেস্ট মুছুন'}
+          busyLabel={language === 'en' ? 'Deleting…' : 'মুছে ফেলা হচ্ছে…'}
+          cancelLabel={language === 'en' ? 'Cancel' : 'বাতিল'}
+          busy={deletingContest}
+          onConfirm={() => handleDeleteContest(pendingDelete.id)}
+          onCancel={() => setPendingDelete(null)}
+        >
+          <p>{language === 'en' ? "Its questions are deleted with it. This can't be undone." : 'এর সব প্রশ্নও মুছে যাবে। এই কাজ আর ফিরিয়ে আনা যাবে না।'}</p>
+        </ConfirmDialog>
       )}
     </div>
   );

@@ -289,10 +289,10 @@ export default function BecomeTeacher() {
       onChange: (val) => setTeacherApp(prev => ({ ...prev, createQuestionBank: val })),
       body: (
         <>
-          <label className="teacher-field-label">
+          <p className="teacher-field-label" id="teacher-subjects-label">
             {language === 'en' ? 'Subjects you teach' : 'বিশেষজ্ঞ বিষয়গুলো নির্বাচন করুন'}
-          </label>
-          <div className="subjects-grid">
+          </p>
+          <div className="subjects-grid" role="group" aria-labelledby="teacher-subjects-label">
             {['Physics', 'Chemistry', 'Mathematics', 'Biology', 'English', 'ICT'].map(subj => (
               <label key={subj} className={`subject-tag-checkbox ${teacherApp.createQuestionBankSubjects.includes(subj) ? 'active' : ''}`}>
                 <input

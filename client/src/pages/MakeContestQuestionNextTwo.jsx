@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
 import { LuChevronDown, LuArrowLeft, LuCirclePlus, LuBookOpen, LuSquarePen, LuImage, LuX, LuCircleCheck, LuUpload, LuPlus, LuTrash2, LuFileText, LuClipboardList, LuLightbulb, LuTag, LuCopy, LuRefreshCw, LuCheck, LuCircleAlert } from 'react-icons/lu';
+import { focusInvalidField } from '../utils/focusInvalidField';
 import Sidebar from '../components/layout/Sidebar';
 import toast from 'react-hot-toast';
 import { aiApi } from '../services/aiApi';
@@ -944,22 +945,37 @@ export default function MakeContestQuestionNextTwo() {
 
   // ── Confirm / Upload Question ──
   const handleConfirmQuestion = async () => {
-    // Validation
-    if (!questionText.trim()) { toast.error(language === 'en' ? 'Question text is required' : 'প্রশ্নের টেক্সট আবশ্যক'); return; }
-    if (!subject) { toast.error(language === 'en' ? 'Subject is required' : 'বিষয় আবশ্যক'); return; }
-    if (!paper) { toast.error(language === 'en' ? 'Paper is required' : 'পত্র আবশ্যক'); return; }
-    if (!chapter) { toast.error(language === 'en' ? 'Chapter is required' : 'অধ্যায় আবশ্যক'); return; }
-    if (!topic.trim()) { toast.error(language === 'en' ? 'Topic is required' : 'টপিক আবশ্যক'); return; }
+    // Validation: say why, then take people to the field
+    const failCheck = (msg, target) => {
+      toast.error(msg);
+      focusInvalidField(target);
+    };
+    if (!questionText.trim()) { failCheck(language === 'en' ? 'Write the question first' : 'প্রশ্নের টেক্সট আবশ্যক', 'uq-question-textarea'); return; }
+    if (!subject) { failCheck(language === 'en' ? 'Choose a subject' : 'বিষয় আবশ্যক', 'uq-subject'); return; }
+    if (!paper) { failCheck(language === 'en' ? 'Choose a paper' : 'পত্র আবশ্যক', 'uq-paper'); return; }
+    if (!chapter) { failCheck(language === 'en' ? 'Choose a chapter' : 'অধ্যায় আবশ্যক', 'uq-chapter'); return; }
+    if (!topic.trim()) { failCheck(language === 'en' ? 'Add a topic' : 'টপিক আবশ্যক', 'uq-topic'); return; }
 
     if (questionType === 'mcq' || (questionType === 'written' && showWrittenOptions)) {
       const validOpts = options.filter(o => o.text.trim());
-      if (validOpts.length < 2) { toast.error(language === 'en' ? 'At least 2 options are required' : 'কমপক্ষে ২টি অপশন আবশ্যক'); return; }
-      if (!validOpts.some(o => o.isCorrect)) { toast.error(language === 'en' ? 'At least one correct option is required' : 'কমপক্ষে একটি সঠিক অপশন আবশ্যক'); return; }
+      if (validOpts.length < 2) {
+        const firstEmpty = options.findIndex(o => !o.text.trim());
+        failCheck(language === 'en' ? 'Fill in at least two options' : 'কমপক্ষে ২টি অপশন আবশ্যক', `uq-option-input-${Math.max(firstEmpty, 0)}`);
+        return;
+      }
+      if (!validOpts.some(o => o.isCorrect)) {
+        failCheck(language === 'en' ? 'Mark the correct option' : 'কমপক্ষে একটি সঠিক অপশন আবশ্যক', document.querySelector('input[name="correct-option"]'));
+        return;
+      }
     }
 
     if (questionType === 'cq') {
       const filledParts = cqParts.filter(p => p.text.trim());
-      if (filledParts.length < 4) { toast.error(language === 'en' ? 'All 4 parts are required' : 'সব ৪টি অংশ পূরণ করা আবশ্যক'); return; }
+      if (filledParts.length < 4) {
+        const firstEmpty = cqParts.findIndex(p => !p.text.trim());
+        failCheck(language === 'en' ? 'Fill in all four parts' : 'সব ৪টি অংশ পূরণ করা আবশ্যক', `uq-cq-part-input-${Math.max(firstEmpty, 0)}`);
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -1300,6 +1316,7 @@ export default function MakeContestQuestionNextTwo() {
                           className="qsel-remove-btn"
                           onClick={() => handleRemoveQbankQuestion(q._id)}
                           title={language === 'en' ? 'Remove from contest' : 'কনটেস্ট থেকে সরান'}
+                          aria-label={language === 'en' ? 'Remove from contest' : 'কনটেস্ট থেকে সরান'}
                         >
                           <LuTrash2 size={14} />
                           {language === 'en' ? 'Remove' : 'সরান'}
@@ -1651,7 +1668,7 @@ export default function MakeContestQuestionNextTwo() {
                             type="button"
                             className="uq-diagram-remove-btn"
                             onClick={removeImage}
-                            title={language === 'en' ? 'Remove Diagram' : 'ডায়াগ্রাম মুছুন'}
+                            title={language === 'en' ? 'Remove diagram' : 'ডায়াগ্রাম মুছুন'}
                           >
                             <LuTrash2 size={16} />
                             <span>{language === 'en' ? 'Remove' : 'মুছুন'}</span>
@@ -1663,7 +1680,7 @@ export default function MakeContestQuestionNextTwo() {
                             type="file"
                             id="uq-diagram-upload"
                             accept="image/*"
-                            style={{ display: 'none' }}
+                            className="tp-sr-only"
                             onChange={handleImageUpload}
                           />
                           <span className="uq-diagram-upload-icon"><LuUpload size={24} /></span>
@@ -1803,6 +1820,7 @@ export default function MakeContestQuestionNextTwo() {
                               className="uq-option-remove-btn"
                               onClick={() => removeOption(idx)}
                               title={t('uq.option.remove')}
+                              aria-label={`${t('uq.option.remove')} ${String.fromCharCode(65 + idx)}`}
                             >
                               <LuTrash2 size={15} />
                             </button>
@@ -1971,7 +1989,7 @@ export default function MakeContestQuestionNextTwo() {
                                   type="button"
                                   className="uq-diagram-remove-btn"
                                   onClick={() => removeCqSolutionImage(idx)}
-                                  title={language === 'en' ? 'Remove Image' : 'ছবি মুছুন'}
+                                  title={language === 'en' ? 'Remove image' : 'ছবি মুছুন'}
                                 >
                                   <LuTrash2 size={16} />
                                   <span>{language === 'en' ? 'Remove' : 'মুছুন'}</span>
@@ -1983,7 +2001,7 @@ export default function MakeContestQuestionNextTwo() {
                                   type="file"
                                   id={`uq-cq-solution-image-upload-${idx}`}
                                   accept="image/*"
-                                  style={{ display: 'none' }}
+                                  className="tp-sr-only"
                                   onChange={e => handleCqSolutionImageUpload(idx, e)}
                                 />
                                 <span className="uq-diagram-upload-icon"><LuUpload size={24} /></span>
@@ -2042,7 +2060,7 @@ export default function MakeContestQuestionNextTwo() {
                               type="button"
                               className="uq-diagram-remove-btn"
                               onClick={removeSolutionImage}
-                              title={language === 'en' ? 'Remove Solution Image' : 'সমাধানের ছবি মুছুন'}
+                              title={language === 'en' ? 'Remove solution image' : 'সমাধানের ছবি মুছুন'}
                             >
                               <LuTrash2 size={16} />
                               <span>{language === 'en' ? 'Remove' : 'মুছুন'}</span>
@@ -2054,7 +2072,7 @@ export default function MakeContestQuestionNextTwo() {
                               type="file"
                               id="uq-solution-image-upload"
                               accept="image/*"
-                              style={{ display: 'none' }}
+                              className="tp-sr-only"
                               onChange={handleSolutionImageUpload}
                             />
                             <span className="uq-diagram-upload-icon"><LuUpload size={24} /></span>
@@ -2101,8 +2119,8 @@ export default function MakeContestQuestionNextTwo() {
                 <div className="uq-form-grid">
                   {/* Subject */}
                   <div className="uq-form-group">
-                    <label className="uq-label">{t('uq.field.subject')}</label>
-                    <select className="uq-select" value={subject} onChange={e => setSubject(e.target.value)}>
+                    <label className="uq-label" htmlFor="uq-subject">{t('uq.field.subject')}</label>
+                    <select id="uq-subject" className="uq-select" value={subject} onChange={e => setSubject(e.target.value)}>
                       <option value="">{t('uq.field.subject.placeholder')}</option>
                       {HSC_SUBJECTS.map(s => (
                         <option key={s.id} value={s.id}>{language === 'en' ? s.labelEn : s.labelBn}</option>
@@ -2112,8 +2130,8 @@ export default function MakeContestQuestionNextTwo() {
 
                   {/* Paper */}
                   <div className="uq-form-group">
-                    <label className="uq-label">{t('uq.field.paper')}</label>
-                    <select
+                    <label className="uq-label" htmlFor="uq-paper">{t('uq.field.paper')}</label>
+                    <select id="uq-paper"
                       className="uq-select"
                       value={paper}
                       onChange={e => setPaper(e.target.value)}
@@ -2130,8 +2148,8 @@ export default function MakeContestQuestionNextTwo() {
 
                   {/* Chapter */}
                   <div className="uq-form-group">
-                    <label className="uq-label">{t('uq.field.chapter')}</label>
-                    <select
+                    <label className="uq-label" htmlFor="uq-chapter">{t('uq.field.chapter')}</label>
+                    <select id="uq-chapter"
                       className="uq-select"
                       value={chapter}
                       onChange={e => setChapter(e.target.value)}
@@ -2146,8 +2164,8 @@ export default function MakeContestQuestionNextTwo() {
 
                   {/* Topic */}
                   <div className="uq-form-group">
-                    <label className="uq-label">{t('uq.field.topic')}</label>
-                    <input
+                    <label className="uq-label" htmlFor="uq-topic">{t('uq.field.topic')}</label>
+                    <input id="uq-topic"
                       type="text"
                       className="uq-input"
                       value={topic}
@@ -2229,7 +2247,7 @@ export default function MakeContestQuestionNextTwo() {
                           </>
                         )}
                       </div>
-                      <button type="button" className="uq-tag-remove-btn" onClick={() => removeTag(idx)} title="Remove tag">
+                      <button type="button" className="uq-tag-remove-btn" onClick={() => removeTag(idx)} title={t('uq.recent.tag.remove')} aria-label={t('uq.recent.tag.remove')}>
                         <LuX size={16} />
                       </button>
                     </div>
@@ -2367,6 +2385,7 @@ export default function MakeContestQuestionNextTwo() {
                   key={tabKey}
                   type="button"
                   className={`uq-keyboard-dock__tab-btn ${activeKeyboardTab === tabKey ? 'uq-keyboard-dock__tab-btn--active' : ''}`}
+                  aria-pressed={activeKeyboardTab === tabKey}
                   onClick={() => setActiveKeyboardTab(tabKey)}
                 >
                   {language === 'en' ? KEYBOARD_TABS[tabKey].labelEn : KEYBOARD_TABS[tabKey].labelBn}
@@ -2377,7 +2396,8 @@ export default function MakeContestQuestionNextTwo() {
               type="button"
               className="uq-keyboard-dock__close-btn"
               onClick={() => setIsKeyboardOpen(false)}
-              title={language === 'en' ? 'Hide Keyboard' : 'কিবোর্ড লুকান'}
+              title={language === 'en' ? 'Hide keyboard' : 'কিবোর্ড লুকান'}
+              aria-label={language === 'en' ? 'Hide keyboard' : 'কিবোর্ড লুকান'}
             >
               <LuX size={18} />
             </button>

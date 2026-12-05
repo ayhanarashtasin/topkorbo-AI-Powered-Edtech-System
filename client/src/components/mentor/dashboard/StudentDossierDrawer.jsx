@@ -6,6 +6,7 @@ import Sparkline from './Sparkline';
 import StudentAvatar from './StudentAvatar';
 import FileAttachmentPicker from '../../common/FileAttachmentPicker';
 import AttachmentView from '../../common/AttachmentView';
+import ConfirmDialog from '../../common/ConfirmDialog';
 import useSocket from '../../../hooks/useSocket';
 import {
   fetchStudentDossier,
@@ -90,6 +91,7 @@ export default function StudentDossierDrawer({ studentId, onClose, onAssignmentR
   // Escape closes; Tab cycles within the panel.
   useEffect(() => {
     const handleKey = (event) => {
+      if (event.target instanceof Element && event.target.closest('dialog[open]')) return;
       if (event.key === 'Escape') {
         onClose();
         return;
@@ -574,6 +576,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
   const [composerAttachments, setComposerAttachments] = useState([]);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState('');
+  const [pendingDeleteNote, setPendingDeleteNote] = useState(null);
   const [reviewDrafts, setReviewDrafts] = useState({});
   const [reviewBusyId, setReviewBusyId] = useState('');
 
@@ -642,8 +645,8 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
     }
   };
 
+  // Runs after the in-app confirmation below
   const handleDelete = async (note) => {
-    if (!window.confirm('Remove this note or assignment?')) return;
     setBusyId(note._id);
     try {
       await deleteStudentNote(note._id);
@@ -656,6 +659,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
       toast.error(err.message || 'Failed to delete note.');
     } finally {
       setBusyId('');
+      setPendingDeleteNote(null);
     }
   };
 
@@ -881,9 +885,9 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
                   type="button"
                   className="mc-icon-btn mc-icon-btn--danger"
                   disabled={busyId === note._id}
-                  onClick={() => handleDelete(note)}
-                  title="Delete note"
-                  aria-label="Delete note"
+                  onClick={() => setPendingDeleteNote(note)}
+                  title={note.kind === 'homework' ? 'Delete homework' : 'Delete note'}
+                  aria-label={note.kind === 'homework' ? 'Delete homework' : 'Delete note'}
                 >
                   <LuTrash2 size={14} aria-hidden="true" />
                 </button>
@@ -891,6 +895,23 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
             </div>
           ))}
         </div>
+      )}
+
+      {pendingDeleteNote && (
+        <ConfirmDialog
+          title={pendingDeleteNote.kind === 'homework' ? 'Delete this homework?' : 'Delete this note?'}
+          confirmLabel={pendingDeleteNote.kind === 'homework' ? 'Delete homework' : 'Delete note'}
+          busyLabel="Deleting…"
+          busy={busyId === pendingDeleteNote._id}
+          onConfirm={() => handleDelete(pendingDeleteNote)}
+          onCancel={() => setPendingDeleteNote(null)}
+        >
+          <p>
+            {pendingDeleteNote.kind === 'homework'
+              ? "It's also removed from the student's class page. This can't be undone."
+              : "This can't be undone."}
+          </p>
+        </ConfirmDialog>
       )}
     </div>
   );

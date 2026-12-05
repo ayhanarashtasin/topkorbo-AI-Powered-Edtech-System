@@ -12,6 +12,7 @@ import {
 import { fetchMentorDashboard } from '../services/mentorApi';
 import { DisconnectReason } from 'livekit-client';
 import { LuCalendarDays, LuUsers, LuPencil, LuPlay, LuCircleAlert, LuSearch, LuCheck, LuX } from 'react-icons/lu';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 
 const emptyDashboard = {
   sessionsThisWeek: 0,
@@ -54,6 +55,7 @@ export default function MentorLiveClass() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [cancelSession, setCancelSession] = useState(null);
+  const [cancelError, setCancelError] = useState('');
   const [historyFilter, setHistoryFilter] = useState('all'); // 'all' | 'completed' | 'cancelled'
 
   const formatDisconnectReason = useCallback((reason) => {
@@ -247,6 +249,7 @@ export default function MentorLiveClass() {
       await loadDashboard();
     } catch (err) {
       setError(err.message || 'Failed to cancel scheduled class.');
+      setCancelError(err.message || "Couldn't cancel the class. Try again.");
     } finally {
       setBusy(false);
     }
@@ -596,7 +599,10 @@ export default function MentorLiveClass() {
                               type="button"
                               className="tp-btn tp-btn--ghost tp-btn--sm"
                               disabled={busy}
-                              onClick={() => setCancelSession(session)}
+                              onClick={() => {
+                                setCancelError('');
+                                setCancelSession(session);
+                              }}
                             >
                               <LuX size={15} aria-hidden="true" />
                               Cancel
@@ -726,46 +732,21 @@ export default function MentorLiveClass() {
 
         {/* Cancel a scheduled class */}
         {cancelSession ? (
-          <div
-            className="tp-modal-backdrop"
-            role="presentation"
-            onClick={() => {
-              if (!busy) setCancelSession(null);
-            }}
+          <ConfirmDialog
+            title="Cancel this class?"
+            confirmLabel="Cancel class"
+            busyLabel="Cancelling…"
+            cancelLabel="Keep class"
+            busy={busy}
+            error={cancelError}
+            onConfirm={() => handleCancelScheduledClass(cancelSession)}
+            onCancel={() => setCancelSession(null)}
           >
-            <div
-              className="tp-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="cancel-class-title"
-              aria-describedby="cancel-class-desc"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <h2 className="tp-modal__title" id="cancel-class-title">Cancel this class?</h2>
-              <p className="tp-modal__body" id="cancel-class-desc">
-                <strong>{cancelSession.title || 'This class'}</strong>, {formatClassTime(cancelSession.scheduledStart)} ({cancelSession.durationMinutes || 60} min).
-                Invited students are told the class is off. This can't be undone.
-              </p>
-              <div className="tp-modal__actions">
-                <button
-                  type="button"
-                  className="tp-btn tp-btn--secondary"
-                  disabled={busy}
-                  onClick={() => setCancelSession(null)}
-                >
-                  Keep class
-                </button>
-                <button
-                  type="button"
-                  className="tp-btn tp-btn--danger-solid"
-                  disabled={busy}
-                  onClick={() => handleCancelScheduledClass(cancelSession)}
-                >
-                  {busy ? 'Cancelling…' : 'Cancel class'}
-                </button>
-              </div>
-            </div>
-          </div>
+            <p>
+              <strong>{cancelSession.title || 'This class'}</strong>, {formatClassTime(cancelSession.scheduledStart)} ({cancelSession.durationMinutes || 60} min).
+              Invited students are told the class is off. This can't be undone.
+            </p>
+          </ConfirmDialog>
         ) : null}
       </main>
     </div>

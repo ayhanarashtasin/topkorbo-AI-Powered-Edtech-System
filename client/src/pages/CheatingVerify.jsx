@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LuShieldAlert, LuShieldCheck, LuRefreshCw, LuX, LuCircleCheck, LuImage, LuChevronLeft, LuChevronRight, LuSearch, LuGraduationCap, LuArrowLeft, LuArrowRight, LuCircleAlert, LuEye, LuBan, LuFilter, LuTrash2 } from 'react-icons/lu';
 import toast from 'react-hot-toast';
+import ModalDialog from '../components/common/ModalDialog';
+import ConfirmDialog from '../components/common/ConfirmDialog';
 import Sidebar from '../components/layout/Sidebar';
 import { useLanguage } from '../hooks/useLanguage';
 import {
@@ -140,6 +142,7 @@ export default function CheatingVerify() {
   // Deletion Modal State
   const [deleteTarget, setDeleteTarget] = useState(null); // { type: 'student' | 'single', ... }
   const [deleting, setDeleting] = useState(false);
+  const [reviewError, setReviewError] = useState(null);
 
   // Auth guard
   useEffect(() => {
@@ -417,8 +420,8 @@ export default function CheatingVerify() {
   useEffect(() => {
     if (lightboxIndex === null) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setLightboxIndex(null);
-      else if (e.key === 'ArrowRight') {
+      if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"], [role="alertdialog"]')) return;
+      if (e.key === 'ArrowRight') {
         setLightboxIndex((idx) => (idx < activeStudentSnapshots.length - 1 ? idx + 1 : idx));
       } else if (e.key === 'ArrowLeft') {
         setLightboxIndex((idx) => (idx > 0 ? idx - 1 : idx));
@@ -427,16 +430,6 @@ export default function CheatingVerify() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [lightboxIndex, activeStudentSnapshots.length]);
-
-  // Delete modal keyboard controls
-  useEffect(() => {
-    if (!deleteTarget) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape' && !deleting) setDeleteTarget(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [deleteTarget, deleting]);
 
   // Delete violation records / screenshots from database
   const handleConfirmDelete = async () => {
@@ -447,8 +440,8 @@ export default function CheatingVerify() {
         await deleteStudentViolations(deleteTarget.contestId, deleteTarget.studentId);
         toast.success(
           en
-            ? 'Cheater student screenshot records removed from database'
-            : 'শিক্ষার্থীর চিটিং স্ক্রিনশট ও রেকর্ড ডাটাবেজ থেকে মুছে ফেলা হয়েছে'
+            ? 'Records deleted'
+            : 'রেকর্ড মুছে ফেলা হয়েছে'
         );
         // Remove all violations of this student from local state
         setViolations((prev) =>
@@ -471,8 +464,8 @@ export default function CheatingVerify() {
         await deleteViolation(deleteTarget.violationId);
         toast.success(
           en
-            ? 'Screenshot record removed from database'
-            : 'স্ক্রিনশট রেকর্ড ডাটাবেজ থেকে মুছে ফেলা হয়েছে'
+            ? 'Snapshot deleted'
+            : 'স্ক্রিনশট মুছে ফেলা হয়েছে'
         );
         setViolations((prev) =>
           prev.filter((v) => v && v._id !== deleteTarget.violationId)
@@ -483,9 +476,8 @@ export default function CheatingVerify() {
       }
       setDeleteTarget(null);
     } catch (err) {
-      toast.error(
-        err?.message || (en ? "Couldn't delete the record" : 'রেকর্ড মুছতে ব্যর্থ হয়েছে')
-      );
+      const message = err?.message || (en ? "Couldn't delete the record" : 'রেকর্ড মুছতে ব্যর্থ হয়েছে');
+      setDeleteTarget((target) => (target ? { ...target, error: message } : target));
     } finally {
       setDeleting(false);
     }
@@ -494,6 +486,7 @@ export default function CheatingVerify() {
   // Review single violation
   const handleReviewSingle = async (violationId, status, note = '') => {
     setReviewing(true);
+    setReviewError(null);
     try {
       await reviewViolation(violationId, { status, reviewNote: note });
       toast.success(
@@ -505,7 +498,9 @@ export default function CheatingVerify() {
         prev.map((v) => (v && v._id === violationId ? { ...v, status, reviewNote: note } : v))
       );
     } catch (err) {
-      toast.error(err?.message || (en ? "Couldn't save the review" : 'পর্যালোচনা সংরক্ষণ ব্যর্থ হয়েছে'));
+      const message = err?.message || (en ? "Couldn't save the review" : 'পর্যালোচনা সংরক্ষণ ব্যর্থ হয়েছে');
+      if (lightboxIndex !== null) setReviewError({ id: violationId, message });
+      else toast.error(message);
     } finally {
       setReviewing(false);
     }
@@ -1313,51 +1308,50 @@ export default function CheatingVerify() {
           HIGH-RESOLUTION LIGHTBOX INSPECTOR MODAL
           ========================================================================= */}
       {currentLightboxSnapshot && activeStudent && (
-        <div
+        <ModalDialog
           className="pv-lightbox"
-          role="dialog"
-          aria-modal="true"
           aria-labelledby="pv-lightbox-title"
-          onClick={() => setLightboxIndex(null)}
+          onClose={() => setLightboxIndex(null)}
         >
-          <div className="pv-lightbox__panel" onClick={(e) => e.stopPropagation()}>
+          <div className="pv-lightbox__panel">
             <button
               type="button"
               className="pv-lightbox__close"
+              data-initial-focus
               onClick={() => setLightboxIndex(null)}
               aria-label={en ? 'Close' : 'বন্ধ করুন'}
             >
               <LuX size={20} />
             </button>
 
-            {/* Left/Right Navigation Buttons */}
-            {activeStudentSnapshots.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  className="pv-lightbox__nav pv-lightbox__nav--prev"
-                  disabled={lightboxIndex === 0}
-                  onClick={() => setLightboxIndex((i) => Math.max(0, i - 1))}
-                  aria-label={en ? 'Previous snapshot' : 'পূর্ববর্তী ছবি'}
-                >
-                  <LuChevronLeft size={24} />
-                </button>
-                <button
-                  type="button"
-                  className="pv-lightbox__nav pv-lightbox__nav--next"
-                  disabled={lightboxIndex >= activeStudentSnapshots.length - 1}
-                  onClick={() =>
-                    setLightboxIndex((i) => Math.min(activeStudentSnapshots.length - 1, i + 1))
-                  }
-                  aria-label={en ? 'Next snapshot' : 'পরবর্তী ছবি'}
-                >
-                  <LuChevronRight size={24} />
-                </button>
-              </>
-            )}
 
             {/* Image Preview Container */}
             <div className="pv-lightbox__image-box">
+              {/* Left/Right Navigation Buttons */}
+              {activeStudentSnapshots.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    className="pv-lightbox__nav pv-lightbox__nav--prev"
+                    disabled={lightboxIndex === 0}
+                    onClick={() => setLightboxIndex((i) => Math.max(0, i - 1))}
+                    aria-label={en ? 'Previous snapshot' : 'পূর্ববর্তী ছবি'}
+                  >
+                    <LuChevronLeft size={24} />
+                  </button>
+                  <button
+                    type="button"
+                    className="pv-lightbox__nav pv-lightbox__nav--next"
+                    disabled={lightboxIndex >= activeStudentSnapshots.length - 1}
+                    onClick={() =>
+                      setLightboxIndex((i) => Math.min(activeStudentSnapshots.length - 1, i + 1))
+                    }
+                    aria-label={en ? 'Next snapshot' : 'পরবর্তী ছবি'}
+                  >
+                    <LuChevronRight size={24} />
+                  </button>
+                </>
+              )}
               {isRenderableSnapshot(currentLightboxSnapshot.snapshotUrl) ? (
                 <img
                   src={currentLightboxSnapshot.snapshotUrl}
@@ -1438,6 +1432,11 @@ export default function CheatingVerify() {
                 </label>
               </div>
 
+              {reviewError && reviewError.id === currentLightboxSnapshot._id ? (
+                <p className="tp-modal__error pv-lightbox__error" role="alert">
+                  {reviewError.message}
+                </p>
+              ) : null}
               <div className="pv-lightbox__action-bar">
                 <button
                   type="button"
@@ -1494,119 +1493,45 @@ export default function CheatingVerify() {
               </div>
             </div>
           </div>
-        </div>
+        </ModalDialog>
       )}
 
       {/* =========================================================================
           CONFIRM DELETE MODAL
           ========================================================================= */}
       {deleteTarget && (
-        <div
-          className="pv-modal-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="pv-delete-modal-title"
-          onClick={() => !deleting && setDeleteTarget(null)}
+        <ConfirmDialog
+          title={
+            deleteTarget.type === 'student'
+              ? en
+                ? `Delete all records for ${deleteTarget.studentName || 'this student'}?`
+                : `${deleteTarget.studentName || 'এই শিক্ষার্থী'}-এর সব রেকর্ড মুছে ফেলবেন?`
+              : en
+              ? 'Delete this snapshot?'
+              : 'এই স্ক্রিনশট মুছে ফেলবেন?'
+          }
+          confirmLabel={
+            deleteTarget.type === 'student'
+              ? en ? 'Delete records' : 'রেকর্ড মুছুন'
+              : en ? 'Delete snapshot' : 'স্ক্রিনশট মুছুন'
+          }
+          busyLabel={en ? 'Deleting…' : 'মুছে ফেলা হচ্ছে…'}
+          cancelLabel={en ? 'Cancel' : 'বাতিল'}
+          busy={deleting}
+          error={deleteTarget.error}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setDeleteTarget(null)}
         >
-          <div
-            className="pv-confirm-panel"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="pv-confirm-head">
-              <div className="pv-confirm-icon-wrap" aria-hidden="true">
-                <LuTrash2 size={24} />
-              </div>
-              <div>
-                <h3 id="pv-delete-modal-title">
-                  {deleteTarget.type === 'student'
-                    ? en
-                      ? 'Delete Student Cheating Records'
-                      : 'শিক্ষার্থীর চিটিং রেকর্ড মুছে ফেলুন'
-                    : en
-                    ? 'Delete Screenshot Record'
-                    : 'স্ক্রিনশট রেকর্ড মুছে ফেলুন'}
-                </h3>
-                <p className="pv-confirm-subtitle">
-                  {en ? "This can't be undone" : 'ডাটাবেজ থেকে স্থায়ীভাবে মুছে ফেলা হবে'}
-                </p>
-              </div>
-            </div>
-
-            <div className="pv-confirm-body">
-              {deleteTarget.type === 'student' ? (
-                <p>
-                  {en ? (
-                    <>
-                      Are you sure you want to delete all{' '}
-                      <strong>{deleteTarget.count || 'all'}</strong> cheating snapshots and
-                      violation records for{' '}
-                      <strong>{deleteTarget.studentName || 'this student'}</strong> from the
-                      database?
-                    </>
-                  ) : (
-                    <>
-                      আপনি কি নিশ্চিত যে{' '}
-                      <strong>{deleteTarget.studentName || 'এই শিক্ষার্থী'}</strong>-এর{' '}
-                      <strong>{deleteTarget.count || 'সকল'}</strong>টি চিটিং স্ক্রিনশট ও রেকর্ড
-                      ডাটাবেজ থেকে মুছে ফেলতে চান?
-                    </>
-                  )}
-                </p>
-              ) : (
-                <p>
-                  {en ? (
-                    <>
-                      Are you sure you want to permanently delete this captured screenshot evidence
-                      from the database?
-                    </>
-                  ) : (
-                    <>
-                      আপনি কি নিশ্চিত যে এই ধারণকৃত স্ক্রিনশট প্রমাণটি ডাটাবেজ থেকে স্থায়ীভাবে মুছে
-                      ফেলতে চান?
-                    </>
-                  )}
-                </p>
-              )}
-            </div>
-
-            <div className="pv-confirm-warning">
-              <LuCircleAlert size={18} />
-              <span>
-                {en
-                  ? 'This action cannot be undone. The screenshots will be permanently removed.'
-                  : 'এই কাজটি পুনরায় ফিরিয়ে আনা সম্ভব নয়। স্ক্রিনশটগুলো স্থায়ীভাবে মুছে যাবে।'}
-              </span>
-            </div>
-
-            <div className="pv-confirm-actions">
-              <button
-                type="button"
-                className="pv-btn pv-btn--outline"
-                onClick={() => setDeleteTarget(null)}
-                disabled={deleting}
-              >
-                <span>{en ? 'Cancel' : 'বাতিল'}</span>
-              </button>
-              <button
-                type="button"
-                className="pv-btn pv-btn--danger"
-                onClick={handleConfirmDelete}
-                disabled={deleting}
-              >
-                <LuTrash2 size={16} />
-                <span>
-                  {deleting
-                    ? en
-                      ? 'Deleting...'
-                      : 'মুছে ফেলা হচ্ছে...'
-                    : en
-                    ? 'Delete from Database'
-                    : 'ডাটাবেজ থেকে মুছুন'}
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
+          <p>
+            {deleteTarget.type === 'student'
+              ? en
+                ? `${deleteTarget.count || 'All'} snapshots and their review history are deleted. This can't be undone.`
+                : `${deleteTarget.count || 'সব'}টি স্ক্রিনশট ও পর্যালোচনার ইতিহাস মুছে যাবে। এই কাজ আর ফিরিয়ে আনা যাবে না।`
+              : en
+              ? "The photo and its review are deleted. This can't be undone."
+              : 'ছবি ও এর পর্যালোচনা মুছে যাবে। এই কাজ আর ফিরিয়ে আনা যাবে না।'}
+          </p>
+        </ConfirmDialog>
       )}
     </div>
   );

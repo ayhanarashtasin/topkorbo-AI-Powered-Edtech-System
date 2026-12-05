@@ -408,7 +408,7 @@
   align-items: center;
   padding: 3px 9px;
   border-radius: 6px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -417,7 +417,7 @@
   align-items: center;
   padding: 2px 8px;
   border-radius: 5px;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0.01em;
@@ -903,7 +903,7 @@
   border-radius: 6px;
   background: var(--tp-bad);
   color: var(--tp-on-action);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   text-transform: none;
@@ -917,7 +917,7 @@
   border-radius: 6px;
   background: rgba(0, 0, 0, 0.7);
   color: var(--tp-on-action);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 600;
   font-family: ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
 }
@@ -990,7 +990,7 @@
   padding: 6px 9px;
   background: var(--tp-surface);
   border-radius: 6px;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: var(--pv-text-muted);
 }
 
@@ -1054,17 +1054,16 @@
 }
 
 /* ── Lightbox Modal ──────────────────────────────────────────────────────── */
-.pv-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  display: grid;
-  place-items: center;
-  padding: 24px;
+/* ModalDialog (native <dialog>): a transparent frame around the panel; photos get a darker scrim */
+html[data-tutor-panel="true"] dialog.app-dialog.pv-lightbox {
+  width: min(1020px, 100%);
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+html[data-tutor-panel="true"] dialog.app-dialog.pv-lightbox::backdrop {
   background: rgba(20, 14, 10, 0.82);
-  backdrop-filter: blur(6px);
-  animation: pv-fade 0.15s ease;
-  overscroll-behavior: contain;
 }
 
 .pv-lightbox button {
@@ -1078,16 +1077,11 @@
   outline-offset: 3px;
 }
 
-@keyframes pv-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
 .pv-lightbox__panel {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
-  width: min(1020px, 100%);
+  width: 100%;
   max-height: 88dvh;
   background: var(--tp-surface);
   border-radius: 18px;
@@ -1146,11 +1140,9 @@
   left: 14px;
 }
 
+/* The arrows live in the photo box, so they center on the photo at every size */
 .pv-lightbox__nav--next {
-  /* Sit 14px inside the right edge of the image column. The panel grid is
-     1.45fr / 1fr, so the image column ends at 1/2.45 ≈ 40.8% from the right.
-     (minmax() is not valid inside calc(), which silently dropped this rule.) */
-  right: calc(40.8% + 14px);
+  right: 14px;
 }
 
 .pv-lightbox__image-box {
@@ -1177,7 +1169,7 @@
   border-radius: 6px;
   background: rgba(0, 0, 0, 0.7);
   color: var(--tp-on-action);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-family: ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
 }
 
@@ -1226,7 +1218,7 @@
   text-transform: none;
   letter-spacing: 0.01em;
   color: var(--pv-text-subtle);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .pv-detail-value {
@@ -1267,125 +1259,19 @@
   box-shadow: 0 0 0 3px var(--tp-accent-soft);
 }
 
+/* A stack: the details column is narrow and the labels are long (and longer in Bengali) */
 .pv-lightbox__action-bar {
   display: flex;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
   margin-top: auto;
   padding-top: 8px;
 }
 
 .pv-lightbox__action-bar .pv-btn {
-  flex: 1;
+  width: 100%;
 }
 
-/* ── Delete Confirmation Modal ───────────────────────────────────────────── */
-.pv-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(20, 14, 10, 0.44);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: pv-fade 0.15s ease;
-  overscroll-behavior: contain;
-}
-
-.pv-confirm-panel {
-  width: min(490px, 100%);
-  background: var(--tp-surface);
-  border-radius: 18px;
-  padding: 26px 28px;
-  box-shadow: inset 0 0 0 1px var(--tp-line), var(--tp-shadow);
-  border: 1px solid color-mix(in oklab, var(--tp-bad) 30%, transparent);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  animation: pv-panel-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes pv-panel-pop {
-  from {
-    transform: scale(0.96) translateY(8px);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1) translateY(0);
-    opacity: 1;
-  }
-}
-
-.pv-confirm-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.pv-confirm-icon-wrap {
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
-  background: var(--tp-bad-soft);
-  color: var(--tp-bad);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.pv-confirm-head h3 {
-  margin: 0 0 3px;
-  font-family: inherit;
-  font-size: 1.22rem;
-  font-weight: 600;
-  color: var(--pv-text-main);
-  letter-spacing: -0.01em;
-}
-
-.pv-confirm-subtitle {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--pv-text-subtle);
-  font-weight: 500;
-}
-
-.pv-confirm-body {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.55;
-  color: var(--pv-text-muted);
-}
-
-.pv-confirm-body p {
-  margin: 0;
-}
-
-.pv-confirm-body strong {
-  color: var(--pv-text-main);
-  font-weight: 600;
-}
-
-.pv-confirm-warning {
-  padding: 10px 14px;
-  background: var(--tp-bad-soft);
-  border-radius: 10px;
-  border: 1px solid var(--tp-bad);
-  font-size: 0.82rem;
-  color: var(--tp-bad);
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  line-height: 1.4;
-}
-
-.pv-confirm-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 6px;
-}
 
 /* ── Access Denied ──────────────────────────────────────────────────────── */
 
@@ -1426,12 +1312,13 @@
     overflow-y: auto;
   }
 
-  .pv-lightbox__image-box img {
-    max-height: 44dvh;
+  /* Tall enough that the centred arrows clear the close button */
+  .pv-lightbox__image-box {
+    min-height: 200px;
   }
 
-  .pv-lightbox__nav--next {
-    right: 14px;
+  .pv-lightbox__image-box img {
+    max-height: 44dvh;
   }
 
   .pv-dossier-header {
