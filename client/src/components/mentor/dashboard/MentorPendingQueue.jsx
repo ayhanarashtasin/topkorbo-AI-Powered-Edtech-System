@@ -45,7 +45,7 @@ export default function MentorPendingQueue({ requests, respondingRequestId, onRe
             className="mc-btn mc-btn--sm mc-pending__toggle"
             onClick={() => setShowAll((prev) => !prev)}
           >
-            {showAll ? L('Show first 3', 'প্রথম ৩টি দেখুন') : L(`Show all ${requests.length}`, `সব ${requests.length}টি দেখুন`)}
+            {showAll ? L('Show first 3', 'প্রথম 3টি দেখুন') : L(`Show all ${requests.length}`, `সব ${requests.length}টি দেখুন`)}
           </button>
         )}
       </div>

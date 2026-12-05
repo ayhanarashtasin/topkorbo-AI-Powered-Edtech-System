@@ -126,7 +126,7 @@ export default function MentorCommandBar({
                 className="mc-field"
                 value={announcement}
                 onChange={(event) => setAnnouncement(event.target.value.slice(0, 500))}
-                placeholder={L('Doubt-solving session on calculus, Saturday 8 PM', 'ক্যালকুলাসের প্রশ্নোত্তর সেশন, শনিবার রাত ৮টা')}
+                placeholder={L('Doubt-solving session on calculus, Saturday 8 PM', 'ক্যালকুলাসের প্রশ্নোত্তর সেশন, শনিবার রাত 8টা')}
                 rows={4}
                 maxLength={500}
                 aria-label={L('Announcement message', 'ঘোষণার বার্তা')}
@@ -184,7 +184,7 @@ export default function MentorCommandBar({
         </div>
 
         <div className="tp-stat" data-ns-kpi>
-          <span className="tp-stat__label">{L('Active in the last 48 hours', 'গত ৪৮ ঘণ্টায় সক্রিয়')}</span>
+          <span className="tp-stat__label">{L('Active in the last 48 hours', 'গত 48 ঘণ্টায় সক্রিয়')}</span>
           <span className="tp-stat__value">{overview.activeRate ?? 0}<small>%</small></span>
           <span className="tp-stat__sub">
             {L(`${overview.activeStudents48h || 0} of ${totalStudents} students`, `${totalStudents} জনের মধ্যে ${overview.activeStudents48h || 0} জন`)}

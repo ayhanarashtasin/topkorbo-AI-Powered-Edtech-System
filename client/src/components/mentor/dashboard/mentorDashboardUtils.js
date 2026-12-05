@@ -47,14 +47,14 @@ export function formatDate(value, lang = 'en') {
   if (!value) return '—';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return date.toLocaleDateString(lang === 'bn' ? 'bn-BD-u-nu-latn' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 export function formatDateTime(value, lang = 'en') {
   if (!value) return '—';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US', {
+  return date.toLocaleString(lang === 'bn' ? 'bn-BD-u-nu-latn' : 'en-US', {
     month: 'short',
     day: 'numeric',
     hour: 'numeric',
@@ -156,7 +156,7 @@ export function formatDayMonth(value, lang = 'en') {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short' });
+  return date.toLocaleDateString(lang === 'bn' ? 'bn-BD-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' });
 }
 
 /** Metadata line shared by roster cards, table rows and the dossier header. */

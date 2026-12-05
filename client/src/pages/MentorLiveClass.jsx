@@ -54,7 +54,7 @@ export default function MentorLiveClass() {
 
   const [scheduleForm, setScheduleForm] = useState({
     editingSessionId: '',
-    title: 'Weekly Live Class',
+    title: L('Weekly Live Class', 'সাপ্তাহিক লাইভ ক্লাস'),
     scheduledStart: '',
     durationMinutes: '60',
     description: '',
@@ -99,7 +99,7 @@ export default function MentorLiveClass() {
     if (!value) return isEn ? 'Time not set' : 'সময় ঠিক করা হয়নি';
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return isEn ? 'Time not set' : 'সময় ঠিক করা হয়নি';
-    return date.toLocaleString(isEn ? [] : 'bn-BD', {
+    return date.toLocaleString(isEn ? [] : 'bn-BD-u-nu-latn', {
       dateStyle: 'medium',
       timeStyle: 'short',
     });
@@ -168,7 +168,7 @@ export default function MentorLiveClass() {
   const resetScheduleForm = () => {
     setScheduleForm({
       editingSessionId: '',
-      title: 'Weekly Live Class',
+      title: L('Weekly Live Class', 'সাপ্তাহিক লাইভ ক্লাস'),
       scheduledStart: '',
       durationMinutes: '60',
       description: '',
@@ -181,7 +181,7 @@ export default function MentorLiveClass() {
     setError('');
     setScheduleForm({
       editingSessionId: session._id,
-      title: session.title || 'Weekly Live Class',
+      title: session.title || L('Weekly Live Class', 'সাপ্তাহিক লাইভ ক্লাস'),
       scheduledStart: toDateTimeInputValue(session.scheduledStart),
       durationMinutes: String(session.durationMinutes || 60),
       description: session.description || '',
@@ -502,7 +502,7 @@ export default function MentorLiveClass() {
                         onChange={(e) => updateScheduleForm('description', e.target.value)}
                         maxLength={500}
                         rows={3}
-                        placeholder={L('Chapter 4, problems 1–15, then open doubts', 'অধ্যায় ৪, সমস্যা ১–১৫, তারপর প্রশ্নোত্তর')}
+                        placeholder={L('Chapter 4, problems 1–15, then open doubts', 'অধ্যায় 4, সমস্যা 1–15, তারপর প্রশ্নোত্তর')}
                       />
                     </div>
 
@@ -590,7 +590,7 @@ export default function MentorLiveClass() {
                       <h2 className="tp-card__title" id="live-upcoming-title">{L('Upcoming classes', 'আসন্ন ক্লাস')}</h2>
                       <p className="tp-card__sub">{L('Start a class from here when it is time', 'সময় হলে এখান থেকে ক্লাস শুরু করুন')}</p>
                     </div>
-                    <span className="tp-card__meta">{dashboard.scheduledSessions?.length || 0} {L('scheduled', 'টি নির্ধারিত')}</span>
+                    <span className="tp-card__meta">{L(`${dashboard.scheduledSessions?.length || 0} scheduled`, `${dashboard.scheduledSessions?.length || 0}টি নির্ধারিত`)}</span>
                   </div>
 
                   {dashboard.scheduledSessions?.length ? (

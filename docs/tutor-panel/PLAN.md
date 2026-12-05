@@ -135,4 +135,6 @@ IELTS teacher, support, settings.
   - **Toasts:** tutor error toasts stay 8 s.
   - **Bengali:** verified in the browser. Live classes, the dashboard's stats bar, join
     requests, roster, weakest chapters, student drawer and announcement composer were
-    English-only and are now translated, with the shared attachment picker and viewer.
+    English-only and are now translated, with the shared attachment picker and viewer and the
+    contest timezone list. A scan of every tutor route finds only user data, acronyms and
+    server messages left in English.

@@ -797,7 +797,7 @@ function NotesTab({ studentId, notes, onNotesChanged, onAssignmentReviewed, pend
               className="mc-field"
               value={target}
               onChange={(event) => setTarget(event.target.value.slice(0, 200))}
-              placeholder={L('Assign a chapter or target (e.g. Integration – Ch 9)', 'একটি অধ্যায় বা লক্ষ্য দিন (যেমন যোগজীকরণ – অধ্যায় ৯)')}
+              placeholder={L('Assign a chapter or target (e.g. Integration – Ch 9)', 'একটি অধ্যায় বা লক্ষ্য দিন (যেমন যোগজীকরণ – অধ্যায় 9)')}
               aria-label={L('Homework target', 'হোমওয়ার্কের লক্ষ্য')}
             />
             <div className="mc-composer__row">

@@ -76,14 +76,14 @@ const VARSITY_OPTIONS = [
 
 // ─── Timezone Data ───────────────────────────────────────────────────────────
 const TIMEZONES = [
-  { id: 'Asia/Dhaka', label: 'Bangladesh (BST)', offset: '+06:00' },
-  { id: 'Asia/Kolkata', label: 'India (IST)', offset: '+05:30' },
-  { id: 'Asia/Dubai', label: 'Dubai (GST)', offset: '+04:00' },
-  { id: 'Europe/London', label: 'London (GMT/BST)', offset: '+00:00' },
-  { id: 'America/New_York', label: 'New York (EST)', offset: '-05:00' },
-  { id: 'Asia/Tokyo', label: 'Tokyo (JST)', offset: '+09:00' },
-  { id: 'Asia/Singapore', label: 'Singapore (SGT)', offset: '+08:00' },
-  { id: 'Australia/Sydney', label: 'Sydney (AEST)', offset: '+10:00' },
+  { id: 'Asia/Dhaka', label: 'Bangladesh (BST)', labelBn: 'বাংলাদেশ (BST)', offset: '+06:00' },
+  { id: 'Asia/Kolkata', label: 'India (IST)', labelBn: 'ভারত (IST)', offset: '+05:30' },
+  { id: 'Asia/Dubai', label: 'Dubai (GST)', labelBn: 'দুবাই (GST)', offset: '+04:00' },
+  { id: 'Europe/London', label: 'London (GMT/BST)', labelBn: 'লন্ডন (GMT/BST)', offset: '+00:00' },
+  { id: 'America/New_York', label: 'New York (EST)', labelBn: 'নিউ ইয়র্ক (EST)', offset: '-05:00' },
+  { id: 'Asia/Tokyo', label: 'Tokyo (JST)', labelBn: 'টোকিও (JST)', offset: '+09:00' },
+  { id: 'Asia/Singapore', label: 'Singapore (SGT)', labelBn: 'সিঙ্গাপুর (SGT)', offset: '+08:00' },
+  { id: 'Australia/Sydney', label: 'Sydney (AEST)', labelBn: 'সিডনি (AEST)', offset: '+10:00' },
 ];
 
 const TZ_OFFSETS = {
@@ -943,7 +943,7 @@ export default function MakeContestQuestion() {
                       onChange={(e) => setTimezone(e.target.value)}
                     >
                       {TIMEZONES.map(tz => (
-                        <option key={tz.id} value={tz.id}>{tz.label} ({tz.offset})</option>
+                        <option key={tz.id} value={tz.id}>{language === 'en' ? tz.label : tz.labelBn} ({tz.offset})</option>
                       ))}
                     </select>
                   </div>
