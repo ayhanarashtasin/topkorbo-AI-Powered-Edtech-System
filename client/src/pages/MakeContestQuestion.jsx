@@ -9,6 +9,10 @@ import toast from 'react-hot-toast';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import './MakeContestQuestion.css';
+import { flushSync } from 'react-dom';
+import { useFieldErrors } from '../hooks/useFieldErrors';
+import { focusInvalidField } from '../utils/focusInvalidField';
+import FieldError from '../components/common/FieldError';
 
 function renderLatex(text) {
   if (!text || !text.trim()) return '';
@@ -463,37 +467,48 @@ export default function MakeContestQuestion() {
   };
 
   // ── Proceed to Next Page ──
+  // What fails the details checks right now; drives the messages under each field
+  const detailsInvalid = {
+    name: !contestName.trim(),
+    date: !contestDate,
+    level: !level,
+    subjects: level === 'hsc' && selectedSubjects.length === 0,
+    admission: level === 'admission' && !selectedAdmission,
+    varsity: level === 'admission' && selectedAdmission === 'varsity' && !varsitySubtype,
+    questionType: !questionType,
+  };
+  const detailErrors = useFieldErrors(detailsInvalid, 'cc');
+
   const handleProceedToQuestions = () => {
     const isEnglish = language === 'en';
 
-    if (!contestName.trim()) {
-      toast.error(isEnglish ? 'Please enter a contest name' : 'কনটেস্টের নাম লিখুন');
+    // Validation: every field at once, each message under its field; focus the first
+    const messages = {
+      name: isEnglish ? 'Enter a contest name' : 'কনটেস্টের নাম লিখুন',
+      date: isEnglish ? 'Choose a date' : 'কনটেস্টের তারিখ নির্বাচন করুন',
+      level: isEnglish ? 'Choose HSC or Admission' : 'লেভেল নির্বাচন করুন (HSC অথবা এডমিশন)',
+      subjects: isEnglish ? 'Choose at least one subject' : 'কমপক্ষে একটি বিষয় নির্বাচন করুন',
+      admission: isEnglish ? 'Choose an admission test' : 'এডমিশনের ধরন নির্বাচন করুন',
+      varsity: isEnglish ? 'Choose a unit' : 'ভার্সিটি ইউনিট নির্বাচন করুন',
+      questionType: isEnglish ? 'Choose a question type' : 'প্রশ্নের ধরন নির্বাচন করুন',
+    };
+    const errors = Object.fromEntries(Object.entries(messages).filter(([key]) => detailsInvalid[key]));
+    const firstError = Object.keys(errors)[0];
+    if (firstError) {
+      flushSync(() => detailErrors.setErrors(errors));
+      toast.error(errors[firstError]);
+      focusInvalidField({
+        name: 'contest-name',
+        date: 'contest-date',
+        level: document.querySelector('.cc-level-chips button'),
+        subjects: document.querySelector('.cc-subject-grid button'),
+        admission: document.querySelector('.cc-admission-chips button'),
+        varsity: document.querySelector('.cc-varsity-chips button'),
+        questionType: document.querySelector('.cc-qtype-chips button'),
+      }[firstError]);
       return;
     }
-    if (!contestDate) {
-      toast.error(isEnglish ? 'Please select a contest date' : 'কনটেস্টের তারিখ নির্বাচন করুন');
-      return;
-    }
-    if (!level) {
-      toast.error(isEnglish ? 'Please select a level (HSC or Admission)' : 'লেভেল নির্বাচন করুন (HSC অথবা এডমিশন)');
-      return;
-    }
-    if (level === 'hsc' && selectedSubjects.length === 0) {
-      toast.error(isEnglish ? 'Please select at least one subject' : 'কমপক্ষে একটি বিষয় নির্বাচন করুন');
-      return;
-    }
-    if (level === 'admission' && !selectedAdmission) {
-      toast.error(isEnglish ? 'Please select an admission type' : 'এডমিশনের ধরন নির্বাচন করুন');
-      return;
-    }
-    if (level === 'admission' && selectedAdmission === 'varsity' && !varsitySubtype) {
-      toast.error(isEnglish ? 'Please select a varsity sub-type' : 'ভার্সিটি ইউনিট নির্বাচন করুন');
-      return;
-    }
-    if (!questionType) {
-      toast.error(isEnglish ? 'Please select a question type' : 'প্রশ্নের ধরন নির্বাচন করুন');
-      return;
-    }
+    detailErrors.setErrors({});
 
     const contestData = {
       name: contestName.trim(),
@@ -779,7 +794,7 @@ export default function MakeContestQuestion() {
                     </label>
                     <input
                       type="text"
-                      id="contest-name"
+                      id="contest-name" {...detailErrors.invalidProps('name')}
                       name="contestName"
                       autoComplete="off"
                       className="cc-input"
@@ -787,6 +802,7 @@ export default function MakeContestQuestion() {
                       value={contestName}
                       onChange={(e) => setContestName(e.target.value)}
                     />
+                    <FieldError id={detailErrors.errorId('name')}>{detailErrors.message('name')}</FieldError>
                   </div>
 
                   <div className="cc-field-block">
@@ -796,7 +812,7 @@ export default function MakeContestQuestion() {
                     <div className="cc-date-picker">
                       <input
                         type="date"
-                        id="contest-date"
+                        id="contest-date" {...detailErrors.invalidProps('date')}
                         name="contestDate"
                         autoComplete="off"
                         className="cc-input cc-input--date"
@@ -813,6 +829,7 @@ export default function MakeContestQuestion() {
                         </div>
                       )}
                     </div>
+                    <FieldError id={detailErrors.errorId('date')}>{detailErrors.message('date')}</FieldError>
                   </div>
 
                   <div className="cc-field-block">
@@ -946,7 +963,7 @@ export default function MakeContestQuestion() {
                     <span className="cc-label cc-field-label" id="standard-level-label">
                       {language === 'en' ? 'Level' : 'স্ট্যান্ডার্ড লেভেল'}
                     </span>
-                    <div className="cc-level-chips" role="group" aria-labelledby="standard-level-label">
+                    <div className="cc-level-chips" role="group" aria-labelledby="standard-level-label" {...detailErrors.invalidProps('level', { group: true })}>
                       <button
                         type="button"
                         className={`cc-level-chip ${level === 'hsc' ? 'cc-level-chip--active' : ''}`}
@@ -966,6 +983,7 @@ export default function MakeContestQuestion() {
                         <span>{language === 'en' ? 'Admission' : 'এডমিশন'}</span>
                       </button>
                     </div>
+                    <FieldError id={detailErrors.errorId('level')}>{detailErrors.message('level')}</FieldError>
                   </div>
 
                   {level === 'hsc' && (
@@ -973,7 +991,7 @@ export default function MakeContestQuestion() {
                       <span className="cc-label cc-field-label" id="hsc-subjects-label">
                         {language === 'en' ? 'Subjects' : 'বিষয় নির্বাচন করুন'}
                       </span>
-                      <div className="cc-subject-grid" role="group" aria-labelledby="hsc-subjects-label">
+                      <div className="cc-subject-grid" role="group" aria-labelledby="hsc-subjects-label" {...detailErrors.invalidProps('subjects', { group: true })}>
                         {HSC_SUBJECTS.map((sub) => {
                           const isSelected = selectedSubjects.includes(sub.id);
                           return (
@@ -990,6 +1008,7 @@ export default function MakeContestQuestion() {
                           );
                         })}
                       </div>
+                      <FieldError id={detailErrors.errorId('subjects')}>{detailErrors.message('subjects')}</FieldError>
                     </div>
                   )}
 
@@ -999,7 +1018,7 @@ export default function MakeContestQuestion() {
                         <span className="cc-label cc-field-label" id="admission-program-label">
                           {language === 'en' ? 'Admission test' : 'এডমিশন প্রোগ্রাম'}
                         </span>
-                        <div className="cc-admission-chips" role="group" aria-labelledby="admission-program-label">
+                        <div className="cc-admission-chips" role="group" aria-labelledby="admission-program-label" {...detailErrors.invalidProps('admission', { group: true })}>
                           {ADMISSION_OPTIONS.map(opt => {
                             const OptionIcon = opt.icon;
                             return (
@@ -1019,6 +1038,7 @@ export default function MakeContestQuestion() {
                             );
                           })}
                         </div>
+                        <FieldError id={detailErrors.errorId('admission')}>{detailErrors.message('admission')}</FieldError>
                       </div>
 
                       {selectedAdmission === 'varsity' && (
@@ -1026,7 +1046,7 @@ export default function MakeContestQuestion() {
                           <span className="cc-label cc-field-label" id="target-unit-label">
                             {language === 'en' ? 'Unit' : 'টার্গেট ইউনিট'}
                           </span>
-                          <div className="cc-varsity-chips" role="group" aria-labelledby="target-unit-label">
+                          <div className="cc-varsity-chips" role="group" aria-labelledby="target-unit-label" {...detailErrors.invalidProps('varsity', { group: true })}>
                             {VARSITY_OPTIONS.map(opt => {
                               const OptionIcon = opt.icon;
                               return (
@@ -1043,6 +1063,7 @@ export default function MakeContestQuestion() {
                               );
                             })}
                           </div>
+                          <FieldError id={detailErrors.errorId('varsity')}>{detailErrors.message('varsity')}</FieldError>
                         </div>
                       )}
                     </>
@@ -1061,7 +1082,7 @@ export default function MakeContestQuestion() {
                 <span className="cc-label cc-field-label" id="question-type-label">
                   {language === 'en' ? 'Question type' : 'প্রশ্নের ধরন'}
                 </span>
-                <div className="cc-qtype-chips" role="group" aria-labelledby="question-type-label">
+                <div className="cc-qtype-chips" role="group" aria-labelledby="question-type-label" {...detailErrors.invalidProps('questionType', { group: true })}>
                   {questionTypeOptions.map(opt => {
                     const OptionIcon = opt.icon;
                     return (
@@ -1078,6 +1099,7 @@ export default function MakeContestQuestion() {
                     );
                   })}
                 </div>
+                <FieldError id={detailErrors.errorId('questionType')}>{detailErrors.message('questionType')}</FieldError>
               </section>
 
               {/* ──────── PRIMARY ACTION ──────── */}

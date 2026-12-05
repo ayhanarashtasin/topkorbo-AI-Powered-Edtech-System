@@ -97,8 +97,8 @@ IELTS teacher, support, settings.
 
 ## Results
 
-- Phase 3: `docs/tutor-panel/HIG-AUDIT.md`. Five Critical, three High and four Medium findings
-  fixed; one Medium kept and two Low deferred, each with its reason.
+- Phase 3: `docs/tutor-panel/HIG-AUDIT.md`. Every Critical (5), High (4) and Medium (7) finding
+  fixed. One Low is deferred and one kept for motion parity, each with its reason.
 - Phase 4: `docs/tutor-panel/REDESIGN.md`. Layout measured on every page at five viewport sizes;
   titles, insets and wayfinding rows match.
 - Phase 5:
@@ -106,7 +106,10 @@ IELTS teacher, support, settings.
   - ESLint: no new findings in changed files. What remains (setState in effects, unused `_` and
     `setUser`) was already on `main`.
   - Vitest: 157 pass, 6 fail. The same 6 MockTest/useExamSession failures as the baseline.
-  - Playwright against the mocked API: 27/27 dialog and keyboard checks; motion parity for
+  - Playwright against the mocked API: inline errors 6/6, reduced motion 9/9 (plus a control
+    run), a keyboard walk of 12 views at two sizes, heading order on 9 pages, the skip link,
+    layout at 200% zoom.
+  - Also 27/27 dialog and keyboard checks; motion parity for
     teacher, mentor and student (sidebar persists, pill glides on every step); all deeper states
     load without errors; a student dialog (contest registration) still opens and closes through
     the shared `ModalDialog`.

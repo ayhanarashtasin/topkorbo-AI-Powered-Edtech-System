@@ -1644,9 +1644,10 @@
   color: var(--tp-accent);
 }
 
+/* The chosen tab uses the kit's selected state (9.25:1); white on the mark colour was 3.2:1 */
 .uq-keyboard-dock__tab-btn--active {
-  background: var(--tp-mark);
-  color: var(--white) !important;
+  background: var(--tp-selection);
+  color: var(--tp-selection-ink) !important;
   box-shadow: none;
 }
 

@@ -1,14 +1,11 @@
 /**
- * Takes people to the field a failed check is about, so the error sits next to the problem
- * (HIG writing.md). The field is marked aria-invalid until it is edited.
+ * Takes people to the field a failed check is about. The page renders the message under the
+ * field and its aria-invalid / aria-describedby (see hooks/useFieldErrors), so call this after
+ * those are in the DOM (flushSync) and the field is read out with its message.
  */
 export function focusInvalidField(target) {
   const el = typeof target === 'string' ? document.getElementById(target) : target;
   if (!el) return;
-  el.setAttribute('aria-invalid', 'true');
-  const clear = () => el.removeAttribute('aria-invalid');
-  el.addEventListener('input', clear, { once: true });
-  el.addEventListener('change', clear, { once: true });
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
   el.focus({ preventScroll: true });

@@ -511,8 +511,21 @@ function AppContent() {
       {displayIsPersistent ? (
         <PersistentSidebarContext.Provider value={sidebarCtxValue}>
           <div className="ns-persistent-shell">
+            {panelRole === 'tutor' ? (
+              <a
+                className="tp-skip-link"
+                href="#ns-stage"
+                onClick={(event) => {
+                  // focus the page without touching the URL, so the router and the motion engine stay put
+                  event.preventDefault();
+                  document.getElementById('ns-stage')?.focus();
+                }}
+              >
+                {t('tp.skip_to_content')}
+              </a>
+            ) : null}
             <Sidebar isPersistentHost activeTab={liveActiveTab} user={shellUser} />
-            <div className="ns-persistent-stage" ref={stageRef}>
+            <div className="ns-persistent-stage" id="ns-stage" tabIndex={-1} ref={stageRef}>
               {routeTree}
             </div>
           </div>

@@ -196,7 +196,7 @@
 }
 
 .cq-confirm-btn:hover {
-  background: var(--tp-mark) !important;
+  background: var(--tp-action-hover) !important;
   box-shadow: none;
 }
 

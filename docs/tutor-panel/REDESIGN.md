@@ -67,19 +67,22 @@ and no control under 28 px with a mouse or 40 px under a finger.
 
 ## Pre-delivery checklist (`references/pro-rules.md`)
 
-Ticked items were verified, in the browser or in code as stated. Unticked items were not.
+Ticked items were verified, in the browser unless stated. Scripts are named in
+`HIG-AUDIT.md › Verification`.
 
 The Process items:
 
 - [x] Ran only searches relevant to the interface
-- [ ] Re-read quick-reference §1–§3 as a separate final pass. Not done; the accessibility and
-      touch items were covered by the HIG phase (`HIG-AUDIT.md`) and the measurements above.
-- [x] Tested at 375 px and in landscape (844×390)
-- [ ] Reduced motion in a browser. Not run. In code, the kit, the dialogs, the drawer and the
-      motion engine each have a `prefers-reduced-motion` branch.
-- [ ] Largest text size. Not tested directly. The kit is mostly in px, so text grows with
-      browser zoom; 200% zoom on a 1440 px screen lays out like the 720–768 px widths, which
-      measured clean.
+- [x] Re-read quick-reference §1–§3 as a final pass. It led to two more fixes: a skip link past
+      the sidebar, and real headings (Upload's section titles were `div`s; the question bank
+      skipped from `h1` to `h3`)
+- [x] Tested at 375 px and in landscape (844×390), plus 390, 768, 1024 and 1440 px
+- [x] Reduced motion in a browser: nothing moves on page changes, dialogs, presses or the
+      dossier; spinners pulse. A control run without reduce reports movement, so the check is
+      real
+- [x] Larger text: 200% browser zoom (a 720×450 CSS viewport) lays out with no overflow and
+      nothing clipped. The kit is mostly px, so text grows with zoom, not with a font-size-only
+      setting
 - [ ] Dark mode: **not applicable yet**. The tutor panel is light only (`color-scheme: light`);
       a dark tutor theme is deferred.
 - [x] Touch targets under a finger: 44 px for primary controls, 40 px minimum for small ones
@@ -89,31 +92,29 @@ The rest:
 
 - [x] Visual quality: no emoji icons; one icon family (Lucide); semantic `--tp-*` tokens, no
       per-page colours; press feedback uses `scale`, which doesn't move the layout
-- [x] Interaction: press feedback on every stage button (kit rule); disabled states are visible
-      and non-interactive; the photo viewer's arrows have button and keyboard alternatives
-      (tested)
-- [ ] Focus order matches visual order. Not tested beyond the dialogs, where focus starts
-      inside, stays inside and returns to the opener (tested).
+- [x] Interaction: press feedback on every stage button; disabled states are visible and
+      non-interactive; the photo viewer's arrows have button and keyboard alternatives
+- [x] Focus order matches visual order. A keyboard walk of 12 views at two sizes found no
+      backward jumps and no focus on hidden elements
 - [x] Layout: 4 px rhythm; one 1280 px content column; header subtitles capped at 68ch
-- [ ] Nothing hidden behind the sticky phone bar. Not tested.
+- [x] Nothing hides the focused control. The floating math keyboard button did on phones;
+      scroll padding fixed it
 - [x] Accessibility: decorative icons are `aria-hidden`; icon buttons have names and
-      pressed/expanded state; fields have labels; colour is never the only signal
-- [ ] Failed forms keep an inline error under the field. **Not yet.** A failed check names the
-      problem in an announced toast, moves focus to the field and marks it with a red border and
-      `aria-invalid`. Once the toast is gone, no text near the field says what is wrong.
-      Follow-up below.
+      pressed/expanded state; fields have labels; headings are in order; colour is never the
+      only signal; text on coloured fills reaches 4.5:1 and data bars reach 3:1
+- [x] Failed forms keep an inline error under each field (Upload, contest details, the composer),
+      linked with `aria-describedby`. Focus goes to the first failing field, and each message
+      clears when its field is valid
 
 Every browser check ran in English. Bengali was not rendered. The new Live classes and dossier
 dialog strings are English only, like the rest of those pages' copy.
 
 ## Follow-ups
 
-- Inline error text under each failed field on Upload and in the contest composer. This needs
-  error state in each form, not DOM nodes added from `focusInvalidField`.
-- A browser pass with reduced motion on, and a keyboard focus-order pass on each page.
 - "Accept all" for join requests on the dashboard.
-- Deferred elsewhere, with reasons in `HIG-AUDIT.md`: a dark tutor theme, the 4 s toast timing
-  shared with the student panel, and the bar colour that matches the sidebar marker.
+- A Bengali pass in the browser.
+- Deferred elsewhere, with reasons in `HIG-AUDIT.md`: a dark tutor theme, and the 4 s toast
+  timing shared with the student panel.
 
 ## Not changed, on purpose
 

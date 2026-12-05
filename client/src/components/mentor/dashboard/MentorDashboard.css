@@ -592,7 +592,7 @@
   box-shadow: inset 0 0 0 1px var(--tp-line);
   overflow: hidden;
 }
-.mc-bar i { display: block; height: 100%; border-radius: inherit; background: var(--tp-mark); }
+.mc-bar i { display: block; height: 100%; border-radius: inherit; background: var(--tp-bar, #b86c3c); }
 .mc-bar-row__value.is-danger { color: var(--tp-bad); }
 .mc-bar-row__value.is-warn { color: var(--tp-warn); }
 .mc-bar-row__value.is-success { color: var(--tp-good); }

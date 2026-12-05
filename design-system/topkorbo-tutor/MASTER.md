@@ -30,7 +30,8 @@ Implementation: `client/src/styles/tutor-nousa.css` (the `tp-` kit).
 | Hairline | `--tp-line` / `--tp-line-2` | ink at ~9% / ~15% | — |
 | Control border | `--tp-control-line` | `#8f8376` | 3.5:1 (UI ≥ 3:1) |
 | Accent ink (links, selected text) | `--tp-accent` | `#944f23` | 6.1:1 |
-| Mark (bars, progress, margin mark) | `--tp-mark` | `#c97d4b` | 3.0:1 (non-text) |
+| Margin mark (decorative, = sidebar rail) | `--tp-mark` | `#c97d4b` | never behind text |
+| Data bars and meters | `--tp-bar` | `#b86c3c` | 3.61:1 on track, 3.87:1 on cards |
 | Primary action | `--tp-action` / hover | `#7b472f` / `#643725` | white text 7.6:1 |
 | Selection tint | `--tp-selection` / ink | `#ead3bf` / `#43291f` | 9.8:1 |
 | Good / warn / bad | `--tp-good` `--tp-warn` `--tp-bad` | `#1b7044` `#875400` `#b3302a` | ≥ 5.1:1 |
@@ -87,6 +88,11 @@ regular ≥ 1024                                  compact < 768
 `tp-btn` (`--primary`, `--secondary`, `--ghost`, `--danger`, `--sm`), `tp-card`, `tp-card__head`,
 `tp-chip` (`aria-pressed`), `tp-segmented` (`role="tablist"`), `tp-field`, `tp-badge`
 (`--good`, `--warn`, `--bad`, `--neutral`), `tp-stat`, `tp-table`, `tp-empty`, `tp-steps`.
+
+Shared React pieces: `ModalDialog` (native `<dialog>`: Escape, focus containment, focus return),
+`ConfirmDialog` (title names the object, verb on the button, no default button, errors inside),
+`FieldError` + `useFieldErrors` (message under each failed field, `aria-describedby`), and
+`focusInvalidField`. Text never sits on `--tp-mark`: selected states use the selection tint.
 
 ## Signature
 

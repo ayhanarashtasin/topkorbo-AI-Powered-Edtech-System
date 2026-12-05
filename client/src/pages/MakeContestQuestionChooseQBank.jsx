@@ -605,7 +605,7 @@ export default function MakeContestQuestionChooseQBank() {
             /* STEP 1: SUBJECT LIST SELECTION VIEW */
             <div className="mock-subject-selection">
               <div className="mock-selection-info">
-                <h3>{language === 'en' ? 'Subjects' : 'বিষয় নির্বাচন করুন'}</h3>
+                <h2>{language === 'en' ? 'Subjects' : 'বিষয় নির্বাচন করুন'}</h2>
                 <p className="tp-card__sub">
                   {language === 'en' ? 'Pick one or more subjects to add questions from' : 'লাইভ রুমের জন্য এক বা একাধিক বিষয় নির্বাচন করুন।'}
                 </p>
@@ -685,7 +685,7 @@ export default function MakeContestQuestionChooseQBank() {
               </button>
 
               <div className="mock-selection-info">
-                <h3>{language === 'en' ? 'Chapters' : 'পত্র ও অধ্যায় নির্বাচন করুন'}</h3>
+                <h2>{language === 'en' ? 'Chapters' : 'পত্র ও অধ্যায় নির্বাচন করুন'}</h2>
                 <p className="tp-card__sub">
                   {language === 'en' ? 'Pick the chapters to add questions from' : 'যে অধ্যায়গুলো থেকে প্রশ্ন যোগ করতে চান তা নির্বাচন করুন।'}
                 </p>

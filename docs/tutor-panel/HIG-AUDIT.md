@@ -38,9 +38,10 @@ proctor's snapshots). It is remembered by the margin mark, the 3 px rule shared 
 sidebar rail, and by the product's own content: rendered LaTeX, the weak-chapter bars and the
 proctor's photos.
 
-After the fixes: **Good.** Nothing Critical or High remains. The fixes were checked in Chromium
-with 27 scripted checks at 1440 px and 390 px (see *Verification*). One Medium item is kept and
-two Low items are deferred, each with its reason.
+After the fixes: **Good.** Every Critical, High and Medium finding is fixed. One Low item is
+deferred and one is kept for motion parity, each with its reason. The fixes were checked in
+Chromium against a mocked API (see *Verification*): dialogs, inline errors, reduced motion, a
+keyboard walk of every page at two sizes, heading order and the skip link.
 
 ## Critical
 
@@ -133,11 +134,14 @@ two Low items are deferred, each with its reason.
   help them understand why." `writing.md › Best practices`: "When an error message is
   necessary, display it as close to the problem as possible." `accessibility.md › Cognitive`:
   "Minimize use of time-boxed interface elements."
-- **Fix**: Upload uses the app's toast (fixed on screen, announced). A failed check on either
-  page scrolls to the field, focuses it and marks it `aria-invalid`. The kit draws the error
-  border, and the mark clears on the first edit. The helper lives in
-  `utils/focusInvalidField.js`. The composer's messages now say what to do ("Choose a
-  chapter", not "Chapter is required").
+- **Fix**: every field is checked at once, and each one that fails gets its message under it
+  (`components/common/FieldError.jsx`). The field is marked `aria-invalid` and linked to the
+  message with `aria-describedby`. The kit draws the error border. Focus goes to the first
+  failing field once the messages are in place (`flushSync`). A message disappears as soon as
+  its field becomes valid, however it was fixed: typing, the math keyboard or the LaTeX
+  helper (`hooks/useFieldErrors.js`). The announced toast names the first problem. The same
+  treatment applies on Upload, in the contest composer and on contest details (seven checks).
+  Messages say what to do: "Choose a chapter", not "Please select a chapter."
 
 ### H3. Messages raised inside a dialog were hidden behind it (High, found while fixing)
 - **What**: a native modal dialog sits in the browser's top layer, above every toast. A
@@ -182,11 +186,38 @@ two Low items are deferred, each with its reason.
   photo box is at least 200 px tall so the arrows clear Close. The arrow keys ignore typing in
   the note and an open confirmation.
 
-### K1. Chart bars and the margin mark are just under 3:1 on the bar track (Medium, kept)
-- `--tp-mark` (`#c97d4b`) is 3.11:1 on cards but 2.91:1 on the bar track `#f5f3ee`. It is
-  the student panel's `--ns-accent`, the same colour as the sidebar rail marker. Darkening it
-  would break the match the margin mark exists for. The weak-chapter values are printed next
-  to every bar, so the bars are not the only carrier of the number.
+### H5. Text on the mark colour, and data bars under 3:1 (High)
+- **What**: off-white text sat on `--tp-mark` (`#c97d4b`) at 3.17:1, under the 4.5:1 text
+  needs. This hit the subject tags in the question bank, the chosen math-keyboard tab, and the
+  composer's confirm button on hover. The weak-chapter bars and the "Classes this week" meter
+  were 2.91:1 against their track (`#f5f3ee`).
+- **Why**: `accessibility.md › Vision`: text up to 17 pt needs 4.5:1. "Strive to meet color
+  contrast minimum standards" (WCAG's 3:1 for graphics).
+- **Fix**: that text now sits on the selection tint (9.25:1) or on the action-hover colour
+  (9.77:1). Bars and meters use a new `--tp-bar` (`#b86c3c`): 3.61:1 on the track and 3.87:1 on
+  cards. The margin mark keeps `--tp-mark`, the sidebar rail colour. It is decorative, and the
+  text beside it carries the meaning.
+
+### M4. Keyboard focus hidden under the floating math keyboard button (Medium, found in the keyboard walk)
+- **What**: on phones, tabbing through Upload and the composer put "Remove option C" underneath
+  the fixed "Math keyboard" button.
+- **Why**: WCAG 2.4.11, focus not obscured. Lens 1: keyboard-only use works.
+- **Fix**: scroll padding below the floating buttons. It goes on `.tp-page` (the scroller on
+  desktop) and on the document on phones, where the page itself scrolls: 72 px under the top bar
+  and 96 px above the floating button.
+
+### M5. Headings didn't describe the page (Medium, found in the keyboard pass)
+- **What**: Upload's section titles ("Question", "Answer options", "Classification" …) were
+  `div`s, so the page had a single heading. The question bank jumped from `h1` to `h3`.
+- **Why**: Lens 1: screen reader users move through a page by its headings.
+- **Fix**: section titles are `h2` on Upload and `h3` in the composer, under its "Write a new
+  question" `h2`. The bank's step titles are `h2` at the kit's section-title size.
+
+### M6. No way past the sidebar from the keyboard (Medium)
+- **What**: every tutor page started with 15–20 sidebar stops before the page itself.
+- **Fix**: a "Skip to content" link, the first stop in the tutor shell. It is hidden until
+  focused. It moves focus to the page area without touching the URL, so the router and the
+  motion engine stay put. Student pages keep their own page-level skip links.
 
 ### L1. Error toasts time out after 4 s for everyone (Low, deferred)
 - The `Toaster` in `App.jsx` serves both panels. H2 and H3 removed the tutor pages' reliance on
@@ -251,6 +282,24 @@ two Low items are deferred, each with its reason.
 - Forced server failure on delete: the message shows inside the dialog
 - 390 px: the delete confirmation, contest viewer and photo viewer
 
+Further suites, same harness:
+
+- **Inline errors** (`inline-errors-check.cjs`): 6 of 6 pass on Upload, contest details and the
+  composer. Each failed field shows its message, linked by `aria-describedby`; focus lands on
+  the first; fixing one field clears only its message.
+- **Reduced motion** (`reduced-motion.cjs`, `reducedMotion: 'reduce'`): 9 of 9 pass. Nothing
+  moves on six page changes, a dialog opening, a button press or the dossier opening; spinners
+  pulse instead of turning. A control run without reduce reports movement on every one of
+  them, so the check is real.
+- **Keyboard walk** (`focus-order.cjs`): Tab through 12 views, including the composer and contest
+  details, at 1440 px and 390 px. No backward jumps within a column, no focus on anything
+  invisible, and nothing covering the focused control (after M4).
+- **Headings** (`headings.cjs`): one `h1` per page and no skipped levels on 9 pages.
+- **Skip link** (`skip-link-check.cjs`): on tutor pages it is the first stop, visible, and moves
+  focus past the sidebar. Student pages are unchanged.
+- **Layout at 200% zoom** (720×450 CSS px): 10 pages, no overflow, nothing under 12 px, and no
+  undersized targets.
+
 `ModalDialog`'s forced-close guard ignores a stale `close` event, because effects run twice in
 development. Without that, every dialog closed the moment it opened. The student dialogs on
 Contests, Practice history, Reading books and Study routine share the component. Vitest: 157
@@ -266,11 +315,14 @@ before this work.
 | C3 | `UploadQuestion.css`, `AiQuestionHelper.css`, `CheatingVerify.css`, `tutor-nousa.css` | Done |
 | C5 | `UploadQuestion.jsx`, `MakeContestQuestionNextTwo.jsx`, `BecomeTeacher.jsx/.css` | Done |
 | H1 | `components/common/ConfirmDialog.jsx`, `Dashboard.jsx`, `MakeContestQuestion.jsx`, `StudentDossierDrawer.jsx` | Done |
-| H2 | `utils/focusInvalidField.js`, `UploadQuestion.jsx/.css`, `MakeContestQuestionNextTwo.jsx`, `tutor-nousa.css` | Done |
+| H2 | `hooks/useFieldErrors.js`, `components/common/FieldError.jsx`, `utils/focusInvalidField.js`, `UploadQuestion.jsx`, `MakeContestQuestionNextTwo.jsx`, `MakeContestQuestion.jsx`, `tutor-nousa.css`, locales | Done |
 | H3 | `ConfirmDialog.jsx`, `UploadQuestion.jsx`, `MentorLiveClass.jsx`, `CheatingVerify.jsx`, `tutor-nousa.css` | Done |
 | H4 | `UploadQuestion.jsx`, `ModalDialog.jsx` | Done |
 | M1, M2 | `UploadQuestion.jsx`, `MakeContestQuestionNextTwo.jsx` | Done |
 | M3 | `CheatingVerify.jsx/.css` | Done |
-| K1 | — | Kept (reason above) |
+| H5 | `tutor-nousa.css` (`--tp-bar`), `MentorDashboard.css`, `MakeContestQuestionChooseQBank.css`, `MakeContestQuestionNextTwo.css`, `UploadQuestion.css` | Done |
+| M4 | `tutor-nousa.css` (scroll padding) | Done |
+| M5 | `UploadQuestion.jsx`, `MakeContestQuestionNextTwo.jsx`, `MakeContestQuestionChooseQBank.jsx/.css` | Done |
+| M6 | `App.jsx`, `tutor-nousa.css`, locales | Done |
 | L1 | `App.jsx` | Deferred (serves both panels) |
 | L2 | `utils/studentMotion.js` | Kept for parity |

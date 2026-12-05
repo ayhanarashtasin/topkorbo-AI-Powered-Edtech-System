@@ -11,6 +11,9 @@ import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import './UploadQuestion.css';
 import './AiQuestionHelper.css';
+import { flushSync } from 'react-dom';
+import { useFieldErrors } from '../hooks/useFieldErrors';
+import FieldError from '../components/common/FieldError';
 
 // ─── Static Data: Subjects, Papers, Chapters ──────────────────────────────────
 
@@ -1341,37 +1344,50 @@ export default function UploadQuestion() {
 
   // ── Submit ──
 
+  // What fails the question checks right now; drives the messages under each field
+  const needsOptions = questionType === 'mcq' || (questionType === 'written' && showWrittenOptions);
+  const fieldInvalid = {
+    question: !questionText.trim(),
+    cqParts: questionType === 'cq' && cqParts.filter(p => p.text.trim()).length < 4,
+    options: needsOptions && (options.filter(o => o.text.trim()).length < 2 || !options.some(o => o.text.trim() && o.isCorrect)),
+    subject: !subject,
+    paper: !paper,
+    chapter: !chapter,
+    topic: !topic.trim(),
+  };
+  const questionErrors = useFieldErrors(fieldInvalid, 'uq');
+
   const handleSubmit = async () => {
     if (isSubmitting) return;
 
-    // Validation
-    if (!questionText.trim()) { failCheck(t('uq.error.question_required'), 'uq-question-textarea'); return; }
-    if (!subject) { failCheck(t('uq.error.subject_required'), 'uq-subject'); return; }
-    if (!paper) { failCheck(t('uq.error.paper_required'), 'uq-paper'); return; }
-    if (!chapter) { failCheck(t('uq.error.chapter_required'), 'uq-chapter'); return; }
-    if (!topic.trim()) { failCheck(t('uq.error.topic_required'), 'uq-topic'); return; }
-
-    if (questionType === 'mcq' || (questionType === 'written' && showWrittenOptions)) {
-      const validOpts = options.filter(o => o.text.trim());
-      if (validOpts.length < 2) {
-        const firstEmpty = options.findIndex(o => !o.text.trim());
-        failCheck(t('uq.error.min_options'), `uq-option-input-${Math.max(firstEmpty, 0)}`);
-        return;
-      }
-      if (!validOpts.some(o => o.isCorrect)) {
-        failCheck(t('uq.error.correct_required'), document.querySelector('input[name="correct-option"]'));
-        return;
-      }
+    // Validation: every field at once, each message under its field; focus the first
+    const filledOptions = options.filter(o => o.text.trim());
+    const errors = {};
+    if (fieldInvalid.question) errors.question = t('uq.error.question_required');
+    if (fieldInvalid.cqParts) errors.cqParts = t('uq.cq.error.parts_required');
+    if (fieldInvalid.options) errors.options = filledOptions.length < 2 ? t('uq.error.min_options') : t('uq.error.correct_required');
+    if (fieldInvalid.subject) errors.subject = t('uq.error.subject_required');
+    if (fieldInvalid.paper) errors.paper = t('uq.error.paper_required');
+    if (fieldInvalid.chapter) errors.chapter = t('uq.error.chapter_required');
+    if (fieldInvalid.topic) errors.topic = t('uq.error.topic_required');
+    const firstError = Object.keys(errors)[0];
+    if (firstError) {
+      flushSync(() => questionErrors.setErrors(errors));
+      toast.error(errors[firstError]);
+      const firstEmptyOption = Math.max(options.findIndex(o => !o.text.trim()), 0);
+      const firstEmptyPart = Math.max(cqParts.findIndex(p => !p.text.trim()), 0);
+      focusInvalidField({
+        question: 'uq-question-textarea',
+        cqParts: `uq-cq-part-input-${firstEmptyPart}`,
+        options: filledOptions.length < 2 ? `uq-option-input-${firstEmptyOption}` : document.querySelector('input[name="correct-option"]'),
+        subject: 'uq-subject',
+        paper: 'uq-paper',
+        chapter: 'uq-chapter',
+        topic: 'uq-topic',
+      }[firstError]);
+      return;
     }
-
-    if (questionType === 'cq') {
-      const filledParts = cqParts.filter(p => p.text.trim());
-      if (filledParts.length < 4) {
-        const firstEmpty = cqParts.findIndex(p => !p.text.trim());
-        failCheck(t('uq.cq.error.parts_required'), `uq-cq-part-input-${Math.max(firstEmpty, 0)}`);
-        return;
-      }
-    }
+    questionErrors.setErrors({});
 
     setIsSubmitting(true);
     try {
@@ -1464,11 +1480,6 @@ export default function UploadQuestion() {
     else toast.error(msg);
   };
 
-  // A failed check says why (toast, announced) and takes people to the field (writing.md)
-  const failCheck = (msg, target) => {
-    showToast('error', msg);
-    focusInvalidField(target);
-  };
 
   // ──────────────────────────────────────────────────────────────────────────────
 
@@ -1668,9 +1679,9 @@ export default function UploadQuestion() {
 
           {/* ── Section 1: Question Type ── */}
           <div className="uq-section">
-            <div className="uq-section__title">
+            <h2 className="uq-section__title">
               {t('uq.section.type')}
-            </div>
+            </h2>
             <p className="uq-section__desc">{t('uq.section.type.desc')}</p>
             <div className="uq-type-toggle">
               <button
@@ -1702,15 +1713,15 @@ export default function UploadQuestion() {
 
           {/* ── Section 2: Question Text (LaTeX Editor) ── */}
           <div className="uq-section">
-            <div className="uq-section__title">
+            <h2 className="uq-section__title">
               {t('uq.section.question')}
-            </div>
+            </h2>
             <p className="uq-section__desc">{t('uq.section.question.desc')}</p>
             <div className="uq-latex-editor">
               <div className="uq-editor-row">
                 <div className="uq-editor-row__textarea-col">
                   <textarea
-                    id="uq-question-textarea"
+                    id="uq-question-textarea" {...questionErrors.invalidProps('question')}
                     className="uq-textarea"
                     value={questionText}
                     onChange={e => setQuestionText(e.target.value)}
@@ -1718,6 +1729,7 @@ export default function UploadQuestion() {
                     placeholder={t('uq.question.placeholder')}
                     rows={6}
                   />
+                  <FieldError id={questionErrors.errorId('question')}>{questionErrors.message('question')}</FieldError>
                 </div>
                 <div className="uq-editor-row__upload-col">
                   {imageUrl ? (
@@ -1776,9 +1788,9 @@ export default function UploadQuestion() {
           {/* ── Section: Written Options Toggle (conditional) ── */}
           {questionType === 'written' && (
             <div className="uq-section">
-              <div className="uq-section__title">
+              <h2 className="uq-section__title">
                 {language === 'en' ? 'Descriptive Options' : 'বর্ণনামূলক অপশন'}
-              </div>
+              </h2>
               <p className="uq-section__desc">
                 {language === 'en'
                   ? 'Would you like to include multiple choice options for this descriptive/written question?'
@@ -1803,11 +1815,11 @@ export default function UploadQuestion() {
           {/* ── Section 3: CQ Sub-questions (conditional) ── */}
           {questionType === 'cq' && (
             <div className="uq-section">
-              <div className="uq-section__title">
+              <h2 className="uq-section__title">
                 {t('uq.section.cq')}
-              </div>
+              </h2>
               <p className="uq-section__desc">{t('uq.section.cq.desc')}</p>
-              <div className="uq-options-grid">
+              <div className="uq-options-grid" role="group" aria-label={t('uq.section.cq')} {...questionErrors.invalidProps('cqParts', { group: true })}>
                 {cqParts.map((part, idx) => (
                   <div key={part.label} className="uq-option-row">
                     <span className="uq-option-letter">{part.label.toUpperCase()}</span>
@@ -1831,17 +1843,18 @@ export default function UploadQuestion() {
                   </div>
                 ))}
               </div>
+              <FieldError id={questionErrors.errorId('cqParts')}>{questionErrors.message('cqParts')}</FieldError>
             </div>
           )}
 
           {/* ── Section 3: MCQ Options (conditional) ── */}
           {(questionType === 'mcq' || (questionType === 'written' && showWrittenOptions)) && (
             <div className="uq-section">
-              <div className="uq-section__title">
+              <h2 className="uq-section__title">
                 {t('uq.section.options')}
-              </div>
+              </h2>
               <p className="uq-section__desc">{t('uq.section.options.desc')}</p>
-              <div className="uq-options-grid">
+              <div className="uq-options-grid" role="group" aria-label={t('uq.section.options')} {...questionErrors.invalidProps('options', { group: true })}>
                 {options.map((opt, idx) => (
                   <div key={idx} className={`uq-option-row ${opt.isCorrect ? 'uq-option-row--correct' : ''}`}>
                     <span className="uq-option-letter">{String.fromCharCode(65 + idx)}</span>
@@ -1894,14 +1907,15 @@ export default function UploadQuestion() {
                   </button>
                 )}
               </div>
+              <FieldError id={questionErrors.errorId('options')}>{questionErrors.message('options')}</FieldError>
             </div>
           )}
 
           {/* ── Section: Solution Explanation (LaTeX Editor) ── */}
           <div className="uq-section">
-            <div className="uq-section__title">
+            <h2 className="uq-section__title">
               {language === 'en' ? 'Solution Explanation' : 'সমাধান ব্যাখ্যা'}
-            </div>
+            </h2>
             <p className="uq-section__desc">
               {language === 'en'
                 ? 'Provide a step-by-step solution to help students. LaTeX formulas ($x$ and $$x$$) are fully supported. You may also attach an image of the worked solution.'
@@ -2172,9 +2186,9 @@ export default function UploadQuestion() {
           {/* ── Section: Evaluation Rubric (CQ/Written Only) ── */}
           {(questionType === 'cq' || questionType === 'written') && (
             <div className="uq-section">
-              <div className="uq-section__title">
+              <h2 className="uq-section__title">
                 {language === 'en' ? 'Evaluation Rubric' : 'মূল্যায়ন রুব্রিক'}
-              </div>
+              </h2>
               <p className="uq-section__desc">
                 {language === 'en'
                   ? 'Define the step-by-step criteria and marks for AI evaluation. Be as specific as possible (e.g. "Identify formula F=ma: 1 mark").'
@@ -2394,16 +2408,16 @@ export default function UploadQuestion() {
 
           {/* ── Section 4: Subject / Paper / Chapter / Topic ── */}
           <div className="uq-section">
-            <div className="uq-section__title">
+            <h2 className="uq-section__title">
               {t('uq.section.classification')}
-            </div>
+            </h2>
             <p className="uq-section__desc">{t('uq.section.classification.desc')}</p>
             <div className="uq-form-grid">
               {/* Subject */}
               <div className="uq-form-group">
                 <label className="uq-label" htmlFor="uq-subject">{t('uq.field.subject')}</label>
                 <select
-                  id="uq-subject"
+                  id="uq-subject" {...questionErrors.invalidProps('subject')}
                   className="uq-select"
                   value={subject}
                   onChange={(e) => {
@@ -2418,13 +2432,14 @@ export default function UploadQuestion() {
                     <option key={s.id} value={s.id}>{language === 'en' ? s.labelEn : s.labelBn}</option>
                   ))}
                 </select>
+                <FieldError id={questionErrors.errorId('subject')}>{questionErrors.message('subject')}</FieldError>
               </div>
 
               {/* Paper */}
               <div className="uq-form-group">
                 <label className="uq-label" htmlFor="uq-paper">{t('uq.field.paper')}</label>
                 <select
-                  id="uq-paper"
+                  id="uq-paper" {...questionErrors.invalidProps('paper')}
                   className="uq-select"
                   value={paper}
                   onChange={(e) => {
@@ -2441,13 +2456,14 @@ export default function UploadQuestion() {
                     </option>
                   ))}
                 </select>
+                <FieldError id={questionErrors.errorId('paper')}>{questionErrors.message('paper')}</FieldError>
               </div>
 
               {/* Chapter */}
               <div className="uq-form-group">
                 <label className="uq-label" htmlFor="uq-chapter">{t('uq.field.chapter')}</label>
                 <select
-                  id="uq-chapter"
+                  id="uq-chapter" {...questionErrors.invalidProps('chapter')}
                   className="uq-select"
                   value={chapter}
                   onChange={e => setChapter(e.target.value)}
@@ -2458,28 +2474,30 @@ export default function UploadQuestion() {
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
+                <FieldError id={questionErrors.errorId('chapter')}>{questionErrors.message('chapter')}</FieldError>
               </div>
 
               {/* Topic */}
               <div className="uq-form-group">
                 <label className="uq-label" htmlFor="uq-topic">{t('uq.field.topic')}</label>
                 <input
-                  id="uq-topic"
+                  id="uq-topic" {...questionErrors.invalidProps('topic')}
                   type="text"
                   className="uq-input"
                   value={topic}
                   onChange={e => setTopic(e.target.value)}
                   placeholder={t('uq.field.topic.placeholder')}
                 />
+                <FieldError id={questionErrors.errorId('topic')}>{questionErrors.message('topic')}</FieldError>
               </div>
             </div>
           </div>
 
           {/* ── Section 5: Tags ── */}
           <div className="uq-section">
-            <div className="uq-section__title">
+            <h2 className="uq-section__title">
               {t('uq.section.tags')}
-            </div>
+            </h2>
             <p className="uq-section__desc">{t('uq.section.tags.desc')}</p>
             <p className="uq-section__desc uq-section__desc--note">
               {language === 'en'
@@ -2593,9 +2611,9 @@ export default function UploadQuestion() {
           {/* ── Recent Uploads ── */}
           {recentQuestions.length > 0 && (
             <div className="uq-section">
-              <div className="uq-section__title">
+              <h2 className="uq-section__title">
                 {t('uq.recent.title')}
-              </div>
+              </h2>
               <p className="uq-section__desc">{t('uq.recent.desc')}</p>
               <div className="uq-recent-list">
                 {recentQuestions.map(q => (

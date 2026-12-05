@@ -210,11 +210,12 @@
 }
 
 /* subject — strongest warm accent */
+/* Text sits on the selection tint (9.25:1), never on the mark colour (3.2:1) */
 .qsel-meta-tag--subject {
-  background: var(--tp-mark);
-  color: var(--tp-on-action);
+  background: var(--tp-selection);
+  color: var(--tp-selection-ink);
 }
-.qsel-meta-tag--subject .qsel-meta-tag__label { color: var(--tp-on-action); opacity: 1; }
+.qsel-meta-tag--subject .qsel-meta-tag__label { color: var(--tp-selection-ink); opacity: 1; }
 
 /* paper */
 .qsel-meta-tag--paper {
@@ -527,4 +528,13 @@
   .cc-qbank .mock-stepper__line {
     top: 19px;
   }
+}
+
+/* Step titles are h2 under the page h1, at the kit's section-title size and weight */
+.cc-qbank .mock-selection-info h2 {
+  margin: 0 0 6px;
+  color: var(--tp-ink);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
 }
