@@ -1812,16 +1812,9 @@
     min-width: 40px;
     min-height: 40px;
   }
-}
 
-@media (pointer: coarse) {
   .uq-recent-card__action,
-  .uq-add-tag-btn {
-    min-height: 44px;
-  }
-}
-
-@media (pointer: coarse) {
+  .uq-add-tag-btn,
   .uq-option-input {
     min-height: 44px;
   }

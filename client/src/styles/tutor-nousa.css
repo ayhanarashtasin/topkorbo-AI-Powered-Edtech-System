@@ -1863,8 +1863,10 @@ html[data-tutor-panel="true"] .mc-search input {
   align-self: stretch;
 }
 
+/* Under a finger: 40–44 px targets, and the row above the title is 40 px everywhere */
 @media (pointer: coarse) {
-  html[data-tutor-panel="true"] .mc-btn {
+  html[data-tutor-panel="true"] :is(.mc-btn, .mc-search),
+  html[data-tutor-panel="true"] .mc-sort select {
     min-height: 44px;
   }
 
@@ -1877,23 +1879,6 @@ html[data-tutor-panel="true"] .mc-search input {
     height: 40px;
   }
 
-  html[data-tutor-panel="true"] .mc-search {
-    height: 44px;
-  }
-}
-
-html[data-tutor-panel="true"] .mc-sort select {
-  min-height: 34px;
-}
-
-@media (pointer: coarse) {
-  html[data-tutor-panel="true"] .mc-sort select {
-    min-height: 44px;
-  }
-}
-
-/* Under a finger the row above the title is 40 px everywhere (back link, step, breadcrumbs) */
-@media (pointer: coarse) {
   .tp-head__back,
   .tp-head__eyebrow,
   .tp-head__nav {

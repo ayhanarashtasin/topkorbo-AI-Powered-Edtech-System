@@ -17,6 +17,8 @@ One intent per query. Each result was checked for fit before use. Nothing was pe
 | `empty state first use` | ux | Empty states: helpful message and action | Checked: each tutor empty state says what goes there and offers the next action |
 | `consistent page header layout` | ux | Font size scale; active nav state | Yes: one type scale and one header pattern, sidebar active state from phase 1 |
 | `skeleton loading feedback` | ux | Loading indicators with `aria-busy`; content jumping | Kept: the dashboard skeleton mirrors the page and reserves its space |
+| `video call controls` | ux | Auto-play video: prefer click-to-play, pause, captions | Checked: a live class starts only when the teacher presses Start; nothing auto-plays |
+| `bulk actions review queue` | ux | Bulk actions; brief confirmation messages | Checked: Proctoring flags reviews a student's snapshots in bulk; join requests stay per row (an "Accept all" is a possible follow-up); deletes and reviews confirm in place or with a short toast |
 | `rerender memo list` | stack: react | `React.memo` only where measured; stable keys | Nothing memoised without a measured cost. Index keys remain in the option and tag editors, whose inputs are fully controlled and hold no per-row state |
 
 ## The layout contract (measured)

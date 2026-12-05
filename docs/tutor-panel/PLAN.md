@@ -77,20 +77,47 @@ IELTS teacher, support, settings.
       visuals, motion
 
 ## Phase 3 — Apple design audit and fixes
-- [ ] Load HIG references from `.design-rules/` (always-load set + sidebars, buttons, modality,
+- [x] Load HIG references from `.design-rules/` (always-load set + sidebars, buttons, modality,
       sheets, alerts, entering-data, text-fields, lists-and-tables, loading, feedback, motion, charts,
       writing) and the apple-design skill (motion, response, reduced motion, typography)
-- [ ] Five-lens audit per page → `docs/tutor-panel/HIG-AUDIT.md`
-- [ ] Fix every Critical, High and Medium finding; log each fix in the report
+- [x] Five-lens audit per page → `docs/tutor-panel/HIG-AUDIT.md`
+- [x] Fix every Critical, High and Medium finding; log each fix in the report
 
 ## Phase 4 — UI/UX Pro Max redesign
-- [ ] Supplemental searches (wizard/stepper, data table, upload dropzone, video call, review queue,
+- [x] Supplemental searches (wizard/stepper, data table, upload dropzone, video call, review queue,
       React stack) and the pro-rules pre-delivery checklist
-- [ ] Redesign refinements per page on top of the kit
-- [ ] Consistency pass: one header pattern, content width, paddings, buttons, states, mobile
+- [x] Redesign refinements per page on top of the kit
+- [x] Consistency pass: one header pattern, content width, paddings, buttons, states, mobile
 
 ## Phase 5 — Verification and delivery
-- [ ] `vite build`, `eslint` on changed files, `vitest` (no new failures)
-- [ ] Playwright "after" screenshots (tutor + student regression), transition checks, console errors
-- [ ] Code review and ponytail review
-- [ ] Commit each phase on the branch; summary with links to the reports
+- [x] `vite build`, `eslint` on changed files, `vitest` (no new failures)
+- [x] Playwright "after" screenshots (tutor + student regression), transition checks, console errors
+- [x] Code review and ponytail review
+- [x] Commit each phase on the branch; summary with links to the reports
+
+## Results
+
+- Phase 3: `docs/tutor-panel/HIG-AUDIT.md`. Five Critical, four High and four Medium findings
+  fixed; one Medium kept and two Low deferred, each with its reason.
+- Phase 4: `docs/tutor-panel/REDESIGN.md`. Layout measured on every page at five viewport sizes;
+  titles, insets and wayfinding rows match.
+- Phase 5:
+  - `vite build` passes.
+  - ESLint: no new findings in changed files. What remains (setState in effects, unused `_` and
+    `setUser`) was already on `main`.
+  - Vitest: 157 pass, 6 fail. The same 6 MockTest/useExamSession failures as the baseline.
+  - Playwright against the mocked API: 27/27 dialog and keyboard checks; motion parity for
+    teacher, mentor and student (sidebar persists, pill glides on every step); all deeper states
+    load without errors; a student dialog (contest registration) still opens and closes through
+    the shared `ModalDialog`.
+- Code review (`.agents/skills/code-reviewer`), steps 3–4 logic:
+  - No Critical findings.
+  - `ModalDialog` ignores a stale `close` event: effects run twice in development, which
+    otherwise closed every dialog as it opened. Fixed before commit.
+  - Messages raised while a dialog is open now render inside it, because toasts sit below the top
+    layer.
+  - The dossier drawer ignores keys meant for a dialog opened inside it.
+- Ponytail review: the touch-target rules added in step 4 were merged into one block per file,
+  and a rule that restated an existing height was removed. Lean otherwise; the new shared pieces
+  are `ConfirmDialog` (56 lines) and `focusInvalidField` (15 lines), and both replace
+  per-page copies.
