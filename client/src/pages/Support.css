@@ -4,7 +4,7 @@
   width: 100%;
   margin: 0 auto;
   color: var(--text-primary);
-  font-family: var(--font-body, 'Inter', sans-serif);
+  font-family: var(--font-body);
 }
 
 .support-header {
@@ -21,7 +21,7 @@
   font-weight: 700;
   margin: 0;
   color: var(--text-primary);
-  font-family: var(--font-heading, 'Inter', sans-serif);
+  font-family: var(--font-heading);
 }
 
 .create-ticket-btn {
@@ -164,7 +164,7 @@
   margin: 0;
   font-size: 1.4rem;
   color: var(--text-primary);
-  font-family: var(--font-heading, 'Inter', sans-serif);
+  font-family: var(--font-heading);
 }
 
 .close-modal-btn {
@@ -247,7 +247,7 @@
 }
 
 .ticket-details-header h1 {
-  font-family: var(--font-heading, 'Inter', sans-serif);
+  font-family: var(--font-heading);
   color: var(--text-primary);
 }
 

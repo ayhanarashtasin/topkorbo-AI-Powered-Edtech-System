@@ -49,7 +49,7 @@
   overflow: hidden;
   background-color: var(--sr-cream);
   color: var(--sr-navy);
-  font-family: var(--font-body, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-family: var(--font-body);
   box-sizing: border-box;
 }
 
@@ -169,7 +169,7 @@
 }
 
 .sr-hero__title {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: clamp(1.35rem, 3.5vw, 2rem);
   font-weight: 800;
   color: var(--sr-navy);
@@ -266,7 +266,7 @@
   font-size: clamp(1rem, 2.5vw, 1.25rem);
   font-weight: 800;
   color: var(--sr-navy);
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
 }
 
 .sr-progress-bar-container {
@@ -663,7 +663,7 @@ textarea:focus-visible {
 }
 
 .sr-day-nav__title {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: clamp(1.05rem, 2.5vw, 1.25rem);
   font-weight: 800;
   color: var(--sr-navy);
@@ -741,7 +741,7 @@ textarea:focus-visible {
 }
 
 .sr-rest-title {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: clamp(1.25rem, 3.5vw, 1.55rem);
   font-weight: 800;
   color: var(--sr-navy);
@@ -1100,7 +1100,7 @@ textarea:focus-visible {
 
 .sr-month-nav h3 {
   margin: 0;
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: clamp(1.1rem, 2.5vw, 1.35rem);
   font-weight: 800;
   color: var(--sr-navy);
@@ -1241,7 +1241,7 @@ textarea:focus-visible {
 }
 
 .sr-stat-card__value {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: clamp(1.6rem, 4vw, 2.1rem);
   font-weight: 800;
   color: var(--sr-navy);
@@ -1330,7 +1330,7 @@ textarea:focus-visible {
 }
 
 .sr-wizard-header h2 {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: clamp(1.4rem, 4vw, 2.1rem);
   font-weight: 800;
   color: var(--sr-navy);
@@ -1552,7 +1552,7 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: clamp(1.1rem, 3vw, 1.35rem);
   font-weight: 700;
   color: var(--sr-navy);
@@ -2107,7 +2107,7 @@ textarea:focus-visible {
 }
 
 .sr-loading-text {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: clamp(1.15rem, 3vw, 1.35rem);
   font-weight: 700;
   color: var(--sr-navy);
@@ -2201,7 +2201,7 @@ textarea:focus-visible {
 }
 
 .sr-drawer__title {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: 1.2rem;
   font-weight: 800;
   color: var(--sr-navy);
@@ -2380,7 +2380,7 @@ textarea:focus-visible {
 }
 
 .sr-modal__title {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: clamp(1.2rem, 3vw, 1.35rem);
   font-weight: 800;
   color: var(--sr-navy);

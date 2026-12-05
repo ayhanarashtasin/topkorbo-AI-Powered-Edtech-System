@@ -36,7 +36,7 @@
   overflow: hidden;
   background: var(--ph-paper);
   color: var(--ph-ink);
-  font-family: var(--ns-font, "Urbanist", system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif);
+  font-family: var(--ns-font);
   font-variant-numeric: tabular-nums;
 }
 

@@ -2309,7 +2309,7 @@ export default function StudyRoutinePage() {
         {activeView === 'month' && (
           <div className="sr-month-view">
             <div className="sr-month-nav">
-              <h3 style={{ margin: 0, fontFamily: 'Outfit, sans-serif', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontWeight: 800 }}>
                 Routine Calendar Overview
               </h3>
               <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary, #5c4d4c)' }}>
@@ -2424,7 +2424,7 @@ export default function StudyRoutinePage() {
             {/* Subject Distribution Breakdown */}
             <div className="sr-subject-stats-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                <h3 style={{ margin: 0, fontFamily: 'Outfit, sans-serif', fontWeight: 800 }}>
+                <h3 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontWeight: 800 }}>
                   Subject Hours & Mastery Distribution
                 </h3>
                 <button

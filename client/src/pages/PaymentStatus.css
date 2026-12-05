@@ -6,7 +6,7 @@
   padding: 40px 20px;
   background: radial-gradient(circle at 50% 0%, rgba(192, 133, 82, 0.12) 0%, rgba(255, 255, 255, 0) 70%),
               linear-gradient(180deg, #FAF7F2 0%, #F5EFE6 100%);
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
 }
 
 .payment-status__card {

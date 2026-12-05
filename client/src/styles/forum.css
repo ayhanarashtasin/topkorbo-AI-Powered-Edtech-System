@@ -15,13 +15,13 @@
   overflow: hidden;
   background: var(--ns-bg);
   color: var(--ns-ink);
-  font-family: var(--ns-font-sans, system-ui, -apple-system, sans-serif);
+  font-family: var(--ns-font-sans);
 }
 
 /* Defeat global landing-page display sizes from styles/index.css inside forum workspace */
 .forum-shell :is(h1, h2, h3, h4) {
   margin: 0;
-  font-family: var(--ns-font-sans, system-ui, -apple-system, sans-serif);
+  font-family: var(--ns-font-sans);
   font-weight: 700;
   line-height: 1.28;
   letter-spacing: -0.015em;
@@ -40,7 +40,7 @@
 }
 
 .forum-shell .forum-community-intro__copy h1 {
-  font-family: var(--ns-font-display, var(--ns-font-sans, inherit));
+  font-family: var(--ns-font-display);
   font-size: clamp(1.3rem, 1.8vw, 1.55rem);
   font-weight: 700;
   line-height: 1.24;
@@ -362,7 +362,7 @@
 }
 
 .forum-community-intro__copy h1 {
-  font-family: var(--ns-font-display, var(--ns-font-sans, inherit));
+  font-family: var(--ns-font-display);
   font-size: clamp(1.32rem, 1.85vw, 1.56rem);
   font-weight: 700;
   line-height: 1.24;

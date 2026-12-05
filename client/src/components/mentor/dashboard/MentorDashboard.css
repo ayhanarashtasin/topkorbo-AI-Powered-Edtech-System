@@ -38,8 +38,8 @@
   --mc-fs-xl: 32px;
   /* Bengali sits inside the stack ahead of the generic so mixed en/bn strings
      fall back per glyph instead of hitting `sans-serif` and stopping there. */
-  --mc-display: 'Outfit', 'Noto Sans Bengali', system-ui, sans-serif;
-  --mc-ui: 'Inter', 'Noto Sans Bengali', system-ui, sans-serif;
+  --mc-display: var(--font-heading);
+  --mc-ui: var(--font-body);
 
   /* ---- Spacing (4px base) ----------------------------------------------- */
   --mc-s1: 4px;  --mc-s2: 8px;  --mc-s3: 12px; --mc-s4: 16px;
@@ -228,7 +228,7 @@
 }
 
 .mc-header__title {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: clamp(1.6rem, 2.2vw, 2.1rem);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -337,7 +337,7 @@
 .mc-metric:first-child { border-left: 0; }
 
 .mc-metric__value {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: 1.6rem;
   font-weight: 800;
   line-height: 1.1;

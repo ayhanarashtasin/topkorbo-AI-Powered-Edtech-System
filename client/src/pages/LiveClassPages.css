@@ -85,7 +85,7 @@
 
 .live-page__intro-text h1 {
   margin: 0;
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: clamp(1.5rem, 2.5vw, 1.85rem);
   font-weight: 700;
   color: var(--text-primary, #251817);
@@ -124,7 +124,7 @@
 }
 
 .live-page__usage-count {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: 1.15rem;
   font-weight: 800;
   color: var(--ns-ink, #251817);
@@ -195,7 +195,7 @@
 
 .live-page__active-details h3 {
   margin: 0;
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: 1.3rem;
   font-weight: 700;
   color: var(--text-primary, #251817);
@@ -338,7 +338,7 @@
 
 .live-page__section-head h2 {
   margin: 0;
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: 1.3rem;
   font-weight: 700;
   color: var(--text-primary, #251817);
@@ -439,7 +439,7 @@
 
 .live-page__card-title {
   margin: 8px 0 0;
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--text-primary, #251817);

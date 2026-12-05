@@ -75,7 +75,8 @@
   --lp-dark-muted: #8a857b;
   --lp-dark-line: rgba(241, 239, 233, 0.12);
 
-  --lp-font-sans: 'Urbanist', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  --lp-font-sans: var(--font-body);
+  --lp-font-display: var(--font-heading);
   --lp-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --lp-r-tag: 0.375rem;
@@ -258,7 +259,6 @@
   color: var(--lp-ink);
   font-family: var(--lp-font-sans);
   font-optical-sizing: auto;
-  font-feature-settings: 'cv02', 'cv03', 'cv04';
   overflow-x: clip;
 }
 
@@ -271,22 +271,14 @@
 .lp h1,
 .lp h2,
 .lp h3,
-.lp h4,
+.lp h4 {
+  font-family: var(--lp-font-display);
+}
+
 .lp p,
 .lp ul,
 .lp ol {
   font-family: var(--lp-font-sans);
-}
-
-[lang='bn'] .lp,
-[lang='bn'] .lp h1,
-[lang='bn'] .lp h2,
-[lang='bn'] .lp h3,
-[lang='bn'] .lp h4,
-[lang='bn'] .lp p,
-[lang='bn'] .lp button,
-[lang='bn'] .lp a {
-  font-family: 'Noto Sans Bengali', var(--lp-font-sans);
 }
 
 .lp-container {
@@ -338,7 +330,7 @@
   margin: 0;
   color: var(--lp-ink);
   font-size: clamp(1.75rem, 3vw, 2.25rem);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.14;
   letter-spacing: -0.02em;
   text-wrap: balance;

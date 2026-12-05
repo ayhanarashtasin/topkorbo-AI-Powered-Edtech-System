@@ -8,19 +8,11 @@
    and student page rules stay student-only. Tutor rules: tutor-nousa.css.
    ========================================================================== */
 
-/* ---- Local Variable Urbanist Font (zero network latency) ---- */
-@font-face {
-  font-family: 'Urbanist';
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('/fonts/urbanist-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
 /* ---- Nousa Design Tokens ---- */
 :root {
-  --ns-font: "Urbanist", system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif;
+  --ns-font: "DM Sans", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ns-font-display: "Baloo Da 2", "Noto Sans Bengali", system-ui, sans-serif;
+  --ns-font-sans: var(--ns-font);
   --ns-fs-2xs: 11px;
   --ns-fs-xs: 12px;
   --ns-fs-sm: 12.5px;
@@ -161,7 +153,7 @@ html:is([data-student-panel="true"], [data-tutor-panel="true"]) {
   --radius-md: var(--ns-r-md);
   --radius-lg: var(--ns-r-lg);
   --radius-xl: var(--ns-r-xl);
-  --font-heading: var(--ns-font);
+  --font-heading: var(--ns-font-display);
   --font-body: var(--ns-font);
 }
 
@@ -373,12 +365,8 @@ html:is([data-student-panel="true"], [data-tutor-panel="true"]) body {
   -webkit-font-smoothing: antialiased;
 }
 
-html:is([data-student-panel="true"], [data-tutor-panel="true"])[lang="bn"] body,
-html:is([data-student-panel="true"], [data-tutor-panel="true"])[lang="bn"] h1,
-html:is([data-student-panel="true"], [data-tutor-panel="true"])[lang="bn"] h2,
-html:is([data-student-panel="true"], [data-tutor-panel="true"])[lang="bn"] h3,
-html:is([data-student-panel="true"], [data-tutor-panel="true"])[lang="bn"] h4 {
-  font-family: var(--font-bengali), var(--ns-font);
+html:is([data-student-panel="true"], [data-tutor-panel="true"]) :is(h1, h2, h3, h4) {
+  font-family: var(--ns-font-display);
 }
 
 html:is([data-student-panel="true"], [data-tutor-panel="true"]) ::selection {

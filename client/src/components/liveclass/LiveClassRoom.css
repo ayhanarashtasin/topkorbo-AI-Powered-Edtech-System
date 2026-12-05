@@ -118,7 +118,7 @@
 
 .live-room__header-titles h2 {
   margin: 0;
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--live-espresso);
@@ -386,7 +386,7 @@
 
 .live-room__placeholder-info h3 {
   margin: 0;
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: 1.6rem;
   font-weight: 700;
   color: #fff;

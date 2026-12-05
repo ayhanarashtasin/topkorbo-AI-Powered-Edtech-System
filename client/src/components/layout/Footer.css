@@ -3,7 +3,7 @@
   color: var(--lp-dark-ink, #f1efe9);
   padding: 4rem 0 2rem;
   border-top: 1px solid var(--lp-dark-line, rgba(241, 239, 233, 0.12));
-  font-family: var(--lp-font-sans, 'Urbanist', system-ui, sans-serif);
+  font-family: var(--lp-font-sans);
 }
 
 .lp-footer__grid {

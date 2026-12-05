@@ -42,7 +42,7 @@
   overflow: hidden;
   background: var(--ct-bg);
   color: var(--ct-ink);
-  font-family: var(--ns-font, "Urbanist", system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif);
+  font-family: var(--ns-font);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1214,7 +1214,7 @@
   background: var(--ct-surface);
   color: var(--ct-ink);
   box-shadow: var(--ns-shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.12));
-  font-family: var(--ns-font, "Urbanist", system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif);
+  font-family: var(--ns-font);
   font-variant-numeric: tabular-nums;
 }
 

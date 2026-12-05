@@ -637,7 +637,7 @@ class ForumErrorBoundary extends Component {
             border: '1px solid #e6ccb2',
             boxShadow: '0 10px 30px rgba(140, 90, 60, 0.1)',
             textAlign: 'center',
-            fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
+            fontFamily: 'var(--font-body)'
           }}
         >
           <div
@@ -656,7 +656,7 @@ class ForumErrorBoundary extends Component {
           >
             ⚠️
           </div>
-          <h2 style={{ margin: '0 0 8px', color: '#251817', fontFamily: 'Outfit, sans-serif', fontSize: '1.4rem' }}>
+          <h2 style={{ margin: '0 0 8px', color: '#251817', fontFamily: 'var(--font-heading)', fontSize: '1.4rem' }}>
             Something went wrong rendering this page
           </h2>
           <p style={{ margin: '0 0 20px', color: '#5c4d4c', fontSize: '0.95rem', lineHeight: 1.5 }}>

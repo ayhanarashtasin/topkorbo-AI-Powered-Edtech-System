@@ -28,7 +28,7 @@
   overflow: hidden;
   background: var(--ns-bg, #f1efe9);
   color: var(--rb-ink);
-  font-family: var(--ns-font-sans, system-ui, -apple-system, sans-serif);
+  font-family: var(--ns-font-sans);
 }
 
 .reading-library-page > .dashboard-main {
@@ -59,7 +59,7 @@
 /* Defeat global landing-page display heading scale from styles/index.css */
 .reading-library-page .rb-page :is(h1, h2, h3, h4) {
   margin: 0;
-  font-family: var(--ns-font-sans, system-ui, -apple-system, sans-serif);
+  font-family: var(--ns-font-sans);
   font-weight: 700;
   line-height: 1.28;
   letter-spacing: -0.015em;
@@ -140,7 +140,7 @@
 }
 
 .reading-library-page .rb-hero h1 {
-  font-family: var(--ns-font-display, var(--ns-font-sans, inherit));
+  font-family: var(--ns-font-display);
   font-size: clamp(1.38rem, 1.9vw, 1.65rem);
   font-weight: 700;
   line-height: 1.22;

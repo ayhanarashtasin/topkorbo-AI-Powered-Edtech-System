@@ -101,7 +101,7 @@ function ClassToast({ t, icon, title, titleColor, body, cta, onOpen }) {
         width: 'min(420px, calc(100vw - 32px))',
         boxSizing: 'border-box',
         minHeight: '44px',
-        fontFamily: 'system-ui, sans-serif',
+        fontFamily: 'var(--font-body)',
         opacity: t?.visible === false ? 0 : 1,
         transition: 'opacity 150ms ease'
       }}

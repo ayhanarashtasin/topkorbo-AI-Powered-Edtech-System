@@ -14,7 +14,8 @@
 
 /* ---- Tokens: aliases of the Nousa ramp (light) ---- */
 :root {
-  --tp-font: var(--ns-font, "Urbanist", system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif);
+  --tp-font: var(--ns-font);
+  --tp-font-display: var(--ns-font-display);
   --tp-bg: var(--ns-bg, #f1efe9);
   --tp-surface: var(--ns-card, #fcfbf8);
   --tp-recess: var(--ns-card-2, #f5f3ee);
@@ -1261,7 +1262,7 @@ html[data-tutor-panel="true"] {
   --mc-info: var(--tp-ink-2);
   --mc-info-soft: var(--tp-recess);
   --mc-info-line: var(--tp-line-2);
-  --mc-display: var(--tp-font);
+  --mc-display: var(--tp-font-display);
   --mc-ui: var(--tp-font);
   --mc-fs-sm: 14px;
   --mc-r-sm: var(--tp-r-sm);

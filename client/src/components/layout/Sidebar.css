@@ -1,7 +1,7 @@
 /* ==========================================================================
    TopKorbo Student Panel — Nousa Tactile Sidebar Stylesheet
    Palette: Warm Stone Paper #f1efe9 + TopKorbo Terracotta #E29B6A / #C97D4B,
-   Urbanist Typography, Hairline Inset Depth, Persistent Liquid Clip-Path Pill,
+   Baloo Da 2 + DM Sans Typography, Hairline Inset Depth, Persistent Liquid Clip-Path Pill,
    Gliding Vertical Rail Bar, 252px Wide <-> 80px Rail FLIP Morph
    ========================================================================== */
 
@@ -55,7 +55,7 @@
   z-index: 30;
   box-sizing: border-box;
   user-select: none;
-  font-family: var(--ns-font, "Urbanist", system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif);
+  font-family: var(--ns-font);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
@@ -116,7 +116,7 @@
 }
 
 .dashboard-sidebar__logo-text {
-  font-family: var(--ns-font, "Urbanist", system-ui, sans-serif);
+  font-family: var(--ns-font);
   font-size: 20px;
   font-weight: 700;
   color: var(--ns-ink, #1b1a17);
@@ -808,7 +808,7 @@
   transform: translate3d(0, -50%, 0);
   background: var(--ns-ink, #1b1a17);
   color: var(--ns-bg, #f1efe9);
-  font-family: var(--ns-font, "Urbanist", system-ui, sans-serif);
+  font-family: var(--ns-font);
   font-size: 12.5px;
   font-weight: 600;
   padding: 6px 10px;
@@ -901,7 +901,7 @@
     box-sizing: border-box;
     flex-shrink: 0;
     width: 100%;
-    font-family: var(--ns-font, "Urbanist", system-ui, sans-serif);
+    font-family: var(--ns-font);
   }
 
   .dashboard-mobile-topbar .dashboard-sidebar__logo-container {

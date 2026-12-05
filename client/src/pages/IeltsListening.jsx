@@ -68,7 +68,7 @@ export default function IeltsListening() {
   // Guard role
   if (user.role !== 'student') {
     return (
-      <div style={{ padding: '40px', textAlign: 'center', fontFamily: 'sans-serif' }}>
+      <div style={{ padding: '40px', textAlign: 'center', fontFamily: 'inherit' }}>
         <h2>Access Denied</h2>
         <p>IELTS Listening is only available for students.</p>
         <button onClick={() => navigate('/dashboard')} style={{ padding: '10px 20px', cursor: 'pointer' }}>

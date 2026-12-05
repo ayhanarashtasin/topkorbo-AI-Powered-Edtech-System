@@ -25,7 +25,7 @@
 
 /* ---- Header & Mentor Chips ---------------------------------------------- */
 .dashboard-main--class .mc-header__title {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: clamp(1.6rem, 2.2vw, 2.1rem);
   font-weight: 800;
   color: var(--text-primary, #251817);
@@ -100,7 +100,7 @@
 }
 
 .dashboard-main--class .mc-metric__value {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: 1.6rem;
   font-weight: 800;
   color: var(--text-primary, #251817);
@@ -617,7 +617,7 @@
 }
 
 .dashboard-main--class .mc-zero__title {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   font-size: 1.1rem;
   font-weight: 700;
   color: var(--text-primary, #251817);
